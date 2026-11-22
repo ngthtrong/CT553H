@@ -1,0 +1,66 @@
+{
+  "record": "report-validation-2026-11-22b",
+  "date": "2026-11-22",
+  "wave": "submission review 2 (RS-4, RS-5)",
+  "scope": "ordering and presentation only; no number, negative result or evidence boundary changed",
+  "decision": {
+    "D-R4": "option A: keep RQ1-RQ4, rename RQ3 to cross-endpoint pre-training, split old RQ5 into RQ5 and RQ6"
+  },
+  "structure": {
+    "chapter4_partA": [
+      "evaluation-setup",
+      "rq1-coverage",
+      "rq2-representation",
+      "rq3-pretraining",
+      "rq4-adaptation",
+      "rq5-generalisation",
+      "rq6-reliability",
+      "question-assessment",
+      "what-the-results-do-not-cover",
+      "discussion",
+      "reproducibility"
+    ],
+    "retired_includes": [
+      "chapters/sections/current-evidence.tex",
+      "chapters/sections/campaign-results.tex"
+    ],
+    "renamed": {
+      "chapters/sections/research-progress.tex": "chapters/sections/design-rationale.tex"
+    },
+    "new_figure": "assets/figures/campaign-lineage.tex (TikZ, replaces the drawio export)"
+  },
+  "content_coverage_check": {
+    "old_content_lines": 913,
+    "lines_lost": 0,
+    "note": "30 dropped lines are old headings, two retired includes and the reading guide replaced by per-question answers"
+  },
+  "macros": {
+    "used": 308,
+    "lost_vs_head": 0,
+    "added_vs_head": 0,
+    "all_defined": true
+  },
+  "checks": {
+    "make_all": "exit 0",
+    "make_check": "PASS, 172 pages both variants, A4, fonts embedded, smoke 9 pages",
+    "check_float_references": "PASS, 41 figures, 64 tables, both variants",
+    "check_layout": {
+      "margin_violations": 0,
+      "float_splits": 0,
+      "whitespace_warnings": 26,
+      "whitespace_note": "13 pages x 2 variants, all last pages before a chapter/part/list boundary plus two one-page forms"
+    },
+    "check_submission_text": {
+      "blocking": 4,
+      "warnings": 24,
+      "approved_exceptions": 47,
+      "blocking_note": "all four are administrative placeholders awaiting decision D-2"
+    }
+  },
+  "pdf": {
+    "content": "f578a115c51b9e2600ec97ad92a252e405a4cc582f29231353e2d73b489c6ff7",
+    "content_twoside": "5328ab443f55fc67b760488afc969c8157df15cadf9cc4b3f7e59f4034c22952",
+    "pages": 172
+  },
+  "not_acceptance": "formal check only; not a submission build and not research acceptance"
+}

@@ -7,17 +7,17 @@
 
 {\footnotesize\setlength{\tabcolsep}{3pt}
 
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.45cm}l}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.6cm}}
 \toprule
-Suite & Command & Result & Coverage & Date \\
+Suite & Command & Result & Coverage \\
 \midrule
-Backend, SQLite, host & \texttt{make test} & 292 passed, 1 skipped & 96\% lines & 2026-11-17 \\
-Backend, SQLite, container & \texttt{make docker-test} & 302 passed, 1 skipped & -- & 2026-11-17 \\
-Backend, PostgreSQL~16, container & \texttt{make docker-test} & 290 passed, 13 skipped & -- & 2026-11-17 \\
-LoRA serving parity & \texttt{pytest tests/test\_lora.py} & 9 passed & -- & 2026-11-17 \\
-Contract & \texttt{make contract}, schemathesis & 10 baseline, 24 new, 3 legacy, 0 planned & pass & 2026-11-17 \\
-Interface unit & \texttt{npm test} & 172 passed & -- & 2026-11-17 \\
-Browser, mock API & \texttt{npm run e2e} & 28 passed & -- & 2026-11-17 \\
-Browser, real backend & \texttt{make docker-e2e} & 12 passed, 0 failed & -- & 2026-11-17 \\
+Backend, SQLite, host & \texttt{make test} & 292 passed, 1 skipped & 96\% lines \\
+Backend, SQLite, container & \texttt{make docker-test} & 302 passed, 1 skipped & -- \\
+Backend, PostgreSQL~16, container & \texttt{make docker-test} & 290 passed, 13 skipped & -- \\
+Adapted-model serving parity & parity suite & 9 passed & -- \\
+Contract & \texttt{make contract}, schemathesis & 10 baseline, 24 new, 3 legacy, 0 planned & pass \\
+Interface unit & \texttt{npm test} & 172 passed & -- \\
+Browser, mock API & \texttt{npm run e2e} & 28 passed & -- \\
+Browser, real backend & \texttt{make docker-e2e} & 12 passed, 0 failed & -- \\
 \bottomrule
 \end{tabularx}}

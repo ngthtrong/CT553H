@@ -1,16 +1,16 @@
-% System design aligned with local first-release scope v0.2, 29 Oct 2026; restructured into
+% System design aligned with the agreed local first-release scope; restructured into
 % Part A (research method) and Part B (software) on 18 Nov 2026 (plan-report D-R1, option A).
 \chapter{SOLUTION DESIGN AND IMPLEMENTATION}\label{chap:design}
 
 This chapter has two parts. Part~A describes how the research was designed: how the data and labels
 evolved, how the models were built and compared, and how the final model was refitted and checked on
 a held-out source. Part~B describes the software as it is implemented, not as it was once planned:
-the scope was confirmed on 29 October 2026 and the first release was accepted locally on
-17 November 2026. Every structural figure and table in Part~B is derived from the source code: the
+its scope was agreed before implementation and its first release has passed the acceptance
+described in Chapter~\ref{chap:evaluation}. Every structural figure and table in Part~B is derived from the source code: the
 data model is read from the object-relational mapping and cross-checked against the migrations, the
 interface surface is read from the contract the service is tested against, and the behaviour of jobs
 and imports is read from the worker and import modules. Where the implementation departs from the
-earlier design notes, the deviation is stated rather than hidden. Results of Part~A are reported in
+design that preceded it, the departure is stated rather than hidden. Results of Part~A are reported in
 Chapter~\ref{chap:evaluation}.
 
 Two boundaries hold throughout. Software acceptance is not scientific acceptance: the served model
@@ -20,7 +20,7 @@ the evidence boundaries of the model visible to its user.
 
 \addsec{Part A: Research Method Design}
 
-\input{chapters/sections/research-progress}
+\input{chapters/sections/design-rationale}
 
 \section{Method and Model Design}\label{sec:method-design}
 Figure~\ref{fig:research-pipeline} gives the whole research pipeline in ten steps, from the public
@@ -83,7 +83,7 @@ The analysis plan, the recipes, the endpoint, the two contrasts and the interval
 recorded before any prediction on T was produced; the recorded plan carries its own hash. The
 transfer set had been inspected in earlier work through the W5-D evaluation and the reliability
 diagnostics, so this is a post-hoc transfer evaluation on a previously examined held-out source and
-not independent external validation. This boundary is limitation L1 in
+not independent external validation. This boundary is the first entry of
 Table~\ref{tab:transfer-limits} and is repeated with every transfer claim in
 Section~\ref{sec:transfer-refit}.
 
@@ -97,16 +97,17 @@ one, two and two for the frozen-D seeds. Taking the median within a seed rather 
 fifteen folds keeps the refit tied to the configuration that was selected for that seed.
 
 Fitting uses the whole W population, with no validation split and no early stopping, so the final
-predictions on W are in sample and are reported only as a diagnostic (L7). The three-class
+predictions on W are in sample and are reported only as a diagnostic. The three-class
 calibrator is fitted on the ensemble out-of-fold predictions of W for the matching recipe only;
 the recorded fit population and a zero count of transfer cells in every fitting step are asserted
-by the runner rather than assumed. Scoring then averages the raw predictions of the three seeds and
+by the pipeline rather than assumed. Scoring then averages the raw predictions of the three seeds and
 applies the calibrator once. The resulting \nTModelCount{} LoRA-D checkpoints, their calibrator and
-their lineage hashes are recorded in a model card, which closes the earlier gap where the serving
-identifier list was still empty.
+their lineage hashes are recorded in a model card, so the configuration that produced any
+prediction is fully identified.
 
-\textbf{Reported in} Section~\ref{sec:transfer-refit}. \textbf{Limits.} T was examined in earlier work
-(L1), and the in-sample refit predictions on W are a diagnostic only (L7).
+\textbf{Reported in} Section~\ref{sec:transfer-refit}. \textbf{Limits.} T was examined in earlier
+work, so it supports no independent-validation claim, and the refit predictions on W are in sample
+and therefore a diagnostic only.
 
 \input{chapters/sections/prioritization-methods}
 
@@ -154,8 +155,8 @@ The capabilities fall into three groups. \emph{Mutation analysis} is the scienti
 one 28-residue window into an effect matrix, decides through the domain gate whether the system may
 answer at all, and orders the substitutions for follow-up. \emph{Reference data and context} lets the
 user find the window in a protein and read the evidence around a score: measured training labels,
-ClinVar variants, the model card and the data sources. The \emph{workspace} is the extension added in
-scope v0.2: it keeps analyses in projects, runs work that does not fit one request as a durable job,
+ClinVar variants, the model card and the data sources. The \emph{workspace} is the part added when the scope
+was widened: it keeps analyses in projects, runs work that does not fit one request as a durable job,
 admits the user's own measurements for comparison, and exports everything with its provenance.
 Section~\ref{sec:app-features} describes the five capabilities that carry the thesis in detail;
 engineering, deployment and quality properties are summarised in Section~\ref{sec:local-execution}
@@ -199,7 +200,7 @@ for each capability.
     Model card and sources & 07 & 19, 21, 22 & Evidence, limitations and weight hashes of the
       served model; sources with versions and licences, and the sources deliberately not used. \\
     \midrule
-    \multicolumn{4}{@{}l}{\textit{C. Workspace (scope v0.2)}}\\*
+    \multicolumn{4}{@{}l}{\textit{C. Workspace}}\\*
     Projects and history & 10 & 31--33 & Create, rename and delete projects, with a summary of
       dependants before deletion; immutable analysis snapshots that reopen after a restart. \\
     Durable jobs & 08 & 24--27 & A batch of up to 100 peptides, or one protein tiled with step~23;
@@ -306,7 +307,7 @@ Reading history uses saved snapshots rather than a new inference call or the cur
 so reopening an old analysis shows what was computed then, not what the present configuration would
 produce.
 
-\subsection{Design Rationale}
+\subsection{Technology Choices and Trade-offs}
 React supports the interactive matrix, filtered tables and long-running-task states. FastAPI keeps the
 model computation in Python and provides an explicit REST contract. A local worker separates job
 execution from interactive requests without introducing a cloud service. Persistent projects require
@@ -396,11 +397,11 @@ $54$~ms.
 \end{figure}
 
 
-The implemented schema departs from the earlier design note in two recorded ways. Some surrogate
-keys and nullability choices differ, and the workspace tables carry additional operational columns,
-notably the worker lease fields that the durable queue needs and that a purely logical design did not
-anticipate. The deviations are kept in the project's deviation record so that the design note and the
-code can be compared rather than silently diverging. Legacy share-link tables from an earlier
+The implemented schema departs from the logical design in two ways, both recorded. Some surrogate
+keys and nullability choices differ, and the workspace tables carry additional operational columns:
+the worker lease fields that the durable queue needs and that a purely logical design did not
+anticipate. Both departures are stated here so that the design and the code can be compared rather
+than silently diverging. Legacy share-link tables from an earlier
 iteration remain in the schema but are not part of this release: the public-sharing requirement was
 retired, and those tables are not used as project history.
 
@@ -408,7 +409,7 @@ retired, and those tables are not used as project history.
 This section describes the five capabilities that carry the thesis. Each is given with its purpose
 and user, the path an input takes through validation and processing, the tables and operations
 involved, the scientific constraint it has to respect, and the executed evidence that it works.
-Numbers quoted here are from the recorded acceptance run of 17 November 2026 on the host described
+Numbers quoted here are from the recorded acceptance run of the first release, on the host described
 in Section~\ref{sec:app-evaluation}.
 
 \begin{table}[htbp]
@@ -636,8 +637,8 @@ with its row counts. Export of a \nAppProteinTiles{}-window job manifest produce
 One computer hosts the browser, API, worker, database and workspace files. The release runs in two
 equivalent ways. On the host, the API and the worker are started as two processes, or as one process
 with the worker embedded. In containers, four long-running services come up together: the database,
-the API, the worker and the web server, with a fifth one-off container that loads the reference data
-from the research checkout read-only. A development profile adds hot reload. Only the web server
+the API, the worker and the web server, with a fifth one-off container that loads the prepared
+reference data read-only. A development profile adds hot reload. Only the web server
 publishes a port, and only on the loopback address; the API, worker and database are reachable only
 inside the container network. The same code supports PostgreSQL~16, the accepted local database,
 and SQLite for isolated development and tests.
@@ -658,10 +659,9 @@ change and does not alter any stored analysis, because every snapshot names the 
 it. The adapted model reproduces the research implementation exactly, but it is slow on a processor
 without acceleration: about \nAppLoraLatPfive{}~s per tile at the 95th percentile against
 \nAppRidgeContainerPfive{}~ms for the ridge model in the same container, so it does not meet the proposed
-300~ms target. The delivered configuration therefore keeps the ridge model as default. On the
-author's own installation the adapted model has been set as default by configuration; that is a
-local deployment choice, not a serving decision, and no decision record or supervisor approval
-exists for it.
+300~ms target. The delivered configuration therefore keeps the ridge model as default. Selecting
+the adapted model in a local installation is a deployment choice; it changes neither the result of
+any stored analysis nor the status of any claim in Chapter~\ref{chap:evaluation}.
 
 \begin{figure}[htbp]
   \centering

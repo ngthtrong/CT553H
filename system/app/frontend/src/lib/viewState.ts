@@ -1,3 +1,5 @@
+import { useCallback, useState } from 'react';
+
 /**
  * Per-analysis display choices (plan-system 5.2): ranking filter, sort and pinned substitutions. Keyed by an id that is
  * never user input — a saved analysis id or a reference accession + tile index; typed previews are not remembered.
@@ -41,4 +43,20 @@ export function saveView(key: string | null, patch: ViewState): void {
   } catch {
     // storage blocked or full: choices are simply not remembered
   }
+}
+
+/**
+ * The shortlist (pinned cells) of one analysis. Lifted out of the ranking table on 22 Nov 2026 so the cell inspector
+ * beside the matrix can pin too (UI review 7.4b): one list, one storage key, two places to change it.
+ */
+export function usePinned(key: string | null): [string[], (cellKey: string) => void] {
+  const [pinned, setPinned] = useState<string[]>(() => loadView(key).pinned ?? []);
+  const toggle = useCallback((cellKey: string) => {
+    setPinned((p) => {
+      const next = p.includes(cellKey) ? p.filter((k) => k !== cellKey) : [...p, cellKey];
+      saveView(key, { pinned: next });
+      return next;
+    });
+  }, [key]);
+  return [pinned, toggle];
 }

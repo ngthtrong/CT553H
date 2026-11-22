@@ -19,6 +19,10 @@ WARNING_TEXT = {
     'PREDICTED_DOMAIN': 'The domain status comes from a gate model, not from a measurement.',
     'TRAINING_PEPTIDE': 'This tile is among the peptides the model was trained on; its scores are not an '
                         'out-of-sample estimate.',
+    'TRANSFER_WEAK_OUTSIDE_DOMAIN': 'Outside its training domain this model has no measured advantage over '
+                                    'predicting no change: on the most stable tiles of a post-hoc transfer '
+                                    'evaluation its error was larger than that baseline and the ranking was weak '
+                                    '(Spearman 0.20). Treat the order of these substitutions as unsupported.',
 }
 
 
@@ -52,7 +56,12 @@ def build_domain(status: str, psi: float | None, reads: float | None, gate_model
     }
 
 
-def warnings_for(status: str, overridden: bool, training_peptide: bool) -> list[dict]:
+def warnings_for(status: str, overridden: bool, training_peptide: bool, high_psi_caveat: bool = False) -> list[dict]:
+    """The warnings of one prediction.
+
+    ``high_psi_caveat`` is plan-system 1.6 option B (decision of 22 Nov 2026): the gate is unchanged, but a model in
+    ``HIGH_PSI_TRANSFER_CAVEAT_MODELS`` says so whenever the gate did not place the tile in its training domain.
+    """
     codes: list[str] = []
     if status == 'unknown':
         codes.append('DOMAIN_UNKNOWN')
@@ -66,6 +75,8 @@ def warnings_for(status: str, overridden: bool, training_peptide: bool) -> list[
         codes.append('OUT_OF_DOMAIN_OVERRIDDEN')
     if training_peptide:
         codes.append('TRAINING_PEPTIDE')
+    if high_psi_caveat and not status.endswith('_in_domain'):
+        codes.append('TRANSFER_WEAK_OUTSIDE_DOMAIN')
     return [warning(c) for c in codes]
 
 

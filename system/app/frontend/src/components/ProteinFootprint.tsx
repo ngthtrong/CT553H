@@ -8,6 +8,7 @@ import { STATUS } from '../lib/domain';
 import { fmtProb, fmtScore } from '../lib/format';
 import { ErrorBanner } from './ErrorBanner';
 import { Banner, Skeleton } from './ui';
+import { prettyEvent } from '../lib/labels';
 
 type Mode = 'prob' | 'raw';
 type Tile = JobFootprint['tiles'][number];
@@ -56,7 +57,7 @@ export function ProteinFootprint({ jobId }: { jobId: string }) {
   const color = (v: number) => (mode === 'prob' ? probabilityColor(v) : rawScoreColor(v, limit));
   const ticks = Array.from({ length: 6 }, (_, i) => Math.max(1, Math.round((i * L) / 5)));
   const scored = fp.tiles.filter((t) => t.positions.length > 0).length;
-  const ev = fp.model.event_definition;
+  const ev = prettyEvent(fp.model.event_definition);
 
   return (
     <section className="panel" aria-labelledby="pfp-h" data-testid="protein-footprint">

@@ -5,30 +5,31 @@
 
 \section{Testing Objectives}
 To assess reproducibility and detectable overlap between training and test clusters, and to plan
-verification that the prototype validates input, keeps coordinates and score direction correct, and
-exports data consistently with the research runner.
+verification that the application validates input, keeps coordinates and score direction correct,
+and exports data consistently with the research implementation.
 
 This chapter mirrors the two parts of Chapter~\ref{chap:design}. Part~A
 (Section~\ref{sec:experiments}) reports the experimental results of the research pipeline designed in
 Part~A of that chapter. Part~B (Sections~\ref{sec:testplan} to~\ref{sec:app-evaluation}) follows the
-test-plan outline of the Faculty for the software and ends with the executed acceptance of the first
-release on 17 November 2026.
+test-plan outline of the Faculty for the software and ends with the executed acceptance of its
+first release.
 
 \addsec{Part A: Experimental Results}
 
 \section{Experimental Evaluation}\label{sec:experiments}
-This section preserves the initial restricted-PSI experiments and then reports the important
-follow-up findings and completed campaigns, including the 7 November 2026 equal-budget replay
-(Sections~\ref{sec:res-fullpsi} and~\ref{sec:res-prioritization}). The original
-91-peptide test and the full-PSI evaluation have different populations and primary metrics;
-their scores must not be read as a single improvement curve. All remain development evidence.
+This section is organised by the research questions of
+Section~\ref{sec:research-questions}. After the setup, each of Sections~\ref{sec:rq1}
+to~\ref{sec:rq6} opens with a short answer and then gives the evidence for it, on the restricted
+benchmark first and on the full-PSI population second. Evidence produced at different times is
+therefore reported together; Section~\ref{sec:design-rationale} explains why each comparison was
+designed, and which of them were specified before their experiment.
 
 \subsection{Experimental Setup}
 
 \paragraph{Data and labels.}
 The labels come from the saturation-mutagenesis experiment of Zhang et al.\ \citep{zhang2023,zhang2023data}.
 For each peptide, the effect of a substitution is $\Delta\mathrm{PSI}=\mathrm{PSI}_{\mathrm{mutant}}-\mathrm{PSI}_{\mathrm{WT}}$
-(Chapter~\ref{chap:background}). The data set contains two replicate halves of each peptide. The
+(Chapter~\ref{chap:background}). The dataset contains two replicate halves of each peptide. The
 $\mathrm{PSI}_{\mathrm{WT}}$ reference of a half is the median PSI of the synonymous cells of that half,
 and at least ten such cells are required. The cell label is the mean $\Delta\mathrm{PSI}$ of the two halves;
 a cell is \emph{positive} when $\Delta\mathrm{PSI}\ge 1$. In the initial restricted benchmark, a peptide is accepted only if
@@ -37,7 +38,7 @@ the \nNKept{} peptides of the benchmark. The single largest cause of loss is the
 removes \nNDropDegron{} peptides; the technical causes together remove only
 $\nNDropRefs+\nNDropMismatch+\nNDropNoSeq=13$ peptides. The benchmark set contains \nNPep{} peptides in \nNClu{}
 protein clusters and \nNCells{} cells. The measurement ceiling of this set, computed as the agreement between
-its two experimental halves, is \nCeilingSat{} AUROC. This is an empirical replicate-agreement
+its two experimental halves, is \nCeilingSat{} AUROC\@. This is an empirical replicate-agreement
 reference under this label construction, rather than a mathematical upper bound on prediction.
 
 \begin{table}[htbp]
@@ -61,8 +62,8 @@ scores; per-seed results are also kept.
         substituted amino acid (40), peptide composition (20) and the ordered $\pm 3$ residue context (120).
         The penalty is chosen from $\{1,10,100,1000\}$ on the inner validation set.
   \item \textbf{$\Delta$PAP.} The difference of the PAP degron score \citep{voutsinos2026} between mutant and
-        wild type, with the published network frozen (variant \texttt{cnn2w1}). It is the reference
-        baseline and uses no training labels.
+        wild type, with the published network frozen, using its two-layer single-window
+        variant. It is the reference baseline and uses no training labels.
   \item \textbf{Gated networks.} The same 180 features, with the substitution (pair) and the
         composition-plus-context inputs projected separately to 32 dimensions; a sigmoid of the pair projection
         multiplies the context representation, followed by an MLP ($64\to32\to1$). Variants add the frozen
@@ -73,7 +74,7 @@ scores; per-seed results are also kept.
         (d\_model 128, 4 layers, 8 heads) retrained from scratch on the training clusters of each fold.
 \end{itemize}
 Further interaction designs (FiLM, rank-8 bilinear, ridge with cross-product features) were added as
-\emph{pre-registered candidates} in Section~\ref{sec:res-interaction}.
+\emph{candidates fixed in advance} in Section~\ref{sec:res-interaction}.
 
 \paragraph{Recorded protocols.}
 The acceptance criteria of the overlap check, the interaction designs, the retrained Degformer architecture, the
@@ -87,9 +88,10 @@ Observations made after seeing the numbers are labelled as descriptive. The firs
 
 \paragraph{Environment.}
 The initial experiments described below ran on CPU with Python 3.12.3, NumPy 2.5.3 and PyTorch 2.14.0 (CPU build); each result file
-records the SHA-256 of its input and of its runner. Large caches and checkpoints are generated again by the
-runners. The subsequent notebook runs used Kaggle GPUs, and the local expansion uses a separate
-Windows CUDA runtime (Section~\ref{sec:res-fullpsi}); checkpoints and feature arrays require separate storage.
+records the checksum of its input and of the code that produced it. Large caches and encoder
+checkpoints are regenerated by the pipeline rather than stored. The notebook replications ran on a
+hosted graphics processor, and the main campaign on a local CUDA workstation
+(Section~\ref{sec:res-fullpsi}); feature arrays and encoder checkpoints need separate storage.
 
 \subsection{Evaluation Metrics}
 For the initial restricted benchmark, the main metric is the cell-level AUROC (positive: $\Delta\mathrm{PSI}\ge1$), computed per peptide that has both
@@ -97,9 +99,9 @@ classes and then averaged over peptides (macro AUROC). Paired differences betwee
 the same peptides. The 95\% confidence intervals come from 5,000 bootstrap resamples of protein clusters
 \citep{efron1979}; every peptide of a sampled cluster is kept, so cells and peptides are not treated as
 independent. These intervals are conditional on the stored out-of-fold predictions and do not include the
-variance of retraining. For these initial G2 contrasts, no multiplicity correction is made, so a single
+variance of retraining. For these initial benchmark contrasts, no multiplicity correction is made, so a single
 interval is a development-stage indication. Later sections identify their own adjusted comparison
-families, including R6, the two full-PSI range contrasts and the four matched local LoRA contrasts.
+families, including the representation and head comparison, the two full-PSI range contrasts and the four matched local LoRA contrasts.
 The full-PSI follow-up instead uses peptide-macro MAE as its primary metric.
 The later equal-budget replay has its own primary endpoint, positive Precision@10; its two
 97.5\% adjusted contrasts form a separate family (Section~\ref{sec:priority-methods}).
@@ -112,222 +114,21 @@ equal-mass bins, pooled over the outer-test cells and bootstrapped by cluster in
 top $k\%$ is divided by the fraction of positive cells of that peptide, and the ratio is averaged over the peptides
 that have both classes; a random ranking has enrichment 1.
 
-\subsection{Results}\label{sec:results}
-All results below are on a \emph{development benchmark}: the same \nNPep{} peptides have been examined in
-several experiments, and the out-of-fold design is not an independent validation on unseen data.
+\input{chapters/sections/evaluation-setup}
 
-\paragraph{Reading guide by research question.} The subsections follow the order in which the
-evidence was produced, from the restricted benchmark to the full-PSI campaign, the locked refit and
-the prioritisation replay, because later designs depend on earlier results.
-Figure~\ref{fig:experiment-design} maps each question to its comparison; in brief, with measured values:
-\begin{itemize}
-  \item \textbf{RQ1, coverage.} Training ridge on the full WT-PSI range lowers macro MAE from
-        \nVthreeRidgeB{} to \nVthreeRidgeD{} (Section~\ref{sec:res-fullpsi}); for LoRA, arms B and D stay
-        close overall and differ by stratum (Section~\ref{sec:lora-results}).
-  \item \textbf{RQ2, representation and head.} A matched frozen-ESM CNN reaches MAE \nVthreeCnnD{}
-        against \nVthreePointwiseD{} for its pointwise control (Section~\ref{sec:res-fullpsi}); larger frozen
-        encoders do not consistently help (Section~\ref{sec:family-results}).
-  \item \textbf{RQ3, transfer learning.} Scanning-label pre-training helps the tested one-hot CNN; tile-score
-        pre-training does not help the gated model (Section~\ref{sec:res-fullpsi}, Appendix~\ref{sec:res-pretrain}).
-  \item \textbf{RQ4, adaptation.} LoRA lowers MAE from \nCampaignFrozenB{} to \nCampaignLoraB{} in arm B and
-        from \nCampaignFrozenD{} to \nCampaignLoraD{} in arm D (Section~\ref{sec:lora-results}); after the
-        refit, LoRA-D reaches \nTLoraMae{} on T against \nTFrozenMae{} (Section~\ref{sec:transfer-refit}).
-  \item \textbf{RQ5, generalisation and reliability.} Calibration lowers the Brier score but leaves errors
-        (Section~\ref{sec:campaign-calibration-transfer}); the replay favours LoRA-D at a fixed budget
-        (Section~\ref{sec:res-prioritization}); in the most stable stratum of T, predicting zero is better
-        than LoRA-D (Section~\ref{sec:transfer-refit}).
-\end{itemize}
-Table~\ref{tab:question-assessment} at the end of the results states, for each question, what is
-supported and what remains open.
+\input{chapters/sections/rq1-coverage}
 
-\subsubsection{Direct Learning on the Saturation Matrix}
-Table~\ref{tab:g2} lists the macro AUROC of each model. Ridge M3 reaches \nAucRidge{}, above the frozen
-$\Delta$PAP baseline (\nAucDPAP{}). The paired difference is \nDRidgeDPAP{} with a cluster-bootstrap interval
-\nCIRidgeDPAP{} (Table~\ref{tab:g2paired}). The gated network with residual $\Delta$PAP reaches \nAucGatePap{}
-and is below ridge (difference \nDGateRidge{}, \nCIGateRidge{}). Removing the gate (\nAucNoGate{}) or the
-$\Delta$PAP residual (\nAucGateNoPap{}) does not change this picture: both variants stay below ridge.
+\input{chapters/sections/rq2-representation}
 
-\begin{table}[htbp]
-  \centering
-  \caption[Macro AUROC on the \nNPep{} peptides of the saturation benchmark]{Macro AUROC on the \nNPep{} peptides of the saturation benchmark. The last column keeps only the cells
-  whose exact sequence is not in the training data of the published Degformer.}\label{tab:g2}
-  \input{assets/ch4/tab-g2}
-\end{table}
+\input{chapters/sections/rq3-pretraining}
 
-\begin{table}[htbp]
-  \centering
-  \caption[Paired AUROC differences and per-seed AUROC]{Paired AUROC differences and per-seed AUROC. (a) Paired differences between models
-  on the same peptides. (b) Per-seed AUROC of the three main models.}\label{tab:g2paired}
-  {\small\textit{(a) Paired differences}}\par\smallskip
-  \input{assets/ch4/tab-g2-paired}
-  \par\medskip{\small\textit{(b) Per seed}}\par\smallskip
-  \input{assets/ch4/tab-g2-seeds}
-\end{table}
+\input{chapters/sections/rq4-adaptation}
 
-The result of the gate is not stable across seeds (Table~\ref{tab:g2paired}b). In seed 29 the gated network is
-\emph{below} the network without the gate (difference \nSeedFlipDelta{}, \nSeedFlipCI{}), whereas it is above in the other
-two seeds. The ensemble figure should therefore not be read as evidence that the gate helps.
+\input{chapters/sections/rq5-generalisation}
 
-\subsubsection{Published Degformer Checkpoint and Retrained Architecture}\label{sec:res-degformer}
-The published Degformer checkpoint scores \nAucDegOfficial{}, but this is not a held-out result: \nOverlapCells{} of the
-\nNCellsEOne{} mutant cells (\nOverlapPct\%) have an exact sequence in its training file, and the wild type of
-all \nNPep{} peptides is in it as well. A natural suspicion is that this exact overlap alone explains the high score.
-Restricting the evaluation to the \nNonOverlapCells{} cells without overlap leaves the score essentially unchanged
-(\nAucDegNonOverlap{}, Table~\ref{tab:g2}), so exact cell overlap does not explain the gap. The remaining leak is at
-the level of the peptide: the model has seen most of the matrix of every peptide, and removing a few dozen cells does
-not create an unseen peptide. The comparison of the published checkpoint with the models of this thesis is
-therefore not a fair test of generalisation, and no claim is made about it.
+\input{chapters/sections/rq6-reliability}
 
-A fair comparison of the architecture requires the same label budget and the same cluster-wise split. Retrained
-under these conditions (one seed, hyper-parameters as published by its authors, target the absolute PSI),
-the Degformer architecture reaches \nAucDegArch{}, below ridge (difference \nDDegArchRidge{}, \nCIDegArchRidge{}) and below
-$\Delta$PAP (Table~\ref{tab:e2}). This lower score is not necessarily a property of the architecture
-itself: it may reflect the small number of training clusters (see Section~\ref{sec:res-curve}).
-
-\subsubsection{Interaction Designs}\label{sec:res-interaction}
-Three interaction designs were fixed before running: FiLM, a rank-8 bilinear form and ridge with 2,400
-cross-product features. A candidate was to be called a useful architectural component only if the following
-held at the same time: (a) its paired difference to ridge is positive in all three seeds, (b) the confidence
-interval of the ensemble difference excludes zero, and (c) the same holds against $\Delta$PAP. None of the
-candidates met the criterion (Table~\ref{tab:e2}). The best of them, FiLM, is \nDFilmRidge{} (\nCIFilmRidge{})
-relative to ridge and is below ridge in every seed. The sigmoid gate of the first experiment gives the same
-direction, and the retrained Degformer architecture is far lower. All candidates are above the frozen
-$\Delta$PAP, but so is plain ridge.
-
-\begin{table}[htbp]
-  \centering
-  \caption[Interaction designs against ridge M3]{Interaction designs against ridge M3. ``Criterion met'' applies the pre-registered rule above; for the
-  sigmoid gate and the one-seed Degformer architecture the rule is applied descriptively.}\label{tab:e2}
-  \input{assets/ch4/tab-e2}
-\end{table}
-
-This result does not show that interaction between the substituted amino acid and its context is absent.
-The tested designs do not improve on ridge under this label budget and selection procedure. Increased
-estimation variance is one possible explanation, but was not isolated experimentally. Model capacity,
-optimisation and representation remain alternative explanations (Section~\ref{sec:res-curve}).
-
-\subsubsection{Learning Curve and Relaxing the Degron Threshold}\label{sec:res-curve}
-Two questions were put together and their criteria fixed before running. \textbf{P1:} does the AUROC still rise
-with the number of training clusters? \textbf{P0:} can the 85 peptides removed by the degron threshold be
-used as extra \emph{training} labels if the threshold is relaxed from 3.0 to 4.0? The design keeps the
-outer-test cells exactly equal to those of the \nNPep{} benchmark peptides, so every number is comparable with
-\nAucRidge{}; the added peptides enter only the outer-training sets, and those that fall in a test cluster
-are removed from the training of that fold (\nExclFoldZero{} cells in fold 0 and \nExclFoldThree{} cells in fold 3,
-none in the other folds). The partition of the five folds was checked to be identical to the earlier experiment; at the 100\% level, the two
-models reproduce the earlier scores of \nAucRidge{} and \nAucGateNoPap{} exactly. Two models of different capacity
-were fixed in advance: ridge M3 and the gated network without $\Delta$PAP.
-
-\begin{figure}[htbp]
-  \centering
-  \input{assets/ch4/fig-learning-curve}
-  \caption[Macro AUROC against the mean number of training clusters]{Macro AUROC against the mean number of training clusters (nested cluster subsets of 25, 50, 75 and 100\%
-  of the outer-training data; the dashed segment is the relaxed-threshold training set).}\label{fig:curve}
-\end{figure}
-
-\begin{table}[htbp]
-  \centering
-  \caption[Learning curve (P1) and relaxed degron threshold 4.0 (P0)]{Learning curve (P1) and relaxed degron threshold 4.0 (P0). Ranges are over 5 folds and 3 seeds.}\label{tab:curve}
-  \input{assets/ch4/tab-curve}
-\end{table}
-
-\paragraph{P1.} Table~\ref{tab:curve} and Figure~\ref{fig:curve} show the curves. Under the fixed rule the learning curve of ridge does not support the hypothesis of label shortage
-(Table~\ref{tab:verdict}). From 100\% to 50\% of the clusters the difference is only \nPoneRidgeD{} (\nPoneRidgeCI{}) and
-the sequence of means is not monotone. This must not be read as evidence that the data limit has been reached: the design does not
-measure a ceiling. The gated network behaves differently: it gains \nPoneGateD{} (\nPoneGateCI{}), the curve is
-monotone, and the criterion is met. The two curves suggest diminishing measured returns for ridge
-within the tested original distribution, while the network is still rising at about 70 clusters.
-The gap between ridge and the network narrows with data but is not closed (ridge is still higher by \nGapExt{}
-at the relaxed-threshold level); the result does not rehabilitate any of the rejected designs, and it must
-not be extrapolated to ``more data will make the architecture win''. One of the predictions written before the run,
-that P1 would probably be supported, was therefore not borne out for ridge.
-
-\paragraph{P0.} Adding \nNNewPep{} peptides (\nNNewCells{} cells, \nNNewClu{} clusters not in the benchmark) lifts ridge from
-\nAucRidge{} to \nAucRidgeExt{}, a gain of \nPzeroRidgeD{} (\nPzeroRidgeCI{}), positive in each seed
-(\nPzeroRidgeSeeds). The gated network gains \nPzeroGateD{} (\nPzeroGateCI{}). Both meet the pre-registered
-criteria. The protocol had also predicted, before the run, that P0 would probably fail, because
-peptides with a high $\mathrm{PSI}_{\mathrm{WT}}$ are already stable and might have almost no positive cells.
-The measurement contradicts this prediction (Table~\ref{tab:newgroup}): the share of positive cells falls only from
-\nPosBase\% to \nPosNew\%, and the 95th percentile of $\Delta\mathrm{PSI}$ in the added peptides is \nDpsiPNinetyFiveNew{}, against \nDpsiPNinetyFiveBase{} in the benchmark peptides. The threshold of 3.0
-therefore appears more conservative than the mutation-effect task requires, even if it is the right threshold
-for the source assay's different operational question of whether a peptide is a degron. These data do
-not establish 3.0 as a universal biological boundary.
-
-\begin{table}[htbp]
-  \centering
-  \caption{Pre-registered verdicts of P1 and P0}\label{tab:verdict}
-  \input{assets/ch4/tab-curve-verdict}
-\end{table}
-
-\subsubsection{Number of Clusters or Coverage of the Distribution}\label{sec:res-partb}
-The two curves of the previous section seem to contradict each other: ridge is flat between 35 and 71
-clusters, yet it rises when 83 more clusters are added. One reading is that the two steps add different things:
-the first thickens the existing region of $\mathrm{PSI}_{\mathrm{WT}}$, the second widens it. The previous experiment
-cannot separate the two, because it changes the number of clusters and the region together. A second
-experiment, with its criteria fixed before running, keeps the whole original training set and adds a
-nested fraction of the new clusters (Table~\ref{tab:partb}). The main criterion compares the gain at +50\% of the new
-clusters (about 42 clusters) with the marginal gain of 36 old-region clusters measured before, \nBaseMarginal{}.
-
-\begin{table}[htbp]
-  \centering
-  \caption[Gain over the benchmark training set when a fraction of the new clusters is added]{Gain over the benchmark training set when a fraction of the new clusters is added.
-  (a) Gain per added fraction. (b) Pre-registered verdicts; the reference marginal gain of
-  old-region clusters is \nBaseMarginal.}\label{tab:partb}
-  {\small\textit{(a) Gain per added fraction}}\par\smallskip
-  \input{assets/ch4/tab-partb}
-  \par\medskip{\small\textit{(b) Pre-registered verdicts}}\par\smallskip
-  \input{assets/ch4/tab-partb-verdict}
-\end{table}
-
-For ridge the gain at +50\% is \nBFiftyRidge{} (\nBFiftyRidgeCI{}), whose interval lies entirely above \nBaseMarginal{}:
-the main criterion supports coverage of the distribution. For the network the interval contains \nBaseMarginal{}, so the new
-clusters are useful but not shown to be better than old ones (Table~\ref{tab:partb}b). The secondary
-criterion, the shape of the curve, gives the opposite answer: the gain at +25\% is \nBFracRidge\% of the total
-for ridge and \nBFracGate\% for the network, below the threshold of 60\% fixed for ``early saturation'', so the
-fixed rule says ``proportional to the number of clusters''. Because the two fixed criteria disagree, the
-question is \emph{not decided}. As a descriptive remark only, the successive increments of ridge are
-\nBStepsRidge, so roughly 90\% of the total gain is already reached at +50\%, and the threshold of 60\% at +25\% was a
-poor operational choice. This remark does not overturn the verdict.
-
-What can be stated is limited: clusters from the region $3.0<\mathrm{PSI}_{\mathrm{WT}}\le4.0$ have a marginal value at least equal
-to that of old-region clusters, and for ridge the evidence suggests it is higher. It cannot be said that the gain is
-\emph{only} due to wider coverage, because the 83 new clusters differ from the old ones both in region and in protein.
-
-\subsubsection{Sensitivity to the Threshold}\label{sec:res-partc}
-The four thresholds 3.5, 4.0, 4.5 and 5.0 were run in one pass and are all reported (Table~\ref{tab:partc},
-Figure~\ref{fig:threshold}). The main configuration of this historical restricted-domain study stays at 4.0,
-a value fixed before this grid was seen and chosen then only because it roughly doubles the number of
-peptides; it is not re-chosen from the grid. The later full-PSI task uses a different evaluation population.
-Every threshold is better than the benchmark training set (all intervals above zero). The ridge gain is highest at 4.0
-(\nCFourD) and lower at 4.5 (\nCFourFiveD) and 5.0 (\nCFiveD); under the fixed rule (a drop of more than 0.002) this
-is labelled ``decline after 4.0''. That label describes the shape of the point estimates: the intervals overlap
-widely, and no interval was computed for the difference between 4.0 and 4.5. The gated network is nearly flat
-from 3.5 to 5.0, so the decline is a property of ridge. It also depends on how a positive cell is defined: with
-the positive cut at $\Delta\mathrm{PSI}\ge1.5$ the maximum for ridge moves to 5.0 (\nCAtOneFiveFive) and there is no decline.
-The share of positive cells in the added peptides falls steadily with the threshold (Table~\ref{tab:partc}),
-which is consistent with peptides that are not degrons starting to dilute the training set (an interpretation, not tested separately).
-
-\begin{table}[htbp]
-  \centering
-  \caption[Added data and gains for each degron threshold (cov80, positive cut $\Delta\mathrm{PSI}\ge1$)]{Added data and gains for each degron threshold (cov80, positive cut $\Delta\mathrm{PSI}\ge1$)}\label{tab:partc}
-  \input{assets/ch4/tab-partc}
-\end{table}
-
-\begin{figure}[htbp]
-  \centering
-  \input{assets/ch4/fig-threshold}
-  \caption[Gain in macro AUROC over the benchmark training set for each degron threshold]{Gain in macro AUROC over the benchmark training set for each degron threshold, with 95\% cluster-bootstrap
-  intervals (horizontal offsets only separate the two models).}\label{fig:threshold}
-\end{figure}
-
-The gain at 4.0 survives three definitions of a positive cell and a different assignment of folds
-(Table~\ref{tab:partcrobust}); all four intervals are above zero. The last row must be read with care. The clustering at
-50\% coverage was meant to test sensitivity to the coarseness of clustering, but on this peptide set cov50 and
-cov80 produce the same number of clusters (\nCClusters{}) and, as found after the run, the same grouping of peptides; only the
-representative labels differ, which changes how clusters are assigned to the five folds (the benchmark score becomes \nCCoverFiftyBase{}
-instead of \nAucRidge). That row therefore tests a re-assignment of folds, not coarser clustering; clustering granularity is tested
-with genuinely different partitions in Section~\ref{sec:res-recluster}.
-
-\subsubsection{Controls Reported in the Appendix}
+\subsection{Controls Reported in the Appendix}
 Three further studies belong to the record rather than to the argument, and are reported in
 Appendix~\ref{app:supplementary}: the sensitivity of the threshold benefit to the clustering
 granularity, which repeated the comparison under three genuinely different partitions; the
@@ -336,116 +137,21 @@ scope comparison with a curated motif resource, which overlaps this benchmark in
 peptides. They are kept because a result that did not help is still evidence, but none of them
 changes a claim made here.
 
-\subsubsection{Calibration of the Scores and Ranking Utility}\label{sec:res-calibration}
-The score of ridge M3 is a predicted $\Delta$PSI, not a probability. To report the probability that a substitution is positive
-($\Delta\mathrm{PSI}\ge1$) the model trained at the relaxed threshold 4.0 was kept fixed and evaluated on the same \nCalNCells{}
-outer-test cells (\nNPep{} peptides, \nCalNClu{} clusters). Calibrators were fitted only on out-of-fold scores of the
-outer-training pool: the pool was split again into five inner folds by cluster, the ridge model was refitted on four of them,
-and the scores of the fifth were kept; the outer-test cells never entered a calibrator. Three conversions were fixed in
-advance: the \emph{raw} score clipped to $[0,1]$, Platt scaling (a logistic regression on the score) and isotonic regression, with a constant
-forecast of the base rate of the training pool as a reference for skill. The criteria were also fixed in advance: a conversion is
-\emph{calibrated} if the bootstrap interval of $\mathrm{Brier}(\text{raw})-\mathrm{Brier}(c)$ is above zero and the difference is positive in
-every seed; it has \emph{skill over the base rate} if the interval of $\mathrm{Brier}(\text{constant})-\mathrm{Brier}(c)$ is above zero; Platt
-is used in the prototype unless isotonic regression is better with an interval above zero; and the ranking is \emph{enriching} if the
-interval of the enrichment at 10\% is above 1. The raw scores of the three seeds reproduce the earlier AUROC values (gate passed).
-
-\begin{table}[htbp]
-  \centering
-  \caption[Probability quality on the outer-test cells]{Probability quality on the outer-test cells (observed fraction of positive cells: \nCalObs). ECE: expected calibration
-  error over ten equal-mass bins; $\hat p$: predicted probability. (a) Metrics per mapping.
-  (b) Pre-registered comparisons of the Brier score.}\label{tab:calmetrics}
-  {\small\textit{(a) Metrics}}\par\smallskip
-  \input{assets/ch4/tab-cal-metrics}
-  \par\medskip{\small\textit{(b) Pre-registered comparisons}}\par\smallskip
-  \input{assets/ch4/tab-cal-verdict}
-\end{table}
-
-Platt scaling meets the criterion (Table~\ref{tab:calmetrics}): the Brier score falls from \nCalBrierRaw{} to \nCalBrierPlatt{},
-a difference of \nCalDelta{} \nCalDeltaCI{}, positive in each seed (\nCalSeeds{}); isotonic regression is practically identical
-(Platt $-$ isotonic: \nCalPlattIso{}, \nCalPlattIsoCI{}), so Platt scaling, with two parameters, is used. The skill over the base rate is
-\nCalSkillPlatt{}, with the interval of \nCalConstDelta{} \nCalConstCI{} above zero. The first criterion is a low bar: the raw score read as a
-probability is \emph{worse} than a constant forecast (skill \nCalSkillRaw{}; mean value \nCalMeanRaw{} against \nCalObs{} observed; recalibration
-slope \nCalRawSlope{}), because it is a regression output. The more informative statement is the skill of about \nCalSkillPlatt{}.
-The ECE alone does not separate the methods here, since the constant forecast has an ECE (Table~\ref{tab:calmetrics}) close to that of Platt scaling.
-
-Local calibration is not perfect. The Platt probabilities are lower than the observed frequency in every bin: the mean is \nCalMeanPlatt{}
-against \nCalObs{}, and in the highest bin the mean prediction is \nCalTopPred{} against an observed \nCalTopObs{} (interval \nCalTopObsLo{}--\nCalTopObsHi{}). A likely
-cause is a shift of domain introduced by the relaxed threshold: the calibrator is fitted on a pool that includes the added peptides, in which the fraction of positive cells is lower than
-in the benchmark peptides (Table~\ref{tab:newgroup}). A sensitivity analysis that was not used for the verdict, fitting the calibrator only on benchmark-domain cells, gives a
-Brier score of \nCalDomBrier{}, an ECE of \nCalDomEce{} and a mean probability of \nCalDomMean{}. For ordering substitutions the shift is irrelevant (the transform is monotone); for absolute
-probabilities it must be kept in mind.
-
-\begin{table}[htbp]
-  \centering
-  \caption[Ranking utility]{Ranking utility: the substitutions of each peptide (532 per 28-residue peptide) are ordered by the raw score. A random ranking has
-  enrichment 1.}\label{tab:calutility}
-  \input{assets/ch4/tab-cal-utility}
-\end{table}
-
-For prioritising substitutions (Table~\ref{tab:calutility}), choosing the top 10\% of each peptide (about \nKTen{} substitutions) gives a precision of \nPrecTen{} and
-a recall of \nRecTen{}, an enrichment of \nEnrTen{} (\nEnrTenCI{}); the criterion is met.
-For this earlier restricted-benchmark analysis, the only reference is random ranking.
-Section~\ref{sec:res-prioritization} adds a separate full-PSI, fixed-budget comparison with Ridge W5-D;
-a hand-designed rule such as residue hydrophobicity remains untested. Moreover, the final model is fitted on
-all of the pool whereas the calibrator is learned from scores of models fitted on four fifths of it (a known limitation of cross-fitting), and all of this is
-still a development benchmark. The word ``calibrated'' here means that the Brier score is better than that of the raw score with an interval above zero; it does
-not mean perfect calibration.
-
-\subsubsection{External GPS Labels: Koren et al.\ Table S4}\label{sec:res-koren}
-The saturation-mutagenesis tables of Koren et al.\ \citep{koren2018} use the same endpoint (PSI) and were audited as a possible source of additional training labels.
-The supplementary tables were downloaded manually, because the automatic download is blocked by the host. The article is not in the open-access subset of the
-repository, so the tables are used internally only and are not redistributed here. The gate fixed in advance required all of four conditions (Table~\ref{tab:koren}).
-
-The data themselves are sound: PSI is reproduced from the bin counts in all rows, an internal wild-type reference can be built for all substrates, and the
-direction of the effect of the last glycine agrees with the biology. The gate nevertheless fails on the number of new clusters. Table S4 holds \nKoCells{} substitution cells for \nKoNSubstrates{} substrates;
-the peptides are 23-residue C-terminal sequences with a stop codon in which only the last ten positions are mutated, a library different from the 28-residue internal peptides of the main
-labels; PSI is computed from 3 bins and not 6, so $\Delta$PSI values from the two sources cannot simply be added; only \nKoPos\% of the cells have $\Delta\mathrm{PSI}\ge1$ (against \nKoZhangPos\% in the benchmark),
-and the effects sit in the last one to three positions. Only \nKoMapped{} of the \nKoNSeq{} sequences could be mapped to Swiss-Prot, and one of them overlaps with the training peptides, which leaves
-\nKoNewClusters{} new clusters, against the \nKoMinClusters{} required. As a diagnostic, not part of the gate, the agreement between Tables S3 and S4 on the \nKoNOverlap{} cells they share is low (Spearman \nKoSpearman{}), so S3
-is not used as a label source.
-
-\begin{table}[htbp]
-  \centering
-  \caption[Gate fixed in advance for merging the labels of Koren et al.\ (Table S4) into training]{Gate fixed in advance for merging the labels of Koren et al.\ (Table S4) into training}\label{tab:koren}
-  \input{assets/ch4/tab-koren}
-\end{table}
-
-
-By the consequence fixed in advance, these labels are \emph{not} merged into training, and the planned merging of external labels (P4) and the repeated learning curve on the enlarged set (P5) were
-therefore not run. The table remains a possible external test set for a C-terminal degron class; this was not done in the thesis and no number is reported for it.
-
-\input{chapters/sections/current-evidence}
-
-\input{chapters/sections/prioritization-results}
 
 \input{chapters/sections/question-assessment}
 
-\subsubsection{Remaining Evaluation}
-The following parts of the plan have no results in this version of the thesis; no number is given for them.
-\begin{itemize}
-  \item \textbf{Merging external GPS labels and repeating the learning curve on the enlarged set.} Not run: the only audited
-        source (Table~\ref{tab:koren}) did not pass its gate. Other candidate sources (for example Timms et al., Shimshon et al., Bekturova et al.\ and a recent preprint on disease mutations
-        that disrupt degrons) have not been audited, and their terms of use have not been read.
-  \item \textbf{Independent validation.} Development OOF and locked same-laboratory transfer are available. Testing on labels that did not take part in any
-        design decision, including the C-terminal data of Table~\ref{tab:koren}, has not been done.
-        The completed held-source route is locked to the prespecified W5 full-range recipe;
-        it is not a test for selecting among all new pLMs. The source was explored historically,
-        so it is not a wholly untouched external assay.
-  \item \textbf{Final serving artefacts and further transfer.} The matched local LoRA comparison,
-        CV calibration and locked W5 transfer are complete. CNN, LoRA and family candidates still
-        require a model-specific final refit, calibration lineage and export before serving. LoRA transfer
-        beyond development remains untested. Alternative tile-label
-        pre-training or joint-training designs remain separate untested questions.
-  \item \textbf{Further ranking-utility validation.} The same-budget retrospective comparison with
-        Ridge W5-D and random is complete (Section~\ref{sec:res-prioritization}). A hand-designed
-        hydrophobicity rule, a new independent candidate pool and prospective assay/resource
-        comparisons remain untested. The earlier restricted-benchmark result used random alone.
-  \item \textbf{Separating the region of $\mathrm{PSI}_{\mathrm{WT}}$ from the protein.} It needs pairs of peptides of the same protein on both sides
-        of the threshold, which the present data may not contain (Section~\ref{sec:res-partb}).
-  \item \textbf{Tests with users.} The expanded local release has been accepted
-        (Section~\ref{sec:app-evaluation}), but no study with researchers other than the author and
-        no manual keyboard and screen-reader pass has been carried out.
-\end{itemize}
+\subsection{What the Results Do Not Cover}
+Four boundaries of the evidence above follow from the design rather than from the measurements, and
+the future work of Part~3 addresses each. The evaluation uses no label source that took no part in
+any design decision: the one audited candidate did not pass its compatibility gate
+(Table~\ref{tab:koren}), and the held-source route is locked to one prespecified recipe, so it
+cannot select among further encoders. Only the ridge, frozen and adapted recipes named in
+Section~\ref{sec:transfer-refit} have a final refit, a calibration lineage and an export; the other
+families are compared out of fold only. The ranking comparison uses one reference policy and random
+choice, with hit counts known only afterwards, so it measures retrospective recovery rather than
+prospective yield. Finally, separating the effect of the WT-PSI region from the effect of the protein
+would need peptide pairs of the same protein on both sides of the threshold, which this population
+does not supply (Section~\ref{sec:res-partb}).
 
 \subsection{Discussion}
 \paragraph{What the initial measurements support.} (i) A ridge regression on 180 features is a strong baseline for the
@@ -475,9 +181,9 @@ makes no claim of external validation of the probabilities or of the ranking.
 
 \paragraph{Threats to validity.}
 \begin{itemize}
-  \item The benchmark is a development benchmark on a data set that has been examined several times; the
+  \item The benchmark is a development benchmark on a dataset that has been examined several times; the
         out-of-fold numbers are not an external validation. The original AUROC and the full-PSI MAE
-        describe different populations and cannot be combined into a single progress score.
+        describe different populations and cannot be combined into a single improvement curve.
   \item The three seeds share one outer partition, and the confidence intervals are conditional on the stored
         predictions. Most comparisons are exploratory; adjusted families are identified explicitly.
         There is no global correction covering the entire sequence of development studies.
@@ -485,7 +191,7 @@ makes no claim of external validation of the probabilities or of the ranking.
         look at the number of peptides it adds; the near coincidence with the maximum of the grid is not evidence that the way it was chosen was sound.
   \item The principal saturation evaluation labels come from the Zhang reporter assay. Scanning and
         saturation are distinct libraries from the same laboratory; tile-label pre-training uses a separate
-        source endpoint. Transfer to a new independent assay remains untested.
+        source endpoint. Transfer to a new independent assay is not evaluated here.
   \item The added peptides pass through the same label pipeline and so inherit its assumptions (the $\mathrm{PSI}_{\mathrm{WT}}$
         reference from synonymous cells, the average of two halves).
   \item The coarsest partition tested still has 71 groups for 91 peptides, so robustness to a split by protein family is untested; the
@@ -530,10 +236,10 @@ covers numerical consistency for the original scoring and export path. The appli
 including the new workflows, were run for the first release and are reported in
 Section~\ref{sec:app-evaluation}; the expanded acceptance scenarios are listed later in this chapter.
 \subsection{Approach}
-The prototype is a thin layer over a research model, so the main risk is that it computes something different from what was
-evaluated in Section~\ref{sec:experiments}. The approach is therefore \emph{back-to-back testing}: the prototype path is compared with the
-training and evaluation path of the research runner on the \nVerCells{} cells of the 176 peptides. The 180 features are rebuilt in the
-prototype by an independent implementation (\nVerFeatures{} values are compared), so the comparison is not a code path checked against itself.
+The application is a thin layer over a research model, so the main risk is that it computes something different from what was
+evaluated in Section~\ref{sec:experiments}. The approach is therefore \emph{back-to-back testing}: the serving path is compared with the
+training and evaluation path of the research implementation on the \nVerCells{} cells of the 176 peptides. The 180 features are rebuilt in the
+application by an independent implementation (\nVerFeatures{} values are compared), so the comparison is not a code path checked against itself.
 Input validation and the new domain, job, import, annotation and history cases were executed for
 the first release and are reported in Section~\ref{sec:app-evaluation}.
 \subsection{Criteria for Test Success or Failure}
@@ -548,7 +254,7 @@ Restart: rebuild the frozen model artefact and run the verification procedure ag
 \subsection{Test Deliverables}
 The verification procedure, its machine-readable execution report, the calibration results and
 Table~\ref{tab:verify} of this chapter form the recorded numerical-consistency evidence. The first
-release adds dated functional, recovery and resource-use reports from its acceptance run.
+release adds the functional, recovery and resource-use reports of its acceptance run.
 
 \section{Test Management}
 \subsection{Test Activities}
@@ -579,7 +285,8 @@ S4: reject invalid input; the retained CLI verification report does not cover th
 \subsection{Expanded Local Acceptance Scenarios}
 Table~\ref{tab:local-acceptance} lists the additional scenarios of the first release and the
 suites in which they were executed during the acceptance run of Section~\ref{sec:app-evaluation}.
-Test IDs map to the system SRS and test plan. No public-host deployment is required.
+Test identifiers map to the requirements of Chapter~\ref{chap:problem} and to the plan above.
+No public-host deployment is required.
 \begin{table}[htbp]
   \centering
   \caption[First-release local acceptance scenarios]{First-release local acceptance scenarios and the suites that executed them on the
@@ -597,7 +304,7 @@ Test IDs map to the system SRS and test plan. No public-host deployment is requi
 \end{table}
 
 \subsection{Test Cases}
-Table~\ref{tab:verify} lists the executed cases, which cover S1 to S3 through the comparison of the scores computed by the prototype with those of the research path. The cases of S4
+Table~\ref{tab:verify} lists the executed cases, which cover S1 to S3 through the comparison of the scores computed by the application with those of the research implementation. The cases of S4
 (length different from 28, a character outside the 20 amino acids, an unknown accession, a tile beyond the end of the protein, a tile with a non-standard residue, a missing model file) are specified
 by the CLI checks and are exercised in the application by the input-validation, contract and fuzz
 tests of Section~\ref{sec:app-evaluation}. Expanded first-release cases are listed in
@@ -605,21 +312,21 @@ Table~\ref{tab:local-acceptance}.
 
 \begin{table}[htbp]
   \centering
-  \caption[Executed test cases: agreement of the prototype with the research runner]{Executed test cases: agreement of the prototype with the research runner. The tolerance is $10^{-9}$.}\label{tab:verify}
+  \caption[Executed test cases: agreement of the application with the research code]{Executed test cases: agreement of the application with the research implementation. The tolerance is $10^{-9}$.}\label{tab:verify}
   \input{assets/ch4/tab-verify}
 \end{table}
 
 \section{Test Evaluation}\label{sec:testeval}
-All \nVerNChecks{} executed cases passed; the largest absolute difference is \nVerMax{} (Table~\ref{tab:verify}). The prototype therefore reproduces the research model on \nVerCells{} cells,
+All \nVerNChecks{} executed cases passed; the largest absolute difference is \nVerMax{} (Table~\ref{tab:verify}). The application therefore reproduces the research model on \nVerCells{} cells,
 including the scores of the outer-test folds of all fifteen (seed, fold) pairs. This establishes consistency only. It does not show that the predictions are correct (Section~\ref{sec:experiments} addresses that, on a development
 benchmark), and on its own it says nothing about input validation, the interface, response time or
 usability. Those properties were measured separately, in the acceptance run reported next.
 
 \section{Software Acceptance of the First Release}\label{sec:app-evaluation}
-The application described in Chapter~\ref{chap:design} was accepted locally on 17 November 2026.
-Two records from that day are used: the acceptance run on the host, and a second run later the same
-day after the whole application had been moved into containers and the adapted model had been added
-as an optional serving model. Both ran on one machine: \nAppHost{}, with Python \nAppPython{}, Node
+The application described in Chapter~\ref{chap:design} was accepted in its first release against
+the criteria of Section~\ref{sec:testplan}. Two records are used: the acceptance run on the
+development host, and a later run of the same suite after the whole application had been moved into
+containers and the adapted model had been added as an optional serving model. Both ran on one machine: \nAppHost{}, with Python \nAppPython{}, Node
 \nAppNode{} and \nAppPostgres{} for the database suite. Figures measured on one
 developer machine are not a benchmark of the software on other hardware, and software acceptance
 does not alter any scientific status in this chapter.
@@ -643,8 +350,8 @@ planned, and property testing against the schema is part of that suite.
 One qualification belongs with that table. The real-backend browser run of \nAppDockerReal{} cases
 used the ridge model as default. When the adapted model was later made the default on the same
 installation, the run gave eleven passes and one case skipped on purpose: the response-time case was
-skipped so that its ridge measurement would not be overwritten by a much slower model. That rerun is
-recorded in the text of the container validation record, not in its machine-readable summary.
+skipped so that its ridge measurement would not be overwritten by a much slower model. The skip was
+deliberate and is reported here rather than counted as a failure.
 
 \subsection{Input Validation, Interface and Response Time}
 Input validation is tested at three levels: unit tests for normalisation and the 28-residue rule,
@@ -656,9 +363,9 @@ spreadsheet cannot execute an imported string.
 
 \begin{table}[htbp]
   \centering
-  \caption[Executed test suites of the first release]{Executed test suites of the first release. Counts are the numbers reported by the runners
-  on the acceptance date, not historical figures. Rows marked container come from the second record
-  of that day, after the move to containers; coverage was measured only in the host run.}
+  \caption[Executed test suites of the first release]{Executed test suites of the first release. Counts are the numbers reported by the test
+  tools in the acceptance run, not historical figures. Rows marked container come from the later
+  record, after the move to containers; coverage was measured only in the host run.}
   \label{tab:app-tests}
   \input{assets/ch4/tab-app-tests}
 \end{table}
@@ -677,7 +384,7 @@ tile is served in \nAppTilePfive{}~ms at the 95th percentile against a proposed 
 path from a click to a rendered heat map takes \nAppHeatmapPfive{}~ms against a proposed 1.5~s. The
 largest recorded workload, a protein of \nAppProteinLen{} residues giving \nAppProteinTiles{}
 windows, completes in \nAppProteinSeconds{}~s while the interface stays responsive, and peak memory
-across the API and the worker is \nAppPeakMemory{}~MB. The thresholds in the requirements are
+across the API and the worker is \nAppPeakMemory{}~MB\@. The thresholds in the requirements are
 proposals rather than agreed service levels, so the table reports the measurement next to the
 proposal instead of declaring a pass. The adapted model is the exception that the table cannot
 hide: it needs \nAppLoraLatPfive{}~s per tile at the 95th percentile (median \nAppLoraLatMedian{}~s), its

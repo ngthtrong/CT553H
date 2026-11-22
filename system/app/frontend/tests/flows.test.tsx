@@ -52,7 +52,7 @@ describe('E2E-01 typed sequence', () => {
     expect(before(warning, heatmap)).toBe(true);
     expect(warning).toHaveTextContent(/domain of this tile is unknown/);
     expect(heatmap.querySelectorAll('[role="row"]')).toHaveLength(29);
-    expect(screen.getByTestId('evidence-label')).toHaveTextContent('development OOF benchmark, not external validation');
+    expect(screen.getByTestId('evidence-label')).toHaveTextContent('development out-of-fold benchmark, not external validation');
     expect(screen.getAllByText('mock-m3-ext4.0-platt-v1').length).toBeGreaterThan(0);
     // Privacy: the sequence is in no address, history state or browser storage.
     const loc = location();
@@ -264,11 +264,58 @@ describe('E2E-12 every result variant', () => {
       expect(screen.queryByTestId('warning-list')).toBeNull();
     }
     if (v.override) expect(screen.getByTestId('override-banner')).toBeInTheDocument();
-    expect(screen.getByRole('columnheader', { name: /P\(DeltaPSI >= 1\.0\)/ })).toBeInTheDocument();
-    expect(screen.getByText(/Probability that the substitution raises PSI/)).toHaveTextContent('P(DeltaPSI >= 1.0)');
+    expect(screen.getByRole('columnheader', { name: /P\(ΔPSI ≥ 1\)/ })).toBeInTheDocument();
+    expect(screen.getByText(/Probability that the substitution raises PSI/)).toHaveTextContent('P(ΔPSI ≥ 1)');
     expect(screen.getByTestId('evidence-label')).toHaveTextContent('not external validation');
     expect(screen.getByTestId('provenance')).toHaveTextContent('They are not probabilities of disease');
     expect(screen.getByTestId('provenance')).toHaveTextContent('Zhang et al. 2023 saturation mutagenesis');
+  });
+
+  // UX-11 (UI review 7.4b, 22 Nov 2026): the inspector beside the matrix writes the same shortlist as the ranking
+  // table, and picking a cell on the matrix no longer scrolls the page down to that row of the table.
+  function pickableCell() {
+    const cell = screen.getAllByRole('gridcell').find((e) => /^position \d+, [A-Z] to [A-Z]/.test(e.getAttribute('aria-label') ?? ''));
+    const m = /^position (\d+), ([A-Z]) to ([A-Z])/.exec(cell!.getAttribute('aria-label')!)!;
+    return { cell: cell!, name: `${m[2]}${m[1]}${m[3]}` };
+  }
+
+  it('UX-11 the cell inspector pins to the same shortlist as the ranking table', async () => {
+    const user = userEvent.setup();
+    renderApp('/result/uniprot/P60484/1');
+    await screen.findByTestId('heatmap');
+    const { cell, name } = pickableCell();
+    cell.focus();
+    await user.keyboard('{Enter}');
+    await user.click(screen.getByTestId('inspector-pin'));
+    expect(screen.getByTestId('pinned-list')).toHaveTextContent('Pinned (1)');
+    expect(screen.getByTestId('pinned-list')).toHaveTextContent(name);
+    expect(screen.getByTestId('inspector-pin')).toHaveAttribute('aria-pressed', 'true');
+    expect(within(screen.getByTestId('rank-table')).getByRole('button', { name: `Pin ${name}` })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(screen.getByTestId('inspector-pin'));
+    expect(screen.queryByTestId('pinned-list')).toBeNull();
+  });
+
+  it('UX-11 picking a cell on the matrix does not scroll the page to the ranking table', async () => {
+    const user = userEvent.setup();
+    const scroll = vi.fn();
+    const had = 'scrollIntoView' in Element.prototype;
+    Object.defineProperty(Element.prototype, 'scrollIntoView', { value: scroll, writable: true, configurable: true });
+    try {
+      renderApp('/result/uniprot/P60484/1');
+      await screen.findByTestId('heatmap');
+      const { cell, name } = pickableCell();
+      scroll.mockClear();
+      cell.focus();
+      await user.keyboard('{Enter}');
+      expect(screen.getByTestId('cell-details')).toHaveTextContent(name.slice(1, -1));
+      expect(scroll).not.toHaveBeenCalled();
+      // from the table itself the selected row is still brought into view
+      await user.click(within(screen.getByTestId('rank-table')).getAllByRole('button', { name: /^Pin / })[0]!);
+      await user.click(screen.getByTestId('rank-table').querySelectorAll('tbody tr')[0]!);
+      expect(scroll).toHaveBeenCalled();
+    } finally {
+      if (!had) delete (Element.prototype as unknown as Record<string, unknown>).scrollIntoView;
+    }
   });
 
   it('never shows scores when the response lacks the domain status or the model version', async () => {
@@ -355,7 +402,7 @@ describe('E2E-07 model card and about', () => {
     expect(metrics).toHaveTextContent('oof_auroc.estimate');
     expect(metrics).toHaveTextContent('0.8208');
     expect(metrics).toHaveTextContent('top10_enrichment.ci95');
-    expect(screen.getByText(/development OOF benchmark, not external validation/)).toBeInTheDocument();
+    expect(screen.getByText(/development out-of-fold benchmark, not external validation/)).toBeInTheDocument();
     const notUsed = screen.getByTestId('not-used-sources');
     expect(within(notUsed).getAllByRole('listitem')).toHaveLength(4);
     expect(notUsed).toHaveTextContent('Koren et al. 2018, Cell, Table S4');
@@ -376,25 +423,20 @@ describe('E2E-07 model card and about', () => {
   });
 });
 
-describe('E2E-11 share link', () => {
-  it('creates a link with the token only in the fragment, and opens it', async () => {
-    const user = userEvent.setup();
+describe('E2E-11 share link (FR-20 retired, legacy links only)', () => {
+  it('does not offer to create a share link, and says nothing about one', async () => {
     renderApp('/result/uniprot/P60484/1');
     await screen.findByTestId('heatmap');
-    await user.click(screen.getByRole('button', { name: 'Create share link…' }));
-    expect(screen.getByText(/This is the only action that stores a sequence/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Store and create link' }));
-    const field = (await screen.findByLabelText('Share link')) as HTMLInputElement;
-    const m = /\/shared\/([0-9a-f-]{36})#t=([A-Za-z0-9_-]{22,64})$/.exec(field.value);
-    expect(m).not.toBeNull();
-    const [, runId, token] = m!;
-    expect(field.value.split('#')[0]).not.toContain(token);
+    expect(screen.queryByRole('button', { name: /share link/i })).toBeNull();
+    expect(screen.queryByText(/share link/i)).toBeNull();
+  });
 
-    document.body.innerHTML = '';
-    renderApp(`/shared/${runId}#t=${token}`);
+  it('still opens a legacy link created before the retirement', async () => {
+    const created = JSON.parse(handle('POST', '/v1/runs', {}, JSON.stringify({ uniprot_id: 'P60484', tile_index: 1 })).body) as { run_id: string; share_token: string };
+    renderApp(`/shared/${created.run_id}#t=${created.share_token}`);
     expect(await screen.findByText(/This is a shared result/)).toBeInTheDocument();
     expect(screen.getByTestId('heatmap')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Create share link…' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /share link/i })).toBeNull();
   });
 
   it('exports a shared run through the run endpoint', async () => {

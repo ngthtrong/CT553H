@@ -44,18 +44,26 @@
   color: var(--text); font: inherit; font-weight: var(--weight-medium); cursor: pointer;
   transition: background-color var(--duration) var(--ease), border-color var(--duration) var(--ease);
 }
-.ui-button:hover:not(:disabled) { background: var(--soft); }
+/* `button:hover:not(:disabled):not([aria-disabled])` in styles.css is (0,3,1) and loads earlier but outranks a
+   bare `.ui-button--primary:hover:not(:disabled)` (0,3,0) on its type selector, so a hovered primary button took the
+   --soft background and kept its white label: 1.14:1 (found 22 Nov 2026, UI review round 2, axe on the import and
+   comparison screens with the pointer on the button). The `button` prefix puts these rules back in charge. */
+button.ui-button:hover:not(:disabled) { background: var(--soft); }
 .ui-button--primary { background: var(--button-bg); border-color: var(--button-bg); color: var(--button-fg); font-weight: var(--weight-semibold); }
-.ui-button--primary:hover:not(:disabled) { background: var(--button-bg-hover); border-color: var(--button-bg-hover); }
+button.ui-button--primary:hover:not(:disabled) { background: var(--button-bg-hover); border-color: var(--button-bg-hover); }
 .ui-button--ghost { border-color: transparent; background: transparent; color: var(--accent-ink); }
 .ui-button--danger { background: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-border); }
-.ui-button:disabled { opacity: 0.55; cursor: not-allowed; }
+.ui-button:disabled, .ui-button[aria-disabled='true'] {
+  cursor: not-allowed; background: var(--subtle); border-color: var(--line); color: var(--muted);
+}   /* not opacity: see the comment in styles.css (contrast of the label) */
 .ui-icon-button {
   display: inline-grid; place-items: center; width: var(--target); height: var(--target); padding: 0; border-radius: var(--radius-sm);
   border: 1px solid transparent; background: transparent; color: var(--text); cursor: pointer;
 }
 .ui-icon-button:hover:not(:disabled) { background: var(--soft); }
-.ui-icon-button:disabled { opacity: 0.45; cursor: not-allowed; }
+.ui-icon-button:disabled, .ui-icon-button[aria-disabled='true'] {
+  cursor: not-allowed; background: var(--subtle); border-color: var(--line); color: var(--muted);
+}   /* same reason as .ui-button:disabled: the icon stays at 6.2:1 (light) / 7.0:1 (dark) instead of fading */
 
 /* ---- fields --------------------------------------------------------------------------------------------------------- */
 .ui-field { display: flex; flex-direction: column; gap: var(--space-1); margin: var(--space-3) 0; }
@@ -154,6 +162,17 @@ textarea.ui-textarea { font-family: var(--font-mono); font-variant-ligatures: no
 /* ---- footprint track (9.5b) ---------------------------------------------------------------------------------------- */
 .matrix-with-track { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start; }
 .matrix-with-track > * { min-width: 0; max-width: 100%; }   /* let the matrix scroll inside its own box at 360 px */
+/* Result layout (ui-review V-1): the footprint sits beside the matrix, top-aligned so its 28 rows match positions 1-28;
+   on a wide screen the cell inspector takes the right column and stays in view while the matrix is scanned. */
+[data-heatmap-region] { flex: 1 1 100%; min-width: 0; }
+.hm-row { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start; }
+.hm-row > * { min-width: 0; max-width: 100%; }
+.hm-figure { min-width: 0; }
+.hm-track .footprint { width: min-content; }   /* the caption wraps to the track's width instead of widening the column */
+@media (min-width: 1400px) {
+  .hm-body { display: grid; grid-template-columns: minmax(0, max-content) minmax(16rem, 1fr); gap: var(--space-4); align-items: start; }
+  .hm-inspector { position: sticky; top: var(--space-4); margin-top: 0; }
+}
 .footprint-bar { fill: var(--tile-fill); }
 .footprint-axis { stroke: var(--border); stroke-width: 1; }
 .footprint-value, .footprint-head { fill: var(--text); font-size: 12px; font-family: var(--font-mono); }
@@ -197,6 +216,8 @@ html[data-presentation='on'] .shell__content { max-width: none; padding: var(--s
 html[data-presentation='on'] .secondary-panel { display: none; }
 html[data-presentation='on'] svg.heatmap { width: min(100%, 1040px); height: auto; }
 html[data-presentation='on'] .footprint svg { width: 260px; height: auto; }
+html[data-presentation='on'] .hm-body, html[data-presentation='on'] .hm-row { display: block; }   /* the enlarged matrix needs the full width */
+html[data-presentation='on'] .hm-inspector { position: static; margin-top: 0.5rem; }
 /* glossary terms and first-visit guide (plan-system 5.1) */
 .term { position: relative; display: inline-flex; align-items: center; gap: 2px; }
 .term__button { min-height: var(--target); min-width: var(--target); margin: -10px -8px; padding: 0; border: 0; background: transparent; color: var(--accent-ink, var(--accent)); display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
@@ -209,3 +230,71 @@ html[data-presentation='on'] .glossary-bar { display: none; }
 .reasons { margin: 0; padding-left: 1.1rem; }
 .chips { list-style: none; padding: 0; margin: var(--space-2) 0; display: flex; flex-direction: column; gap: var(--space-1); }
 .chart-flag { fill: none; stroke: var(--warn-border, #a15c00); stroke-width: 2; }
+
+/* ---- UI review 7.4c (22 Nov 2026): visual weight, not new rules ------------------------------------------------------ */
+
+/* The two sidebar utilities sat at the same weight as the primary actions. Link weight, full 44 px target kept (NFR-12). */
+.shell__foot .ui-button {
+  border-color: transparent; background: none; justify-content: flex-start;
+  padding-inline: var(--space-1); font-size: 0.8rem; font-weight: var(--weight-medium); color: var(--muted);
+}
+.shell__foot .ui-button:hover:not(:disabled) { background: none; color: var(--text); text-decoration: underline; }
+.shell__foot .ui-button[aria-pressed='true'] { color: var(--accent-ink, var(--accent)); }
+
+/* The ranking table showed only about nine rows per screen. Denser rows from 900 px up, where the pointer is a mouse. */
+@media (min-width: 900px) {
+  table.data--dense th, table.data--dense td { padding: var(--space-1) var(--space-3); }
+}
+
+/* The refusal heading broke with one word on the last line at 390 px. */
+#refusal-heading { text-wrap: balance; }
+
+/* ---- Evidence strip (UI review V-3, 22 Nov 2026) --------------------------------------------------------------------
+   Replaces three to five stacked banners that all had the same left border and the same weight, so readers started
+   skipping them. One block, one border, a hierarchy inside it: status, override, warnings, evidence. Colour is never
+   the only cue — each row keeps its word label, and the status keeps its glyph. */
+.evidence-strip {
+  margin: var(--space-3) 0; border: 1px solid var(--line); border-left: 4px solid var(--border);
+  border-radius: var(--radius-sm); background: var(--surface); overflow: hidden;
+}
+.evidence-strip[data-level='warn'] { border-left-color: var(--warn-border); }
+.evidence-strip[data-level='danger'] { border-left-color: var(--danger-border); }
+
+.evidence-strip__head { padding: var(--space-3) var(--space-4); }
+.evidence-strip__head h2 { margin: 0; font-size: var(--text-lg); }
+.evidence-strip__head p { margin: var(--space-1) 0 0; color: var(--muted); }
+
+.evidence-strip__row {
+  margin: 0; padding: var(--space-2) var(--space-4); border-top: 1px solid var(--line);
+}
+.evidence-strip__row ul { margin: var(--space-1) 0 0; padding-left: 1.2rem; }
+.evidence-strip__row--warn { background: var(--warn-bg); color: var(--warn-text); }
+.evidence-strip__row--danger { background: var(--danger-bg); color: var(--danger-text); }
+.evidence-strip__row--quiet { background: var(--subtle); color: var(--muted); font-size: 0.9rem; }
+.evidence-strip__row--quiet strong { color: var(--text); }
+
+/* The strip is one card already: it must not sit inside another one (Impeccable `nested-cards`). */
+.panel > .evidence-strip, .card > .evidence-strip { border-left-width: 4px; box-shadow: none; }
+
+/* ---- New analysis (UI review V-5, 22 Nov 2026) ----------------------------------------------------------------------
+   The three mode cards and the "paste / choose" tabs read as two tiers of the same question, and the Predict button
+   fell below 900 px of viewport. The source choice is now a segmented control inside the one card, the warning is a
+   single line rather than a banner, and the privacy sentence sits after the button. The ARIA tab pattern is kept. */
+.input-card { padding: var(--space-4); }
+.tabs--segmented {
+  display: inline-flex; gap: 0; margin: 0 0 var(--space-3); border: 1px solid var(--field-border);
+  border-radius: var(--radius-sm); overflow: hidden; background: var(--surface);
+}
+.tabs--segmented [role='tab'] {
+  min-height: var(--target); padding: 0 var(--space-4); border: 0; border-radius: 0; background: none;
+  color: var(--muted); font-weight: var(--weight-medium);
+}
+.tabs--segmented [role='tab'] + [role='tab'] { border-left: 1px solid var(--line); }
+.tabs--segmented [role='tab'][aria-selected='true'] { background: var(--accent-soft); color: var(--accent-ink); font-weight: var(--weight-semibold); }
+
+.input-card__note {
+  margin: var(--space-2) 0 var(--space-3); padding: var(--space-2) var(--space-3);
+  background: var(--warn-bg); color: var(--warn-text); border-left: 3px solid var(--warn-border);
+  border-radius: var(--radius-sm);
+}
+.input-card__privacy { margin: var(--space-3) 0 0; font-size: 0.9rem; }

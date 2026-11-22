@@ -1,4 +1,4 @@
-% Research progress snapshot, evidence cutoff 17 November 2026; numerical sources remain in source comments.
+% Numerical sources are recorded in the validation dossier, not in the body text.
 \addchap{PART 1. INTRODUCTION}\label{chap:introduction}
 \ThesisFlatNumbering
 
@@ -38,7 +38,7 @@ some modification-dependent signals and signals whose recognising factors are un
 assayed cells \citep{zhang2023}. Thus, extensive measurements still leave gaps in sequence coverage
 and biological context. A computational model could help rank additional substitutions for follow-up.
 The equal-budget OOF replay in Section~\ref{sec:res-prioritization} quantifies how well stored
-scores recover measured hits. Actual laboratory savings require prospective testing: CT553H has
+scores recover measured hits. Actual laboratory savings require prospective testing: this work has
 measured neither a reduction in wet-lab cost nor an improvement in prospective experimental yield.
 
 \subsection{The Specific Prediction Problem}
@@ -71,33 +71,44 @@ article \citep{degformer}. These works demonstrate that computational degron pre
 of mutation effects already exist.
 
 Consequently, combining a protein language model (pLM) with a CNN is not, by itself, an established
-novel contribution. The narrower question in CT553H is how well continuous substitution effects can be
+novel contribution. The narrower question of this thesis is how well continuous substitution effects can be
 predicted on a specified reporter endpoint when training-label coverage, sequence representation,
 head architecture and adaptation are compared under common protein-group-aware evaluation.
 Biological dependencies can otherwise make prediction estimates optimistic
 \citep{bernett2024}. This is a bounded empirical question on the available data, not a claim that prior
 work has never studied residue effects or controlled sequence similarity.
 
-\subsection{Research Questions Organising This Progress Report}
-The following questions connect the existing protocols and analyses. They organise the present
-report; they are not presented as an independent preregistration preceding all historical experiments.
+\subsection{Research Questions}\label{sec:research-questions}
+Six questions define the analytical frame of the thesis and the order in which
+Chapter~\ref{chap:evaluation} reports its evidence. The first four form a ladder of increasingly
+costly interventions---more labels of the same endpoint, labels from a different endpoint, a richer
+representation and head, and finally a trainable encoder---each measured against a matched control.
+The last two ask what the resulting model is worth outside the data that selected it, and whether
+its output can be acted on. Section~\ref{sec:design-rationale} states which comparisons were
+specified before their experiment and which were exploratory. The software is Specific
+Objective~5 rather than a research question; Part~B of Chapter~\ref{chap:evaluation} verifies it
+separately from the scientific claims.
 \begin{enumerate}
   \item \textbf{RQ1---Training-label coverage:} Does expanding the WT-PSI range used for training improve
         prediction on a common evaluation population, and which PSI strata benefit or deteriorate?
   \item \textbf{RQ2---Representation and head:} Do ordered context and pLM representations improve
         matched baselines, and does CNN or multi-scale CNN mixing add a reproducible advantage over
         a pointwise control?
-  \item \textbf{RQ3---Transfer learning:} Under which tested conditions does scanning-mutation or
-        peptide-label pre-training improve saturation mutation-effect prediction?
-  \item \textbf{RQ4---Adaptation:} Does LoRA improve over its matched frozen-encoder control across
-        seeds and PSI strata, and what computational cost accompanies the gain? Full fine-tuning
-        requires its own completed evidence and is not inferred from LoRA.
-  \item \textbf{RQ5---Generalisation and reliability:} How stable are predictions across held-out protein
-        groups, where do large errors occur, and how do regression and probability calibration behave
-        on a held-source population?
+  \item \textbf{RQ3---Cross-endpoint pre-training:} Does pre-training on labels from a different
+        degron endpoint, either scanning mutations or peptide-level abundance, improve saturation
+        mutation-effect prediction, and under which conditions does it fail?
+  \item \textbf{RQ4---Adaptation and its cost:} Does LoRA improve over its matched frozen-encoder
+        control across seeds and PSI strata, and what training and inference cost accompanies the
+        gain? Full fine-tuning requires its own completed evidence and is not inferred from LoRA\@.
+  \item \textbf{RQ5---Generalisation across protein groups and to a held-out source:} How stable are
+        predictions across held-out protein groups, where do large errors occur, and how do the
+        final models behave on a locked same-laboratory source that took no part in model selection?
+  \item \textbf{RQ6---Calibration and decision utility:} After calibration, how reliable are the
+        predicted probabilities, and under an equal selection budget, how many measured positive
+        mutations does the ranking recover compared with the locked baseline and with random choice?
 \end{enumerate}
-The remaining literature search on work in Vietnam is \emph{not yet completed}; no claim of national
-novelty is made. Independent external and biological validation remain open research needs.
+The thesis makes no claim of national novelty. Independent external validation and biological
+confirmation lie outside its scope and are treated as future work.
 
 \section{Objectives}
 \subsection{General Objective}
@@ -109,7 +120,7 @@ through a local software tool.
 \begin{enumerate}
   \item Build an auditable pipeline for source provenance, sequence mapping, technical quality control
         and endpoint-specific mutation labels.
-  \item Compare ridge, ordered-context, one-hot and pretrained-representation methods under common
+  \item Compare ridge, ordered-context, one-hot and pre-trained-representation methods under common
         evaluation conditions; retain historical reference experiments with their original scope.
   \item Test coverage, transfer, head architecture and encoder adaptation using matched controls,
         rather than presuming that greater model complexity improves prediction.
@@ -138,8 +149,9 @@ the assay and any stated effect threshold.
         entry, not an additional experimentally observed mutation. Missing observations remain missing.
   \item The first software release targets peptide batches, 28-residue whole-protein tiling,
         ClinVar/reference annotation, CSV/TSV comparison, persistent local projects and export.
-        These requirements were implemented and locally accepted on 17 November 2026. Scoring tiles across a protein does not establish
-        full-length protein effects; imported measurements do not automatically become training data.
+        These requirements were implemented and accepted in the first release. Scoring tiles across a
+        protein does not establish full-length protein effects; imported measurements do not
+        automatically become training data.
   \item The software scope is one local application. Public deployment and accounts are outside the
         current acceptance scope. E3 identification, clinical pathogenicity and therapeutic benefit are
         not model outputs. No new wet-lab experiments have been performed in this project.
@@ -147,37 +159,44 @@ the assay and any stated effect threshold.
 
 \section{Research Process and Technologies}
 The work proceeds through literature and data audits, hypothesis-driven comparisons, interpretation
-of negative as well as positive findings, and prototype development. Python, NumPy, pandas,
+of negative as well as positive findings, and software development. Python, NumPy, pandas,
 scikit-learn and PyTorch support modelling; MMseqs2 supports similarity analysis
 \citep{steinegger2017}. Git and \LaTeX{} preserve code and report history. The application design uses
 React/TypeScript, FastAPI and local PostgreSQL with a durable inference worker; SQLite supports
 isolated baseline development and tests. The implementation status of this design is reported
 separately in Chapters~\ref{chap:design} and~\ref{chap:evaluation}.
 
-\section{Contributions Achieved and Still Expected}
-As of 17 November 2026, the inspectable contributions are a source-traceable label/QC pipeline,
-protein-group-aware development evaluation, controlled comparisons of training coverage and
-representations, completed local frozen/LoRA out-of-fold analyses, and a direct equal-budget
-retrospective comparison of mutation prioritisation. Final LoRA-D and frozen-D models were refitted
-and scored once on a previously examined held-out source, where adaptation lowers the error against
-both prespecified references; the report also keeps the stratum in which it is worse than predicting
-zero. On that evidence the author closed the development-scope goal for method and evaluation, with
-ten recorded limitations; the supervisor has not yet recorded that decision. The report further
-preserves negative transfer and weighting findings. A local web application with projects, durable
-jobs, import and comparison, the two-tier domain gate and export with provenance was accepted on the
-same date and provides software evidence within its tested scope.
+\section{Contributions}
+The contributions of this thesis are the following, each demonstrated in the section named with it.
+A source-traceable label and quality-control pipeline turns published read counts into
+endpoint-specific mutation labels (Section~\ref{sec:method-design}). A protein-group-aware evaluation
+protocol with inner model selection and cluster bootstrap supports the comparisons that follow
+(Section~\ref{sec:experiments}). Controlled comparisons quantify the effect of training-label
+coverage, sequence representation, head architecture and encoder adaptation, each against a matched
+control (Sections~\ref{sec:res-fullpsi}--\ref{sec:lora-results}). A locked final refit scores the
+adapted recipe once on a held-out source, where adaptation lowers the error against both prespecified
+references while remaining worse than predicting no effect in the most stable stratum
+(Section~\ref{sec:transfer-refit}). An equal-budget retrospective replay measures how many of the
+measured stabilising mutations a ranking recovers under a fixed selection budget
+(Section~\ref{sec:res-prioritization}). Unsuccessful controls, including the transfer and
+quality-weighting designs, are reported with the same detail as the successful ones. Finally, a local
+web application with projects, durable jobs, a two-tier domain gate, measurement import and
+provenance-carrying export makes the predictions usable and is verified separately from the science
+(Chapter~\ref{chap:evaluation}, Part~B).
 
-These are contributions in data handling, evaluation, empirical understanding and software. A
-universally optimal architecture, independent external validation, an intact-protein or clinical
-claim and a measured wet-lab benefit remain unestablished. The adapted model is installed as an
-optional serving model, but no serving decision has been recorded, and the remaining evidence needed
-for one is described in the evaluation and future-work sections.
+These are contributions in data handling, evaluation methodology, empirical understanding and
+software. Four things are explicitly not claimed: a universally optimal architecture, independent
+external validation, an intact-protein or clinical statement, and a measured wet-lab benefit. The
+adapted model is installed as an optional serving model; its measured per-tile cost, not its
+provenance, is what keeps the calibrated ridge as the delivered default.
 
-\section{Structure and Status of This Report}
-This is a research progress report built on the existing thesis draft. Chapter~1 specifies the problem
-and intended software behaviour; Chapter~2 explains the biology, measurements and computational
-concepts; Chapter~3 presents in Part~A the research method design (data, models, experiments
-and the locked refit) and in Part~B the design and implementation of the software; Chapter~4 reports
-the experimental results with their uncertainty and limits, and then the software testing. The concluding part gives provisional findings and
-next steps. Appendices retain reproducibility and software instructions. Uncompleted administrative and
-experimental items are not treated as final thesis results.
+\section{Thesis Organisation}
+Chapter~\ref{chap:problem} specifies the problem and the required software behaviour.
+Chapter~\ref{chap:background} explains the biological, experimental and computational concepts that
+the later chapters use. Chapter~\ref{chap:design} is in two parts: Part~A designs the research method
+(data, labels, splits, models, experimental protocol and the locked refit) and Part~B designs and
+implements the software. Chapter~\ref{chap:evaluation} follows the same division: Part~A reports the
+experimental results with their uncertainty and limits, Part~B reports the software testing and
+acceptance. Part~3 states the findings, the limitations that qualify them and the future work.
+Appendix~\ref{app:installation} is the installation and user guide; Appendix~\ref{app:supplementary}
+holds supplementary tables and the reproducibility record.

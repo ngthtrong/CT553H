@@ -1,13 +1,15 @@
 import type { Cell } from '../api/types';
 import { footprint } from '../lib/footprint';
 import type { ScaleMode } from './ScaleToggle';
+import { prettyEvent } from '../lib/labels';
 
 const ROW = 28;      // same row height and header offset as Heatmap, so the positions line up
 const HEAD = 28;
 const BAR = 120;
 
 /** FootprintTrack (9.5b): mean effect per position beside the matrix, sharing its position axis; a table for AT. */
-export function FootprintTrack({ cells, sequence, mode, eventDefinition }: { cells: Cell[]; sequence: string; mode: ScaleMode; eventDefinition: string }) {
+export function FootprintTrack({ cells, sequence, mode, eventDefinition: rawEvent }: { cells: Cell[]; sequence: string; mode: ScaleMode; eventDefinition: string }) {
+  const eventDefinition = prettyEvent(rawEvent);
   const rows = footprint(cells, sequence, mode);
   const lo = mode === 'prob' ? 0 : Math.min(0, ...rows.map((r) => r.mean));
   const hi = mode === 'prob' ? 1 : Math.max(0, ...rows.map((r) => r.mean));

@@ -18,8 +18,8 @@ export function AboutPage() {
       <h2>Privacy</h2>
       <p>
         A typed sequence is used to compute the prediction and is not written to the address, to the browser storage or to the
-        server logs. The server stores a sequence only if you create a share link, and then for the number of days you chose
-        (at most 30). The interface sends your input to no other service.
+        server logs. A sequence is stored on this computer only when you save an analysis, submit a job or import data into
+        a project, and it stays there until you delete it. The interface sends your input to no other service.
       </p>
       <h2>Data sources and licences</h2>
       {q.isPending && <p role="status" aria-live="polite">Loading the sources…</p>}

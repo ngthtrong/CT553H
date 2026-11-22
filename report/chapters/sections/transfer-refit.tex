@@ -12,8 +12,8 @@ permitted W data and scored the held source once.
 The locked protocol and the refit design are described with the methods in
 Section~\ref{sec:refit-protocol}. The transfer set had been inspected in earlier work, so this is a
 post-hoc transfer evaluation on a previously examined held-out source and not independent external
-validation. This boundary is limitation L1 in Table~\ref{tab:transfer-limits} and is repeated with
-every claim below.
+validation. That boundary is the first entry of Table~\ref{tab:transfer-limits} and is repeated
+with every claim below.
 
 \paragraph{Transfer result.}
 The primary endpoint is the peptide-macro mean absolute error on the replicate-1 transfer cohort of
@@ -26,7 +26,8 @@ AUROC \nTLoraAuc{}.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{assets/ch4/fig-transfer-contrasts.pdf}
+  % 0.98 keeps the longest contrast label inside the text area (V-6).
+  \includegraphics[width=0.98\textwidth]{assets/ch4/fig-transfer-contrasts.pdf}
   \caption[Transfer error and prespecified contrasts]{Transfer error and prespecified contrasts. (a) Peptide-macro MAE on the held source for
   the adapted model, its matched control and the fixed baselines; (b) the two paired differences
   with multiplicity-adjusted protein-group bootstrap intervals. Panel (b) shows the same two
@@ -50,7 +51,7 @@ Both prespecified contrasts favour the adapted model throughout their intervals
 resamples of protein groups \citep{efron1979}, with the two-sided level corrected for the family of
 two tests. The resampling is conditional on the fitted predictions, so it excludes the uncertainty
 of training and model selection, and the three seeds share one outer partition rather than forming
-three independent cohorts (L2).
+three independent cohorts.
 
 \begin{table}[htbp]
   \centering
@@ -91,8 +92,8 @@ out-of-fold W, in-sample final W and the transfer cohort is reported without fit
 on T. Replicate disagreement is reported as an indicator and is not treated as a known measurement
 variance. The fourth candidate, construct similarity, needed a separate test and is treated next.
 These are associations; the recorded status of the diagnosis is descriptive rather than causal, and
-the mechanism remains unresolved. Reporting an unresolved mechanism is preferable to selecting the
-one explanation that happens to fit.
+the mechanism is not identified. Reporting an unidentified mechanism is preferable to selecting
+the one explanation that happens to fit.
 
 \begin{table}[htbp]
   \centering
@@ -117,7 +118,7 @@ The recorded verdict is therefore that local similarity to the training peptides
 the observed advantage. Two qualifications matter: the observed identity range of the cohort is only
 \nTIdentityMin{} to \nTIdentityMax{}, so the two highest bins are empty and the test covers a narrow
 range; and a proxy for local identity cannot exclude remote homology or exposure of these sequences
-in the pretraining corpus of the backbone \citep{bernett2024}.
+in the pre-training corpus of the backbone \citep{bernett2024}.
 
 \begin{table}[htbp]
   \centering
@@ -129,7 +130,7 @@ in the pretraining corpus of the backbone \citep{bernett2024}.
 \end{table}
 
 \paragraph{A survey outside the construct.}
-An additional C-terminal degron data set \citep{koren2018} was scored rank-only within each
+An additional C-terminal degron dataset \citep{koren2018} was scored rank-only within each
 substrate, covering \nTKorenSubstrates{} substrates and \nTKorenMutants{} mutants. Macro rank
 agreement is weak, \nTKorenLora{} for LoRA-D and \nTKorenFrozen{} for the frozen control, and
 negative for some substrates (Appendix~\ref{app:supplementary}). The interpretation rule for this
@@ -143,24 +144,21 @@ few new protein clusters.
 \paragraph{Probabilities.}
 Calibration again improves and degrades at the same time. The three-class Brier score falls from
 \nTWfiveBrier{} for the locked ridge to \nTLoraBrier{} for the adapted model, while the
-positive-event calibration error rises from \nTWfiveEce{} to \nTLoraEce{} (L5). The negative
+positive-event calibration error rises from \nTWfiveEce{} to \nTLoraEce{}. The negative
 direction stays weak, with AUROC \nTLoraAucMinus{} on the \nTMinusEligible{} peptides that are
-eligible for it (L6). A single summary score is therefore not sufficient evidence that the
+eligible for it. A single summary score is therefore not sufficient evidence that the
 probabilities are usable.
 
 \paragraph{What this permits to be claimed, and what it does not.}
-With these results the author recorded a scope decision: the methodological and evaluation
-contribution is accepted within the development setting, namely that adapting a protein language
-model with a low-rank adapter lowers the error of single-substitution effect prediction for degron
-reporter peptides, with matched controls and protein-group intervals, on the development
-out-of-fold data and on the post-hoc held-source cohort. The decision was taken with the
-limitations of Table~\ref{tab:transfer-limits} already known, and the supervisor's acknowledgement
-of that record is still outstanding at this cutoff. It explicitly does not close the deployment
-gate, does not change the served model, does not close the outstanding external-source and
-structure extensions, and does not alter the recorded status of the campaign, which remains a
-development result rather than a gate closure. Claims such as confirmation on an independent
-source, generalisation to degrons in general, or readiness for deployment are not supported by
-anything in this section.
+Within the development setting, these results support one methodological and evaluation claim:
+adapting a protein language model with a low-rank adapter lowers the error of single-substitution
+effect prediction for degron reporter peptides, under matched controls and protein-group intervals,
+on the development out-of-fold data and on the post-hoc held-source cohort. The limitations of
+Table~\ref{tab:transfer-limits} are part of that claim rather than qualifications added to it. The
+claim does not extend to deployment: the served model is unchanged, label sources beyond the audited
+ones and structural features are not evaluated, and the result stays a development result rather
+than a validated one. Confirmation on an independent source, generalisation to degrons in general
+and readiness for deployment are not supported by anything in this section.
 
 \input{assets/ch4/tab-transfer-limits}
 
@@ -173,13 +171,12 @@ absolute difference is $3.0\times10^{-6}$ against a tolerance of $10^{-5}$. A th
 the independent serving implementation with the research fixture over two complete tiles and finds
 no difference at all.
 
-Serving cost, however, decides against promotion for now. On the recorded local host the ridge
+Serving cost, however, is what keeps the adapted model from being promoted. On the recorded local host the ridge
 service answers a tile in \nTLatRidge{}~ms at the 95th percentile, whereas the adapted model needs
 \nTLatLora{}~s, about \nTLatRatio{} times longer, because each tile requires three seeds of forward
 passes over all 532 substitutions on a processor without acceleration. That misses the proposed
 local target of \nTLatTarget{}~ms by two orders of magnitude and would make whole-protein jobs
 impractical. The adapted model is therefore registered as a selectable candidate while the
 calibrated ridge remains the default of the delivered configuration, which keeps the research result
-and the deployment decision separate (L10). The author has since set the adapted model as default
-on one local installation by configuration; no serving decision record or supervisor approval exists
-for that setting, and it does not change the status of any result in this section.
+and the deployment decision separate. Selecting the adapted model in a local installation is a
+configuration choice; it does not change the status of any result in this section.

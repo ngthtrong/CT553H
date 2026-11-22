@@ -9,6 +9,11 @@ Nhóm 6 trong bản phân tích (tài khoản/đa người dùng, triển khai c
 và tính năng đa đột biến được lưu ở [§9 Hướng phát triển tương lai](#9-hướng-phát-triển-tương-lai); chỉ xem xét **sau
 khi** hoàn thành nhóm 1–5.
 
+**Bổ sung 22/11/2026** theo yêu cầu của Trọng: **nhóm 7** rà soát và đánh giá lại giao diện (§6b); **nhóm 8** triển
+khai thật trên gói free tier (§6c); **nhóm 9** phân quyền người dùng khi đã triển khai (§6d). Nhóm 8–9 kéo F-1/F-2 ra
+khỏi §9 nhưng **chỉ bắt đầu sau quyết định đổi phạm vi D-S1** (Trọng + GVHD) vì SRS §1.3 và CON-8 hiện loại triển
+khai công khai và tài khoản.
+
 ---
 
 ## 0. Ràng buộc áp dụng cho mọi gói việc
@@ -27,6 +32,8 @@ Kế thừa [CLAUDE.md](CLAUDE.md), [plan.md](plan.md), [system/srs.md](system/s
 | R-8 | Đổi model phục vụ mặc định cần biên bản (mục 4.3); không suy ra từ thứ hạng | Không tự đổi `DF_DEFAULT_MODEL_ID` trong code hay test |
 | R-9 | Docker là cấu hình chính: mỗi gói việc kết thúc bằng build lại image, `make docker-test` (PG + SQLite), e2e mock, `make docker-e2e` với **cả hai** model mặc định | Ghi số case thực tế, không trích số cũ |
 | R-10 | Mỗi lệch khỏi thiết kế ghi `system/app/DEVIATIONS.md`; mỗi đợt kết thúc bằng biên bản **mới** `system/app/acceptance-system-<ngày>.{md,json}` | Không ghi đè biên bản cũ |
+| R-11 | *(22/11)* Bản local loopback (CON-8) vẫn là cấu hình chuẩn; triển khai công khai là **profile riêng** bật bằng cấu hình, chỉ sau D-S1 | Mọi thay đổi cho nhóm 8–9 phải giữ bản local chạy như cũ (không bắt đăng nhập ở chế độ local); test chạy cả hai profile |
+| R-12 | *(22/11)* Không phát sinh chi phí ngoài free tier khi chưa được Trọng đồng ý; không tạo tài khoản đám mây, không đẩy image/dữ liệu lên dịch vụ ngoài thay Trọng | Claude chuẩn bị cấu hình, script và checklist; Trọng tự tạo tài khoản, khoá truy cập và bấm triển khai |
 
 Quy ước ID test mới (bổ sung `system/test-plan.md` khi làm): `MSEL-` chọn model, `CACHE-`, `UNC-` phân tán seed,
 `PERF-`, `VIZ-`, `CMP-`, `DATA-`, `CLI-`, `RPT-`, `OPS-`, `UX-`; `ANN-`, `BATCH-`, `DOM-` tiếp số hiện có.
@@ -40,6 +47,8 @@ Quy ước ID test mới (bổ sung `system/test-plan.md` khi làm): `MSEL-` ch�
 | **Đợt 1 — trước bảo vệ** | 1.1, 1.2, 1.3, 1.5, 1.7, 2.1, 2.3, 3.5, 4.1, 4.3, 4.6 | ≈ 19,5 ngày (~4 tuần) | Ứng dụng đủ để trình bày; ảnh Phụ lục A chụp lại | 10/11 xong; dở 4.6 |
 | **Đợt 2** | 1.4, 2.2, 2.6, 3.3, 3.4, 4.2, 4.5, 5.1, 5.4 | ≈ 21 ngày (~4 tuần) | Hiệu năng LoRA-D, so sánh model, công cụ dòng lệnh | 9/9 xong |
 | **Đợt 3** | 1.6 (sau quyết định), 2.4, 2.5, 3.1, 3.2, 3.6, 4.4, 5.2, 5.3 | ≈ 28 ngày (~6 tuần) | Chú giải mở rộng, cấu trúc 3D, song ngữ, gói dự án | 2/9 xong; dở 1.6; chưa 2.4, 2.5, 3.1, 3.2, 3.6, 5.3 |
+| **Đợt UI** *(22/11)* | 7.1–7.5 (§6b) | ≈ 5 ngày | Báo cáo rà giao diện, sửa vấn đề lớn, ảnh trước/sau | [ ] chưa bắt đầu |
+| **Đợt 4 — sau khi hoàn thiện sản phẩm** *(22/11)* | D-S1, 8.1–8.7 (§6c), 9.1–9.7 (§6d) | ≈ 20 ngày | Bản demo công khai có TLS, tài khoản và phân quyền | [ ] chờ D-S1 |
 | Tích hợp, sửa lỗi, nghiệm thu (≈ 10 %) | — | ≈ 7 ngày | `acceptance-system-<ngày>` mỗi đợt | 3 biên bản `acceptance-system-2026-11-18{,b,c}` |
 
 **Tổng ≈ 75 ngày làm việc (~15 tuần).** Phụ thuộc D-2 (ngày bảo vệ, [plan.md](plan.md) §1): đợt 1 cạnh tranh thời gian
@@ -55,6 +64,8 @@ Phụ thuộc chính:
 1.2 cache ──> 1.4 tăng tốc (đo trước/sau) ──> 4.5 nhiều worker
 4.3 quy trình phục vụ ──> 1.6 cổng miền theo model (chỉ khi được duyệt)
 3.5 báo cáo + 4.6 ảnh/kiểm tay ──> Phụ lục A, slide
+4.6 kiểm tay ──> 7.1–7.5 rà giao diện ──> ảnh Phụ lục A (plan-report 6.7)
+D-S1 đổi phạm vi ──> 9.1–9.4 tài khoản/phân quyền ──> 8.3–8.6 triển khai ──> 9.7 + plan-report P-8 (use case)
 ```
 
 ---
@@ -358,6 +369,92 @@ hiện có **không ủng hộ** việc nới cổng: ở tầng PSI(WT) > 5, d�
 
 ---
 
+## 6b. Nhóm 7 — Rà soát và đánh giá lại giao diện front-end · đợt UI — ☐ chưa làm
+
+Thêm ngày 22/11/2026. Chọn phương án từ hướng dẫn trong `tmp.md` §5 cho trường hợp **UI đã có, prototype và design
+tokens đã có** (Workspace UI v2, `frontend/src/styles/tokens.css`).
+
+**Phương án chọn:** bằng chứng từ trình duyệt bằng **Playwright + axe** (đã có trong `frontend/package.json` và các
+spec `visual`, `screenshots`, `narrow`) làm nền; **phê bình heuristic** bằng skill **`ui-ux-pro-max`** (đã cài ở
+`.claude/skills/`) cùng `design-system` (đã có ở `.agents/skills/`) để xếp hạng vấn đề theo tokens hiện có.
+**Impeccable** (`critique`/`audit`) là lựa chọn tốt nhất theo `tmp.md` nhưng **chưa cài**: chỉ dùng khi Trọng đồng ý cài
+plugin bên thứ ba. Không dùng `frontend-app-builder`/`frontend-design`/Taste Skill vì chúng dành cho trang mới, không
+phải rà một UI đã có quy tắc khoa học cố định.
+
+| # | Việc | Chi tiết | Tiêu chí nghiệm thu | Ước lượng | Trạng thái |
+| --- | --- | --- | --- | --- | --- |
+| 7.1 | Chốt tác vụ và phạm vi rà | Ba luồng thật: (a) chọn ô trên ma trận → đọc inspector → thêm shortlist; (b) gửi job protein → theo dõi → mở footprint; (c) nhập dữ liệu → xem so sánh. Màn: New analysis, Analysis, Job, Import/Compare, Model card, Admin | Danh sách màn và luồng ghi ở đầu biên bản | 0,25 ngày | [x] 22/11 — [ui-review-2026-11-22.md](system/app/ui-review-2026-11-22.md) §1 |
+| 7.2 | Chụp hiện trạng | Playwright trên **bản sao** `dev.db` hoặc mock: 1440 px và 390 px, light/dark, trạng thái loading/empty/error và dữ liệu dài; chạy axe từng màn | Bộ ảnh "trước" + báo cáo axe lưu ở `system/app/docs/ui-review-<ngày>/` | 0,5 ngày | [x] 22/11 — 40 ảnh "trước" + `axe.json`, và lượt 2 đủ phạm vi: 68 tệp ở `after-round2/` gồm dark 390 px, luồng job/import/so sánh có dữ liệu, trạng thái loading và error; axe 0 vi phạm |
+| 7.3 | Phê bình và xếp hạng | `ui-ux-pro-max` + `design-system` đối chiếu với Workspace UI v2 và tokens: phân cấp thị giác, mật độ, typography, khoảng cách, responsive, bàn phím/focus, trạng thái rỗng/lỗi. Mỗi vấn đề: màn, mức nghiêm trọng, ảnh bằng chứng, đề xuất sửa bằng component/token sẵn có | Biên bản `system/app/ui-review-<ngày>.md` có bảng vấn đề xếp hạng; nêu rõ vấn đề nào chạm R-1/R-2 (không được đổi) | 1 ngày | [x] 22/11 — [ui-review-2026-11-22.md](system/app/ui-review-2026-11-22.md): 26/40 Nielsen, V-1…V-5 (2 × P1, 3 × P2); chạy một ngữ cảnh, không subagent |
+| 7.4 | Sửa nhóm vấn đề lớn nhất | Sửa tối đa khoảng 5–8 vấn đề ảnh hưởng lớn nhất; **không đổi** thang màu khoa học, nhãn giới hạn đứng trước số, banner miền (R-1, R-2); không thêm thư viện UI | Ảnh trước/sau cùng đường dẫn; axe không tăng lỗi; ghi DEVIATIONS nếu lệch thiết kế | 2 ngày | [x] 22/11 — **V-1…V-5 xong**, cộng V-6/V-7 (hai lỗi tương phản serious có từ trước) tìm thêm khi mở rộng phạm vi axe. DEVIATIONS §18, §20; ảnh trước/sau ở `docs/ui-review-2026-11-22/{,after,after-round2}/` |
+| 7.5 | Kiểm lại và cập nhật chuẩn | Cập nhật có chủ đích ảnh chuẩn UX-01 (`visual.spec.ts`); chạy Vitest, Playwright mock (gồm axe, 360 px), `make docker-e2e` hai model; kiểm tay bàn phím trên luồng (a)–(c) (gộp với 4.6 nếu được) | Biên bản `acceptance-system-<ngày>` mới; bộ ảnh mới chuyển sang plan-report 6.7 | 1 ngày | [ ] |
+
+Test mới: `UX-11` ảnh trước/sau cho mỗi vấn đề đã sửa; `UX-12` axe không có lỗi mức serious/critical trên các màn
+trong 7.1.
+
+**Công cụ đã chuẩn bị (22/11/2026):**
+
+| Công cụ | Nguồn, phiên bản | Trạng thái | Ghi chú |
+| --- | --- | --- | --- |
+| `impeccable` | `pbakaus/impeccable` commit `b49177d`, skill `plugin/skills/impeccable`, Apache-2.0 | Ở `.claude/skills/impeccable/`, giống hệt bản đã đọc | **Chỉ cài skill**: không cài hook `SessionStart`/`PostToolUse`, không cài subagent. Engine 0.1.27 tải lần đầu từ GitHub Releases vào `~/.impeccable/bin/`, launcher kiểm SHA-256 theo `engine-checksums.txt`. Telemetry tắt bằng `.impeccable/config.json`. Dùng cho 7.3 (`critique`, `audit`) |
+| `frontend-design` | `anthropics/skills` commit `e4bb5d9`, Apache-2.0 | Ở `.claude/skills/frontend-design/` | Chỉ có hướng dẫn. Viết cho thiết kế mới/khác biệt; với app này chỉ dùng phần tự phê bình và viết chữ trên giao diện, **không** đổi bản sắc thị giác hay thang màu khoa học (R-1, R-2) |
+| `webapp-testing` | `anthropics/skills` commit `e4bb5d9`, Apache-2.0 | Ở `.claude/skills/webapp-testing/` | Dùng Playwright **Python** (chưa cài trong môi trường nào). Repo đã có Playwright Node 1.64.1 + `@axe-core/playwright`, nên dùng Node làm chính; chỉ mượn `with_server.py` và cách trinh sát rồi thao tác |
+| Playwright + axe | `frontend/package.json` | Có: 41 test trong 6 spec, axe ở 4 spec, 24 ảnh chuẩn UX-01; browser Chromium/Firefox/WebKit đã tải | Nền bằng chứng cho 7.2, 7.5 |
+| `ui-ux-pro-max`, `design-system` | Có từ trước | Có | Phê bình heuristic theo tokens |
+
+Ba skill mới chưa được commit (`git status`: chưa theo dõi), theo Q-10/không tự commit.
+
+---
+
+## 6c. Nhóm 8 — Triển khai thật trên gói free tier · đợt 4 · chờ D-S1 — ☐ chưa làm
+
+Thêm ngày 22/11/2026. Chỉ làm **sau khi** sản phẩm hoàn thiện (nhóm 1–5, đợt UI) và có **D-S1**. Mục tiêu là một bản
+**demo công khai có giới hạn**, không phải dịch vụ có SLA. Phân quyền (§6d, ít nhất 9.1–9.4) phải xong **trước** khi mở
+cổng ra Internet.
+
+| # | Việc | Chi tiết | Tiêu chí nghiệm thu | Ước lượng | Trạng thái |
+| --- | --- | --- | --- | --- | --- |
+| D-S1 | Quyết định đổi phạm vi | Biên bản `system/scope-change-<ngày>.md`: mục đích bản công khai (demo bảo vệ/cho nhóm nghiên cứu), ai được dùng, dữ liệu người dùng gửi lên được lưu bao lâu, model nào phục vụ, thời gian chạy dự kiến. Cập nhật SRS §1.3, CON-8, NFR-09 cho profile công khai | Trọng ký; GVHD ghi nhận riêng (có hoặc "chưa có") | 0,5 ngày | [ ] |
+| 8.1 | Chọn nhà cung cấp | So sánh trên **điều khoản tại thời điểm triển khai** (free tier thay đổi thường xuyên; phải kiểm lại trang chính thức, không dựa vào số trong file này). Ứng viên: AWS EC2 free tier/credit cho tài khoản mới; Oracle Cloud Always Free (máy ARM nhiều RAM, cần image arm64); Google Cloud e2-micro; nền tảng container có gói miễn phí (Hugging Face Spaces CPU, Render, Fly.io). Tiêu chí: RAM/CPU đủ cho API + worker + PostgreSQL, ổ đĩa cho dữ liệu tham chiếu, có IP/tên miền và TLS, thời hạn miễn phí, rủi ro bị tính tiền | Bảng so sánh có link điều khoản và ngày kiểm; Trọng chọn | 0,5 ngày | [ ] |
+| 8.2 | Ngân sách tài nguyên | Đo trên máy tương đương gói đã chọn: RAM/CPU khi chạy npz và LoRA-D. Bằng chứng hiện có: LoRA-D p95 ≈ 28,1 s/tile với 6 luồng (`latency-lora-after.json`), ~500 MiB RAM mỗi worker. Gói 1 vCPU/1 GiB **nhiều khả năng không phục vụ được LoRA-D** → đề xuất npz mặc định, LoRA-D tắt hoặc chỉ cho job có giới hạn | Tệp đo `tests/results/deploy-sizing-<gói>.json`; quyết định model phục vụ theo `serving-policy.md` (biên bản mới cho profile công khai) | 1 ngày | [ ] |
+| 8.3 | Profile `public` | Từ profile `vps` hiện có (**chưa kiểm**): reverse proxy có TLS tự động (ví dụ Caddy/Let's Encrypt), chỉ mở 80/443; DB, worker, API không lộ ra ngoài; secrets qua biến môi trường/secret store, không trong image; CSP, CORS theo tên miền; giới hạn kích thước request và tần suất theo người dùng/IP; image arm64 nếu chọn ARM | `docker compose --profile public` chạy được trên máy sạch; quét cổng chỉ thấy 80/443 | 2 ngày | [ ] |
+| 8.4 | Quyền riêng tư và dữ liệu tham chiếu | Trang điều khoản/quyền riêng tư: chuỗi và dữ liệu nhập được lưu ở đâu, bao lâu, ai xem được, cách xoá. Thời hạn lưu cho tài khoản không hoạt động. Kiểm lại giấy phép **phân phối công khai** của từng nguồn tham chiếu (ClinVar, UniProt, dữ liệu GPS) qua cổng ETL-03; nguồn `redistribution_ok: false` không phục vụ | Trang hiển thị trước khi đăng ký; bảng giấy phép theo nguồn | 1 ngày | [ ] |
+| 8.5 | Vận hành tối thiểu | Sao lưu định kỳ (dùng lại 4.1) ra nơi riêng; healthcheck và tự khởi động lại; log không chứa chuỗi; cảnh báo chi phí/billing alarm ở mức 0 đồng; quy trình cập nhật (build → test → deploy) và rollback | Thử khôi phục từ bản sao lưu trên máy mới; billing alarm đã bật (ảnh chụp do Trọng cung cấp) | 1 ngày | [ ] |
+| 8.6 | Kiểm thử trên môi trường thật | Smoke + e2e trên tên miền thật; kiểm TLS, header bảo mật, giới hạn tần suất, phân quyền (ma trận 9.6) từ bên ngoài; đo latency thực tế | Biên bản `acceptance-deploy-<ngày>.{md,json}` | 1 ngày | [ ] |
+| 8.7 | Tài liệu | `system/DEPLOY.md`: chọn gói, tạo máy, DNS, biến môi trường, triển khai, cập nhật, gỡ bỏ hoàn toàn (để không bị tính tiền) | Người khác làm theo được trên tài khoản mới | 0,5 ngày | [ ] |
+
+Đưa vào luận văn: nếu xong trước hạn nộp → Ch.3 thêm góc nhìn triển khai công khai, Ch.4B thêm kết quả 8.6, Phụ lục A
+thêm hướng dẫn triển khai; nếu không → một đoạn ở Future Work (plan-report P-7/P-8). Không viết "đã triển khai" khi
+chưa có biên bản 8.6.
+
+---
+
+## 6d. Nhóm 9 — Tài khoản và phân quyền người dùng · đợt 4 · chờ D-S1 — ☐ chưa làm
+
+Thêm ngày 22/11/2026. Bắt buộc khi có bản công khai (§6c). Ở profile local, chế độ một người vận hành tin cậy giữ
+nguyên (R-11).
+
+**Actor đề xuất** (chốt ở 9.1):
+
+| Actor | Ai | Được làm | Không được làm |
+| --- | --- | --- | --- |
+| Khách (Guest) | Người chưa đăng nhập | Xem trang giới thiệu, model card, nguồn dữ liệu, điều khoản; (tuỳ D-S1) chạy **demo** trên tile mẫu có sẵn, không lưu | Gửi chuỗi tự do, tạo dự án, chạy job, nhập dữ liệu, xuất |
+| Nhà nghiên cứu (Researcher) | Người dùng đã đăng ký và được kích hoạt | Mọi UC-01…UC-10 trên **dự án của mình**; chạy phân tích/job trong hạn mức; nhập, so sánh, xuất; xoá dữ liệu và tài khoản của mình | Xem dự án người khác; đổi model mặc định; xem trang quản trị |
+| Quản trị viên (Administrator) | Trọng hoặc người được giao | Kích hoạt/khoá tài khoản, đặt hạn mức, xem trạng thái hệ thống (4.2), làm mới registry, đổi model mặc định **theo** `serving-policy.md`, xem nhật ký kiểm toán | Xem chuỗi, dữ liệu nhập hay kết quả của người dùng (chỉ đếm và trạng thái, như 4.2); chạy ETL/train từ giao diện |
+| *(tuỳ chọn)* Thành viên dự án: Chủ/Biên tập/Xem | Nhà nghiên cứu được mời vào dự án | Theo vai trò trong dự án | — chỉ làm nếu D-S1 chọn chia sẻ dự án; nếu không, mỗi dự án chỉ có chủ |
+
+| # | Việc | Chi tiết | Tiêu chí nghiệm thu | Ước lượng | Trạng thái |
+| --- | --- | --- | --- | --- | --- |
+| 9.1 | Chốt mô hình quyền | Bảng actor × quyền × tài nguyên (dự án, phân tích, job, dataset, model, admin); quyết định có chia sẻ dự án và demo cho Khách không. Cập nhật `system/srs.md` (actor, UC mới: Đăng ký/Đăng nhập, Quản lý tài khoản, Quản trị người dùng, Quản lý hạn mức) | Trọng duyệt bảng quyền | 0,5 ngày | [ ] |
+| 9.2 | Xác thực | Đăng ký/đăng nhập/đăng xuất, mật khẩu băm Argon2id hoặc bcrypt, phiên qua cookie `HttpOnly`/`Secure`/`SameSite` (hoặc OIDC nếu chọn), chống dò mật khẩu (giới hạn tần suất), đặt lại mật khẩu; kích hoạt do admin duyệt hoặc mã mời để tránh lạm dụng | Contract-first (R-4); test `AUTH-` | 2 ngày | [ ] |
+| 9.3 | Phân quyền | Kiểm quyền ở **tầng API** cho mọi endpoint (không chỉ ẩn nút ở giao diện); mọi truy vấn lọc theo chủ sở hữu để chống IDOR; worker kiểm chủ sở hữu khi ghi kết quả; endpoint admin chỉ cho Administrator | Ma trận test endpoint × actor (9.6) pass | 2 ngày | [ ] |
+| 9.4 | CSDL | Migration mới: `app_user`, `role`/cột vai trò, `owner_id` trên dự án (và `project_member` nếu chia sẻ), `audit_log`, hạn mức; dữ liệu local hiện có gán cho một tài khoản chủ khi chuyển profile; up/down sạch trên SQLite và PG 16 (R-5) | `make docker-test` hai backend | 1 ngày | [ ] |
+| 9.5 | Giao diện | Màn đăng nhập/đăng ký, hồ sơ, xoá tài khoản; trang quản trị người dùng; thông báo khi vượt hạn mức; ẩn chức năng theo vai trò (bổ sung, không thay kiểm quyền ở API) | e2e + axe; giữ nhãn giới hạn (R-1) | 1,5 ngày | [ ] |
+| 9.6 | Kiểm thử bảo mật | `RBAC-` ma trận endpoint × actor (cho phép/từ chối); thử truy cập chéo dự án; CSRF, phiên hết hạn; nhật ký kiểm toán không chứa chuỗi; dò mật khẩu bị chặn | Toàn bộ ma trận pass; kết quả trong `acceptance-system-<ngày>` | 1 ngày | [ ] |
+| 9.7 | Đồng bộ luận văn | Cập nhật Ch.1 (sơ đồ use case tổng thể, đặc tả UC có actor Khách/Nhà nghiên cứu/Quản trị viên, NFR bảo mật), Ch.3 (kiến trúc, PDM có bảng người dùng/vai trò), Ch.4B (test `AUTH-`/`RBAC-`) → plan-report P-8, 6.1, 6.3, 6.4, 6.5 | Thông tin actor trong báo cáo khớp bảng 9.1 và SRS | 1 ngày | [ ] |
+
+---
+
 ## 7. Rủi ro và phương án cắt
 
 | Rủi ro | Dấu hiệu | Phương án |
@@ -370,6 +467,10 @@ hiện có **không ủng hộ** việc nới cổng: ở tầng PSI(WT) > 5, d�
 | Test hồi quy ảnh hay báo động giả | Khác biệt do font/antialias | Ngưỡng sai khác theo từng màn, chỉ chạy trên Chromium |
 | Cache đĩa làm lộ chuỗi | Bật nhầm trong bản cài của người khác | Mặc định tắt, có cảnh báo trong INSTALL, test `CACHE-04` |
 | i18n làm lệch nghĩa nhãn khoa học | Bản dịch rút gọn | Duyệt từng nhãn giới hạn; cắt 5.3 nếu không đủ thời gian |
+| Rà giao diện làm đổi quy tắc khoa học | Đề xuất đổi thang màu, bỏ nhãn trước số | Ghi là "không áp dụng" trong biên bản 7.3 (R-1, R-2) |
+| Free tier không đủ tài nguyên | OOM, latency rất cao | npz mặc định, tắt LoRA-D ở profile công khai; hoặc chỉ demo trong thời gian bảo vệ |
+| Bị tính tiền ngoài ý muốn | Hết hạn free tier, vượt băng thông/ổ đĩa | Billing alarm mức 0; ghi ngày hết hạn; 8.7 có hướng dẫn gỡ bỏ hoàn toàn |
+| Lộ dữ liệu người dùng khi công khai | IDOR, cấu hình sai CORS/cổng | Không mở cổng khi 9.3/9.6 chưa pass; quét cổng ở 8.3 |
 
 ---
 
@@ -398,8 +499,8 @@ biên bản riêng. Ghi vào phần "Hướng phát triển" của Kết luận 
 
 | # | Hướng | Vì sao hấp dẫn | Vì sao hiện bị loại | Điều kiện tiên quyết |
 | --- | --- | --- | --- | --- |
-| F-1 | Tài khoản, nhiều người dùng, chia sẻ dự án trong nhóm | Nhiều người cùng dùng một bản cài | SRS §1.3 loại; cần xác thực, phân quyền, cách ly dữ liệu, kiểm toán | Quyết định đổi phạm vi; rà bảo mật riêng; mô hình đe doạ mới |
-| F-2 | Triển khai công khai (VPS/TLS/SLA), giới hạn tần suất theo người dùng | Người ngoài dùng thử | SRS §1.3 loại; app là local-first, NFR-09 dựa trên giả định loopback | F-1; rà quyền riêng tư dữ liệu người dùng gửi lên; profile `vps` hiện **chưa kiểm** |
+| F-1 | Tài khoản, nhiều người dùng, chia sẻ dự án trong nhóm | Nhiều người cùng dùng một bản cài | SRS §1.3 loại; cần xác thực, phân quyền, cách ly dữ liệu, kiểm toán | **22/11: đã lập kế hoạch ở §6d (nhóm 9)**, chờ D-S1 |
+| F-2 | Triển khai công khai (VPS/TLS/SLA), giới hạn tần suất theo người dùng | Người ngoài dùng thử | SRS §1.3 loại; app là local-first, NFR-09 dựa trên giả định loopback | **22/11: đã lập kế hoạch ở §6c (nhóm 8)** dạng demo free tier, không SLA; chờ D-S1 |
 | F-3 | Suy luận bệnh, hoặc xác định E3 ligase cụ thể | Giá trị sinh học cao | **Model không có bằng chứng cho kết luận này**; vi phạm NFR-15 nếu trình bày như kết quả | Nghiên cứu và nhãn thực nghiệm mới; không phải việc của phần mềm |
 | F-4 | Tự động train lại / đưa dữ liệu người dùng vào benchmark | Model "tự cải thiện" | R-7, SRS §1.3; phá tách biệt benchmark ↔ dữ liệu người dùng, làm mất khả năng tái lập | Quy trình MLOps riêng, bộ test giữ nguyên benchmark, biên bản khoa học |
 | F-5 | Đa đột biến và thiết kế ngược (tổ hợp làm tăng/giảm độ ổn định) | Ứng dụng thiết kế protein | Model chỉ được đánh giá cho **một** thay thế; chưa có nhãn đa đột biến | Dữ liệu đa đột biến; đánh giá riêng; nhiều khả năng cần kiến trúc khác |
@@ -421,6 +522,15 @@ chính.
 | 18/11/2026 | Đợt 1, lượt 2: đạt 2.1, 2.3, 3.5, 4.1 (Docker PG/SQLite + e2e). Vòng sao lưu Docker làm trên project tạm, không ghi đè CSDL thật. Còn 4.3 (chờ Trọng ký) và 4.6 (kiểm tay a11y) | Claude |
 | 18/11/2026 | Đóng đợt 1 (4.3 có hiệu lực; 4.6 phần tự động, chờ kiểm tay). Đợt 2 xong cả 9 mục (1.4 không đạt mục tiêu 15 s, ghi số thật). Đợt 3 bắt đầu: 4.4, 5.2 xong; 1.6 có biên bản đề xuất chờ quyết định. Migration 0006–0008. Biên bản `system/app/acceptance-system-2026-11-18c.md` | Trọng + Claude |
 | 19/11/2026 | Cập nhật trạng thái: §11 sắp theo đợt, đủ 29 mục (đợt 1: 10/11, đợt 2: 9/9, đợt 3: 2/9), thêm bảng việc chờ người; cột trạng thái ở §1; dấu trạng thái ở tiêu đề từng mục | Claude |
+| 22/11/2026 | Thêm R-11, R-12; nhóm 7 rà giao diện (§6b: Playwright + axe làm bằng chứng, `ui-ux-pro-max` + `design-system` để phê bình; Impeccable chỉ khi Trọng đồng ý cài); nhóm 8 triển khai free tier (§6c, chờ D-S1); nhóm 9 tài khoản/phân quyền với actor Khách/Nhà nghiên cứu/Quản trị viên (§6d), đồng bộ use case luận văn qua plan-report P-8. F-1/F-2 ở §9 trỏ sang §6c/§6d. Chưa sửa mã | Trọng + Claude |
+| 22/11/2026 | Chuẩn bị công cụ cho nhóm 7: tải và đọc `impeccable` (b49177d), `frontend-design` và `webapp-testing` (anthropics/skills e4bb5d9); cài vào `.claude/skills/` (bản cài trùng bản đã đọc); không cài hook Impeccable; telemetry tắt. Xác nhận Playwright/axe/browser sẵn sàng. Chưa chạy rà giao diện | Trọng + Claude |
+| 22/11/2026 | Rà giao diện 7.1–7.3 trên mock API: 40 ảnh (1440 sáng/tối, 390), axe 0 vi phạm, Impeccable detect 18 lượt/4 luật; biên bản `system/app/ui-review-2026-11-22.md`: 26/40, V-1 inspector/footprint dưới ma trận (P1), V-2 share link retired vẫn hiện (P1), V-3…V-5 (P2). TeXtidote 0.9 tải về vùng tạm, khớp SHA-256. Chưa sửa mã | Trọng + Claude |
+| 22/11/2026 | 7.4 một phần: sửa V-2 (ẩn share link retired, sửa câu quyền riêng tư; link cũ vẫn mở) và V-1 (footprint thẳng hàng ma trận, inspector cột phải dính ở ≥ 1400 px). tsc/eslint sạch, Vitest 212/212, Playwright mock 37/37 + UX-01 4/4 sau khi cập nhật 12 ảnh chuẩn, axe 0. Ghi DEVIATIONS. Chưa chạy `real.spec`, Docker; chưa commit | Trọng + Claude |
+| 22/11/2026 | Đóng nợ kiểm chứng của lượt sửa UI: Docker PG **344 pass/19 skip**, SQLite **363 pass**, e2e thật LoRA-D **14 pass/1 skip**, npz **15/15** (mặc định đổi bằng biến môi trường, `.env` không sửa, đã trả về LoRA-D); ruff, mypy 58 tệp, contract, `tsc`, ESLint, `check:api` sạch. Liệt kê công việc còn lại ở [system/remaining-work-2026-11-22.md](system/remaining-work-2026-11-22.md) kèm §L phân loại làm ngay / chờ quyết định | Trọng + Claude |
+| 22/11/2026 | **Trọng đồng ý tải dữ liệu ngoài cho 2.4 và 2.5**: UniProt features (CC BY 4.0) và AlphaFold DB (CC BY 4.0). Mở mục 2.4 và 2.5 khỏi trạng thái chờ. Vẫn giữ: nguồn tần suất biến thể quần thể (gnomAD) **chưa được nạp** khi chưa rõ giấy phép (R-6), ELM/MetaDegron vẫn bị chặn; mọi tải về ghim SHA-256 và ghi `data/README.md` cùng phiên | Trọng |
+| 22/11/2026 | **Quyết định 1.6: phương án A + B** (Trọng; GVHD chưa ghi nhận). Cổng R3 giữ nguyên cho mọi model, **không** có `gate_policy` theo model; thêm cảnh báo `TRANSFER_WEAK_OUTSIDE_DOMAIN` cho model trong `HIGH_PSI_TRANSFER_CAVEAT_MODELS` khi cổng **không** xếp tile vào miền huấn luyện — không ngưỡng mới, không đổi điểm. Test `DOM-03`; DEVIATIONS §19; biên bản §5/§5.1 đã điền | Trọng + Claude |
+| 22/11/2026 | 7.4 tiếp: **V-4** (nhãn khoa học hiển thị `P(ΔPSI ≥ 1)` / "out-of-fold" qua `lib/labels.ts`, chuỗi lưu trong snapshot/export **không đổi**; "Score anyway" trong thông báo từ chối; "domain gate" + "?" thay "R3 gate"), **7.4b** (ghim từ inspector dùng chung shortlist; bấm ô không kéo trang xuống bảng Ranking), **7.4c** (chú giải thang theo hướng thay vì "darker"; hàng Ranking dày hơn từ 900 px; hai nút sidebar nhẹ đi nhưng giữ 44 px; `text-wrap: balance`; ngày ClinVar vào provenance). Test mới `UX-11`, `UX-13`; cập nhật `test-plan.md`, `ui-design.md` §12.4h, DEVIATIONS §18 | Trọng + Claude |
+| 22/11/2026 | Trọng trả lời ba câu hỏi §7 của biên bản rà (giữ cả Top 10 và Ranking nhưng bỏ trùng; dải evidence và footer provenance giữ cả hai nhưng không trùng nội dung; màn 360–390 px chỉ cần không vỡ) và cho phép ba thay đổi môi trường (hook, Hypothesis, ONNX). **V-3** `EvidenceStrip` gộp bốn banner thành một dải có thứ bậc, xoá `DomainBanner`/`WarningList`/`EvidenceLabel`; **V-5** segmented control trong một thẻ, cảnh báo một dòng, Predict trong khung nhìn đầu, danh sách model không phục vụ gấp lại. DEVIATIONS §20; ui-design §12.4h; ui-review §11 | Trọng + Claude |
 
 ---
 
@@ -477,7 +587,7 @@ mặc định). Chi tiết ở `acceptance-system-2026-11-18c.json`.
 
 | Mục | Trạng thái | Bằng chứng | Còn thiếu |
 | --- | --- | --- | --- |
-| 1.6 | [~] | Biên bản đề xuất [gate-policy-proposal-2026-11-18.md](research/lora-refit-transfer-2026-11-16/gate-policy-proposal-2026-11-18.md) (số theo tầng PSI, phương án A/B/C, khuyến nghị A) | **Quyết định của Trọng/GVHD**; không triển khai trước đó |
+| 1.6 | [x] 22/11 | Trọng chọn **A + B** ([biên bản §5](research/lora-refit-transfer-2026-11-16/gate-policy-proposal-2026-11-18.md)): cổng R3 không đổi; cảnh báo `TRANSFER_WEAK_OUTSIDE_DOMAIN` cho `esm2-35m-lora-d-aa4fc2b7` khi tile không ở trong miền. `DOM-03` (9 ca) pass; DEVIATIONS §19 | GVHD chưa ghi nhận (ghi rõ trong biên bản) |
 | 2.4 | [ ] | — | Cần tải UniProt features (CC BY 4.0) và kiểm giấy phép nguồn biến thể quần thể; hỏi Trọng trước khi tải |
 | 2.5 | [ ] | — | Cần AlphaFold DB (opt-in/ETL) và chọn viewer tự host (Mol\* hoặc 3Dmol.js) sau khi kiểm CSP; hỏi trước khi tải |
 | 3.1 | [ ] | — | Truy cập MaveDB theo URN (opt-in, chỉ gửi URN); fixture offline từ 26 score set CC0 có sẵn |
@@ -496,3 +606,7 @@ mặc định). Chi tiết ở `acceptance-system-2026-11-18c.json`.
 | Bật 6 luồng + gộp LoRA trong `.env` (1.4) | Trọng | p95 28,1 s thay vì 39,1 s; điểm lệch ≤ 5e-6 so với số trong biên bản phục vụ — nên ghi một dòng vào biên bản nếu bật |
 | Tải dữ liệu ngoài cho 2.4, 2.5, 3.1 | Trọng | Đồng ý trước khi tải UniProt features, AlphaFold DB, MaveDB |
 | Chép ảnh mới vào `report/assets/screenshots/` | Nhánh 3 | Ảnh ở `system/app/docs/screenshots/` (thêm 06b, 07b, 08b) |
+| Đồng ý cài Impeccable cho 7.3 (tuỳ chọn) | Trọng | **Đã cài 22/11** (chỉ skill, không hook, telemetry tắt); xem bảng công cụ ở §6b |
+| Commit ba skill mới và `.impeccable/config.json` (tuỳ chọn) | Trọng | Hiện chưa theo dõi trong git |
+| Quyết định D-S1 (triển khai công khai + phân quyền) | Trọng + GVHD | Điều kiện để bắt đầu nhóm 8–9 |
+| Tạo tài khoản đám mây, tên miền, billing alarm | Trọng | R-12: Claude không tạo tài khoản hay triển khai thay |

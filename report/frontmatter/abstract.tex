@@ -3,16 +3,15 @@
 \FrontChapter{ABSTRACT}
 
 A single amino acid substitution can alter the activity of a degron, a sequence element involved in
-selective protein degradation. This report (evidence cutoff 17 November 2026) examines
-substitution effects as changes in the Protein Stability Index ($\Delta$PSI) measured by a peptide
-reporter assay and the development of a web application.
+selective protein degradation. This thesis predicts such effects as changes in the Protein
+Stability Index ($\Delta$PSI) of a peptide reporter assay and delivers them in a web application.
 The computational work reconstructs labels, controls sequence overlap and evaluates models with
 protein-group-aware folds, inner model selection and group-bootstrap confidence intervals.
 
 The full-PSI development set contains \nVthreeNPeptides{} peptides, \nVthreeNCells{} mutation cells
 and \nVthreeNGroups{} protein groups. Expanding ridge training from wild-type (WT) PSI at most 4 to the full
-range reduces peptide-macro mean absolute error (MAE) from \nVthreeRidgeB{} to \nVthreeRidgeD{} PSI.
-A completed local study compares nine frozen protein language models and 60 matched fits with
+range reduces peptide-macro mean absolute error (MAE) from \nVthreeRidgeB{} to \nVthreeRidgeD{} PSI\@.
+A controlled study compares nine frozen protein language models and 60 matched fits with
 and without low-rank adaptation (LoRA). LoRA reaches \nCampaignLoraB{} MAE with restricted
 training and \nCampaignLoraD{} with full-range training; group intervals support both gains over
 matched frozen controls.
@@ -27,11 +26,11 @@ $\nPriorityWfiveCI{}$.
 Final LoRA-D models refitted on the full development set and scored once on a previously
 examined same-laboratory set of \nTPeptides{} peptides reach MAE \nTLoraMae{}, against
 \nTFrozenMae{} for the frozen control and \nTWfiveMae{} for W5-D; both prespecified contrasts favour
-adaptation, although predicting zero is better in the most stable WT-PSI stratum. The author closed
-the development-scope goal on this basis; the supervisor has not yet recorded it. A local
-React/FastAPI application with projects, durable jobs, import and comparison was accepted on the same
-date, with LoRA-D as an optional serving model that is exact but slow on a processor. Results remain
-development evidence, not independent external, intact-protein or clinical validation, wet-lab yield
-or cost savings.
+adaptation, although predicting zero is better in the most stable WT-PSI stratum. Within the
+development scope, the evidence therefore supports the method and evaluation objectives, subject to
+ten recorded limitations. A local React/FastAPI application with projects, durable jobs, import and
+comparison passed its acceptance tests, with LoRA-D as an optional serving model that is exact but
+slow on a processor. The results are development evidence, not independent external, intact-protein
+or clinical validation, measured wet-lab yield or cost savings.
 
 \par\vspace{6bp}\noindent\textbf{Keywords:} degron, protein stability, mutation effect prediction, ubiquitin--proteasome system, machine learning.

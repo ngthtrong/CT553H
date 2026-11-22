@@ -175,11 +175,11 @@ LIMITS = [
             'wet-lab or resource benefit of this project has been demonstrated.'),
 ]
 lines = [PROVENANCE, r'{\small', r'\begin{longtable}{P{0.8cm}P{12.2cm}}',
-         r'\caption{Limitations recorded with the scope decision}\label{tab:transfer-limits}\\',
-         r'\toprule ID & Limitation \\', r'\midrule\endfirsthead',
-         r'\caption[]{Limitations recorded with the scope decision (continued)}\\',
-         r'\toprule ID & Limitation \\', r'\midrule\endhead']
-lines += [f'{i} & {text} \\\\' for i, text in LIMITS]
+         r'\caption{Recorded limitations that qualify the transfer claim}\label{tab:transfer-limits}\\',
+         r'\toprule \# & Limitation \\', r'\midrule\endfirsthead',
+         r'\caption[]{Recorded limitations that qualify the transfer claim (continued)}\\',
+         r'\toprule \# & Limitation \\', r'\midrule\endhead']
+lines += [f'{n} & {text} \\\\' for n, (_, text) in enumerate(LIMITS, start=1)]
 lines += [r'\bottomrule', r'\end{longtable}}', '']
 (HERE / 'tab-transfer-limits.tex').write_text('\n'.join(lines), encoding='utf-8')
 
@@ -191,7 +191,6 @@ bottom = S['contrasts'][CON_FROZEN]['bins']['[0.0, 0.25)']
 lat_ridge = L['m3-ext4.0-platt-v1']
 lat_lora = L['esm2-35m-lora-d-aa4fc2b7']
 macros = {
-    'TCampaign': R['campaign'],
     'TCells': f"{den['cells']:,}",
     'TPeptides': f"{den['peptides']:,}",
     'TGroups': f"{den['groups']:,}",

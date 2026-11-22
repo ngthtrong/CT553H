@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { api } from '../api/client';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { useDocumentTitle } from '../lib/hooks';
+import { prettyEvent, prettyEvidence } from '../lib/labels';
 
 /** Flatten a free-form metrics object into rows of (path, value). Numbers are shown as the API sent them. */
 export function flattenMetrics(value: unknown, path = ''): { key: string; value: string }[] {
@@ -102,11 +103,11 @@ export function ModelCardPage() {
       </p>
       <dl className="card">
         <dt><strong>What it predicts</strong></dt>
-        <dd>{m.event_definition} in the GPS assay (Zhang et al. 2023)</dd>
+        <dd>{prettyEvent(m.event_definition)} in the GPS assay (Zhang et al. 2023)</dd>
         <dt><strong>Domain</strong></dt>
         <dd>{m.domain_description}</dd>
         <dt><strong>Evidence</strong></dt>
-        <dd>{m.evidence_label}</dd>
+        <dd>{prettyEvidence(m.evidence_label)}</dd>
         <dt><strong>Weights SHA-256</strong></dt>
         <dd><code>{m.weights_sha256}</code></dd>
       </dl>
@@ -139,7 +140,7 @@ export function ModelCardPage() {
       </ul>
 
       <h2>Description and limitations</h2>
-      <div className="card" data-testid="card-markdown"><SimpleMarkdown text={m.card_markdown} /></div>
+      <div className="card" data-testid="card-markdown"><SimpleMarkdown text={prettyEvidence(prettyEvent(m.card_markdown))} /></div>
 
       <h2>Sources not used</h2>
       <p className="muted">Examined and deliberately neither served nor used to train this model.</p>

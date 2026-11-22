@@ -7,7 +7,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from degron_footprint import export
-from degron_footprint.constants import AAS, N_SUBSTITUTIONS, TOP_K
+from degron_footprint.constants import AAS, HIGH_PSI_TRANSFER_CAVEAT_MODELS, N_SUBSTITUTIONS, TOP_K
 from degron_footprint.domain import status_from_measurement
 from degron_footprint.errors import DomainError
 from degron_footprint.features import feature_matrix, substitutions
@@ -213,3 +213,36 @@ def test_filename_never_holds_the_sequence(model):
     assert SEQ not in export.filename(r, 'csv')
     r['tile']['uniprot_id'] = None
     assert 'user-seq' in export.filename(r, 'json')
+
+
+# ---------------------------------------------------------------------------------------------- plan-system 1.6 (A + B)
+# DOM-03: the gate itself is unchanged for every model (option A); a model in HIGH_PSI_TRANSFER_CAVEAT_MODELS adds one
+# warning whenever the gate did not place the tile in its training domain (option B). Decision of 22 Nov 2026,
+# research/lora-refit-transfer-2026-11-16/gate-policy-proposal-2026-11-18.md §5.
+@pytest.mark.parametrize('status', ['measured_in_domain', 'predicted_in_domain'])
+def test_dom03_no_caveat_inside_the_domain(status):
+    assert [w['code'] for w in warnings_for(status, False, False, high_psi_caveat=True)] == \
+           [w['code'] for w in warnings_for(status, False, False)]
+
+
+@pytest.mark.parametrize('status,overridden', [
+    ('measured_out_of_domain', True),
+    ('predicted_out_of_domain', True),
+    ('measured_borderline', False),
+    ('predicted_borderline', False),
+    ('measured_unreliable', False),
+    ('unknown', False),
+])
+def test_dom03_caveat_outside_the_domain(status, overridden):
+    plain = [w['code'] for w in warnings_for(status, overridden, False)]
+    with_caveat = warnings_for(status, overridden, False, high_psi_caveat=True)
+    assert [w['code'] for w in with_caveat] == [*plain, 'TRANSFER_WEAK_OUTSIDE_DOMAIN']
+    text = with_caveat[-1]['message']
+    assert 'no measured advantage over predicting no change' in text and 'unsupported' in text
+
+
+def test_dom03_caveat_is_opt_in_per_model():
+    # option A is the default: without the flag nothing changes, whatever the status
+    for status in ('unknown', 'measured_borderline', 'measured_out_of_domain'):
+        assert 'TRANSFER_WEAK_OUTSIDE_DOMAIN' not in [w['code'] for w in warnings_for(status, True, True)]
+    assert HIGH_PSI_TRANSFER_CAVEAT_MODELS == ('esm2-35m-lora-d-aa4fc2b7',)

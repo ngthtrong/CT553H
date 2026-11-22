@@ -1,10 +1,11 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { AMINO_ACIDS, N_CELLS, TILE_LENGTH } from '../api/types';
 import type { Cell, ClinvarVariant, MeasuredCell, TileInfo } from '../api/types';
 import { probabilityColor, rawScoreColor, spreadColor } from '../lib/colors';
 import { SPREAD_LABEL } from '../lib/spread';
 import { fmtProb, fmtScore } from '../lib/format';
 import type { ScaleMode } from './ScaleToggle';
+import { prettyEvent } from '../lib/labels';
 
 const CELL = 28;
 const LABEL_W = 76;
@@ -66,19 +67,25 @@ interface Props {
   tile: TileInfo;
   mode: ScaleMode;
   eventDefinition: string;
+  /** The shortlist of this analysis (7.4b): pinning from the inspector writes the same list as the ranking table */
+  pinned?: string[];
+  onTogglePin?: (cellKey: string) => void;
   measured?: MeasuredCell[];
   clinvar?: ClinvarVariant[];
   /** Attribution + disclaimer, repeated in the detail card for ClinVar variants (rule W-6). */
   clinvarNote?: string;
   selectedKey: string | null;
   onSelect: (c: Cell) => void;
+  /** Drawn beside the matrix with the same row height and header offset, so its rows line up with positions 1-28. */
+  track?: ReactNode;
 }
 
 /**
  * 28 x 19 effect matrix as one SVG (ui-design §7). It is an ARIA grid with a single tab stop and arrow-key
  * navigation; selection and hover do not re-render the 560 cells beyond the two outline rectangles.
  */
-export function Heatmap({ cells, tile, mode, eventDefinition, measured, clinvar, clinvarNote, selectedKey, onSelect }: Props) {
+export function Heatmap({ cells, tile, mode, eventDefinition: rawEvent, pinned, onTogglePin, measured, clinvar, clinvarNote, selectedKey, onSelect, track }: Props) {
+  const eventDefinition = prettyEvent(rawEvent);
   const byKey = useMemo(() => new Map(cells.map((c) => [cellKey(c.position, c.mut_aa), c])), [cells]);
   const measuredBy = useMemo(() => new Map((measured ?? []).map((m) => [cellKey(m.position, m.mut_aa), m])), [measured]);
   const clinvarBy = useMemo(() => {
@@ -178,16 +185,18 @@ export function Heatmap({ cells, tile, mode, eventDefinition, measured, clinvar,
     const pos = r + 1;
     const wt = seq.charAt(r);
     const aa = AMINO_ACIDS.charAt(col);
-    if (aa === wt) return { text: `Position ${pos}: wild type ${wt}. There is no substitution in this cell.`, variants: [] as ClinvarVariant[], spread: null };
+    if (aa === wt) return { text: `Position ${pos}: wild type ${wt}. There is no substitution in this cell.`, variants: [] as ClinvarVariant[], spread: null, key: null, name: null };
     const c = byKey.get(cellKey(pos, aa));
     const m = measuredBy.get(cellKey(pos, aa));
     const v = clinvarBy.get(cellKey(pos, aa)) ?? [];
-    if (!c) return { text: `Position ${pos}, ${wt} to ${aa}: no value.`, variants: v, spread: null };
+    if (!c) return { text: `Position ${pos}, ${wt} to ${aa}: no value.`, variants: v, spread: null, key: null, name: null };
     return {
       text: `Position ${pos}, ${wt} → ${aa}. Probability ${eventDefinition}: ${fmtProb(c.p_dpsi_ge_1_calibrated)}. Raw score: ${fmtScore(c.score_dpsi_raw)} (${c.score_dpsi_raw < 0 ? 'negative' : 'positive'}). Rank ${c.rank_in_tile} of ${N_CELLS}${c.top10pct_in_tile ? ' (top 10 %)' : ''}.${m ? ` Measured ΔPSI: ${m.delta_psi.toFixed(2)}.` : ''}`,
       spread: typeof c.score_seed_sd === 'number' && typeof c.score_seed_min === 'number' && typeof c.score_seed_max === 'number'
         ? { sd: c.score_seed_sd, min: c.score_seed_min, max: c.score_seed_max } : null,
       variants: v,
+      key: cellKey(pos, aa),
+      name: `${wt}${pos}${aa}`,
     };
   }
 
@@ -200,7 +209,7 @@ export function Heatmap({ cells, tile, mode, eventDefinition, measured, clinvar,
             data-testid="colorbar"
             style={{ background: `linear-gradient(90deg, ${stops.join(', ')})` }}
             role="img"
-            aria-label={mode === 'prob' ? 'Colour bar from probability 0 (light) to 1 (dark)' : mode === 'spread' ? `Colour bar of the seed spread from 0 (light grey) to ${spreadLimit.toFixed(2)} (dark blue)` : 'Colour bar of the raw score from negative (orange) through 0 to positive (purple)'}
+            aria-label={mode === 'prob' ? 'Colour bar from probability 0 on the left to 1 on the right' : mode === 'spread' ? `Colour bar of the seed spread from 0 on the left to ${spreadLimit.toFixed(2)} on the right` : 'Colour bar of the raw score from negative (orange) through 0 to positive (purple)'}
           />
           <div className="row muted" style={{ justifyContent: 'space-between', width: 260, gap: 0 }}>
             {mode === 'prob' ? (
@@ -214,13 +223,16 @@ export function Heatmap({ cells, tile, mode, eventDefinition, measured, clinvar,
         </div>
         <p className="muted" style={{ margin: 0, flex: 1, minWidth: 220 }} data-testid="scale-description">
           {mode === 'prob'
-            ? `Probability that the substitution raises PSI by at least one bin (weakens the degron signal) in this assay: ${eventDefinition}. Darker is more likely.`
+            ? `Probability that the substitution raises PSI by at least one bin (weakens the degron signal) in this assay: ${eventDefinition}. The bar runs from 0 on the left to 1 on the right.`
             : mode === 'spread'
-              ? `${SPREAD_LABEL} Darker means the seeds disagree more.`
+              ? `${SPREAD_LABEL} The bar runs from 0 on the left to the largest spread in this tile on the right.`
               : 'Raw score: regression output of ΔPSI, not a probability. Orange is negative, purple is positive.'}
         </p>
       </div>
 
+      <div className="hm-body">
+      <div className="hm-figure">
+      <div className="hm-row">
       <div className="heatmap-scroll">
         <svg className="heatmap" width={width} height={height} viewBox={`0 0 ${width} ${height}`} data-testid="heatmap">
           <defs>
@@ -304,14 +316,17 @@ export function Heatmap({ cells, tile, mode, eventDefinition, measured, clinvar,
           {active && <rect className="cell-focus" x={LABEL_W + active.c * CELL + 1} y={HEAD_H + active.r * CELL + 1} width={CELL - 2} height={CELL - 2} />}
         </svg>
       </div>
+      {track && <div className="hm-track">{track}</div>}
+      </div>
       <p className="muted" style={{ margin: '0.25rem 0' }}>
         Hatched cell = wild type (no substitution).{' '}
         {measured && measured.length > 0 && 'Outlined cell = measured ΔPSI available. '}
         {clinvar && clinvar.length > 0 && 'Marker = ClinVar variant.'}
       </p>
       <ClinvarLegend classes={classesPresent} />
+      </div>
 
-      <div className="cell-details" role="status" aria-live="polite" data-testid="cell-details">
+      <div className="cell-details hm-inspector" role="status" aria-live="polite" data-testid="cell-details">
         {detail ? (
           <>
             <div>{detail.text}</div>
@@ -319,6 +334,18 @@ export function Heatmap({ cells, tile, mode, eventDefinition, measured, clinvar,
               <div data-testid="seed-spread-detail">
                 <span className="muted">{SPREAD_LABEL}</span>{' '}
                 Seeds range from {fmtScore(detail.spread.min)} to {fmtScore(detail.spread.max)} (SD {fmtScore(detail.spread.sd)}).
+              </div>
+            )}
+            {detail.key && onTogglePin && (
+              <div>
+                <button
+                  type="button"
+                  aria-pressed={pinned?.includes(detail.key) ?? false}
+                  onClick={() => onTogglePin(detail.key!)}
+                  data-testid="inspector-pin"
+                >
+                  {pinned?.includes(detail.key) ? `Remove ${detail.name} from the shortlist` : `Add ${detail.name} to the shortlist`}
+                </button>
               </div>
             )}
             {measured && measured.length > 0 && (
@@ -341,6 +368,7 @@ export function Heatmap({ cells, tile, mode, eventDefinition, measured, clinvar,
         ) : (
           <span className="muted">Hover or focus a cell to see its values. Press Enter to select it in the ranking table.</span>
         )}
+      </div>
       </div>
     </div>
   );

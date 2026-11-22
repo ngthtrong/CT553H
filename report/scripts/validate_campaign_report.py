@@ -108,7 +108,7 @@ def main():
                         'all_pages_A4':True,'fonts':font_records,'abstract_pages':abstract_pages,
                         'pending_markers':6,'layout_and_reference_errors':0}
     figures = {}
-    for pattern in ['assets/ch4/fig-campaign-*.pdf','assets/diagrams/campaign-2026-11-06/*.pdf']:
+    for pattern in ['assets/ch4/fig-campaign-*.pdf','assets/diagrams/campaign/*.pdf']:
         for path in ROOT.glob(pattern):
             figures[str(path.relative_to(ROOT)).replace('\\','/')] = {'sha256':sha(path),'bytes':path.stat().st_size}
     assert len(figures) == 5

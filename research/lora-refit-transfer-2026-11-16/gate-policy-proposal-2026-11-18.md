@@ -49,7 +49,23 @@ test `DOM-` cho từng chính sách, ghi DEVIATIONS — theo plan-system 1.6.
 
 ## 5. Quyết định
 
-- Phương án chọn: ……… (A / A + B / C)
-- Người quyết định: Nguyễn Thanh Trọng — ngày ………
-- Ghi nhận của GVHD (TS. Hồ Quang Thái): ………
-- Cho tới khi có quyết định: ứng dụng giữ nguyên R3 cho mọi model (không triển khai gì từ tài liệu này).
+- Phương án chọn: **A + B** — giữ nguyên cổng R3 cho **mọi** model, và bổ sung một cảnh báo riêng cho model có
+  bằng chứng chuyển miền yếu ở vùng ổn định cao.
+- Người quyết định: Nguyễn Thanh Trọng — ngày **22/11/2026**
+- Ghi nhận của GVHD (TS. Hồ Quang Thái): ……… *(chưa có tại thời điểm triển khai)*
+- Trước quyết định này: ứng dụng giữ nguyên R3 cho mọi model và không triển khai gì từ tài liệu này.
+
+### 5.1 Phạm vi của phương án B khi triển khai `[ĐO]` 22/11/2026
+
+| Điểm | Chốt |
+| --- | --- |
+| Cổng miền | **Không đổi.** R3 vẫn quyết định in/borderline/out cho mọi model; không có `gate_policy` theo model, không nới ngưỡng. Phương án C vẫn bị loại |
+| Điểm số | **Không đổi.** Cảnh báo không sửa điểm thô, xác suất hiệu chuẩn hay thứ hạng |
+| Ngưỡng hiển thị | **Không có ngưỡng mới.** Cảnh báo bật đúng khi cổng R3 **không** xếp tile vào miền huấn luyện (out sau override, borderline, unreliable, unknown). Lý do: §2 đã nêu thang PSI(WT) nội tại của T và thang PSI màn hình GPS của cổng R3 không so trực tiếp được, nên **không** suy ngưỡng mới từ bảng tầng |
+| Model áp dụng | `HIGH_PSI_TRANSFER_CAVEAT_MODELS = ('esm2-35m-lora-d-aa4fc2b7',)` trong `degron_footprint/constants.py`. Model mới **không** tự kế thừa: phải có đánh giá riêng và biên bản phục vụ (R-8) |
+| Mã cảnh báo | `TRANSFER_WEAK_OUTSIDE_DOMAIN`, nội dung nêu rõ "không có lợi thế đo được so với dự đoán không đổi" và "thứ hạng không được hỗ trợ"; dẫn số của tầng > 5 (Spearman 0,20) |
+| Test | `DOM-03` ở `system/app/tests/test_unit.py` (ba ca: trong miền không có cảnh báo; sáu trạng thái ngoài miền có cảnh báo; không bật khi model không trong danh sách) |
+| Ghi nhận | `system/app/DEVIATIONS.md` §19 |
+
+Quyết định này **không** đóng G3, **không** đổi `scientific_status` (vẫn `development_not_gate_closure`) và **không**
+đổi model phục vụ mặc định.

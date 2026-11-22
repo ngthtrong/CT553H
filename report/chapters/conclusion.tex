@@ -2,7 +2,7 @@
 \addchap{PART 3. CONCLUSION}\label{chap:conclusion}
 \ThesisFlatNumbering
 
-\section{Provisional Findings at the Progress Cutoff}
+\section{Findings}
 \subsection{Knowledge and Skills}
 The work has produced a traceable computational workflow from experimental read counts to mutation
 labels, protein-group splits and model comparisons. The initial restricted-PSI studies established
@@ -11,23 +11,23 @@ learning curve within the original distribution is nearly flat. Negative finding
 designs and tile-label pre-training were retained rather than replaced by unsupported architecture claims.
 
 The full-PSI extension evaluates \nVthreeNPeptides{} peptides in \nVthreeNGroups{} protein groups.
-Full-range W5 ridge training reduces macro MAE from \nVthreeRidgeB{} to \nVthreeRidgeD{} PSI.
+Full-range W5 ridge training reduces macro MAE from \nVthreeRidgeB{} to \nVthreeRidgeD{} PSI\@.
 Matched frozen-ESM controls provide development evidence for positional mixing: the CNN reaches
 \nVthreeCnnD{}, compared with \nVthreePointwiseD{} for pointwise prediction. Scanning-label
 pre-training helps its one-hot CNN control, whereas quality weighting does not help ridge.
 These are conclusions about specified populations and training recipes, not a universal model ranking.
 
-The completed local expansion adds all nine planned pLM checkpoints, 540 frozen-feature ridge fits
+The full campaign covers all nine planned pLM checkpoints, 540 frozen-feature ridge fits
 and 60 matched ESM2-35M frozen/LoRA fits. LoRA reduces MAE from \nCampaignFrozenB{} to
 \nCampaignLoraB{} in arm B and from \nCampaignFrozenD{} to \nCampaignLoraD{} in arm D;
 the adjusted paired intervals support both improvements. Larger frozen encoders do not consistently
-improve performance, and the nested family selector reaches \nCampaignNested{} MAE. B and D
+improve performance, and the nested family selector reaches \nCampaignNested{} MAE\@. B and D
 remain close overall while differing across WT-PSI strata. These results support a specified adaptation
 recipe and a comparison procedure rather than a universal family ranking.
 
-Out-of-fold three-class calibration is complete for the four matched core recipes. LoRA improves
-Brier score, but positive-event ECE and high-probability reliability still expose errors. The locked
-W5-D transfer evaluation is also complete: positive AUROC is \nCampaignTAuc{}, whereas the MAE
+Out-of-fold three-class calibration is available for the four matched core recipes. LoRA improves
+Brier score, but positive-event ECE and high-probability reliability still expose errors. In the locked
+W5-D transfer evaluation, positive AUROC is \nCampaignTAuc{}, whereas the MAE
 difference from predicting zero is \nCampaignTDelta{} with interval \nCampaignTCI{}.
 The contrast between ranking and regression limits the transfer claim.
 
@@ -54,10 +54,10 @@ the limitations of a repeatedly examined development cohort.
 
 \subsection{Program and Practical Application Potential}
 The calibrated restricted-domain ridge baseline has an inference path numerically consistent with
-the research runner. A local React/FastAPI implementation supplies single-peptide results, reference
+the research implementation. A local React/FastAPI application supplies single-peptide results, reference
 lookup, annotations and traceable exports. Its intended use is to shortlist substitutions for
 experimental follow-up, with visible model, source and domain evidence.
-The first release of that application was accepted locally on 17 November 2026. It delivers
+The first release of that application passed its acceptance criteria. It delivers
 projects and history, durable peptide and protein jobs, experimental import and comparison, and the
 two-tier domain gate, over \nAppTables{} tables and \nAppOperations{} interface operations, and it runs
 either on the host or as four local containers. The backend suite passes \nAppDockerPgPassed{} cases
@@ -65,21 +65,25 @@ on PostgreSQL and \nAppDockerSqlitePassed{} on SQLite, with \nAppDockerVitest{} 
 \nAppDockerReal{} browser cases against the real service, and a job survives both processes being
 killed. The adapted LoRA-D model is installed as a second serving model with exact parity to the
 research code, but at \nAppLoraLatPfive{}~s per tile on a processor it misses the proposed latency
-target. Acceptance of the software is not acceptance of the science: the delivered default remains
-the calibrated ridge, the author's local switch to LoRA-D is a configuration without a serving
-decision record, and a manual accessibility pass remains outstanding.
+target. Acceptance of the software is not acceptance of the science. The delivered default is
+therefore the calibrated ridge; selecting the adapted model is a configuration choice, not a
+statement that it is the model to serve, and the accessibility checks that need a human operator are
+part of the future work.
 
 \section{Limitations and Challenges}
-The ten limitations recorded with the scope decision, L1 to L10 in Table~\ref{tab:transfer-limits},
-qualify every claim of this report; the paragraphs below summarise them together with the remaining ones.
+The ten limitations of Table~\ref{tab:transfer-limits} qualify every claim made above; the
+paragraphs below summarise them together with the limitations of the wider work.
 Predictive evidence comes from public reporter-assay sources that have informed several design
 decisions, including a locked transfer subset from a previously explored source. Protein-group
 splitting reduces detectable overlap but does not establish
 complete biological independence; thousands of mutation cells do not create thousands of independent
-peptides. The original 91-peptide evaluation and the full-PSI task have different populations and
-metrics. Most follow-up comparisons are exploratory, and the seeds share an outer partition.
+peptides. Three populations answer three different questions and must not be read as one improvement
+curve: the restricted 91-peptide benchmark, the full-PSI development population and the locked
+same-laboratory transfer set. Most follow-up comparisons are exploratory, and the three seeds share
+one outer partition, so they are repeated fits rather than three independent test cohorts.
 
-The executable local graph is complete; reviewed external-source and structure inputs remain pending.
+Two inputs are outside the evaluated scope: label sources beyond the audited ones, and structural
+features. Neither has been evaluated here, and the thesis makes no claim about either.
 The locked transfer set covers R/A/S substitutions with replicate-1 labels in the same laboratory.
 High-WT-PSI regression and positive-probability shift show that favourable development ranking does
 not establish robust transfer, and the adapted model is worse than predicting no effect in the most
@@ -95,22 +99,39 @@ scores use total hit counts known only retrospectively; they do not measure hour
 prospective experimental savings. A matched local LoRA--Frozen contrast and a cross-runtime
 LoRA--Ridge comparison also answer different questions.
 
-\section{Priorities for the Next Research Phase}
-Preserve the completed OOF record, paired uncertainty and unsuccessful controls. Investigate the
-prospective value of the fixed-budget shortlist against locked selection baselines, retaining failed
-predictions and measuring actual experimental resources. Investigate the
-high-PSI transfer errors and probability shift with an explicitly designed new evaluation, rather than
-using the already inspected T set to choose among pLMs. New external and structure extensions require
-reviewed inputs and overlap/rights audits. A model promoted to inference needs its domain policy
-re-examined and its serving cost measured, since the refit, calibration, model card and export now
-exist for the adapted candidate; the benefit of the three-seed ensemble must be retained or
-re-evaluated if the serving configuration changes.
+\section{Future Work}
+The scientific priority is an evaluation on labels that take no part in any design decision. Such an
+evaluation needs a compatible endpoint, an audited protein and sequence overlap, an explicit source
+history and terms of use that permit the comparison; the one candidate audited here did not meet the
+first of those conditions, and the remaining candidates, including C-terminal degron data and
+transcription-factor peptide sets, have not been audited. The analysis plan should be fixed before the
+outcome is inspected, as it was for the refit, and the already inspected transfer set should not be
+reused to choose between candidate encoders. Merging a further label source would also allow the
+learning curve to be repeated on an enlarged population.
 
-On the software side, the next steps are those that make the adapted model usable: choosing the
-model in the interface, showing the spread between the three seeds, reducing the per-tile latency of
-LoRA-D without changing its numbers, and a protein-level footprint view. Several directions are
-deliberately outside the agreed scope and would each need a scope decision and their own evaluation:
-accounts and public deployment, statements about disease or a specific E3 ligase, automatic
-retraining on user data, multiple substitutions, a quantised model, and sources whose licences do not
-permit redistribution. Further data sources or biological tests require endpoint, homology and
-source-rights audits before any broader claim.
+A second direction is the behaviour that the present evidence leaves unexplained: the regression
+error at high WT PSI, the shift of the positive probabilities, and the stratum in which predicting no
+effect beats the adapted model. These need an evaluation designed for them rather than a reanalysis
+of the same cohort. Reporting should continue to combine peptide and group macro regression, positive
+and negative ranking, large-effect residuals, PSI strata and probability reliability, because a
+favourable ranking score alone establishes neither accurate effect sizes nor calibrated
+probabilities. Further capacity, adaptation or auxiliary-label experiments should state their matched
+controls and their computational budget in advance; full fine-tuning in particular needs its own
+controlled arm.
+
+The practical value of the prioritisation result should be tested prospectively, against locked
+selection baselines and a hand-designed sequence rule, on a candidate pool chosen in advance, while
+recording failed predictions and the laboratory resources actually consumed. Separating the influence
+of the WT-PSI region from that of the protein requires peptide pairs from the same protein on both
+sides of the threshold. Any model promoted to inference needs a model-specific refit, a documented
+calibration lineage, an export, a re-examined domain policy and a measured serving cost; the benefit
+of the three-seed ensemble has to be kept or re-measured when that configuration changes.
+
+On the software side the next steps are those that make the adapted model usable: choosing the model
+in the interface, showing the spread between the three seeds, reducing its per-tile cost without
+changing its numbers, and a protein-level footprint view. Two kinds of evaluation are also still
+owed: a study with researchers other than the author, and a manual keyboard and screen-reader pass.
+Several directions lie outside the agreed scope and would each need a scope decision and an
+evaluation of their own: accounts and public deployment, statements about disease or a specific E3
+ligase, automatic retraining on user data, multiple simultaneous substitutions, a quantised model,
+and sources whose licences do not permit redistribution.

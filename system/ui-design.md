@@ -332,6 +332,57 @@ BrBG scale (§5) with hatched WT cells, the 20 largest disagreements, and CSV/JS
 - **Pins**: ☆/★ per row of the ranking and a "Pinned" list above it; ranking filter, sort and pins are remembered per
   saved analysis or reference tile (ids and options only).
 
+### 12.4h Interface review round — 22 Nov 2026 (plan-system 7.4; `system/app/ui-review-2026-11-22.md`)
+
+Changes of layout and wording only. The scientific rules are untouched: the colour scales stay reversed Viridis
+(probability), PuOr (raw score) and hatched wild type (R-2), and every limitation label still precedes its number in
+the DOM (R-1).
+
+- **Result page layout (V-1).** The footprint track is drawn inside the matrix block, top-aligned with positions
+  1–28, so a position can be read across both. From 1400 px the cell inspector is a right-hand column that stays in
+  view (sticky) while the matrix scrolls. Below 1400 px, in presentation mode and in table view the previous stacked
+  order is kept.
+- **Share link (V-2).** The offer is gone from the interface (FR-20 retired): no "Create share link…" in the export
+  card and no mention in the privacy sentences of New analysis and About. Legacy `/shared/:runId` pages still open.
+- **Shortlist from the inspector (7.4b).** The inspector carries an "Add to the shortlist" / "Remove … from the
+  shortlist" button that writes the *same* pinned list as the ☆/★ of the ranking table (one storage key).
+- **Selection no longer moves the page (7.4b).** A cell picked on the matrix only updates the inspector; the ranking
+  table is scrolled to the selected row only when the selection came from the table itself.
+- **Wording of the scientific labels (V-4).** The interface shows `P(ΔPSI ≥ 1)` and "development out-of-fold
+  benchmark, not external validation"; the refusal message says to use **Score anyway** (the API field name is given
+  in parentheses, for clients); "R3 gate" reads "domain gate" with the glossary "?" beside it. **Display only:**
+  snapshots, exports and provenance files keep the stored `P(DeltaPSI >= 1.0)` and `OOF` strings, so reopening an old
+  analysis gives the text it was saved with (A-6). The conversion lives in `src/lib/labels.ts` and is applied by the
+  leaf components, so no caller can show the stored form.
+- **Colour-bar caption (§6 of the review).** The caption no longer says "darker is more likely" — unreadable against
+  the dark theme — but names the direction of the bar ("from 0 on the left to 1 on the right"). The scale itself is
+  unchanged.
+- **Density and weight.** The ranking table uses denser rows from 900 px up (mouse widths only; the 44 px targets of
+  NFR-12 are untouched); "Presentation mode" and "Keyboard shortcuts" in the sidebar are link weight rather than
+  bordered buttons, keeping their 44 px height; the refusal heading balances its last line at 390 px.
+- **ClinVar file date** moved out of the line under the layer toggles into the provenance footer, where the other
+  source versions are. The attribution and disclaimer stay beside the toggle.
+
+- **One evidence strip (V-3).** `EvidenceStrip` replaces the three to five stacked banners (domain, override,
+  warnings, evidence) that all carried the same left border and the same weight. Inside it the order is: the domain
+  status in words with the measured PSI (W-1), the out-of-domain override in danger colours (W-3), the amber warnings
+  as one block (W-2, W-7), then the evidence and the event in the quietest row (W-4, W-5). Only the strip carries a
+  border, so it is never a card inside a card. For `measured_unreliable` and `unknown` the domain *message* is not
+  printed, because the warning below says the same thing and the message holds no number; for borderline and
+  out-of-domain it stays, because it carries the screen PSI and the gate id. The full record stays in the provenance
+  footer (FR-14); the strip does not repeat hashes, versions or disclaimers. Decision of 22 Nov: keep both, with no
+  repeated content.
+- **New analysis (V-5).** The three mode cards stay, but the "Paste a sequence / Choose a protein" choice is a
+  segmented control **inside** the one card instead of a second tier of tabs above it (the ARIA tab pattern is
+  unchanged). The typed-sequence warning is one line rather than a full banner, the privacy sentence moved below the
+  Predict button, and the list of models that cannot be chosen is collapsed into a `<details>` instead of sitting in
+  the middle of the flow — the disabled options still read "— not serving".
+- **Narrow screens.** Decision of 22 Nov: 360–390 px only has to hold (NFR-12 — table view first, no sideways
+  scrolling, 44 px targets, axe clean); its layout is not optimised further.
+
+Not applied, and why: nothing in the review that would change a colour scale, drop a limitation label or move a
+number before its label was adopted (R-1, R-2).
+
 ### 12.5 Component/state additions
 
 `ProjectList`, `ProjectWorkspace`, `HistoryTable`, `SaveAnalysisDialog`, `BatchInput`, `ProteinCoverage`, `JobProgress`, `JobItemTable`, `ImportWizard`, `ValidationReport`, `DatasetList`, `ComparisonPanel`, `AnnotationStatus` and `DeleteConfirmation` extend the baseline components. New server state is keyed by project/job/analysis/dataset ID; no biological payload is persisted in browser URLs or localStorage.

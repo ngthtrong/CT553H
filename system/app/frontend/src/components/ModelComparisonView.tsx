@@ -7,6 +7,7 @@ import { diffColor } from '../lib/colors';
 import { fmtProb, fmtScore } from '../lib/format';
 import { Banner } from './ui';
 import { DownloadButton } from './workspace';
+import { prettyEvidence } from '../lib/labels';
 
 const CELL = 18;
 const LEFT = 44;
@@ -94,7 +95,7 @@ function Side({ tag, s }: { tag: string; s: ModelComparison['provenance']['a'] }
       <h3 style={{ marginTop: 0 }}>Model {tag.toUpperCase()}: <code>{s.model_id}</code></h3>
       <dl className="kv">
         <dt>Analysis</dt><dd><Link to={`/analyses/${s.analysis_id}`}>{s.analysis_id.slice(0, 8)}</Link></dd>
-        <dt>Evidence</dt><dd>{s.evidence_label}</dd>
+        <dt>Evidence</dt><dd>{prettyEvidence(s.evidence_label)}</dd>
         <dt>Domain</dt><dd><code>{s.domain_status}</code></dd>
         <dt>Warnings</dt><dd>{s.warning_codes.length ? s.warning_codes.join(', ') : 'none'}</dd>
         <dt>Weights SHA-256</dt><dd className="mono">{s.weights_sha256.slice(0, 16)}…</dd>

@@ -120,7 +120,7 @@ actual observation is limited by library construction, read coverage and quality
 sequence--function mapping therefore records both observed effects and missing variants
 \citep{fowler2010}.
 
-In this report a \emph{mutation cell} means one entry $(\text{peptide},i,a)$ in a mutation matrix; it is
+In this thesis a \emph{mutation cell} means one entry $(\text{peptide},i,a)$ in a mutation matrix; it is
 not one biological cell. Many mutation cells share a peptide, and several peptides can share a source
 protein or a homologous protein group. They share reference measurements and sequence context.
 Consequently, thousands of mutation cells do not provide thousands of independent protein-level
@@ -170,9 +170,9 @@ WT-PSI thresholds select different populations. Because both mutant and referenc
 $6-\mathrm{PSI}_{\mathrm{WT}}$. A high-PSI WT has less room for large positive changes; the event
 prevalence and regression target distribution can therefore differ between strata. Expanding the
 training range changes which examples the model learns from, not just the number of rows.
-In v3, WT PSI defines training arms and reporting strata; counts support QC, and disagreement is used
+In the full-PSI campaign, WT PSI defines training arms and reporting strata; counts support QC, and disagreement is used
 only in a designated training-weight experiment. WT PSI, counts, groups and fold identifiers are not
-sequence-model inputs. Test predictions are not clipped using the measured WT PSI.
+sequence-model inputs. Test predictions are not clipped using the measured WT PSI\@.
 
 Table~\ref{tab:bio-terms} collects the biological and assay terms in the sense in which this thesis
 uses them.
@@ -227,21 +227,21 @@ residue representations \citep{lin2023esm,vaswani2017}. An \emph{embedding} is a
 not a directly measured biological property. A residue vector can depend on the rest of the input
 sequence. The current frozen-feature design combines the change in the substituted-site vector and
 the change in mean sequence vectors, optionally with ordered context. A trained head maps these
-features to $\Delta$PSI. Dimensionality reduction limits feature size; its parameters must be fitted on
+features to $\Delta$PSI\@. Dimensionality reduction limits feature size; its parameters must be fitted on
 training data within each selection split. Figure~\ref{fig:plm-embedding} shows how these features
 are derived from a tile.
 
 \begin{figure}[htbp]
   \centering
   \input{assets/figures/plm-embedding}
-  \caption[A protein language model and the mutation features]{A protein language model and the mutation features. (a) Masked-residue pretraining on unlabelled sequences. (b) ESM-2 35M turns a 28-residue tile into one 480-value vector per residue. (c) The difference between mutant and WT embeddings is summarised by the row of the mutated site and the mean row, and joined with amino acid and composition features. Original schematic, informed by \citep{lin2023esm,vaswani2017} and the implemented feature code.}
+  \caption[A protein language model and the mutation features]{A protein language model and the mutation features. (a) Masked-residue pre-training on unlabelled sequences. (b) ESM-2 35M turns a 28-residue tile into one 480-value vector per residue. (c) The difference between mutant and WT embeddings is summarised by the row of the mutated site and the mean row, and joined with amino acid and composition features. Original schematic, informed by \citep{lin2023esm,vaswani2017} and the implemented feature code.}
   \label{fig:plm-embedding}
 \end{figure}
 
 Pretraining can provide useful regularities when endpoint labels are limited, but usefulness must be
 measured against simple controls. Larger embeddings or checkpoints need not improve this endpoint.
 The labelled-train/test separation also does not certify that sequences or homologs were absent from
-the original pLM corpus. Sequence pretraining and supervised endpoint-label leakage require separate
+the original pLM corpus. Sequence pre-training and supervised endpoint-label leakage require separate
 audits; neither is dismissed by a claim that the encoder is frozen.
 
 \subsection{Pointwise, CNN and Multi-Scale CNN Heads}
@@ -249,10 +249,10 @@ A one-dimensional convolution applies a learned filter along sequence positions.
 $k$ mixes information across $k$ neighbouring positions; applying the same filter at each position
 shares parameters. The pointwise $k=1$ head is a control without additional neighbouring-position
 mixing at that layer. On contextual pLM embeddings, it can still use context already encoded by the
-pLM. A CNN with a wider kernel tests additional local mixing; parallel kernels of different widths form
+pLM\@. A CNN with a wider kernel tests additional local mixing; parallel kernels of different widths form
 a multi-scale CNN (mCNN). These are inductive biases, not proof of a biological motif mechanism.
 
-In v3 the tested heads include $k=1$, $k=5$ and parallel $k=3,5,7$ branches, with shared centre and
+The tested heads include $k=1$, $k=5$ and parallel $k=3,5,7$ branches, with shared centre and
 sequence-pair/composition inputs where specified. This tests the added role of mixing while keeping
 important inputs comparable. It does not make all heads identical in parameter count. Additional
 capacity can fit noise; early stopping, matched folds and paired uncertainty help assess whether the
@@ -261,7 +261,7 @@ predictor; a mutant--WT PAP difference is a reference score, not automatically a
 \citep{voutsinos2026}. Figure~\ref{fig:conv-heads} shows the three heads as implemented.
 
 \subsection{Frozen Encoders, Fine-Tuning and LoRA}
-A frozen encoder retains its pretrained weights while the regression head is learned. Full fine-tuning
+A frozen encoder retains its pre-trained weights while the regression head is learned. Full fine-tuning
 updates the encoder as well. LoRA instead learns a low-rank update, schematically
 $W'=W+BA$, while holding the base matrix $W$ fixed \citep{hu2022lora}. This reduces the number of
 trainable adaptation parameters; it does not guarantee lower total runtime or greater accuracy for this
@@ -283,7 +283,7 @@ one adapted projection.
 \begin{figure}[htbp]
   \centering
   \input{assets/figures/adaptation-lora}
-  \caption[Adapting a pretrained encoder: frozen, full tuning and LoRA]{Adapting a pretrained encoder: frozen, full tuning and LoRA. (a)--(c) Which weights are learned in each option. (d) A LoRA adapter adds a scaled low-rank update $BA$ to a fixed projection $W$; rank and scaling are those of the implemented model. Original schematic, informed by \citep{hu2022lora} and the implemented adapter code.}
+  \caption[Adapting a pre-trained encoder: frozen, full tuning and LoRA]{Adapting a pre-trained encoder: frozen, full tuning and LoRA\@. (a)--(c) Which weights are learned in each option. (d) A LoRA adapter adds a scaled low-rank update $BA$ to a fixed projection $W$; rank and scaling are those of the implemented model. Original schematic, informed by \citep{hu2022lora} and the implemented adapter code.}
   \label{fig:adaptation-lora}
 \end{figure}
 
@@ -302,7 +302,7 @@ Leakage occurs when information unavailable in the intended prediction setting i
 selection, yielding misleading evaluation \citep{bernett2024}. Randomly splitting mutation cells can
 put nearly identical mutants and shared WT sequences on both sides. Protein-group-aware splitting
 keeps related source proteins together; MMseqs2 supports the sequence comparisons
-\citep{steinegger2017}. The historical cov80/cov50 definitions and v3 unions are described separately
+\citep{steinegger2017}. The historical cov80/cov50 definitions and the unions used here are described separately
 in the methods. A heuristic similarity threshold reduces specified overlap but does not prove complete
 biological independence, especially for short shared motifs or remote homology.
 Figure~\ref{fig:group-split} contrasts a random split by cell with the protein-group design used here.
@@ -336,18 +336,18 @@ Spearman correlation measures rank association rather than error magnitude. Thei
 eligibility rules must be stated before comparing values.
 
 \subsection{Event Ranking and Probability Calibration}
-The v3 positive and negative events are $\Delta\mathrm{PSI}\geq1$ and
+The positive and negative events are $\Delta\mathrm{PSI}\geq1$ and
 $\Delta\mathrm{PSI}\leq-1$, respectively. AUROC measures ranking of event versus non-event scores;
 average precision and top-fraction precision depend additionally on event prevalence. Peptides
 without sufficient examples of both classes are excluded from the reported AUROC and average-precision
 summaries but remain eligible for regression. Fixed-budget precision remains defined for peptides
 without hits; recall and enrichment require at least one hit. These denominators are distinct
-(Section~\ref{sec:priority-methods}). The old restricted benchmark keeps its own macro-AUROC rules.
+(Section~\ref{sec:priority-methods}). The earlier restricted benchmark keeps its own macro-AUROC rules.
 
 A regression score is not a probability. Calibration learns event probabilities using permitted
 validation predictions. The Brier score measures squared probability error, whereas expected
 calibration error (ECE) summarises discrepancies between predicted and observed frequencies within
-chosen bins. Bin choice and population composition affect ECE. Improved ranking, Brier score and ECE
+chosen bins. Bin choice and population composition affect ECE\@. Improved ranking, Brier score and ECE
 need not occur together, and development calibration does not guarantee calibration after a source
 shift. A calibrator must not see the outer-test outcomes it is later evaluated on.
 Figure~\ref{fig:calibration-concept} summarises these ideas.

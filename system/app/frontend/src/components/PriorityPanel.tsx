@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import type { Cell } from '../api/types';
 import { fmtProb, fmtScore } from '../lib/format';
+import { prettyEvent } from '../lib/labels';
 
 /**
  * Top-k prioritisation of one tile (plan.md 2.11). The evidence label comes before any number in the DOM: the ranking
  * is a retrospective development benchmark within this tile, not a validated or cross-tile prioritisation.
  */
-export function PriorityPanel({ cells, eventDefinition }: { cells: Cell[]; eventDefinition: string }) {
+export function PriorityPanel({ cells, eventDefinition: rawEvent }: { cells: Cell[]; eventDefinition: string }) {
+  const eventDefinition = prettyEvent(rawEvent);
   const [k, setK] = useState(10);
   const top = [...cells].sort((a, b) => a.rank_in_tile - b.rank_in_tile).slice(0, k);
   return (

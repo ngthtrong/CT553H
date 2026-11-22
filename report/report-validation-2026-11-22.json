@@ -1,0 +1,44 @@
+{
+  "record": "report-validation-2026-11-22",
+  "date": "2026-11-22",
+  "wave": "submission review 1 (RS-1, RS-2, RS-3, RS-6 local part, RS-7, RS-8, P-2..P-5)",
+  "scope": "wording and presentation only; no number, negative result or evidence boundary changed",
+  "decisions_applied": {
+    "D-R3": "keep the Q-12 exceptions; shorten the offline campaign workflow section",
+    "P-4": "remove the sentence naming who closed the development-scope objective",
+    "P-7": "wait for the system to be finished; no interim version frozen into the thesis",
+    "D-2 (partial)": "ThesisDate = 12/2026"
+  },
+  "new_tools": [
+    "scripts/check_submission_text.py with scripts/submission-text-allowlist.json",
+    "scripts/check_layout.py"
+  ],
+  "checks": {
+    "make_all": "exit 0",
+    "make_check": "PASS, 169 pages both variants, A4, fonts embedded",
+    "check_float_references": "PASS, 41 figures, 64 tables",
+    "check_layout": {
+      "margin_violations": 0,
+      "float_splits": 0,
+      "whitespace_warnings": 26
+    },
+    "check_submission_text": {
+      "before": 230,
+      "after": 61,
+      "approved_exceptions": 46
+    }
+  },
+  "macros": {
+    "used": 308,
+    "lost_vs_head": 0,
+    "added_vs_head": 0
+  },
+  "integrity_finding": "campaign assets carried a stale source hash (ad5ba4a4) because results.json was recommitted in 1dd827a; regenerating produced identical values with the correct hash ed3e928c",
+  "font_finding": "matplotlib on WSL fell back from Times New Roman; the two regenerated figures were restored from git and the font was installed under ~/.local/share/fonts",
+  "pdf": {
+    "content": "2ad9f464f2f933edcebcc520ce3a87198fbd7f51d239f7f94d6fa0d67be496b2",
+    "content_twoside": "5e883aaa20f334ae108697b4641ac38d7f366f1d4d0e4e57157eb5cf151a4abf",
+    "pages": 169
+  },
+  "not_acceptance": "formal check only; not a submission build and not research acceptance"
+}

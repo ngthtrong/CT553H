@@ -17,7 +17,12 @@ Xem [hồ sơ đồng bộ tên 08/11](title-sync-validation-2026-11-08.md) và
 
 Bản luận văn đang viết của **Nguyễn Thanh Trọng** (B2305615), GVHD **TS. Hồ Quang Thái**. Thư mục `report/` hiện nằm ở gốc repo, cạnh `research/`, `proposal/` và `system/`, sau khi chuyển khỏi `topics/degron-footprint/` ngày 07/11/2026.
 
-Bản làm việc được tạo từ [template sạch](../reportTemplate/README.md), đã điền metadata và nội dung đề tài. Các mục `[PENDING]` hoặc ô trong ngoặc vuông còn lại cần được hoàn thiện; không dùng thư mục template gốc để viết luận văn.
+Bản làm việc được tạo từ [template sạch](../reportTemplate/README.md), đã điền metadata và nội dung đề tài; không dùng thư mục template gốc để viết luận văn.
+
+**Trạng thái 22/11/2026:** đã kết thúc giai đoạn rà soát bản nộp (`plan-report.md` §7b). Không còn thẻ `[PENDING]`
+hay ô ngoặc vuông nào: ngày bảo vệ và hội đồng là dòng chấm điền tay trên trang *Thesis Revision Confirmation*
+theo quyết định của tác giả. Biên bản mới nhất: [report-validation-2026-11-22d.md](report-validation-2026-11-22d.md).
+Phần hệ thống tổng thể (use case/actor, kiến trúc, CDM/LDM/PDM, số test) chưa cập nhật, đang chờ hoàn thành hệ thống.
 
 **Cập nhật kết quả ưu tiên mutation — 07/11/2026:** đã đưa [phép so OOF cùng
 ngân sách](../research/oof-prioritization-2026-11-07/README.md) vào phương pháp
@@ -42,7 +47,7 @@ kiểm PDF: [prioritization-validation-2026-11-07.md](prioritization-validation-
 Nguồn: [audit toàn bộ output](../research/output-review-2026-11-06/README.md) và [JSON](../research/output-review-2026-11-06/results.json); bảng/hình được sinh bằng [build_campaign_assets.py](assets/ch4/build_campaign_assets.py), số lịch sử vẫn dùng generator cũ. Không in đường dẫn nội bộ làm dẫn chứng trong luận văn. Hồ sơ kiểm PDF: [current-state-validation-2026-11-06.md](current-state-validation-2026-11-06.md); bản 03/11 được giữ như lịch sử.
 
 - [PDF một mặt](build/content/content.pdf) · [PDF hai mặt](build/content-twoside/content.pdf).
-- [Sơ đồ campaign và nested evaluation](assets/diagrams/campaign-2026-11-06/README.md): nguồn `.drawio`, PDF vector và PNG xem trước.
+- [Sơ đồ campaign và nested evaluation](assets/diagrams/campaign/README.md): nguồn `.drawio` lịch sử. **Cả hai đã được vẽ lại bằng TikZ** (`assets/figures/nested-evaluation.tex`, `assets/figures/campaign-lineage.tex`); bản xuất `.pdf` ở đây không còn được luận văn dùng.
 - LoRA-B/D có MAE 0.3637/0.3650 trên W. T chỉ đánh giá W5-D; chưa có lợi thế MAE rõ so với zero và chưa kiểm LoRA. Calibration CV chưa phải model phục vụ cuối.
 
 - [main.tex](main.tex): điểm vào LaTeX.

@@ -1,9 +1,11 @@
 import { useId } from 'react';
+import { prettyEvent } from '../lib/labels';
 
 export type ScaleMode = 'prob' | 'raw' | 'spread';
 
 /** `spread` (plan-system 1.3) is offered only when every cell carries the seed spread of an ensemble model. */
-export function ScaleToggle({ mode, onChange, eventDefinition, hasSpread = false }: { mode: ScaleMode; onChange: (m: ScaleMode) => void; eventDefinition: string; hasSpread?: boolean }) {
+export function ScaleToggle({ mode, onChange, eventDefinition: rawEvent, hasSpread = false }: { mode: ScaleMode; onChange: (m: ScaleMode) => void; eventDefinition: string; hasSpread?: boolean }) {
+  const eventDefinition = prettyEvent(rawEvent);
   const name = useId();
   return (
     <fieldset className="row" style={{ border: 0, padding: 0, margin: 0 }}>

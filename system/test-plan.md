@@ -78,7 +78,7 @@ These IDs retain their function; listed expectations are targets, not fresh resu
 | E2E-10 | FR-23 | Failed export leaves result available for retry |
 | E2E-12 | FR-05, FR-11, FR-14 | Event/domain/evidence warnings visible before results and in exports |
 
-UT-06's old direct screen-PSI threshold expectation is superseded by DOM-01. UT-10, API-40…44, E2E-11 and the former SEC-04 token case are legacy share tests, not v0.2 acceptance. No historic test ID is reused for a different feature.
+UT-06's old direct screen-PSI threshold expectation is superseded by DOM-01. UT-10, API-40…44 and the former SEC-04 token case are legacy share tests, not v0.2 acceptance. No historic test ID is reused for a different feature. **E2E-11 (22 Nov 2026)** stays on the same feature, FR-20: it now asserts the *absence* of the share-link offer in the interface and that a legacy `/shared/:runId` link created through `POST /v1/runs` still opens (`frontend/tests/flows.test.tsx`, `frontend/e2e/flows.spec.ts`, `frontend/e2e/real.spec.ts`).
 
 ## 6. New first-release cases — all pending
 
@@ -137,6 +137,9 @@ UT-06's old direct screen-PSI threshold expectation is superseded by DOM-01. UT-
 | CMP-07 | 4.4 | A flag triggers nothing: same default model, no new analysis or job, no action button | `tests/test_agreement.py`, `frontend/tests/agreement.test.tsx` |
 | UX-05 | 5.2 | Single-key shortcuts (v, t, /, ?) do nothing while typing, and can be turned off in the shortcut list (WCAG 2.1.4) | `frontend/tests/shortcuts.test.tsx` |
 | UX-06 | 5.2 | Ranking filter, sort and pins are remembered per saved analysis or reference tile; localStorage holds ids and options only, never a sequence; typed previews are not remembered | `frontend/tests/shortcuts.test.tsx` |
+| UX-11 | 7.4 | Each fixed interface problem has before/after evidence: the cell inspector pins to the same shortlist as the ranking table, and a cell picked on the matrix no longer scrolls the page to its ranking row (a row picked in the table still does) | `frontend/tests/flows.test.tsx` (UX-11), `system/app/docs/ui-review-2026-11-22/` (before) and `.../after/` |
+| UX-12 | 7.4 | axe reports no serious or critical violation on the screens of the review scope, in both themes, after each fix round | `frontend/e2e/visual.spec.ts`, `frontend/e2e/workspace.spec.ts` (A11Y-01), `system/app/docs/ui-review-2026-11-22/axe.json` |
+| UX-13 | 7.4 | The interface never shows the stored ASCII form of a scientific label: `P(ΔPSI ≥ 1)` and "out-of-fold" on screen, while exports, snapshots and provenance files keep the stored `P(DeltaPSI >= 1.0)` and `OOF` strings unchanged | `frontend/tests/flows.test.tsx`, `frontend/tests/components.test.tsx` (CSV assertion keeps the stored form) |
 | PERF-01/02 | 1.4 | One LoRA-D tile timed per configuration (batch, threads, merged LoRA) on the parity fixture; every configuration within 1e-5 of the fixture | `tests/measure_lora_speed.py` → `tests/results/lora-speed.json` |
 | CMP-01 | 2.2 | Spearman/Pearson of raw scores, Spearman of probabilities, mean absolute differences, top-10 % overlap and Jaccard equal numpy; disagreements sorted by \|ΔP\|, reproducible | `tests/test_model_compare.py` |
 | CMP-02 | 2.2 | Two analyses of different sequences, the same analysis twice, missing or extra fields are refused (422); unknown ids 404 | `tests/test_model_compare.py`, `frontend/tests/model-comparison.test.tsx` |

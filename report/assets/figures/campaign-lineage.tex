@@ -1,0 +1,47 @@
+% Original schematic of how the recorded campaigns inherit work from one another
+% (replaces the earlier drawio export assets/diagrams/campaign/campaign-lineage.pdf).
+% Sources: research/kaggle-roadmap-2026-10-31/local-runner.md (inheritance and
+% compatibility checks), inheritance.json, tokenizer-repair-validation.json,
+% research/output-review-2026-11-06/results.json (job and recipe counts; the
+% completed total is the generated macro \nCampaignComplete).
+\begin{tikzpicture}[fig, node distance=0pt]
+  \tikzset{
+    stage/.style={block, text width=6.0cm, align=left, minimum height=1.35cm, inner sep=5pt},
+    tag/.style={font=\scriptsize\bfseries, anchor=south west, inner sep=1pt, text=oiGrey},
+  }
+  \def\colb{7.6}
+  \def\rowb{-2.15}
+  \def\rowc{-4.30}
+
+  \node[stage, fill=oiSky!18, draw=oiBlue] (hosted) at (0,0)
+    {\textbf{Hosted-GPU reference campaign}\\ 35 tasks complete; one tuning task interrupted};
+  \node[stage, fill=oiGrey!10] (old) at (\colb,0)
+    {\textbf{Earlier local-GPU run}\\ 456 complete jobs; two tokeniser exclusions};
+  \node[stage, fill=oiOrange!25, draw=oiOrange!80!black] (repair) at (\colb,\rowb)
+    {\textbf{Repair and compatibility checks}\\ ProtT5 tokeniser restored, Ankh encoder in FP32;
+     456 inherited jobs re-verified by checksum};
+  \node[stage, fill=oiGreen!18, draw=oiGreen!70!black] (complete) at (0,\rowb)
+    {\textbf{Completed local-GPU successor}\\ \nCampaignComplete{} complete jobs; nine encoders;
+     60 matched tuning fits};
+  \node[stage, fill=oiSky!18, draw=oiBlue] (review) at (0,\rowc)
+    {\textbf{Combined development review}\\ 47 hosted and 41 local recipes on the same W population,
+     in two separate runtimes};
+  \node[stage, fill=oiGrey!10] (scope) at (\colb,\rowc)
+    {\textbf{Outside the evaluated scope}\\ label sources beyond the audited ones; structural
+     features; a serving refit for further candidates};
+
+  \foreach \n/\t in {hosted/1, old/2, repair/3, complete/4, review/5}
+    \node[tag] at (\n.north west) {\t};
+
+  \draw[flow] (hosted) -- (old);
+  \draw[flow] (old) -- (repair);
+  \draw[flow] (repair) -- (complete);
+  \draw[flow] (complete) -- (review);
+  \draw[flow] (review) -- (scope);
+  \draw[flow] (hosted.west) -- ++(-0.55,0) |- (review.west);
+
+  \node[note, text width=14.6cm, align=left, anchor=north west] at (-3.65,\rowc-1.05)
+    {Inheritance copies only work that passes a compatibility and checksum check, and each inherited
+     job is counted once. The two runtimes stay separate estimates on one evaluation population; the
+     review does not create an independent data set.};
+\end{tikzpicture}

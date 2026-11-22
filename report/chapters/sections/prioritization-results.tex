@@ -1,6 +1,6 @@
 % Source: research/oof-prioritization-2026-11-07/results.json; generated assets pin SHA256.
 \subsubsection{Equal-Budget Retrospective Mutation Prioritisation}\label{sec:res-prioritization}
-The 7 November follow-up applies the design in Section~\ref{sec:priority-methods} to the same
+The replay applies the design of Section~\ref{sec:priority-methods} to the same
 235-peptide W cohort. Candidate counts range from 216 to 532, so every peptide supplies ten
 selections and every policy has the same total budget of \nPrioritySelections{}.
 All 37 peptides without a positive hit remain in positive Precision@10; positive recall,
@@ -36,7 +36,7 @@ policy, not new experimentally confirmed predictions.
 The controls qualify the interpretation. Frozen-D reaches 47.83\% positive precision, and the
 descriptive LoRA-D-minus-Frozen-D difference is $+5.79$ percentage points with 95\% interval
 $[2.76,8.90]$. LoRA-B reaches 53.96\%, slightly above D, but D-minus-B has interval
-$[-2.06,1.34]$ percentage points and remains unresolved. The primary recipe is not changed after
+$[-2.06,1.34]$ percentage points, so that comparison is inconclusive. The primary recipe is not changed after
 seeing this secondary result. All three individual LoRA-D seeds exceed W5-D in point estimate,
 but they share the same outer partition (Table~\ref{tab:priority-seeds}).
 
@@ -74,7 +74,7 @@ $[7.13,12.35]$. Positive and negative directions are reported separately.
 The positive gain is not uniform: the $(4,5]$ stratum has point precisions 19.72\% and 19.44\%,
 whereas all 23 peptides above WT PSI 5 have no positive hit (Table~\ref{tab:priority-strata}).
 Observed fold-level positive differences favour LoRA-D, but fold/seed summaries are not
-independent studies. No exact score tie crosses any evaluated budget cutoff, including all
+independent studies. No exact score tie crosses any evaluated budget threshold, including all
 100 tie-seed sensitivity orders. The existing top-fraction helper and the hash-tie implementation
 therefore give the same precisions on the checked data; this is numerical agreement, not an
 independent benchmark.
@@ -84,6 +84,7 @@ The result supplies a direct, same-candidate, same-budget comparison with both r
 trained Ridge baseline. Independent arithmetic reconstruction matches all 14,100 ensemble
 peptide--policy--endpoint--budget rows and the two primary intervals. It does not add a new
 biological sample. The analysis takes about 102 seconds with 1.06~GiB peak process resident set
-size on Linux under Windows Subsystem for Linux; these are scoring resources only. The development cohort has
+size on the development host; these are scoring resources only. The development cohort has
 informed previous choices, and cross-runtime LoRA--Ridge differences do not isolate adaptation.
-Prospective wet-lab validation, actual time/cost savings and external generalisation remain open.
+Prospective wet-lab validation, actual time and cost savings and external generalisation lie
+outside what this replay can show.

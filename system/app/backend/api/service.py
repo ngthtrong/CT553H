@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from db.models import DataSource, ModelVersion, PredictionRun, Tile
 from degron_footprint import lora as _lora  # noqa: F401  (registers the optional torch_lora loader)
 from degron_footprint.cache import PredictionCache, cache_key
+from degron_footprint.constants import HIGH_PSI_TRANSFER_CAVEAT_MODELS
 from degron_footprint.domain import GateAdapter, NullGate, status_from_measurement
 from degron_footprint.errors import DomainError
 from degron_footprint.model import LOADERS, ModelAdapter, WeightsError
@@ -247,14 +248,16 @@ class Predictor:
                 raise DomainError(
                     'OUT_OF_DOMAIN',
                     f'The domain gate places this tile outside the training domain: its {what} screen PSI{val} maps '
-                    'to P(in domain) < 0.5. Set override_domain to true to score it anyway.', 422)
+                    'to P(in domain) < 0.5. Use "Score anyway" to score it regardless (API clients: send '
+                    'override_domain true).', 422)
             overridden = True
         if status.startswith('measured_'):
             extra_sources.append(SRC_ZHANG_GEO)
         check_calibrator(lm, req.calibrator)
         pred = self.score_tile(lm, seq, req.calibrator)
         domain = build_domain(status, psi, reads, gate_id)
-        warnings = warnings_for(status, overridden, training)
+        warnings = warnings_for(status, overridden, training,
+                                high_psi_caveat=lm.info.model_id in HIGH_PSI_TRANSFER_CAVEAT_MODELS)
         now = datetime.now(UTC).replace(microsecond=0)
         src = repo.get_sources(s, extra_sources) if (s is not None and extra_sources) else []
         result = build_result(lm.info, pred, tile, domain, warnings, src, now)

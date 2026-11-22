@@ -5,7 +5,7 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="kaggle" value="Kaggle reference&#10;35 tasks complete&#10;1 tuning task interrupted" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Times New Roman;fontSize=20;spacing=10;fillColor=#E8F2F8;strokeColor=#0072B2;strokeWidth=2;">
+        <mxCell id="kaggle" value="Hosted-GPU reference&#10;35 tasks complete&#10;1 tuning task interrupted" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Times New Roman;fontSize=20;spacing=10;fillColor=#E8F2F8;strokeColor=#0072B2;strokeWidth=2;">
           <mxGeometry as="geometry" x="20" y="20" width="310" height="120" />
         </mxCell>
         <mxCell id="old" value="Earlier local run&#10;456 complete jobs&#10;2 tokenizer exclusions" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Times New Roman;fontSize=20;spacing=10;fillColor=#F3F4F5;strokeColor=#666666;strokeWidth=2;">
@@ -17,7 +17,7 @@
         <mxCell id="complete" value="Completed local successor&#10;633 complete; 2 pending inputs&#10;9 pLMs; 60 tuning fits" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Times New Roman;fontSize=20;spacing=10;fillColor=#E7F5EF;strokeColor=#009E73;strokeWidth=2;">
           <mxGeometry as="geometry" x="20" y="190" width="310" height="120" />
         </mxCell>
-        <mxCell id="review" value="Combined development review&#10;47 Kaggle + 41 local recipes&#10;Same W population; separate runtimes" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Times New Roman;fontSize=20;spacing=10;fillColor=#E8F2F8;strokeColor=#0072B2;strokeWidth=2;">
+        <mxCell id="review" value="Combined development review&#10;47 hosted + 41 local recipes&#10;Same W population; separate runtimes" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Times New Roman;fontSize=20;spacing=10;fillColor=#E8F2F8;strokeColor=#0072B2;strokeWidth=2;">
           <mxGeometry as="geometry" x="20" y="360" width="310" height="120" />
         </mxCell>
         <mxCell id="limits" value="Still required&#10;External / structure inputs&#10;Serving refit, export and acceptance" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Times New Roman;fontSize=20;spacing=10;fillColor=#F3F4F5;strokeColor=#666666;strokeWidth=2;">

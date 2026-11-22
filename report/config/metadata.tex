@@ -19,7 +19,9 @@
 % Short title for the page header (one line); defaults to the full title.
 \newcommand{\ThesisRunningTitle}{SINGLE-RESIDUE MUTATION EFFECTS ON PSI}
 \newcommand{\ThesisLocation}{Can Tho}
-\newcommand{\ThesisDate}{[MM/YYYY]}
+% Month and year of submission supplied by the author; the exact defence day,
+% the committee and the signing date are still to be filled (decision D-2).
+\newcommand{\ThesisDate}{12/2026}
 % --- Student and advisors ---------------------------------------------------
 \newcommand{\StudentName}{Nguyen Thanh Trong}
 \newcommand{\StudentId}{B2305615}
@@ -32,10 +34,14 @@
 % --- Signing and defence ----------------------------------------------------
 % Dotted date line used above signatures; replace once the date is known.
 \newcommand{\SigningDate}{\ThesisLocation, \ldots\ldots\ldots\ldots}
-\newcommand{\DefenseDate}{[Month DD, YYYY]}
-\newcommand{\CommitteeMemberOne}{[Name], Ph.D.}
-\newcommand{\CommitteeMemberTwo}{[Name], Ph.D.}
-\newcommand{\CommitteeMemberThree}{[Name], Ph.D.}
+% Defence date and committee: written by hand on the signed copy, like the
+% signing date above. If the names are known before printing, replace the dots
+% with them; the dotted form is the deliberate state, not an unfilled field.
+\newcommand{\DottedField}[1][3cm]{\makebox[#1]{\dotfill}}
+\newcommand{\DefenseDate}{\DottedField[5cm]}
+\newcommand{\CommitteeMemberOne}{\DottedField[7cm]}
+\newcommand{\CommitteeMemberTwo}{\DottedField[7cm]}
+\newcommand{\CommitteeMemberThree}{\DottedField[7cm]}
 % --- Institution (shared presentation resource) -----------------------------
 \newcommand{\UniversityName}{CAN THO UNIVERSITY}
 \newcommand{\CollegeName}{COLLEGE OF INFORMATION AND COMMUNICATION TECHNOLOGY}

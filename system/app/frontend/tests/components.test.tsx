@@ -7,7 +7,7 @@ import { Heatmap, cellKey } from '../src/components/Heatmap';
 import { RankTable, type RankFilter } from '../src/components/RankTable';
 import { SequenceInput } from '../src/components/SequenceInput';
 import { TileMap } from '../src/components/TileMap';
-import { WarningList } from '../src/components/WarningList';
+import { EvidenceStrip } from '../src/components/EvidenceStrip';
 import { handle } from '../mock/handler';
 import type { Cell, ClinvarVariant, MeasuredCell, PredictionResult, TileSummary } from '../src/api/types';
 
@@ -44,7 +44,7 @@ describe('Heatmap (FR-06, ui-design §3.3, §6, §7)', () => {
 
   it('describes a cell with position, amino acids, probability with its event, raw score and rank', () => {
     render(<HeatmapHarness />);
-    const first = screen.getByLabelText(/^position 1, D to A, probability P\(DeltaPSI >= 1\.0\) 0\.028, raw score -0\.048, rank \d+ of 532/);
+    const first = screen.getByLabelText(/^position 1, D to A, probability P\(ΔPSI ≥ 1\) 0\.028, raw score -0\.048, rank \d+ of 532/);
     expect(first).toBeInTheDocument();
   });
 
@@ -74,7 +74,7 @@ describe('Heatmap (FR-06, ui-design §3.3, §6, §7)', () => {
     cell.focus();
     await user.keyboard('{Enter}');
     expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ position: 14, mut_aa: 'W' }));
-    expect(screen.getByTestId('cell-details')).toHaveTextContent(/Position 14, P → W\. Probability P\(DeltaPSI >= 1\.0\)/);
+    expect(screen.getByTestId('cell-details')).toHaveTextContent(/Position 14, P → W\. Probability P\(ΔPSI ≥ 1\)/);
   });
 
   it('does not select a wild-type cell', async () => {
@@ -88,7 +88,7 @@ describe('Heatmap (FR-06, ui-design §3.3, §6, §7)', () => {
 
   it('switches the legend between probability and raw score and names the event', () => {
     const { rerender } = render(<HeatmapHarness />);
-    expect(screen.getByText(/Probability that the substitution raises PSI by at least one bin/)).toHaveTextContent('P(DeltaPSI >= 1.0)');
+    expect(screen.getByText(/Probability that the substitution raises PSI by at least one bin/)).toHaveTextContent('P(ΔPSI ≥ 1)');
     rerender(<HeatmapHarness mode="raw" />);
     expect(screen.getByText(/not a probability/)).toBeInTheDocument();
   });
@@ -120,7 +120,19 @@ describe('Heatmap (FR-06, ui-design §3.3, §6, §7)', () => {
 function TableHarness({ cells = result.cells }: { cells?: Cell[] }) {
   const [filter, setFilter] = useState<RankFilter>({ position: null, aa: null });
   const [sel, setSel] = useState<string | null>(null);
-  return <RankTable cells={cells} eventDefinition={EV} filter={filter} onFilter={setFilter} selectedKey={sel} onSelect={(c) => setSel(cellKey(c.position, c.mut_aa))} />;
+  const [pinned, setPinned] = useState<string[]>([]);
+  return (
+    <RankTable
+      cells={cells}
+      eventDefinition={EV}
+      filter={filter}
+      onFilter={setFilter}
+      selectedKey={sel}
+      onSelect={(c) => setSel(cellKey(c.position, c.mut_aa))}
+      pinned={pinned}
+      onTogglePin={(k) => setPinned((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]))}
+    />
+  );
 }
 
 describe('RankTable (FR-07, FR-08; E2E-02)', () => {
@@ -139,7 +151,7 @@ describe('RankTable (FR-07, FR-08; E2E-02)', () => {
   it('sorts by the probability column and announces the sort', async () => {
     const user = userEvent.setup();
     render(<TableHarness />);
-    const header = screen.getByRole('columnheader', { name: /P\(DeltaPSI >= 1\.0\)/ });
+    const header = screen.getByRole('columnheader', { name: /P\(ΔPSI ≥ 1\)/ });
     await user.click(within(header).getByRole('button'));
     expect(header).toHaveAttribute('aria-sort', 'descending');
     const first = screen.getByTestId('rank-table').querySelector('tbody tr')!;
@@ -265,11 +277,17 @@ describe('TileMap (FR-16, ui-design §3.2)', () => {
   });
 });
 
-describe('WarningList (W-2, W-3, W-7)', () => {
-  it('shows an override as a red banner and other warnings as amber, as alerts after a request', () => {
+describe('EvidenceStrip (W-1, W-2, W-3, W-5, W-7; UI review V-3)', () => {
+  const DOMAIN = { status: 'unknown' as const, psi_wt_measured: null, reads_measured: null, gate_model_id: null,
+                   message: 'Domain unknown: no measurement and no gate model for this tile.' };
+  const PROV = { ...result.provenance };
+
+  it('shows an override as a red row and other warnings as amber, as alerts after a request', () => {
     render(
-      <WarningList
+      <EvidenceStrip
+        domain={DOMAIN}
         overridden
+        provenance={PROV}
         warnings={[
           { code: 'OUT_OF_DOMAIN_OVERRIDDEN', message: 'o' },
           { code: 'TRAINING_PEPTIDE', message: 'training' },
@@ -286,7 +304,39 @@ describe('WarningList (W-2, W-3, W-7)', () => {
   });
 
   it('is a note, not an alert, when it is not announced', () => {
-    render(<WarningList overridden={false} announce={false} warnings={[{ code: 'DOMAIN_UNKNOWN', message: 'unknown' }]} />);
+    render(<EvidenceStrip domain={DOMAIN} overridden={false} announce={false} provenance={PROV}
+                          warnings={[{ code: 'DOMAIN_UNKNOWN', message: 'unknown' }]} />);
     expect(screen.getByTestId('warning-list')).toHaveAttribute('role', 'note');
+  });
+
+  // V-3: the status row and the warning said the same thing for an unreliable or unknown tile
+  it('does not print the domain message when a warning already carries it', () => {
+    render(<EvidenceStrip domain={DOMAIN} overridden={false} provenance={PROV}
+                          warnings={[{ code: 'DOMAIN_UNKNOWN', message: 'The domain of this tile is unknown.' }]} />);
+    expect(screen.getByTestId('domain-banner')).not.toHaveTextContent('no gate model for this tile');
+    expect(screen.getByTestId('domain-banner')).toHaveTextContent('Domain: Domain unknown');
+  });
+
+  it('keeps the domain message when it carries the measured PSI and the gate', () => {
+    const d = { ...DOMAIN, status: 'measured_borderline' as const, psi_wt_measured: 2.9,
+                message: 'Screen PSI 2.90 (GPS peptidome, replicate 1) maps to 0.5 <= P(in domain) < 0.8 under gate gate-r3-v1: borderline.' };
+    render(<EvidenceStrip domain={d} overridden={false} provenance={PROV}
+                          warnings={[{ code: 'DOMAIN_BORDERLINE', message: 'borderline warning' }]} />);
+    expect(screen.getByTestId('domain-banner')).toHaveTextContent('gate-r3-v1');
+    expect(screen.getByTestId('domain-banner')).toHaveTextContent('measured tile PSI');
+  });
+
+  it('states the evidence and the event, and both come before the numbers in the DOM (W-5, R-1)', () => {
+    const { container } = render(
+      <>
+        <EvidenceStrip domain={DOMAIN} overridden={false} provenance={PROV} warnings={[]} />
+        <span data-testid="a-number">0.42</span>
+      </>,
+    );
+    const label = screen.getByTestId('evidence-label');
+    expect(label).toHaveTextContent('out-of-fold');
+    expect(label).toHaveTextContent('P(ΔPSI ≥ 1)');
+    const num = container.querySelector('[data-testid="a-number"]')!;
+    expect(label.compareDocumentPosition(num) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

@@ -3,7 +3,7 @@
 
 \section{Installation Requirements}
 \subsection{Hardware Requirements}
-The application runs on one local computer and needs no GPU. Every figure in this appendix was
+The application runs on one local computer and needs no GPU\@. Every figure in this appendix was
 recorded on \nAppHost{}. With the ridge model, the API and the worker together peaked at
 \nAppPeakMemory{}~MB during the largest recorded job. The optional LoRA-D model raises the API to
 about \nAppApiMemLora{}~MiB and needs roughly 40~s of processor time per tile on this machine. Offline
@@ -15,7 +15,7 @@ version~2 and the repository's local data directory, which the reference loader 
 host installation needs Python~3.12 with a virtual environment, Node~24 to build the interface, and
 optionally a PostgreSQL~16 container; exact package versions are pinned by the requirement files and
 the interface lockfile. Either installation is checked in a recent Chromium, Firefox or WebKit
-browser. The research runner additionally uses its own packages and MMseqs2; these are not required
+browser. The research pipeline additionally uses its own packages and MMseqs2; these are not required
 for serving predictions.
 
 \section{Local System Execution}
@@ -45,7 +45,7 @@ and \texttt{make dev-worker} then start the API on \nolinkurl{http://127.0.0.1:8
 worker in two terminals, or one process runs both when the worker is embedded. A clean installation
 of this kind into an empty directory, including reference preparation, took
 \nAppInstallSeconds{}~s. To use PostgreSQL instead, \texttt{make pg-up} starts a PostgreSQL~16
-container and the loader and the API are pointed at it through the database URL.
+container and the loader and the API are pointed at it through the database URL\@.
 
 The health endpoint should report that the model is loaded and the database reachable; if the model
 weights do not match their registered hash, the service reports a degraded state and refuses to score
@@ -133,51 +133,41 @@ sources, versions and the development-evidence label.
   \label{fig:guide-context}
 \end{figure}
 
-\section{Offline Research Campaign Workflow}\label{sec:research-local-guide}
-The research supervisor is separate from the application's API and job worker. It uses the pinned
-full-PSI data bundle, pretrained-weight caches and a CUDA environment. From PowerShell at the
-repository root, \nolinkurl{./status-local.cmd} inspects the campaign. To execute or resume permitted
-work, \texttt{./run-local.cmd -{}-hours 2} starts a visible session. Request a safe pause using
-\nolinkurl{./pause-local.cmd} or Ctrl+C in that session. Training commits recovery checkpoints
-approximately every 120 seconds; an abrupt window close can lose work since the last commit.
-These are the operational commands of the campaign; the report itself does not rerun them.
+\section{Reproducing the Research Results}\label{sec:research-local-guide}
+The research pipeline is separate from the application's interface, service and job worker. It needs
+the pinned full-PSI data bundle, the cached pre-trained encoder weights and a machine with a CUDA
+graphics processor; it is driven from the command line and is not part of the delivered software.
+Its unit of work is a dependency-tracked job, and the stages run in a fixed order: the data and
+runtime identity is verified, tokeniser alignment is checked, frozen features are extracted for each
+cached encoder, the ridge family grid and the matched frozen and adapted tuning are fitted,
+out-of-fold predictions are collected, the cross-validated calibrators are fitted, the locked
+transfer recipe is evaluated and the result tables are written. Interrupted training resumes from
+committed recovery state, and completed jobs are skipped when the campaign is resumed under the same
+identity. Changing the code, the data, the protocol or a relevant runtime property defines a new
+campaign identity, which is deliberately not something a reader or an operator can override.
 
-The graph first checks the runtime/data identity and imported reference outputs, then verifies
-tokenizer alignment and extracts frozen features for each cached checkpoint. It runs the family ridge
-grid and matched frozen/LoRA tuning, collects OOF predictions, fits CV calibrators, evaluates the
-locked W5-D transfer recipe and writes the final report. Complete jobs are skipped when resuming
-the same compatible campaign; previous source output must remain available for inherited artifacts.
-Changing code, data, protocol or relevant runtime properties can create a new identity and must not
-be bypassed by editing a manifest or copying arbitrary checkpoints.
-
-On 6 November the runnable graph had 633 completed jobs and two pending input-dependent
-extensions; the later refit of Section~\ref{sec:transfer-refit} ran as a separate campaign with its own
-identity. A session that reports zero executed jobs and then ends has no eligible compute left;
-restarting it alone does not provide the missing reviewed external or structure inputs. No further
-training is needed to reproduce the present analysis from the saved artifacts. Cached model/data
-work can be read offline; acquiring new sources or absent model/dependency files is a preparation
-step that may require connectivity.
-
-For evidence regeneration, enter the research campaign directory and run
-\texttt{python analyze-local-output.py}. This reads saved OOF artifacts, verifies provenance and
-recomputes analysis without loading trained checkpoint objects. From the repository root,
-\texttt{python} \nolinkurl{research/output-review-2026-11-06/audit.py}
-rechecks selected source hashes and exports the full evidence inventory. The report-asset generator
-then rebuilds tables and scientific figures from the exported JSON. Regeneration is an analysis task;
-it does not promote a candidate into the application.
+Reproducing the analysis reported in this thesis needs no further training. The saved out-of-fold
+artefacts are sufficient: the analysis step reads them, verifies the recorded provenance and
+recomputes every metric without loading a trained model object, and the report generators then
+rebuild the tables and the scientific figures from the exported results. Each generated asset
+records the checksum of the result file it was built from, so a number in the thesis can be traced
+to the artefact that produced it. Acquiring a data source that is not already cached, or an absent
+model file, is a preparation step that may need network access. Regenerating the evidence is an
+analysis task and does not promote any candidate model into the application.
 
 \subsection{Campaign Recovery and Execution Environment}\label{sec:campaign-methods}
 The execution unit is a dependency-tracked job with pinned code, data, model revision, protocol and
-runtime identity. The Kaggle run supplies the reference experiments; the Windows successor expands
-the pLM family and completes a matched frozen--LoRA comparison. These runs use the same development
-population, but different software and GPU environments. They are retained as separate estimates.
+runtime identity. An earlier campaign on a hosted graphics processor supplies the reference
+experiments; the later campaign on a local graphics processor expands the pLM family and completes
+the matched frozen and adapted comparison. The two use the same development population but different
+software and hardware environments, so they are retained as separate estimates.
 
 Figure~\ref{fig:campaign-lineage} shows how interrupted work is recovered. Completed outputs can be
 inherited only after compatibility and checksum checks. The tokenizer-repair successor reuses 456
 completed jobs from the earlier local campaign; it does not count those jobs twice. Paused training
 uses committed checkpoints, including optimiser and random-state information. A timer-failure run
-that produced no scientific OOF predictions is superseded. A final report job denotes completion of
-the runnable graph; missing reviewed external and structure inputs remain explicit pending states.
+that produced no scientific OOF predictions is superseded. A final report job marks completion of the
+graph of jobs that the available inputs permit.
 
 \begin{figure}[htbp]
   \centering
@@ -195,13 +185,15 @@ revision-pinned. ProtT5 initially reached a misleading tokenizer fallback reques
 installing the missing Protobuf dependency restored its intended tokenizer. Ankh uses the original
 fast tokenizer with residue-level input and an FP32 encoder because FP16 hidden states were
 non-finite. ProtT5 uses FP16 encoding; stored family features use FP16. These execution choices are
-recorded parts of the recipes, so this is not a controlled comparison of pretraining alone.
+recorded parts of the recipes, so this is not a controlled comparison of pre-training alone.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{assets/diagrams/campaign-2026-11-06/campaign-lineage.pdf}
-  \caption[Campaign lineage and evidence roles at completion on 6 November 2026]{Campaign lineage and evidence roles at completion on 6 November 2026.
-  Inheritance preserves compatible work; the combined review does not create independent datasets.}
+  \input{assets/figures/campaign-lineage}
+  \caption[Campaign lineage and evidence roles]{Campaign lineage and evidence roles at the completion of the main campaign.
+  Original schematic drawn from the recorded inheritance and compatibility checks; it replaces an
+  earlier exported diagram. Inheritance preserves compatible work; the combined review does not
+  create independent datasets.}
   \label{fig:campaign-lineage}
 \end{figure}
 

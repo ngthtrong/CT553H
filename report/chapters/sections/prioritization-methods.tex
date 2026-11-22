@@ -2,8 +2,8 @@
 \subsection{Equal-Budget Retrospective Prioritisation}\label{sec:priority-methods}
 \textbf{Purpose.} Test whether the stored scores would have picked more measured stabilising substitutions than a reference under the same number of picks (RQ5, usefulness).
 
-The follow-up dated 7 November 2026 asks whether stored OOF scores identify more measured
-stabilising substitutions under the same selection budget. It reuses W without retraining,
+This experiment asks whether the stored out-of-fold scores identify more measured stabilising
+substitutions than a reference policy does under the same selection budget. It reuses W without retraining,
 new inference or access to the held-source test T. The candidate pool contains every technically
 valid nonsynonymous mutation cell of each peptide, including peptides with no positive event.
 Each policy receives exactly the same candidate IDs and number of selections within that peptide.
@@ -12,7 +12,7 @@ This decision concerns substitutions in an already chosen peptide, not selection
 LoRA-D is the primary policy; full-range Ridge W5-D and uniform random selection without
 replacement are the two primary references. Local Frozen-D and LoRA-B are secondary controls.
 The choice of D aligns the full-range training arms and was fixed before computing replay utility;
-it does not assert that D is preferable to B. Local LoRA versus Kaggle Ridge compares stored
+it does not assert that D is preferable to B. The adapted model versus the ridge compares stored
 workflows with different heads and runtimes, whereas LoRA-D versus Frozen-D retains the matched
 adaptation control. The replay does not choose the best of all previously examined recipes.
 

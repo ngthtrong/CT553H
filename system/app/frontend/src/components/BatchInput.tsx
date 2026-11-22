@@ -9,6 +9,7 @@ import { resolveModel, useModels } from '../lib/models';
 import { ErrorBanner } from './ErrorBanner';
 import { useSlowModelConfirm } from './ModelSelect';
 import { ProteinSearch } from './ProteinSearch';
+import { Term } from './Term';
 import { Banner, Button, Field } from './ui';
 import { ProjectPicker } from './workspace';
 
@@ -66,7 +67,7 @@ export function PeptideBatchForm({ initialProject, modelId }: { initialProject: 
             </details>
           )}
           {preview.blocking && <Banner tone="danger" title="Cannot submit">{preview.blocking}</Banner>}
-          <Banner tone="warn" title="Domain">Each peptide gets its domain status from the R3 gate; out-of-domain peptides are refused unless you allow them below. Borderline peptides are scored with a warning.</Banner>
+          <Banner tone="warn" title="Domain">Each peptide gets its domain status from the <Term id="domain">domain gate</Term>; out-of-domain peptides are refused unless you allow them below. Borderline peptides are scored with a warning.</Banner>
         </section>
       )}
       <label><input type="checkbox" checked={override} onChange={(e) => setOverride(e.target.checked)} /> Score out-of-domain peptides anyway (recorded in the job)</label>
@@ -157,7 +158,7 @@ export function WholeProteinForm({ initialProject, modelId }: { initialProject: 
               <dt>Full windows</dt><dd className="num">{rows[0]!.tiles} tiles of 28 residues, step 23</dd>
               <dt>Not covered</dt><dd>{rows[0]!.uncovered.length ? rows[0]!.uncovered.map((u) => `residues ${u.start}–${u.end}`).join(', ') : 'none'}</dd>
               {source === 'fasta' && <><dt>Unscorable windows</dt><dd>{typed.records[0]?.unscorable.length ? `tiles ${typed.records[0].unscorable.join(', ')} (non-standard residue)` : 'none'}</dd></>}
-              {tiles.data && <><dt>Domain (R3 gate)</dt><dd>{outOfDomain} out of domain, {borderline} borderline</dd></>}
+              {tiles.data && <><dt>Domain gate</dt><dd>{outOfDomain} out of domain, {borderline} borderline</dd></>}
               <dt>Work</dt><dd>{rows[0]!.tiles} tiles × 532 substitutions</dd>
             </dl>
           ) : (

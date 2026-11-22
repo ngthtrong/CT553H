@@ -1,8 +1,11 @@
 # Kiểm tra template luận văn — 21/10/2026
 
-> Hồ sơ lịch sử của template, không phải kết quả kiểm bản luận văn hiện tại. Lượt cập nhật nội dung
-> và PDF hiện hành ngày 06/11/2026 được ghi tại [current-state-validation-2026-11-06.md](current-state-validation-2026-11-06.md).
-> [Bản 03/11](current-state-validation-2026-11-03.md) giữ làm lịch sử.
+> Hồ sơ lịch sử của template, không phải kết quả kiểm bản luận văn hiện tại.
+> **Biên bản mới nhất: [report-validation-2026-11-22d.md](report-validation-2026-11-22d.md)** (kết thúc giai đoạn
+> rà soát bản nộp; các lượt trước cùng ngày: [22/11](report-validation-2026-11-22.md),
+> [22/11b](report-validation-2026-11-22b.md), [22/11c](report-validation-2026-11-22c.md)).
+> Lượt 06/11/2026 ghi tại [current-state-validation-2026-11-06.md](current-state-validation-2026-11-06.md);
+> [bản 03/11](current-state-validation-2026-11-03.md) giữ làm lịch sử.
 
 Template được dựng lại từ template báo cáo NCKH (kiểm ngày 09/10/2026) theo
 `guideline-thesis/` và ba luận văn mẫu trong `resources/reference-theses/`.

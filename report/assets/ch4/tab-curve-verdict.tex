@@ -3,13 +3,13 @@
 \renewcommand{\arraystretch}{1.15}
 \begin{tabularx}{\textwidth}{P{2.1cm}P{2.5cm}P{3.1cm}P{3.4cm}>{\raggedright\arraybackslash}X}
 \toprule
-Model & Question & $\Delta$AUROC [95\% CI] & Pre-registered criteria & Verdict \\
+Model & Question & $\Delta$AUROC [95\% CI] & Criteria fixed in advance & Verdict \\
 \midrule
-Ridge M3 & P1: 100\% $-$ 50\% & +0.0038 [$-$0.0009, +0.0087] & CI$>0$: no; monotone: no & insufficient evidence for label shortage \\
- & P0: relaxed $-$ 100\% & +0.0126 [+0.0061, +0.0190] & CI$>0$: yes; all seeds $>0$: yes & accepted \\
+Ridge M3 & Learning curve: 100\% $-$ 50\% & +0.0038 [$-$0.0009, +0.0087] & CI$>0$: no; monotone: no & insufficient evidence for label shortage \\
+ & Coverage: relaxed $-$ 100\% & +0.0126 [+0.0061, +0.0190] & CI$>0$: yes; all seeds $>0$: yes & accepted \\
 \midrule
-Gated, no $\Delta$PAP & P1: 100\% $-$ 50\% & +0.0156 [+0.0060, +0.0256] & CI$>0$: yes; monotone: yes & supported \\
- & P0: relaxed $-$ 100\% & +0.0139 [+0.0059, +0.0218] & CI$>0$: yes; all seeds $>0$: yes & accepted \\
+Gated, no $\Delta$PAP & Learning curve: 100\% $-$ 50\% & +0.0156 [+0.0060, +0.0256] & CI$>0$: yes; monotone: yes & supported \\
+ & Coverage: relaxed $-$ 100\% & +0.0139 [+0.0059, +0.0218] & CI$>0$: yes; all seeds $>0$: yes & accepted \\
 \bottomrule
 \end{tabularx}
 % Internal provenance (not printed): learning-curve-2026-10-22/results.json

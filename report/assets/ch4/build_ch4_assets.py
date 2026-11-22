@@ -146,7 +146,7 @@ M('SeedFlipDelta', sg(gvng[1]['delta'])); M('SeedFlipCI', ci(gvng[1]['ci95']))
 e2c, e2s = e2['comparisons'], e2['per_seed']
 def seeds_txt(vals_cand, vals_ref):
     return ', '.join(sg(a - b, 4) for a, b in zip(vals_cand, vals_ref))
-rows = [[r'Sigmoid gate $+\Delta$PAP (G2 runner)', f4(ma['gate_pap']), dci(cmp_['ridge']),
+rows = [[r'Sigmoid gate $+\Delta$PAP (first benchmark)', f4(ma['gate_pap']), dci(cmp_['ridge']),
          seeds_txt(sm['gate_pap'], sm['ridge']), 'No']]
 for k, lab in [('film', 'FiLM (pair-generated scale and shift)'), ('bilinear', 'Rank-8 bilinear'),
                ('cross_ridge', 'Ridge with 2,400 cross-product features')]:
@@ -193,13 +193,13 @@ def yn(b):
 rows = []
 for m, lab in [('ridge', 'Ridge M3'), ('gate_no_pap', r'Gated, no $\Delta$PAP')]:
     v = vd[m]
-    rows.append([lab, 'P1: 100\\% $-$ 50\\%', dci(v['P1_delta_100_minus_50']),
+    rows.append([lab, 'Learning curve: 100\\% $-$ 50\\%', dci(v['P1_delta_100_minus_50']),
                  f'CI$>0$: {yn(v["P1_criterion_a_ci_above_zero"])}; monotone: {yn(v["P1_criterion_b_monotone"])}', EN[v['P1_verdict']]])
-    rows.append(['', 'P0: relaxed $-$ 100\\%', dci(v['P0_delta_ext_minus_100']),
+    rows.append(['', 'Coverage: relaxed $-$ 100\\%', dci(v['P0_delta_ext_minus_100']),
                  f'CI$>0$: {yn(v["P0_criterion_a_ci_above_zero"])}; all seeds $>0$: {yn(v["P0_criterion_b_all_seeds_positive"])}', EN[v['P0_verdict']]])
     if m == 'ridge':
         rows.append([MID])
-table('tab-curve-verdict', r'P{2.1cm}P{2.5cm}P{3.1cm}P{3.4cm}X', ['Model', 'Question', r'$\Delta$AUROC [95\% CI]', 'Pre-registered criteria', 'Verdict'],
+table('tab-curve-verdict', r'P{2.1cm}P{2.5cm}P{3.1cm}P{3.4cm}X', ['Model', 'Question', r'$\Delta$AUROC [95\% CI]', 'Criteria fixed in advance', 'Verdict'],
       rows, [F_A], size=r'\footnotesize')
 M('AucRidgeExt', f4(res['ridge']['ext']['macro_auroc_ensemble']))
 M('AucGateExt', f4(res['gate_no_pap']['ext']['macro_auroc_ensemble']))
@@ -448,16 +448,16 @@ assert P6['verdict']['platt']['skill_vs_base_rate_ci_above_zero'] and P6['gate_r
 # --------------------------------------------- 11. prototype consistency checks
 vlab = [
     ('nhãn y: load_all vs cache', 'Labels: label pipeline vs. cached labels'),
-    ('đặc trưng predict.featurize vs cache X', 'Features: independent featuriser in the prototype vs. cached matrix'),
-    ('điểm thô: predict vs Ridge.predict', 'Raw score: prototype vs. trained ridge model'),
-    ('xác suất platt: predict vs sklearn', 'Platt probability: prototype vs. scikit-learn'),
-    ('xác suất iso: predict vs sklearn', 'Isotonic probability: prototype vs. scikit-learn'),
+    ('đặc trưng predict.featurize vs cache X', 'Features: independent featuriser in the application vs. cached matrix'),
+    ('điểm thô: predict vs Ridge.predict', 'Raw score: application vs. trained ridge model'),
+    ('xác suất platt: predict vs sklearn', 'Platt probability: application vs. scikit-learn'),
+    ('xác suất iso: predict vs sklearn', 'Isotonic probability: application vs. scikit-learn'),
     ('UniProt->tile->predict_tile: điểm vs đường huấn luyện', 'UniProt accession $\\to$ tile $\\to$ score: vs. training path'),
     ('UniProt->tile->predict_tile: xác suất', 'UniProt accession $\\to$ tile $\\to$ probability: vs. training path'),
     ('CLI CSV: điểm', 'Exported CSV, raw score: vs. in-memory prediction'),
     ('CLI CSV: xác suất', 'Exported CSV, probability: vs. in-memory prediction'),
-    ('đặc trưng bộ gốc: predict.featurize vs cache X0', 'Features of the 91 benchmark peptides: prototype vs. cache'),
-    ('runner: điểm outer-test 15 (seed,fold) vs hệ số fold', 'Outer-test scores of all 15 (seed, fold) pairs: prototype path vs. runner'),
+    ('đặc trưng bộ gốc: predict.featurize vs cache X0', 'Features of the 91 benchmark peptides: application vs. cache'),
+    ('runner: điểm outer-test 15 (seed,fold) vs hệ số fold', 'Outer-test scores of all 15 (seed, fold) pairs: application vs. research implementation'),
 ]
 assert set(vlab_k for vlab_k, _ in vlab) == {k for k, v in P6V.items() if isinstance(v, dict) and 'pass' in v}
 rows = [[f'TC-{i:02d}: {lab}', f'{P6V[k]["max_abs_diff"]:.1e}', yn(P6V[k]['pass']).capitalize()] for i, (k, lab) in enumerate(vlab, 1)]
@@ -482,7 +482,7 @@ rows = [
     [MID],
     [r'\textbf{Gate (G1 and R1 and R2 and R3)}', '', '', r'\textbf{' + yn(KO['gate_pass']).capitalize() + '}'],
 ]
-table('tab-koren', r'P{3.6cm}P{4.2cm}XP{1.2cm}', ['Criterion', 'Pre-registered threshold', 'Observed', 'Met'], rows, [F_KO], size=r'\footnotesize')
+table('tab-koren', r'P{3.6cm}P{4.2cm}XP{1.2cm}', ['Criterion', 'Threshold fixed in advance', 'Observed', 'Met'], rows, [F_KO], size=r'\footnotesize')
 ds = KO['description']
 M('KoCells', f'{ds["s4_all_mutant_cells"]:,}'.replace(',', r'\,')); M('KoPos', f'{100 * ds["frac_pos_ge1.0"]:.1f}')
 M('KoZhangPos', f'{100 * ds["zhang_reference"]["frac_pos_ge1.0_base91"]:.1f}')

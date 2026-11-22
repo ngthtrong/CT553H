@@ -32,7 +32,10 @@ export default defineConfig({
     include: ['tests/**/*.test.{ts,tsx}'],
     env: { VITE_API_BASE: 'http://api.test' },
     css: false,
-    // A result page renders 560 SVG cells and 532 table rows; jsdom needs more than the default 5 s for the longest flows.
-    testTimeout: 20_000,
+    // A result page renders 560 SVG cells and 532 table rows; jsdom needs more than the default 5 s for the longest
+    // flows. 20 s was enough for one file at a time but not for several result-page files running in parallel on a
+    // loaded machine: on 22 Nov 2026 the same tests passed in 5-8 s alone and timed out at 20 s in the full run.
+    // 40 s only covers the scheduling delay; nothing here waits on a network or a timer.
+    testTimeout: 40_000,
   },
 });

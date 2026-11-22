@@ -1,0 +1,218 @@
+{
+ "home1440": [
+  {
+   "antipattern": "side-tab",
+   "name": "Side-tab accent border",
+   "description": "A bar down one side of a rounded box. Use a full border, a background tint, or a leading icon or label instead.",
+   "severity": "warning",
+   "category": "slop",
+   "file": "http://localhost:5179/",
+   "line": 0,
+   "snippet": "border-left: 4px + border-radius: 10px",
+   "selector": "section.onboarding.panel"
+  },
+  {
+   "antipattern": "side-tab",
+   "name": "Side-tab accent border",
+   "description": "A bar down one side of a rounded box. Use a full border, a background tint, or a leading icon or label instead.",
+   "severity": "warning",
+   "category": "slop",
+   "file": "http://localhost:5179/",
+   "line": 0,
+   "snippet": "border-left: 6px + border-radius: 6px",
+   "selector": "div.banner.warn"
+  },
+  {
+   "antipattern": "nested-cards",
+   "name": "Nested cards",
+   "description": "Cards inside cards create visual noise and excessive depth. Flatten the hierarchy \u2014 use spacing, typography, and dividers instead of nesting containers.",
+   "severity": "warning",
+   "category": "slop",
+   "file": "http://localhost:5179/",
+   "line": 0,
+   "snippet": "Card inside card",
+   "selector": "div.banner.warn"
+  }
+ ],
+ "model1440": [
+  {
+   "antipattern": "side-tab",
+   "name": "Side-tab accent border",
+   "description": "A bar down one side of a rounded box. Use a full border, a background tint, or a leading icon or label instead.",
+   "severity": "warning",
+   "category": "slop",
+   "file": "http://localhost:5179/model",
+   "line": 0,
+   "snippet": "border-left: 4px + border-radius: 10px",
+   "selector": "section.onboarding.panel"
+  }
+ ],
+ "ood1440": [
+  {
+   "antipattern": "side-tab",
+   "name": "Side-tab accent border",
+   "description": "A bar down one side of a rounded box. Use a full border, a background tint, or a leading icon or label instead.",
+   "severity": "warning",
+   "category": "slop",
+   "file": "http://localhost:5179/result/uniprot/A6NMZ7/7",
+   "line": 0,
+   "snippet": "border-left: 4px + border-radius: 10px",
+   "selector": "section.onboarding.panel"
+  },
+  {
+   "antipattern": "side-tab",
+   "name": "Side-tab accent border",
+   "description": "A bar down one side of a rounded box. Use a full border, a background tint, or a leading icon or label instead.",
+   "severity": "warning",
+   "category": "slop",
+   "file": "http://localhost:5179/result/uniprot/A6NMZ7/7",
+   "line": 0,
+   "snippet": "border-left: 6px + border-radius: 6px",
+   "selector": "section.banner"
+  },
+  {
+   "antipattern": "side-tab",
+   "name": "Side-tab accent border",
+   "description": "A bar down one side of a rounded box. Use a full border, a background tint, or a leading icon or label instead.",
+   "severity": "warning",
+   "category": "slop",
+   "file": "http://localhost:5179/result/uniprot/A6NMZ7/7",
+   "line": 0,
+   "snippet": "border-left: 6px + border-radius: 6px",
+   "selector": "div.banner.warn"
+  },
+  {
+   "antipattern": "side-tab",
+   "name": "Side-tab accent border",
+   "description": "A bar down one side of a rounded box. Use a full border, a background tint, or a leading icon or label instead.",
+   "severity": "warning",
+   "category": "slop",
+   "file": "http://localhost:5179/result/uniprot/A6NMZ7/7",
+   "line": 0,
+   "snippet": "border-left: 6px + border-radius: 6px",
+   "selector": "p.banner"
+  },
+  {
+   "antipattern": "side-tab",
+   "name": "Side-tab accent border",
+   "description": "A bar down one side of a rounded box. Use a full border, a background tint, or a leading icon or label instead.",
+   "severity": "warning",
+   "category": "slop",
+   "file": "http://localhost:5179/result/uniprot/A6NMZ7/7",
+   "line": 0,
+   "snippet": "border-left: 6px + border-radius: 6px",
+   "selector": "p.ui-banner.ui-banner--warn"
+  },
+  {
+   "antipattern": "straggler",
+   "name": "Straggler",
+   "description": "The last line of this paragraph holds one word, which leaves a hole under the block. Set text-wrap: pretty on body copy (Chrome, Safari) to pull a word down beside it. Where a browser ignores it, edit the last sentence or bind the last two words with a no-break space. Keep it if the break is intended.",
+   "severity": "advisory",
+   "category": "quality",
+   "file": "http://localhost:5179/result/uniprot/A6NMZ7/7",
+   "line": 0,
+   "snippet": "\"proteins.\" alone on the last of 2 lines (6% of the measure)",
+   "advisory": true,
+   "selector": "p.ui-banner.ui-banner--warn"
+  },
+  {
+   "antipattern": "nested-cards",
+   "name": "Nested cards",
+   "description": "Cards inside cards create visual noise and excessive depth. Flatten the hierarchy \u2014 use spacing, typography, and dividers instead of nesting containers.",
+   "severity": "warning",
+   "category": "slop",
+   "file": "http://localhost:5179/result/uniprot/A6NMZ7/7",
+   "line": 0,
+   "snippet": "Card inside card",
+   "selector": "p.ui-banner.ui-banner--warn"
+  }
+ ],
+ "proj1440": [
+  {
+   "antipattern": "side-tab",
+   "name": "Side-tab accent border",
+   "description": "A bar down one side of a rounded box. Use a full border, a background tint, or a leading icon or label instead.",
+   "severity": "warning",
+   "category": "slop",
+   "file": "http://localhost:5179/projects",
+   "line": 0,
+   "snippet": "border-left: 4px + border-radius: 10px",
+   "selector": "section.onboarding.panel"
+  }
+ ],
+ "res1440": [
+  {
+   "antipattern": "side-tab",
+   "name": "Side-tab accent border",
+   "description": "A bar down one side of a rounded box. Use a full border, a background tint, or a leading icon or label instead.",
+   "severity": "warning",
+   "category": "slop",
+   "file": "http://localhost:5179/result/uniprot/A6NMZ7/5",
+   "line": 0,
+   "snippet": "border-left: 4px + border-radius: 10px",
+   "selector": "section.onboarding.panel"
+  },
+  {
+   "antipattern": "side-tab",
+   "name": "Side-tab accent border",
+   "description": "A bar down one side of a rounded box. Use a full border, a background tint, or a leading icon or label instead.",
+   "severity": "warning",
+   "category": "slop",
+   "file": "http://localhost:5179/result/uniprot/A6NMZ7/5",
+   "line": 0,
+   "snippet": "border-left: 6px + border-radius: 6px",
+   "selector": "div.banner.warn"
+  }
+ ],
+ "res390": [
+  {
+   "antipattern": "side-tab",
+   "name": "Side-tab accent border",
+   "description": "A bar down one side of a rounded box. Use a full border, a background tint, or a leading icon or label instead.",
+   "severity": "warning",
+   "category": "slop",
+   "file": "http://localhost:5179/result/uniprot/A6NMZ7/5",
+   "line": 0,
+   "snippet": "border-left: 4px + border-radius: 10px",
+   "selector": "section.onboarding.panel"
+  },
+  {
+   "antipattern": "unbalanced-heading",
+   "name": "Unbalanced heading",
+   "description": "This heading wraps with its last line far shorter than the line above, often one word alone. Set text-wrap: balance on headings so the lines come out near even, or rewrite it to fit. Keep it if the break carries weight on purpose.",
+   "severity": "advisory",
+   "category": "quality",
+   "file": "http://localhost:5179/result/uniprot/A6NMZ7/5",
+   "line": 0,
+   "snippet": "last of 2 lines is 31% as wide as the line above",
+   "advisory": true,
+   "selector": "#refusal-heading"
+  },
+  {
+   "antipattern": "side-tab",
+   "name": "Side-tab accent border",
+   "description": "A bar down one side of a rounded box. Use a full border, a background tint, or a leading icon or label instead.",
+   "severity": "warning",
+   "category": "slop",
+   "file": "http://localhost:5179/result/uniprot/A6NMZ7/5",
+   "line": 0,
+   "snippet": "border-left: 6px + border-radius: 6px",
+   "selector": "div.banner.warn"
+  },
+  {
+   "antipattern": "nested-cards",
+   "name": "Nested cards",
+   "description": "Cards inside cards create visual noise and excessive depth. Flatten the hierarchy \u2014 use spacing, typography, and dividers instead of nesting containers.",
+   "severity": "warning",
+   "category": "slop",
+   "file": "http://localhost:5179/result/uniprot/A6NMZ7/5",
+   "line": 0,
+   "snippet": "Card inside card",
+   "selector": "div.banner.warn"
+  }
+ ],
+ "src": [],
+ "url-1440": [],
+ "url-390": [],
+ "url-home": []
+}

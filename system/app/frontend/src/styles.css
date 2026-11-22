@@ -49,7 +49,13 @@ button.primary { background: var(--accent); color: var(--accent-text); border-co
 button.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
 button[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent); }
 button.link { border: 0; background: none; color: var(--accent); text-decoration: underline; padding: 0.25rem; min-height: 0; }
-button:disabled, button[aria-disabled='true'] { opacity: 0.6; cursor: not-allowed; }
+/* UI review round 2 (22 Nov 2026): a disabled button used opacity, which drops its label below 4.5:1 and axe reports
+   it as a serious contrast violation on the label span (the span is not itself disabled, so the WCAG exemption for
+   inactive components does not reach it). Explicit muted tokens instead: 6.2:1 in light, 7.0:1 in dark. */
+button:disabled, button[aria-disabled='true'] {
+  cursor: not-allowed; background: var(--subtle); border-color: var(--line); color: var(--muted);
+}
+button.primary:disabled, button.primary[aria-disabled='true'] { background: var(--subtle); border-color: var(--line); color: var(--muted); }
 .field { margin: 0.75rem 0; }
 .field > label { display: block; font-weight: var(--weight-semibold); margin-bottom: var(--space-1); }
 .field input[type='text'] { width: 100%; }

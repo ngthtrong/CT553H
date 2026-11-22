@@ -1,0 +1,130 @@
+{
+  "_about": "RS-1 approved exceptions (plan-report.md §0 Q-11/Q-12, §7b D-R3). Each entry must name the rule it rests on; a validation record quotes this list.",
+  "allow": [
+    {
+      "file": "config/metadata.tex",
+      "category": "date",
+      "pattern": ".",
+      "reason": "Q-11 ngoại lệ: ngày trên bìa và biểu mẫu (ThesisDate/DefenseDate/SigningDate)"
+    },
+    {
+      "file": "frontmatter/research-status.tex",
+      "pattern": ".",
+      "reason": "P-2: trang RESEARCH PROGRESS STATUS đã bỏ khỏi main.tex, giữ lại làm lịch sử"
+    },
+    {
+      "file": "chapters/01-problem-description.tex",
+      "category": "progress",
+      "context": "\\\\uc|progress and open|Track progress",
+      "reason": "Thuật ngữ ứng dụng: theo dõi tiến trình của job trong đặc tả use case"
+    },
+    {
+      "file": "chapters/03-solution-design.tex",
+      "category": "progress",
+      "context": "job|item|queue|worker|deletion|lease|screenshot|Figure~|includegraphics",
+      "reason": "Thuật ngữ ứng dụng: trạng thái job (pending, in progress) và màn hình tiến trình"
+    },
+    {
+      "file": "chapters/04-testing-evaluation.tex",
+      "category": "progress",
+      "context": "job in progress|pending case|killing both",
+      "reason": "Thuật ngữ kiểm thử và ứng dụng: job đang chạy, case chưa chạy"
+    },
+    {
+      "file": "appendices/a-installation-user-guide.tex",
+      "category": "progress",
+      "context": "reports progress|job",
+      "reason": "Thuật ngữ ứng dụng: màn hình tiến trình của job"
+    },
+    {
+      "file": "assets/figures/app-job-sequence.tex",
+      "category": "progress",
+      "pattern": "^(?:pending|progress)$",
+      "reason": "Thuật ngữ ứng dụng: tên trạng thái job trong sơ đồ tuần tự"
+    },
+    {
+      "file": "assets/figures/app-job-states.tex",
+      "category": "progress",
+      "pattern": "^(?:pending|progress)$",
+      "reason": "Thuật ngữ ứng dụng: tên trạng thái job trong sơ đồ trạng thái"
+    },
+    {
+      "file": "chapters/sections/residual-diagnostics.tex",
+      "category": "progress",
+      "context": "\\\\(?:ref|label|input|includegraphics)",
+      "reason": "Tên nhãn/tệp hình kế thừa (fig:progress-residuals); không in ra PDF"
+    },
+    {
+      "file": "appendices/b-supplementary-materials.tex",
+      "category": "progress",
+      "context": "\\\\(?:ref|label|input|includegraphics)",
+      "reason": "Tên nhãn/tệp bảng kế thừa (tab:progress-*); không in ra PDF"
+    },
+    {
+      "file": "assets/figures/style.tex",
+      "category": "code",
+      "pattern": "data/\\.style",
+      "reason": "Khoá style của TikZ, không phải đường dẫn tệp"
+    },
+    {
+      "file": "assets/ch4/app-numbers.tex",
+      "category": "code",
+      "pattern": "m3-ext",
+      "reason": "Tên model phục vụ in trên model card của ứng dụng (định danh sản phẩm)"
+    },
+    {
+      "file": "appendices/a-installation-user-guide.tex",
+      "category": "code",
+      "context": "install|clone|docker|compose|copy|directory|folder|repository|checkout|make |npm |venv|frontend",
+      "reason": "D-R3: lệnh và đường dẫn cài đặt trong Phụ lục A được giữ làm hướng dẫn sử dụng"
+    },
+    {
+      "file": "assets/ch4/tab-app-pdm.tex",
+      "category": "code",
+      "pattern": ".",
+      "reason": "D-R3: tên bảng/khoá CSDL chỉ xuất hiện trong bảng thiết kế PDM"
+    },
+    {
+      "file": "assets/ch4/tab-app-api.tex",
+      "category": "code",
+      "pattern": ".",
+      "reason": "D-R3: tên endpoint chỉ xuất hiện trong bảng thiết kế API"
+    },
+    {
+      "file": "pdf",
+      "category": "code",
+      "pattern": "^m3-ext",
+      "reason": "Tên model phục vụ in trên model card của ứng dụng (định danh sản phẩm)"
+    },
+    {
+      "file": "pdf",
+      "category": "code",
+      "pattern": "^system/app$",
+      "reason": "D-R3: đường dẫn cài đặt trong Phụ lục A §Installation"
+    },
+    {
+      "file": "pdf",
+      "category": "code",
+      "pattern": "^G[123]$",
+      "reason": "Trong PDF, G1/G2/G3 còn là nhãn nhóm protein của Hình 2.9 (group split); kiểm mã cổng trên nguồn, không trên PDF"
+    },
+    {
+      "file": "pdf",
+      "category": "date",
+      "pattern": "^(?:\\d{1,2} )?(?:January|February|March|April|May|June|July|August|September|October|November|December) 2026$",
+      "reason": "Q-11 ngoại lệ: ngày truy cập của nguồn trực tuyến trong danh mục tài liệu tham khảo, và ngày trên bìa"
+    },
+    {
+      "file": "pdf",
+      "category": "progress",
+      "pattern": "^(?:progress|pending|Progress)$",
+      "reason": "Thuật ngữ ứng dụng (trạng thái job) và nhãn hình; kiểm văn phong trên nguồn, không trên PDF"
+    },
+    {
+      "file": "pdf",
+      "category": "code",
+      "pattern": "^3f5ee243547dee91fbd053c1c4a845aa$",
+      "reason": "Mã băm nằm trong URL của một nguồn trích dẫn (proceedings.neurips.cc), không phải hash campaign"
+    }
+  ]
+}

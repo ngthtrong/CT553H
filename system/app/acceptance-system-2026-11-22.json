@@ -1,0 +1,160 @@
+{
+  "date": "2026-11-22",
+  "scope": "verification debt of the 22 Nov UI fix round (plan-system 7.4 partial)",
+  "record": "acceptance-system-2026-11-22.md",
+  "scientific_status": "development_not_gate_closure",
+  "gates": {
+    "G2": "closed in development scope (17 Nov, GVHD not recorded)",
+    "G3": "open"
+  },
+  "default_serving_model": {
+    "model_id": "esm2-35m-lora-d-aa4fc2b7",
+    "source": "setting (.env)",
+    "sha256": "d6729faf0bc4fa781239fba2945362ae72273901afdde5d35138e2b35401303f",
+    "changed_in_this_round": false,
+    "decision_record": "serving-decision-2026-11-18.md"
+  },
+  "migrations": {
+    "head": "0008",
+    "new_in_this_round": []
+  },
+  "images_rebuilt": [
+    "degron-footprint/backend:1 (WITH_LORA=1)",
+    "degron-footprint/web"
+  ],
+  "tests": {
+    "backend_docker_postgresql": {
+      "command": "make docker-test",
+      "passed": 344,
+      "skipped": 19,
+      "failed": 0,
+      "seconds": 239.01
+    },
+    "backend_docker_sqlite": {
+      "command": "make docker-test DF_TEST_BACKEND=sqlite",
+      "passed": 363,
+      "skipped": 0,
+      "failed": 0,
+      "seconds": 415.58
+    },
+    "vitest": {
+      "command": "npx vitest run",
+      "files": 24,
+      "passed": 212,
+      "failed": 0,
+      "seconds": 99.09
+    },
+    "playwright_mock": {
+      "command": "npx playwright test",
+      "passed": 41,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 444,
+      "includes": [
+        "axe light+dark",
+        "UX-01 visual regression",
+        "NFR-12 chromium/firefox/webkit",
+        "360 px"
+      ]
+    },
+    "e2e_real_lora_default": {
+      "command": "make docker-e2e",
+      "default_model_id": "esm2-35m-lora-d-aa4fc2b7",
+      "passed": 14,
+      "skipped": 1,
+      "skipped_ids": [
+        "NF-06"
+      ],
+      "failed": 0,
+      "seconds": 222
+    },
+    "e2e_real_npz_default": {
+      "command": "make docker-e2e",
+      "default_model_id": "m3-ext4.0-platt-v1",
+      "passed": 15,
+      "skipped": 0,
+      "failed": 0,
+      "seconds": 108,
+      "note": "default set by shell environment variable; .env unchanged and restored to LoRA-D afterwards"
+    }
+  },
+  "static": {
+    "ruff": "clean",
+    "mypy": {
+      "result": "clean",
+      "source_files": 58
+    },
+    "openapi_contract": "valid",
+    "tsc": "clean",
+    "eslint": "clean",
+    "check_api_types": "up to date"
+  },
+  "items": {
+    "7.2": "partial — before/after screenshots and axe exist; job/import/comparison flows with data, loading/error states and 390 px dark still missing",
+    "7.3": "done — ui-review-2026-11-22.md",
+    "7.4": "partial — V-1 and V-2 verified on the real backend; V-3, V-4, V-5 not done",
+    "7.5": "not started"
+  },
+  "evidence": {
+    "ui_review": "ui-review-2026-11-22.md",
+    "screenshots_before": "docs/ui-review-2026-11-22/",
+    "screenshots_after": "docs/ui-review-2026-11-22/after/",
+    "web_bundle_share_link_occurrences": 0
+  },
+  "not_verified": [
+    "manual accessibility pass (4.6 / UX-02); must be redone because V-1 moved the inspector",
+    "V-3, V-4, V-5; 7.5; UX-11 and UX-12 absent from system/test-plan.md",
+    "system/ui-design.md does not yet describe the new result layout; system/srs.md still at 7 Nov",
+    "wave 3 items 2.4, 2.5, 3.1, 3.2, 3.6, 5.3",
+    "1.6 gate policy: author chose option A+B on 22 Nov but it is not implemented and the supervisor has not recorded it",
+    "1.4 steps c (ONNX) and d (GPU); .env still 4 threads without LoRA merge",
+    "code of the 22 Nov round is not committed; the three new skills and .impeccable/ are untracked",
+    "/security-review has never been run on this project",
+    "docker-test and docker-e2e were run before the second same-day round; 7.5 must run them again"
+  ],
+  "second_round_same_day": {
+    "scope": "UI review 7.4 V-4 / 7.4b / 7.4c, 7.2 remainder, and plan-system 1.6 option A+B",
+    "vitest": {
+      "files": 24,
+      "passed": 220,
+      "failed": 0
+    },
+    "playwright_mock": {
+      "passed": 41,
+      "failed": 0,
+      "note": "UX-01 baselines intentionally updated a second time (24 images)"
+    },
+    "axe": {
+      "violations": 0,
+      "scope": "10 static screens x light/dark x 1440/390 plus data flows, loading and error states",
+      "evidence": "docs/ui-review-2026-11-22/after-round2/axe.json"
+    },
+    "backend_static": {
+      "ruff": "clean",
+      "mypy": {
+        "result": "clean",
+        "source_files": 58
+      }
+    },
+    "dom03": {
+      "passed": 9
+    },
+    "pre_existing_bugs_fixed": [
+      {
+        "id": "V-6",
+        "what": "primary button on hover kept white text on the --soft background",
+        "measured": "1.14:1",
+        "after": "9.94:1"
+      },
+      {
+        "id": "V-7",
+        "what": "disabled buttons used opacity, dropping the label below 4.5:1",
+        "after": "6.2:1 light / 7.0:1 dark"
+      }
+    ],
+    "not_rerun_after_this_round": [
+      "make docker-test (both backends)",
+      "make docker-e2e (both default models)"
+    ]
+  }
+}

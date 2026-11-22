@@ -1,0 +1,67 @@
+{
+  "record": "report-validation-2026-11-22c",
+  "date": "2026-11-22",
+  "wave": "RS-9 and 8.1: full-text read and language pass",
+  "scope": "language, terminology and presentation only; no number, negative result or evidence boundary changed",
+  "deterministic_checks": {
+    "chktex": {
+      "real_class": "warning 13 intersentence spacing",
+      "found": 101,
+      "fixed_periods": 39,
+      "remaining_non_period": 42,
+      "remaining_periods": 0
+    },
+    "duplicate_sentences": {
+      "sentences_examined": 1894,
+      "exact_duplicates": 0,
+      "near_duplicates": 5,
+      "near_duplicate_verdict": "1 intentional repetition kept, 4 are caption short/long pairs or glossary rows"
+    }
+  },
+  "fixes": {
+    "typography_at_markers": 39,
+    "glossary_duplicate_entry": 1,
+    "duplicate_section_titles": 1,
+    "stale_status_sentences": 2,
+    "internal_record_references": 7,
+    "internal_version_tags": 6,
+    "diary_sentences": 4,
+    "terminology_pairs_unified": 6
+  },
+  "terminology": {
+    "prototype": "application",
+    "research runner": "research implementation",
+    "pretraining": "pre-training",
+    "pretrained": "pre-trained",
+    "data set": "dataset",
+    "pre-registered": "fixed in advance"
+  },
+  "checks": {
+    "make_all": "exit 0",
+    "make_check": "PASS, 171 pages both variants",
+    "check_float_references": "PASS, 41 figures, 64 tables",
+    "check_layout": {
+      "margin_violations": 0,
+      "float_splits": 0,
+      "whitespace_warnings": 24
+    },
+    "check_submission_text": {
+      "blocking": 4,
+      "warnings": 16,
+      "approved_exceptions": 47,
+      "blocking_note": "the four administrative placeholders awaiting decision D-2"
+    },
+    "chktex_w13_on_periods": 0
+  },
+  "macros": {
+    "used": 308,
+    "lost_vs_head": 0,
+    "added_vs_head": 0
+  },
+  "pdf": {
+    "content": "95ce5ad6fdc8bd232c53ac9595e8aaf3bfb2002f9e215534e9fdb630e7a34c2b",
+    "content_twoside": "c7e3dd9599b15d85934478fd8b4e00afe0871c66fc99348be960cea8a436eb44",
+    "pages": 171
+  },
+  "not_acceptance": "formal check only; not a submission build and not research acceptance"
+}

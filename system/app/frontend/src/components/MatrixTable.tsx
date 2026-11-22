@@ -4,9 +4,11 @@ import { fmtProb, fmtScore } from '../lib/format';
 import { SPREAD_LABEL } from '../lib/spread';
 import type { ScaleMode } from './ScaleToggle';
 import { cellKey } from './Heatmap';
+import { prettyEvent } from '../lib/labels';
 
 /** The heatmap as a plain accessible table (ui-design §6 "table view"; default on narrow screens). */
-export function MatrixTable({ cells, tile, mode, eventDefinition }: { cells: Cell[]; tile: TileInfo; mode: ScaleMode; eventDefinition: string }) {
+export function MatrixTable({ cells, tile, mode, eventDefinition: rawEvent }: { cells: Cell[]; tile: TileInfo; mode: ScaleMode; eventDefinition: string }) {
+  const eventDefinition = prettyEvent(rawEvent);
   const by = new Map(cells.map((c) => [cellKey(c.position, c.mut_aa), c]));
   return (
     <div className="table-wrap" tabIndex={0} role="region" aria-label="Effect matrix as a table, scrollable">

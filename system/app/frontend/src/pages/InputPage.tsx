@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { PeptideBatchForm, WholeProteinForm } from '../components/BatchInput';
+import { Term } from '../components/Term';
 import { ModelSelect, useSlowModelConfirm } from '../components/ModelSelect';
 import { ProteinSearch } from '../components/ProteinSearch';
 import { SequenceInput } from '../components/SequenceInput';
@@ -109,40 +110,44 @@ function SingleInput({ modelId }: { modelId: string | undefined }) {
         Development benchmark, not an external validation.
       </p>
 
-      <div className="tabs" role="tablist" aria-label="How to choose a tile">
-        <button type="button" role="tab" id="tab-paste" aria-selected={tab === 'paste'} aria-controls="panel-paste" onClick={() => setTab('paste')}>
-          Paste a sequence
-        </button>
-        <button type="button" role="tab" id="tab-protein" aria-selected={tab === 'protein'} aria-controls="panel-protein" onClick={() => setTab('protein')}>
-          Choose a protein
-        </button>
-      </div>
+      <div className="card input-card">
+        <div className="tabs tabs--segmented" role="tablist" aria-label="How to choose a tile">
+          <button type="button" role="tab" id="tab-paste" aria-selected={tab === 'paste'} aria-controls="panel-paste" onClick={() => setTab('paste')}>
+            Paste a sequence
+          </button>
+          <button type="button" role="tab" id="tab-protein" aria-selected={tab === 'protein'} aria-controls="panel-protein" onClick={() => setTab('protein')}>
+            Choose a protein
+          </button>
+        </div>
 
-      {tab === 'paste' ? (
-        <section role="tabpanel" id="panel-paste" aria-labelledby="tab-paste" className="card">
-          <form onSubmit={submit} noValidate>
-            <SequenceInput value={seq} onChange={(v) => { setSeq(v); setBlocked(false); }} forceShow={blocked} inputRef={inputRef} />
-            <div className="banner warn" role="note">
-              <span className="label">Warning</span>
-              The domain of a typed sequence is predicted from its sequence by the R3 gate, not measured. The model was trained
-              only on tiles that behave as degrons (intrinsic wild-type PSI ≤ 4.0).
-            </div>
-            <p className="muted">
-              Your sequence is sent only to get the prediction and is kept in this page&apos;s memory. It is not stored in the
-              address, in the browser storage or on the server, unless you ask for a share link.
-            </p>
-            <button type="submit" className="primary" disabled={seq.trim().length === 0}>
-              Predict
-            </button>
-            {seq.trim().length === 0 && <span className="muted"> Enter a sequence of exactly 28 amino acids.</span>}
-          </form>
-        </section>
-      ) : (
-        <section role="tabpanel" id="panel-protein" aria-labelledby="tab-protein" className="card">
-          <ProteinSearch onSelect={(p) => navigate(`/protein/${p.uniprot_id}${modelQuery(modelId)}`)} />
-          <p className="muted">Reviewed human proteins. You then choose one of the 28-residue tiles of the protein.</p>
-        </section>
-      )}
+        {tab === 'paste' ? (
+          <section role="tabpanel" id="panel-paste" aria-labelledby="tab-paste">
+            <form onSubmit={submit} noValidate>
+              <SequenceInput value={seq} onChange={(v) => { setSeq(v); setBlocked(false); }} forceShow={blocked} inputRef={inputRef} />
+              <p className="input-card__note" role="note">
+                <span className="label">Warning</span>
+                The domain of a typed sequence is predicted from its sequence by the <Term id="domain">domain gate</Term>, not
+                measured. The model was trained only on tiles that behave as degrons (intrinsic wild-type PSI ≤ 4.0).
+              </p>
+              <div className="row">
+                <button type="submit" className="primary" disabled={seq.trim().length === 0}>
+                  Predict
+                </button>
+                {seq.trim().length === 0 && <span className="muted">Enter a sequence of exactly 28 amino acids.</span>}
+              </div>
+              <p className="muted input-card__privacy">
+                Your sequence is sent only to get the prediction and is kept in this page&apos;s memory. It is not stored in the
+                address, in the browser storage or on the server, unless you save it to a project.
+              </p>
+            </form>
+          </section>
+        ) : (
+          <section role="tabpanel" id="panel-protein" aria-labelledby="tab-protein">
+            <ProteinSearch onSelect={(p) => navigate(`/protein/${p.uniprot_id}${modelQuery(modelId)}`)} />
+            <p className="muted">Reviewed human proteins. You then choose one of the 28-residue tiles of the protein.</p>
+          </section>
+        )}
+      </div>
       {slow.dialog}
     </>
   );

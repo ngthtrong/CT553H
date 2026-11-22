@@ -10,7 +10,7 @@ file it was read from.
 
 Large artefacts are deliberately not in version control: model checkpoints, cached representations,
 out-of-fold prediction files and the research data bundles. They are reproducible from the recorded
-protocols and runner configurations, and each is pinned by size and SHA-256 in the manifests that
+protocols and recorded configurations, and each is pinned by size and checksum in the manifests that
 accompany the results. Primary data are not redistributed here; they are obtained from the original
 public sources cited in Chapter~\ref{chap:background}, under the terms those sources set. Sources
 whose terms do not permit redistribution are used only where those terms allow and are excluded from
@@ -26,8 +26,8 @@ original analysis.
 \section{Sensitivity to the Clustering Granularity}\label{sec:res-recluster}
 Because cov50 does not change the partition on this peptide set, a grid of seven partitions of the 176 peptides
 (the \nNPep{} benchmark peptides and the 85 added ones) was fixed before running: grouping by UniProt accession
-(no clustering), the reference MMseqs2 setting (30\% identity, 80\% coverage) and five looser MMseqs2 settings. The P0
-comparison (ridge M3, relaxed threshold 4.0 against the benchmark training set, same cluster bootstrap) was repeated with the
+(no clustering), the reference MMseqs2 setting (30\% identity, 80\% coverage) and five looser MMseqs2 settings. The
+coverage-extension comparison (ridge M3, relaxed threshold 4.0 against the benchmark training set, same cluster bootstrap) was repeated with the
 folds rebuilt from each partition. The reference level reproduces the earlier scores (\nAucRidge{} and \nAucRidgeExt) and the five
 folds of the earlier experiment. The criterion fixed in advance: the gain is ``robust to granularity'' if every
 partition that differs from the reference and is still informative (fewer than half of the added cells are lost because they
@@ -81,14 +81,14 @@ is below ridge. At threshold 3.0 both differences are clearly negative (A: \nPtB
 The difference is negative in all three seeds in every comparison. By the mapping fixed in advance, the conclusion is
 ``insufficient evidence for a benefit of pre-training''. The pre-training task itself was learned (Pearson correlation
 \nPtPearson{} between prediction and score on held-out genes, range \nPtPearsonLo{}--\nPtPearsonHi{} over the fifteen runs), so learning this source endpoint does not by itself
-establish useful transfer to $\Delta$PSI. This result rejects only this design, in which the
+establish useful transfer to $\Delta$PSI\@. This result rejects only this design, in which the
 pre-training sees wild-type sequences only and the whole network is then fine-tuned; designs that pre-train with
 substitutions, freeze part of this tile-label encoder or train both tasks jointly were not tried.
-The later frozen-ESM and LoRA experiments use different pretrained representations and are reported separately.
+The later frozen-ESM and LoRA experiments use different pre-trained representations and are reported separately.
 
 \begin{table}[htbp]
   \centering
-  \caption[Pre-registered comparisons for pre-training]{Pre-registered comparisons for pre-training. The main configuration is the relaxed threshold 4.0; the threshold 3.0 is
+  \caption[Comparisons fixed in advance for pre-training]{Comparisons fixed in advance for pre-training. The main configuration is the relaxed threshold 4.0; the threshold 3.0 is
   reported with the same criteria and was not used to choose the configuration.}\label{tab:p3verdict}
   \input{assets/ch4/tab-p3-verdict}
 \end{table}
@@ -115,7 +115,7 @@ positive test coordinates are in the property table of the fitting data; it is n
 GPS result. A simple composition logistic baseline on the same positives, split by protein cluster at cov80,
 gives AUROC between \nCompLo{} and \nCompHi{} (core composition) and between \nCtxLo{} and \nCtxHi{} (29-residue
 context), on a reconstructed population and not on the authors' own training set. The audit therefore suggests positioning MetaDegron as a complementary tool for motif and E3 information rather than a
-head-to-head competitor on residue-level effect prediction; binary motif labels are not converted into $\Delta$PSI.
+head-to-head competitor on residue-level effect prediction; binary motif labels are not converted into $\Delta$PSI\@.
 
 \begin{table}[htbp]
   \centering
@@ -126,14 +126,14 @@ head-to-head competitor on residue-level effect prediction; binary motif labels 
 \section{Additional Tables and Figures}
 The following tables preserve the complete campaign record, including controls that do not improve
 the selected metrics. All W rows share the same 235 peptides, 221 groups and 122,412 cells. Each
-three-seed row averages predictions per cell before calculating metrics. The two Kaggle frozen-head
-tuning controls have only seed 17; their scores are not directly equivalent to three-seed ensembles.
+three-seed row averages predictions per cell before calculating metrics. The two hosted-GPU
+frozen-head tuning controls have only seed 17; their scores are not directly equivalent to three-seed ensembles.
 
 Training arms A, B and C restrict WT PSI to at most 3, 4 and 5, respectively; D uses the full range
 and E balances the full range by stratum and peptide. Validation/test remain full-range. In the family
 grid, ``only'' means pLM features with the common auxiliary features, and ``context'' additionally
 includes ordered W5 features. Pointwise, CNN and multi-window CNN entries use frozen ESM2 features
-on Kaggle; the local ``frozen'' and ``LoRA'' entries use the matched neural head described in
+from the hosted-GPU campaign; the local ``frozen'' and ``LoRA'' entries use the matched neural head described in
 Section~\ref{sec:campaign-adaptation}. ``Rep1'' and ``mean12'' identify scanning-label pre-training
 targets. Nested-family rows evaluate inner selection, not a retrospective outer-score winner.
 
@@ -180,7 +180,7 @@ and~\ref{tab:progress-largest-errors}).
 \begin{table}[htbp]
   \centering
   \caption[Three largest absolute cell errors for LoRA-B on W, selected after inspection]{Three largest absolute cell errors for LoRA-B on W, selected after inspection.
-  Positions are within the measured peptide; measured and predicted values are $\Delta$PSI.
+  Positions are within the measured peptide; measured and predicted values are $\Delta$PSI\@.
   These illustrate failures and are not clinical or mechanistic case validations.}
   \label{tab:progress-largest-errors}
   \input{assets/ch4/tab-progress-largest-errors}
@@ -214,7 +214,7 @@ The following tables supplement Section~\ref{sec:res-prioritization}. Precision 
 W peptide, including those without a positive hit. Seeds share outer folds; the ensemble averages
 predictions before ranking. Neither a seed nor a budget is selected after inspecting utility.
 The 100 fixed tie seeds give unchanged results because no exact score tie crosses a tested
-cutoff. Checks retain all no-hit cases and independently reconstruct all 14,100 ensemble
+budget threshold. Checks retain all no-hit cases and independently reconstruct all 14,100 ensemble
 peptide--policy--endpoint--budget rows. They verify arithmetic and saved evidence, not new
 biological data or the complete historical model-selection process.
 
@@ -269,7 +269,7 @@ features, fitted models and recovery checkpoints. Physical file counts in Table~
 can include duplicate content, partial files and superseded attempts. They must not be added to
 the checksum-verified artifact totals as though they were separate scientific observations.
 The transport archive contains the same expanded namespace and file sizes as the output tree;
-it packages Kaggle and local campaigns together with cached weights. It is an additional physical
+it packages the hosted-GPU and local-GPU campaigns together with cached weights. It is an additional physical
 copy, not another experimental run. The archive review verifies small-member CRCs but does not
 recheck every large compressed payload.
 Zero-filled JSON metadata in the reviewed expanded copy were recovered from the transport backup,

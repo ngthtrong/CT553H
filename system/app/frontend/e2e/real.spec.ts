@@ -14,7 +14,8 @@ const SEQ = 'DIMFLVDSSGSIGPENFSKMKTFMKNLV';
 // not typed. LoRA-D scores a tile in tens of seconds on the CPU, so API calls and downloads get longer timeouts then.
 let DEFAULT_MODEL = '';
 let SLOW = false;
-let EVIDENCE = '';
+let EVIDENCE = '';          // as the interface spells it
+let EVIDENCE_STORED = '';   // exactly as the service stores it
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** plan-system 1.1: a slow model (LoRA-D once measured) asks before starting; confirm it when it appears. */
@@ -34,7 +35,9 @@ test.beforeAll(async ({ playwright }, info) => {
   DEFAULT_MODEL = health.default_model_id;
   const card = (await (await api.get(`/v1/models/${DEFAULT_MODEL}`)).json()) as { kind: string; evidence_label: string };
   SLOW = card.kind === 'torch_lora';
-  EVIDENCE = card.evidence_label;
+  EVIDENCE_STORED = card.evidence_label;
+  // UX-13 (22 Nov 2026): the interface spells "OOF" out; the stored string in exports and provenance is unchanged.
+  EVIDENCE = EVIDENCE_STORED.replace(/\bOOF\b/g, 'out-of-fold');
   await api.dispose();
 });
 
@@ -110,16 +113,17 @@ test('CSV and JSON exports come from the server and carry the provenance', async
   const [csv] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export CSV' }).click()]);
   const text = await (await import('node:fs/promises')).readFile((await csv.path())!, 'utf8');
   expect(text).toMatch(new RegExp(`^# model_id=${esc(DEFAULT_MODEL)}`, 'm'));
+  // UX-13: the export carries the stored label verbatim, abbreviation included, whatever the screen shows
+  expect(text).toContain(`# evidence_label=${EVIDENCE_STORED}`);
   expect(text.split('\n').filter((l) => l && !l.startsWith('#') && !l.startsWith('peptide'))).toHaveLength(532);
 });
 
-test('share link round trip', async ({ page, browser }) => {
+test('share link retired in the UI; a legacy link still opens', async ({ page, browser, request }) => {
   await page.goto('/result/uniprot/P60484/1');
   await expect(page.getByTestId('heatmap')).toBeVisible();
-  await page.getByRole('button', { name: 'Create share link…' }).click();
-  await page.getByRole('button', { name: 'Store and create link' }).click();
-  const link = await page.getByLabel('Share link', { exact: true }).inputValue();
-  expect(link).toMatch(/\/shared\/[0-9a-f-]{36}#t=/);
+  await expect(page.getByRole('button', { name: /share link/i })).toHaveCount(0);
+  const run = await (await request.post('/v1/runs', { data: { uniprot_id: 'P60484', tile_index: 1 } })).json() as { run_id: string; share_token: string };
+  const link = new URL(`/shared/${run.run_id}#t=${run.share_token}`, page.url()).toString();
   const other = await browser.newContext();
   const p2 = await other.newPage();
   await p2.goto(link);

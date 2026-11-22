@@ -52,9 +52,14 @@ export function ModelSelect({ value, onChange, label = 'Model', testId = 'model-
         )}
       </Field>
       {notServing.length > 0 && (
-        <ul className="muted model-select__reasons" data-testid="model-not-serving">
-          {notServing.map((m) => <li key={m.model_id}><code>{m.model_id}</code> cannot be chosen: {m.not_serving_reason ?? 'not serving'}.</li>)}
-        </ul>
+        /* UI review V-5: the reasons used to sit in the middle of the flow. Collapsed, but still in the page and in
+           the accessibility tree; the disabled options above keep saying "not serving". */
+        <details className="muted model-select__reasons" data-testid="model-not-serving">
+          <summary>{notServing.length === 1 ? 'One model cannot be chosen' : `${notServing.length} models cannot be chosen`}</summary>
+          <ul>
+            {notServing.map((m) => <li key={m.model_id}><code>{m.model_id}</code> cannot be chosen: {m.not_serving_reason ?? 'not serving'}.</li>)}
+          </ul>
+        </details>
       )}
     </div>
   );

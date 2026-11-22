@@ -112,26 +112,26 @@ DE2E = DT['e2e_real_backend']['prod_stack_web_8080']
 rows = [
     ['Backend, SQLite, host', r'\texttt{make test}',
      f"{T['backend_sqlite']['passed']} passed, {T['backend_sqlite']['skipped']} skipped",
-     f"{T['backend_sqlite']['coverage_percent']}\\% lines", T['backend_sqlite']['date']],
+     f"{T['backend_sqlite']['coverage_percent']}\\% lines"],
     ['Backend, SQLite, container', r'\texttt{make docker-test}',
-     f"{DSQ['passed']} passed, {DSQ['skipped']} skipped", '--', D['date']],
+     f"{DSQ['passed']} passed, {DSQ['skipped']} skipped", '--'],
     ['Backend, PostgreSQL~16, container', r'\texttt{make docker-test}',
-     f"{DPG['passed']} passed, {DPG['skipped']} skipped", '--', D['date']],
-    ['LoRA serving parity', r'\texttt{pytest tests/test\_lora.py}',
-     f"{DT['lora_tests_with_torch_host_venv']['passed']} passed", '--', D['date']],
+     f"{DPG['passed']} passed, {DPG['skipped']} skipped", '--'],
+    ['Adapted-model serving parity', 'parity suite',
+     f"{DT['lora_tests_with_torch_host_venv']['passed']} passed", '--'],
     ['Contract', r'\texttt{make contract}, schemathesis',
      f"{STATUS.get('baseline', 0)} baseline, {STATUS.get('implemented', 0)} new, "
-     f"{STATUS.get('legacy', 0)} legacy, 0 planned", T['contract']['result'], A['date']],
+     f"{STATUS.get('legacy', 0)} legacy, 0 planned", T['contract']['result']],
     ['Interface unit', r'\texttt{npm test}',
-     f"{DT['frontend_vitest_host']['passed']} passed", '--', D['date']],
+     f"{DT['frontend_vitest_host']['passed']} passed", '--'],
     ['Browser, mock API', r'\texttt{npm run e2e}',
-     f"{T['e2e_mock']['passed']} passed", '--', A['date']],
+     f"{T['e2e_mock']['passed']} passed", '--'],
     ['Browser, real backend', r'\texttt{make docker-e2e}',
-     f"{DE2E['passed']} passed, {DE2E['failed']} failed", '--', D['date']],
+     f"{DE2E['passed']} passed, {DE2E['failed']} failed", '--'],
 ]
-table('tab-app-tests', ['Suite', 'Command', 'Result', 'Coverage', 'Date'], rows,
-      spec=r'>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{3.6cm}'
-           r'>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.45cm}l',
+table('tab-app-tests', ['Suite', 'Command', 'Result', 'Coverage'], rows,
+      spec=r'>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.9cm}'
+           r'>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.6cm}',
       size=r'\footnotesize')
 
 # --------------------------------------------------------- non-functional
@@ -180,7 +180,6 @@ macros = {
     'AppBackendTests': str(T['backend_sqlite']['passed']),
     'AppBackendCoverage': str(T['backend_sqlite']['coverage_percent']),
     'AppPgTests': str(T['backend_postgresql']['passed']),
-    'AppPgDate': T['backend_postgresql']['date'],
     'AppVitest': str(T['frontend_vitest']['passed']),
     'AppBrowserMock': str(T['e2e_mock']['passed']),
     'AppBrowserReal': str(T['e2e_real_backend']['full_run']['passed']),

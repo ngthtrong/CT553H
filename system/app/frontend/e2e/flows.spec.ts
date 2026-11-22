@@ -90,18 +90,13 @@ test('E2E-10 a failed export keeps the result', async ({ page }) => {
   await expect(page.getByTestId('heatmap')).toBeVisible();
 });
 
-test('E2E-11 share link: the token is in the fragment and opens in a new context', async ({ page, browser }) => {
+test('E2E-11 share link retired (FR-20): no button and no mention on the result and input pages', async ({ page }) => {
   await page.goto('/result/uniprot/P60484/1');
   await expect(page.getByTestId('heatmap')).toBeVisible();
-  await page.getByRole('button', { name: 'Create share link…' }).click();
-  await page.getByRole('button', { name: 'Store and create link' }).click();
-  const link = await page.getByLabel('Share link', { exact: true }).inputValue();
-  expect(link).toMatch(/\/shared\/[0-9a-f-]{36}#t=[A-Za-z0-9_-]{22,64}$/);
-  const other = await browser.newContext();
-  const p2 = await other.newPage();
-  await p2.goto(link);
-  await expect(p2.getByText(/This is a shared result/)).toBeVisible();
-  await other.close();
+  await expect(page.getByRole('button', { name: /share link/i })).toHaveCount(0);
+  await expect(page.getByText(/share link/i)).toHaveCount(0);
+  await page.goto('/');
+  await expect(page.getByText(/share link/i)).toHaveCount(0);
 });
 
 test('A11Y-02 keyboard only: UC-01 to UC-03 without a mouse', async ({ page }) => {

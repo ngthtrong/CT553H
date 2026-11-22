@@ -4,6 +4,7 @@ import type { Cell } from '../api/types';
 import { fmtProb, fmtScore } from '../lib/format';
 import { loadView, saveView } from '../lib/viewState';
 import { cellKey } from './Heatmap';
+import { prettyEvent } from '../lib/labels';
 
 export interface RankFilter {
   position: number | null;
@@ -23,6 +24,11 @@ interface Props {
   onFilter: (f: RankFilter) => void;
   selectedKey: string | null;
   onSelect: (c: Cell) => void;
+  /** The shortlist of this analysis, held by the parent so the cell inspector can pin too (7.4b) */
+  pinned: string[];
+  onTogglePin: (cellKey: string) => void;
+  /** false while the selection came from the matrix: scrolling the page to this row pulls the reader away (7.4b) */
+  scrollToSelected?: boolean;
   /** plan-system 5.2: remember sort and pinned substitutions under this id (never a sequence); null = not remembered */
   persistKey?: string | null;
 }
@@ -51,18 +57,14 @@ function compare(a: Cell, b: Cell, key: SortKey): number {
  * All 532 substitutions, sortable and filterable (FR-07, FR-08). The table is not virtualised: 532 rows render
  * in one pass and keep native table semantics for screen readers (deviation from ui-design §3.3, see README).
  */
-export function RankTable({ cells, eventDefinition, filter, onFilter, selectedKey, onSelect, persistKey = null }: Props) {
+export function RankTable({ cells, eventDefinition: rawEvent, filter, onFilter, selectedKey, onSelect, pinned, onTogglePin, scrollToSelected = true, persistKey = null }: Props) {
+  const eventDefinition = prettyEvent(rawEvent);
   const [sort, setSortState] = useState<Sort>(() => {
     const s = loadView(persistKey).sort;
     return s && COLUMNS.some((c) => c.key === s.key) ? (s as Sort) : { key: 'rank', dir: 'asc' };
   });
-  const [pinned, setPinned] = useState<string[]>(() => loadView(persistKey).pinned ?? []);
   const setSort = (f: (s: Sort) => Sort) => setSortState((s) => { const next = f(s); saveView(persistKey, { sort: next }); return next; });
-  const togglePin = (key: string) => setPinned((p) => {
-    const next = p.includes(key) ? p.filter((k) => k !== key) : [...p, key];
-    saveView(persistKey, { pinned: next });
-    return next;
-  });
+  const togglePin = onTogglePin;
   const byKey = useMemo(() => new Map(cells.map((c) => [cellKey(c.position, c.mut_aa), c])), [cells]);
   const pinnedCells = pinned.map((k) => byKey.get(k)).filter(Boolean) as Cell[];
   const selectedRow = useRef<HTMLTableRowElement | null>(null);
@@ -74,8 +76,9 @@ export function RankTable({ cells, eventDefinition, filter, onFilter, selectedKe
   }, [cells, filter, sort]);
 
   useEffect(() => {
+    if (!scrollToSelected) return;
     selectedRow.current?.scrollIntoView?.({ block: 'nearest' });
-  }, [selectedKey]);
+  }, [selectedKey, scrollToSelected]);
 
   function toggle(key: SortKey) {
     setSort((s) => (s.key === key ? { key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: key === 'prob' || key === 'raw' ? 'desc' : 'asc' }));
@@ -121,7 +124,7 @@ export function RankTable({ cells, eventDefinition, filter, onFilter, selectedKe
         </span>
       </div>
       <div className="table-wrap" tabIndex={0} role="region" aria-label="Ranking table, scrollable">
-        <table className="data" data-testid="rank-table">
+        <table className="data data--dense" data-testid="rank-table">
           <caption className="visually-hidden">
             Substitutions ranked by raw score within the tile. The probability column is {eventDefinition}.
           </caption>

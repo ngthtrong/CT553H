@@ -1,4 +1,4 @@
-% Software scope v0.2 confirmed by the author, 29 Oct 2026.
+% Software scope as agreed for the first release.
 \ThesisChapterNumbering
 \ThesisPart{PART 2. CONTENT}
 \chapter{PROBLEM DESCRIPTION}\label{chap:problem}
@@ -19,8 +19,8 @@ analysis, annotation and comparison. The model task remains mutation-level predi
 and project management do not change its scientific endpoint.
 
 \paragraph{First-release scope.}
-The software scope confirmed on 29 October 2026 is one local web application using React with
-TypeScript and FastAPI. It includes single-peptide analysis, peptide batches, whole-protein tiling,
+The agreed scope of the first software release is one local web application using React with
+TypeScript and FastAPI\@. It includes single-peptide analysis, peptide batches, whole-protein tiling,
 ClinVar and approved reference annotations, import of experimental observations for comparison,
 CSV/JSON export, and persistent projects and analysis history. The browser, API, local worker and
 database belong to the same local workspace. Public hosting, remote deployment and public sharing
@@ -32,10 +32,9 @@ scope. Imported measurements remain project data and are not added automatically
 benchmark labels. No new biological experiment is required by this thesis.
 
 \section{Functions of the System}
-The following use cases describe the target first release, not completed implementation.
-Baseline single-tile API/frontend code and a CLI already exist; the added project, job and import
-flows still require implementation and verification. The requirements below define the target
-behaviour; Chapter~\ref{chap:evaluation} specifies the corresponding acceptance scenarios.
+The use cases below specify the required behaviour of the first release. They are requirements,
+not a description of the code: Chapter~\ref{chap:design} describes how each one is realised, and
+Chapter~\ref{chap:evaluation} reports the acceptance scenario that verifies it.
 
 \subsection{Predict the Effect Matrix}
 \begin{usecasespec}{Predict the effect matrix}{tab:uc-predict}
@@ -158,8 +157,9 @@ behaviour; Chapter~\ref{chap:evaluation} specifies the corresponding acceptance 
 \end{usecasespec}
 
 \section{Non-Functional Requirements}
-The detailed identifiers and cases are in the system SRS. The targets below are proposed until measured
-on the recorded local computer; no external-host performance or availability result is required.
+The requirements below are stated at the level this thesis uses; each is verified by an
+acceptance scenario of Chapter~\ref{chap:evaluation}. The targets are proposed until measured on the
+recorded local computer; no external-host performance or availability result is required.
 \subsection{Performance Requirements}
 Proposed p95 targets are 300~ms for one tile, 200~ms for listing a 1,000-residue protein's tiles and
 1.5~s from click to rendered heatmap. Batch/import resource use is measured separately; bounded jobs,
@@ -177,7 +177,7 @@ saves, job submissions and import commits persist locally until deletion; no seq
 appear in logs, URLs or third-party telemetry. Project history has no automatic 30-day expiry.
 \subsection{Reliability Requirements}
 Score arrays are deterministic for the same normalised input and frozen configuration. Numerical
-agreement with the runner must be below $10^{-9}$ for JSON and $5\times10^{-9}$ for ten-digit CSV.
+agreement with the research implementation must be below $10^{-9}$ for JSON and $5\times10^{-9}$ for ten-digit CSV\@.
 Saved snapshots survive restart; job recovery does not duplicate completed results. Missing data,
 partial failures and invalid mappings remain visible.
 \subsection{Maintainability Requirements}
@@ -196,5 +196,6 @@ Docker may package the same local application; public deployment is not a delive
 \subsection{Design Constraints}
 Whole-protein analysis retains full 28-residue windows at step 23 and reports uncovered positions.
 It does not establish the behaviour of the intact protein. Every result carries assay/domain evidence;
-raw $\Delta$PSI, calibrated event probability and clinical annotation are separate quantities. The scope
-update does not establish clinical validity, an E3 mechanism or completion of research gates.
+raw $\Delta$PSI, calibrated event probability and clinical annotation are separate quantities. The
+software scope establishes neither clinical validity, nor an E3 mechanism, nor validation of the
+research results.

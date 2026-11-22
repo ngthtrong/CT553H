@@ -1,6 +1,6 @@
 # Chỉ mục sơ đồ của luận văn
 
-**Bổ sung 06/11/2026:** [2 sơ đồ campaign/nested evaluation bằng draw.io](campaign-2026-11-06/README.md), đã chèn Chương 3. Các mô tả FigJam dưới đây chỉ áp dụng bộ lịch sử 22/10.
+**Bổ sung 06/11/2026:** [2 sơ đồ campaign/nested evaluation bằng draw.io](campaign/README.md), nay đã được thay bằng bản TikZ. Các mô tả FigJam dưới đây chỉ áp dụng bộ lịch sử 22/10.
 
 ## Bộ Figma (FigJam) lịch sử — 22/10/2026
 
