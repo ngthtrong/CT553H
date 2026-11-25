@@ -128,7 +128,7 @@ export function StoredResultPage() {
     return (
       <>
         <h1>Result</h1>
-        <div className="banner danger" role="alert"><span className="label">Error</span>The tile number in the address is not valid.</div>
+        <div className="banner danger" role="alert"><span className="label">Error</span>{' '}The tile number in the address is not valid.</div>
       </>
     );
   }

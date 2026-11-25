@@ -6,6 +6,7 @@ import { workspace } from '../api/client';
 import type { Dataset, Job, SavedAnalysisSummary } from '../api/types';
 import { AgreementPanel } from '../components/AgreementPanel';
 import { ErrorBanner } from '../components/ErrorBanner';
+import { ExportProjectPackage } from '../components/ProjectPackage';
 import { Banner, Button, DataTable, Dialog, EmptyState, Field, Skeleton, StatusPill, Tabs, tabPanelProps } from '../components/ui';
 import { DeleteConfirmation, DomainBadge } from '../components/workspace';
 import { fmtDateTime } from '../lib/format';
@@ -59,6 +60,7 @@ export function ProjectPage() {
           <Button variant="primary" icon={FlaskConical} onClick={() => navigate(`/new?project=${p.project_id}`)}>New analysis</Button>
           <Button icon={FileUp} onClick={() => navigate(`/import?project=${p.project_id}`)}>Import data</Button>
           <Button icon={Pencil} onClick={() => { setName(p.name); rename.reset(); setRenaming(true); }}>Rename</Button>
+          <ExportProjectPackage projectId={p.project_id} projectName={p.name} />
           <DeleteConfirmation
             what={`project “${p.name}”`}
             remove={(confirm) => workspace.deleteProject(id, confirm)}

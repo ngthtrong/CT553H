@@ -17,6 +17,39 @@ sources:
     retrieved_on: 2026-10-12
     files:
       - {role: protein_fasta, path: raw/human-reviewed-2026-10-12.fasta.gz, sha256: dc8ef8cbf0fc1b857b3be9a559613533ec49824079fb057e31fdfcf578cb229a}
+  - source_id: uniprot-features-2026_04
+    name: UniProtKB/Swiss-Prot human sequence features (modified residue, cross-link, region, motif)
+    version: release 2026_04, snapshot 2026-11-23
+    citation: The UniProt Consortium, UniProt Knowledgebase, release 2026_04 (rest.uniprot.org, query organism_id:9606 AND reviewed:true, GFF)
+    url: https://rest.uniprot.org/uniprotkb/stream?compressed=true&format=gff&query=%28organism_id%3A9606%29+AND+%28reviewed%3Atrue%29
+    license_name: CC BY 4.0
+    license_class: open
+    redistribution_ok: true
+    attribution_text: UniProtKB/Swiss-Prot release 2026_04 sequence features, CC BY 4.0 (https://www.uniprot.org)
+    retrieved_on: 2026-11-23
+    # plan-system 2.4. The features are release 2026_04 while the reference sequences of this application are
+    # 2026_03, so a feature coordinate is only valid for a protein whose sequence did not change between the two.
+    # The 2026_04 FASTA is pinned beside them so the ETL can compare sequence by sequence and load features only
+    # where they are identical; the rest are reported as not loaded, never realigned.
+    files:
+      - {role: uniprot_features_gff, path: raw/uniprot-features-2026-11-23/human-features-2026-11-23.gff.gz, sha256: 833a02cbd1db6830e190850d84149ad3db0aecea7d50611d1f480d7e49de73f7}
+      - {role: uniprot_features_fasta, path: raw/uniprot-features-2026-11-23/human-reviewed-2026-11-23.fasta.gz, sha256: 40a8856b4e3f3620b11635143b501ef701558ed97309b0cdb4423ef09e4618d0}
+  - source_id: alphafold-2026-11-23
+    name: AlphaFold Protein Structure Database, predicted models of the proteins with measured labels
+    version: AlphaFold DB v6, snapshot 2026-11-23 (164 models of 176 proteins)
+    citation: Jumper et al. 2021, Nature 596:583-589; Varadi et al. 2024, Nucleic Acids Research 52:D368-D375
+    url: https://alphafold.ebi.ac.uk/
+    license_name: CC BY 4.0
+    license_class: open
+    redistribution_ok: true
+    attribution_text: AlphaFold Protein Structure Database (Jumper et al. 2021; Varadi et al. 2024), CC BY 4.0
+    disclaimer_text: AlphaFold models are predictions, not experimental structures. A region with pLDDT below 70 is not reliable and must not be read as a conformation.
+    retrieved_on: 2026-11-23
+    # plan-system 2.5. The models are files, not table rows: `etl/fetch_alphafold.py` writes them and pins the
+    # SHA-256 of each one in the manifest below, which is itself pinned here. A model is served only when it covers
+    # the whole protein and its sequence is byte-for-byte the 2026_03 sequence this service serves.
+    files:
+      - {role: structure_manifest, path: raw/alphafold-2026-11-23/manifest.json, sha256: 11c5e18b8770923c475a684185bcb380dc6ef9c01a1de2fe487919552e160461}
   - source_id: zhang2023-geo-gse240610
     name: Zhang et al. 2023, GPS peptidome screen (GEO GSE240610, Supplementary Table 1, sheet "I28 Control Replicate 1")
     version: GEO GSE240610, replicate 1

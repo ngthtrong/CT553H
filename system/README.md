@@ -26,7 +26,7 @@ Whole-protein mode changes the number of inference tiles, not the model's 28-res
 
 | File | Current role |
 |---|---|
-| [srs.md](srs.md) | v0.2 scope, UC-01…10, FR-01…36 (FR-20 retired), NFR-01…20 and traceability |
+| [srs.md](srs.md) | **v0.3 (22/11/2026)**: UC-01…13, FR-01…64 (FR-20 retired; FR-37…64 marked V3), NFR-01…24, CON-1…11 và truy vết. Tài khoản/triển khai công khai vẫn ngoài phạm vi (chờ D-S1) |
 | [db-design.md](db-design.md) | Baseline DDL plus explicitly planned workspace/job/import migration (§11) |
 | [openapi.yaml](openapi.yaml) | Baseline contract plus planned v0.2 operations marked `x-implementation-status`; legacy sharing deprecated |
 | [api-spec.md](api-spec.md) | Validation, domain, batch, import, persistence and export behaviour |

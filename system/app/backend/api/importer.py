@@ -71,10 +71,15 @@ class Report:
 
 # --- multipart ------------------------------------------------------------------------------------------------------
 
-def parse_multipart(body: bytes, content_type: str) -> dict[str, bytes]:
-    """multipart/form-data → {field name: bytes}, with the standard library (no file name is ever used as a path)."""
+def parse_multipart(body: bytes, content_type: str,
+                    fields: tuple[str, ...] = ('file', 'metadata')) -> dict[str, bytes]:
+    """multipart/form-data → {field name: bytes}, with the standard library (no file name is ever used as a path).
+
+    `fields` names the parts that are read and required; a project package (plan-system 3.6) sends `file` alone.
+    """
+    listed = ' and '.join(f'"{f}"' for f in fields)
     if not content_type.lower().startswith('multipart/form-data') or 'boundary=' not in content_type:
-        raise DomainError('INVALID_REQUEST', 'Send multipart/form-data with the fields "file" and "metadata".', 422)
+        raise DomainError('INVALID_REQUEST', f'Send multipart/form-data with the field(s) {listed}.', 422)
     msg = email.parser.BytesParser(policy=email.policy.HTTP).parsebytes(
         b'Content-Type: ' + content_type.encode('latin-1') + b'\r\nMIME-Version: 1.0\r\n\r\n' + body)
     if not msg.is_multipart():
@@ -82,11 +87,13 @@ def parse_multipart(body: bytes, content_type: str) -> dict[str, bytes]:
     out: dict[str, bytes] = {}
     for part in msg.iter_parts():
         name = part.get_param('name', header='content-disposition')
-        if isinstance(name, str) and name in ('file', 'metadata') and name not in out:
+        if isinstance(name, str) and name in fields and name not in out:
             payload = part.get_payload(decode=True)
             out[name] = payload if isinstance(payload, bytes) else b''
-    if 'file' not in out or 'metadata' not in out:
-        raise DomainError('INVALID_REQUEST', 'Both "file" and "metadata" fields are required.', 422)
+    missing = [f for f in fields if f not in out]
+    if missing:
+        raise DomainError('INVALID_REQUEST',
+                          f'The field(s) {" and ".join(chr(34) + m + chr(34) for m in missing)} are required.', 422)
     return out
 
 

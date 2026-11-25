@@ -1,0 +1,125 @@
+{
+  "date": "2026-11-23",
+  "scope": "phase 0 of the proposed order (H-1 security review, H-2 hooks, H-3 traceability, H-6 golden samples, srs.md v0.3) and plan-system 3.6 (project package)",
+  "record": "acceptance-system-2026-11-23.md",
+  "scientific_status": "development_not_gate_closure",
+  "gates": {
+    "G2": "closed in development scope (17 Nov, GVHD not recorded)",
+    "G3": "open"
+  },
+  "default_serving_model": {
+    "model_id": "esm2-35m-lora-d-aa4fc2b7",
+    "source": "setting (.env)",
+    "changed_in_this_round": false,
+    "restored_after_measuring": true,
+    "decision_record": "serving-decision-2026-11-18.md"
+  },
+  "migrations": {
+    "head": "0008",
+    "new_in_this_round": [],
+    "note": "the project package is derived data: no table and no migration (db-design 10e)"
+  },
+  "images_rebuilt": [
+    "degron-footprint/backend:1 (WITH_LORA=1)",
+    "degron-footprint/web"
+  ],
+  "tests": {
+    "backend_docker_postgresql": {
+      "passed": 387,
+      "skipped": 19,
+      "failed": 0,
+      "seconds": 267.11,
+      "delta": "+34"
+    },
+    "backend_docker_sqlite": {
+      "passed": 406,
+      "skipped": 0,
+      "failed": 0,
+      "seconds": 504.8,
+      "delta": "+34"
+    },
+    "backend_host_fast": {
+      "passed": 390,
+      "skipped": 1,
+      "deselected": 15,
+      "failed": 0,
+      "seconds": 134.97
+    },
+    "vitest": {
+      "files": 25,
+      "passed": 227,
+      "failed": 0,
+      "seconds": 109.54,
+      "delta": "+4"
+    },
+    "playwright_mock": {
+      "passed": 42,
+      "failed": 0,
+      "seconds": 390,
+      "delta": "+1"
+    },
+    "e2e_real_lora_default": {
+      "passed": 14,
+      "skipped": 1,
+      "skipped_ids": [
+        "NF-06"
+      ],
+      "failed": 0,
+      "seconds": 246
+    },
+    "e2e_real_npz_default": {
+      "passed": 15,
+      "skipped": 0,
+      "failed": 0,
+      "seconds": 108,
+      "note": "default set by shell environment variable; .env unchanged and restored to LoRA-D afterwards"
+    }
+  },
+  "static": {
+    "ruff": "clean",
+    "mypy": {
+      "result": "clean",
+      "source_files": 59
+    },
+    "openapi_contract": "valid",
+    "tsc": "clean",
+    "eslint": "clean",
+    "check_api_types": "up to date"
+  },
+  "new_test_ids": {
+    "SEC-06": 4,
+    "TRACE-01..05": 5,
+    "GOLD-01..04": 10,
+    "DATA-06..08": 13,
+    "NF-08": "registered (NFR-12)",
+    "COV-01": "registered (NFR-17)"
+  },
+  "items": {
+    "H-1": "done - one high-severity authorization hole in the vps profile, fixed at the Caddy edge; everything else clean (DEVIATIONS 21)",
+    "H-2": "done - .claude/settings.json hooks, proved to block a real write",
+    "H-3": "done - TRACE-01..05; found NFR-12 and NFR-17 citing prose instead of test ids",
+    "H-6": "done - GOLD-01..04",
+    "srs_v0_3": "done - UC-11..13, FR-37..59, NFR-21..24, CON-9..11, R-7..10",
+    "3.6": "done - export and import of a project package; no migration"
+  },
+  "bugs_found_by_the_new_tests": [
+    {
+      "test": "TRACE-05",
+      "what": "the FR range in the test-plan header was not updated after FR-58/59 were added"
+    },
+    {
+      "test": "test_api50_contract",
+      "what": "the error code INVALID_PACKAGE was missing from the ErrorCode enum of openapi.yaml"
+    }
+  ],
+  "corrected_assumption": "minidata's docstring calls tile 5 of P12345 'unknown', which was true before the R3 gate was integrated; it is now predicted_in_domain (GOLD-02d asserts the invariant that holds either way)",
+  "not_verified": [
+    "manual accessibility pass (4.6 / UX-02): the three tables are still empty and must now be done on the layout after V-1..V-5",
+    "the successful package round trip cannot be tested in Vitest: jsdom + undici send an empty file part, so the Playwright case is the only interface-level evidence",
+    "the mock API does not build a real zip; the archive format has backend-level evidence only",
+    "1.6: the author decided option A+B on 22 Nov and it is implemented, but the supervisor has not recorded it",
+    "wave 3 items 3.2, 3.1, 2.4, 2.5, 5.3; phase 2 waits on P-7 and phase 4 on D-S1",
+    "1.4 steps c (ONNX) and d (GPU); .env still 4 threads without LoRA merge",
+    "/security-review has not been re-run on the diff of this round"
+  ]
+}

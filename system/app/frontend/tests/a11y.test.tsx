@@ -43,13 +43,15 @@ describe('A11Y-01 axe on every page (jsdom, structure and ARIA rules)', () => {
     expect(await axe(container, OPTIONS)).toHaveNoViolations();
   }, 60_000);
 
-  it('Result for a stored tile with both layers on, and the table view', async () => {
+  it('Result for a stored tile with every layer on, and the table view', async () => {
     const user = userEvent.setup();
     const { container } = renderApp('/result/uniprot/A6NMZ7/28');
     await screen.findByTestId('heatmap');
     await user.click(screen.getByRole('checkbox', { name: 'Measured ΔPSI' }));
     await user.click(screen.getByRole('checkbox', { name: 'ClinVar variants' }));
+    await user.click(screen.getByRole('checkbox', { name: 'UniProt features' }));   // plan-system 2.4
     await screen.findByRole('list', { name: 'ClinVar marker shapes' });
+    await screen.findByTestId('feature-track');
     expect(await axe(container, OPTIONS)).toHaveNoViolations();
     await user.click(screen.getByRole('button', { name: 'Show as a table' }));
     expect(await axe(container, OPTIONS)).toHaveNoViolations();

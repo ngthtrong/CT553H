@@ -93,6 +93,9 @@ export function TileMap({ tiles, selected = null, onSelect }: Props) {
             onClick={() => t.scorable && onSelect(t.tile_index)}
           >
             <span aria-hidden="true">{t.tile_index}</span>
+            {/* 10.1: the glyph the legend promises, drawn in the box itself. It used to exist only for screen
+                readers, so a sighted reader had to tell the four states apart by a border style alone. */}
+            <span className="tile__glyph" aria-hidden="true">{GLYPH[s.pattern]}</span>
             {s.predicted && (
               <span className="p" aria-hidden="true">
                 p

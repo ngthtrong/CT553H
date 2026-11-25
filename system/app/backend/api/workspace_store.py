@@ -92,10 +92,41 @@ def require_active(p: Project) -> None:
         raise DomainError('JOB_STATE_CONFLICT', 'This project is being deleted; repeat the deletion to finish it.', 409)
 
 
-def list_projects(s: Session, offset: int, limit: int) -> dict:
-    total = int(s.scalar(select(func.count()).select_from(Project)) or 0)
-    rows = s.scalars(select(Project).order_by(Project.updated_at.desc(), Project.project_id)
-                     .offset(offset).limit(limit)).all()
+# plan-system 10.4. `updated` is what this endpoint has always done and stays the default. Every order ends with
+# `project_id` so a page boundary cannot show one project twice and hide another when two rows tie.
+PROJECT_SORTS = ('updated', 'name', 'analyses')
+
+
+def _escape_like(text: str) -> str:
+    """Treat the reader's text literally: `%` and `_` are characters, not wildcards."""
+    return text.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_')
+
+
+def list_projects(s: Session, offset: int, limit: int, q: str | None = None, sort: str = 'updated') -> dict:
+    """Projects, optionally filtered by name and ordered another way (plan-system 10.4).
+
+    The filter and the order run **here**, over every project, not over a page the interface already holds: a
+    project on the third page has to be findable by typing its name.
+    """
+    if sort not in PROJECT_SORTS:
+        raise DomainError('INVALID_REQUEST', f'sort must be one of {", ".join(PROJECT_SORTS)}.', 422, 'sort')
+    stmt = select(Project)
+    count_stmt = select(func.count()).select_from(Project)
+    needle = (q or '').strip()
+    if needle:
+        cond = Project.name.ilike(f'%{_escape_like(needle)}%', escape='\\')
+        stmt = stmt.where(cond)
+        count_stmt = count_stmt.where(cond)
+    if sort == 'name':
+        stmt = stmt.order_by(func.lower(Project.name), Project.project_id)
+    elif sort == 'analyses':
+        n = (select(func.count()).select_from(AnalysisRun)
+             .where(AnalysisRun.project_id == Project.project_id).scalar_subquery())
+        stmt = stmt.order_by(n.desc(), Project.project_id)
+    else:
+        stmt = stmt.order_by(Project.updated_at.desc(), Project.project_id)
+    total = int(s.scalar(count_stmt) or 0)
+    rows = s.scalars(stmt.offset(offset).limit(limit)).all()
     return page([project_dict(s, p) for p in rows], total, offset, limit)
 
 

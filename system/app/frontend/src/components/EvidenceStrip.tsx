@@ -51,7 +51,7 @@ export function EvidenceStrip({ domain, warnings, overridden, provenance, announ
 
       {overridden && (
         <p className="evidence-strip__row evidence-strip__row--danger" role={role} data-testid="override-banner">
-          <span className="label">Override</span>
+          <span className="label">Override</span>{' '}
           Out-of-domain override: this tile is measured to be outside the domain of the model, and you chose to score it.
           The numbers below are not meaningful for this tile. This warning is part of every export.
         </p>
@@ -59,7 +59,7 @@ export function EvidenceStrip({ domain, warnings, overridden, provenance, announ
 
       {rest.length > 0 && (
         <div className="evidence-strip__row evidence-strip__row--warn" role={role} data-testid="warning-list">
-          <span className="label">Warning</span>
+          <span className="label">Warning</span>{' '}
           {rest.length === 1 ? (
             rest[0]?.message
           ) : (

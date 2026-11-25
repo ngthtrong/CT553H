@@ -1,6 +1,8 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { AMINO_ACIDS, N_CELLS, TILE_LENGTH } from '../api/types';
-import type { Cell, ClinvarVariant, MeasuredCell, TileInfo } from '../api/types';
+import type { Cell, ClinvarVariant, MeasuredCell, TileInfo, UniprotFeature } from '../api/types';
+import { Explain } from './Explain';
+import { FeatureLegend, describeFeature, featuresAt, splitFeatures } from './FeatureTrack';
 import { probabilityColor, rawScoreColor, spreadColor } from '../lib/colors';
 import { SPREAD_LABEL } from '../lib/spread';
 import { fmtProb, fmtScore } from '../lib/format';
@@ -74,6 +76,22 @@ interface Props {
   clinvar?: ClinvarVariant[];
   /** Attribution + disclaimer, repeated in the detail card for ClinVar variants (rule W-6). */
   clinvarNote?: string;
+  /** plan-system 2.4: UniProt features overlapping the tile, named per position in the cell description. */
+  features?: UniprotFeature[];
+  /** Attribution of the feature source, repeated in the detail card when a feature is named (rule W-6). */
+  featureNote?: string;
+  /**
+   * plan-system 10.3: what is known about a cell, whether or not its layer is switched on. The overlay drawings
+   * stay tied to the toggles (`measured`, `clinvar`, `features`); the inspector may still name a pathogenic
+   * variant at the cell the reader just clicked. Undefined means "not fetched", which the card says plainly
+   * rather than implying there is nothing.
+   */
+  knownClinvar?: ClinvarVariant[];
+  knownFeatures?: UniprotFeature[];
+  /** 1-based position in the protein of tile position 1, for naming a residue the way the rest of biology does. */
+  proteinStart?: number | null;
+  featureRelease?: string | null;
+  referenceRelease?: string | null;
   selectedKey: string | null;
   onSelect: (c: Cell) => void;
   /** Drawn beside the matrix with the same row height and header offset, so its rows line up with positions 1-28. */
@@ -84,7 +102,7 @@ interface Props {
  * 28 x 19 effect matrix as one SVG (ui-design §7). It is an ARIA grid with a single tab stop and arrow-key
  * navigation; selection and hover do not re-render the 560 cells beyond the two outline rectangles.
  */
-export function Heatmap({ cells, tile, mode, eventDefinition: rawEvent, pinned, onTogglePin, measured, clinvar, clinvarNote, selectedKey, onSelect, track }: Props) {
+export function Heatmap({ cells, tile, mode, eventDefinition: rawEvent, pinned, onTogglePin, measured, clinvar, clinvarNote, features, featureNote, featureRelease, referenceRelease, knownClinvar, knownFeatures, proteinStart, selectedKey, onSelect, track }: Props) {
   const eventDefinition = prettyEvent(rawEvent);
   const byKey = useMemo(() => new Map(cells.map((c) => [cellKey(c.position, c.mut_aa), c])), [cells]);
   const measuredBy = useMemo(() => new Map((measured ?? []).map((m) => [cellKey(m.position, m.mut_aa), m])), [measured]);
@@ -96,6 +114,23 @@ export function Heatmap({ cells, tile, mode, eventDefinition: rawEvent, pinned, 
     }
     return m;
   }, [clinvar]);
+  const knownClinvarBy = useMemo(() => {
+    const m = new Map<string, ClinvarVariant[]>();
+    for (const v of knownClinvar ?? []) {
+      const k = cellKey(v.position, v.alt_aa);
+      m.set(k, [...(m.get(k) ?? []), v]);
+    }
+    return m;
+  }, [knownClinvar]);
+  /** Mean of the 19 substitutions of each position, so a cell can be read against its own position (10.3). */
+  const positionMean = useMemo(() => {
+    const sum = new Map<number, { total: number; n: number }>();
+    for (const c of cells) {
+      const e = sum.get(c.position) ?? { total: 0, n: 0 };
+      sum.set(c.position, { total: e.total + c.p_dpsi_ge_1_calibrated, n: e.n + 1 });
+    }
+    return new Map([...sum].map(([k, v]) => [k, v.total / Math.max(1, v.n)]));
+  }, [cells]);
   const limit = useMemo(() => Math.max(0, ...cells.map((c) => Math.abs(c.score_dpsi_raw))), [cells]);
   const spreadLimit = useMemo(() => Math.max(0, ...cells.map((c) => c.score_seed_sd ?? 0)), [cells]);
 
@@ -118,9 +153,11 @@ export function Heatmap({ cells, tile, mode, eventDefinition: rawEvent, pinned, 
     const pos = r + 1;
     const wt = seq.charAt(r);
     const aa = AMINO_ACIDS.charAt(col);
-    if (aa === wt) return `position ${pos}, wild type ${wt}, no substitution`;
+    const ftHere = featuresAt(features, pos);
+    const ftText = ftHere.length > 0 ? `, UniProt: ${ftHere.map((f) => f.kind).join(', ')}` : '';
+    if (aa === wt) return `position ${pos}, wild type ${wt}, no substitution${ftText}`;
     const c = byKey.get(cellKey(pos, aa));
-    if (!c) return `position ${pos}, ${wt} to ${aa}, no value`;
+    if (!c) return `position ${pos}, ${wt} to ${aa}, no value${ftText}`;
     let s = `position ${pos}, ${wt} to ${aa}, probability ${eventDefinition} ${fmtProb(c.p_dpsi_ge_1_calibrated)}, raw score ${fmtScore(c.score_dpsi_raw)}, rank ${c.rank_in_tile} of ${N_CELLS}`;
     const sp = spreadText(c);
     if (sp) s += `, ${sp}`;
@@ -128,6 +165,7 @@ export function Heatmap({ cells, tile, mode, eventDefinition: rawEvent, pinned, 
     if (m) s += `, measured ΔPSI ${m.delta_psi.toFixed(2)}`;
     const v = clinvarBy.get(cellKey(pos, aa));
     if (v) s += `, ClinVar: ${v.map((x) => CLINVAR_LABEL[x.clinsig]).join(', ')}`;
+    s += ftText;
     return s;
   }
 
@@ -185,13 +223,30 @@ export function Heatmap({ cells, tile, mode, eventDefinition: rawEvent, pinned, 
     const pos = r + 1;
     const wt = seq.charAt(r);
     const aa = AMINO_ACIDS.charAt(col);
-    if (aa === wt) return { text: `Position ${pos}: wild type ${wt}. There is no substitution in this cell.`, variants: [] as ClinvarVariant[], spread: null, key: null, name: null };
+    // 10.3: the inspector shows what is known, not only what is drawn. `knownX` is undefined when the layer was
+    // never fetched, which the card says instead of implying the position carries nothing.
+    const ft = featuresAt(knownFeatures ?? features, pos);
+    const featuresKnown = (knownFeatures ?? features) !== undefined;
+    const residue = typeof proteinStart === 'number' ? proteinStart + pos - 1 : null;
+    const where = residue !== null ? `position ${pos} (residue ${residue})` : `position ${pos}`;
+    const empty = {
+      variants: [] as ClinvarVariant[], features: ft, featuresKnown, clinvarKnown: knownClinvar !== undefined,
+      spread: null, key: null, name: null, residue, extra: null as string | null,
+    };
+    if (aa === wt) return { ...empty, text: `Position ${pos}: wild type ${wt}. There is no substitution in this cell.` };
     const c = byKey.get(cellKey(pos, aa));
     const m = measuredBy.get(cellKey(pos, aa));
-    const v = clinvarBy.get(cellKey(pos, aa)) ?? [];
-    if (!c) return { text: `Position ${pos}, ${wt} to ${aa}: no value.`, variants: v, spread: null, key: null, name: null };
+    const v = (knownClinvar !== undefined ? knownClinvarBy : clinvarBy).get(cellKey(pos, aa)) ?? [];
+    if (!c) return { ...empty, variants: v, text: `Position ${pos}, ${wt} to ${aa}: no value.` };
+    // Rank as a share of the tile, and the same cell against the mean of its own position.
+    const percentile = Math.max(1, Math.round((c.rank_in_tile / N_CELLS) * 100));
+    const mean = positionMean.get(pos);
+    const vsMean = mean === undefined ? null
+      : `${fmtProb(c.p_dpsi_ge_1_calibrated)} against ${fmtProb(mean)} for the mean of this position`;
     return {
-      text: `Position ${pos}, ${wt} → ${aa}. Probability ${eventDefinition}: ${fmtProb(c.p_dpsi_ge_1_calibrated)}. Raw score: ${fmtScore(c.score_dpsi_raw)} (${c.score_dpsi_raw < 0 ? 'negative' : 'positive'}). Rank ${c.rank_in_tile} of ${N_CELLS}${c.top10pct_in_tile ? ' (top 10 %)' : ''}.${m ? ` Measured ΔPSI: ${m.delta_psi.toFixed(2)}.` : ''}`,
+      ...empty,
+      text: `${wt}${pos}${aa} at ${where}. Probability ${eventDefinition}: ${fmtProb(c.p_dpsi_ge_1_calibrated)}. Raw score: ${fmtScore(c.score_dpsi_raw)} (${c.score_dpsi_raw < 0 ? 'negative' : 'positive'}). Rank ${c.rank_in_tile} of ${N_CELLS}, the top ${percentile} % of this tile${c.top10pct_in_tile ? ', inside the top 10 %' : ''}.${m ? ` Measured ΔPSI: ${m.delta_psi.toFixed(2)}.` : ''}`,
+      extra: vsMean,
       spread: typeof c.score_seed_sd === 'number' && typeof c.score_seed_min === 'number' && typeof c.score_seed_max === 'number'
         ? { sd: c.score_seed_sd, min: c.score_seed_min, max: c.score_seed_max } : null,
       variants: v,
@@ -221,12 +276,20 @@ export function Heatmap({ cells, tile, mode, eventDefinition: rawEvent, pinned, 
             )}
           </div>
         </div>
+        {/* 10.6: one line in the open, the rest behind "?" — the same control as the glossary. */}
         <p className="muted" style={{ margin: 0, flex: 1, minWidth: 220 }} data-testid="scale-description">
-          {mode === 'prob'
-            ? `Probability that the substitution raises PSI by at least one bin (weakens the degron signal) in this assay: ${eventDefinition}. The bar runs from 0 on the left to 1 on the right.`
-            : mode === 'spread'
-              ? `${SPREAD_LABEL} The bar runs from 0 on the left to the largest spread in this tile on the right.`
-              : 'Raw score: regression output of ΔPSI, not a probability. Orange is negative, purple is positive.'}
+          <Explain
+            testId="scale-explain"
+            label={mode === 'prob' ? eventDefinition
+              : mode === 'spread' ? 'Seed spread'
+                : 'Raw ΔPSI score'}
+          >
+            {mode === 'prob'
+              ? `Probability that the substitution raises PSI by at least one bin (weakens the degron signal) in this assay: ${eventDefinition}. The bar runs from 0 on the left to 1 on the right.`
+              : mode === 'spread'
+                ? `${SPREAD_LABEL} The bar runs from 0 on the left to the largest spread in this tile on the right.`
+                : 'Raw score: regression output of ΔPSI, not a probability. Orange is negative, purple is positive.'}
+          </Explain>
         </p>
       </div>
 
@@ -321,15 +384,25 @@ export function Heatmap({ cells, tile, mode, eventDefinition: rawEvent, pinned, 
       <p className="muted" style={{ margin: '0.25rem 0' }}>
         Hatched cell = wild type (no substitution).{' '}
         {measured && measured.length > 0 && 'Outlined cell = measured ΔPSI available. '}
-        {clinvar && clinvar.length > 0 && 'Marker = ClinVar variant.'}
+        {clinvar && clinvar.length > 0 && 'Marker = ClinVar variant. '}
+        {splitFeatures(features).local.length > 0 && 'Bands beside the matrix = UniProt features of those positions.'}
       </p>
       <ClinvarLegend classes={classesPresent} />
+      {features && features.length > 0 && (
+        <FeatureLegend
+          features={features}
+          note={featureNote ?? ''}
+          featureRelease={featureRelease ?? null}
+          referenceRelease={referenceRelease ?? null}
+        />
+      )}
       </div>
 
       <div className="cell-details hm-inspector" role="status" aria-live="polite" data-testid="cell-details">
         {detail ? (
           <>
             <div>{detail.text}</div>
+            {detail.extra && <div className="muted" data-testid="cell-vs-position">{detail.extra}</div>}
             {detail.spread && (
               <div data-testid="seed-spread-detail">
                 <span className="muted">{SPREAD_LABEL}</span>{' '}
@@ -351,6 +424,28 @@ export function Heatmap({ cells, tile, mode, eventDefinition: rawEvent, pinned, 
             {measured && measured.length > 0 && (
               <div className="muted">Measured values are part of the training data of this model; they are not a validation.</div>
             )}
+            {/* 10.3: say which layers have nothing to report and which were simply never fetched. */}
+            {(!detail.clinvarKnown || !detail.featuresKnown) && detail.key && (
+              <div className="muted" data-testid="cell-layers-off">
+                Switch on the{' '}
+                {!detail.clinvarKnown && !detail.featuresKnown ? 'ClinVar and UniProt layers'
+                  : !detail.clinvarKnown ? 'ClinVar layer' : 'UniProt layer'}{' '}
+                to see what is known at this residue.
+              </div>
+            )}
+            {detail.clinvarKnown && detail.variants.length === 0 && detail.key && (
+              <div className="muted" data-testid="cell-no-variant">
+                No ClinVar missense variant at this substitution. Absence is not evidence that it is benign.
+              </div>
+            )}
+            {detail.features.length > 0 && (
+              <div data-testid="feature-detail">
+                {detail.features.map((f, i) => (
+                  <div key={`${f.kind}-${f.start_pos}-${i}`}>UniProt {describeFeature(f)}.</div>
+                ))}
+                {featureNote && <div className="muted">{featureNote}</div>}
+              </div>
+            )}
             {detail.variants.length > 0 && (
               <div>
                 {detail.variants.map((v) => (
@@ -366,7 +461,7 @@ export function Heatmap({ cells, tile, mode, eventDefinition: rawEvent, pinned, 
             )}
           </>
         ) : (
-          <span className="muted">Hover or focus a cell to see its values. Press Enter to select it in the ranking table.</span>
+          <span className="muted">Hover or focus a cell for its values; Enter selects it.</span>
         )}
       </div>
       </div>

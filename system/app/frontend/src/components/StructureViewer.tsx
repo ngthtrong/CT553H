@@ -1,0 +1,255 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { api } from '../api/client';
+import type { Cell, StructureInfo, TileInfo } from '../api/types';
+import { probabilityColor, rawScoreColor } from '../lib/colors';
+import { footprint } from '../lib/footprint';
+import { ErrorBanner } from './ErrorBanner';
+import { Explain } from './Explain';
+import type { ScaleMode } from './ScaleToggle';
+
+/** AlphaFold's own confidence bands. Below 70 a region is not reliable, which the caption states in words. */
+const PLDDT_BANDS: [number, string, string][] = [
+  [90, '#0053d6', 'very high (90+)'],
+  [70, '#65cbf3', 'confident (70–90)'],
+  [50, '#ffdb13', 'low (50–70)'],
+  [0, '#ff7d45', 'very low (<50)'],
+];
+const OUTSIDE_TILE = '#d8dddb';
+
+export function plddtColor(b: number): string {
+  for (const [min, colour] of PLDDT_BANDS) if (b >= min) return colour;
+  return PLDDT_BANDS[PLDDT_BANDS.length - 1]![1];
+}
+
+export type StructureColouring = 'footprint' | 'plddt';
+
+/**
+ * The colour of every residue of the protein: the footprint value inside the tile, a flat grey outside it.
+ * Exported so a test can assert the colours against the same numbers the matrix shows (VIZ-05) without a browser.
+ */
+export function residueColors(
+  cells: Cell[], tile: TileInfo, mode: ScaleMode,
+): Map<number, string> {
+  const out = new Map<number, string>();
+  const start = tile.start_pos;
+  if (typeof start !== 'number') return out;
+  const rows = footprint(cells, tile.sequence, mode);
+  const limit = Math.max(0, ...cells.map((c) => Math.abs(c.score_dpsi_raw)));
+  for (const r of rows) {
+    const colour = mode === 'prob' ? probabilityColor(r.mean) : rawScoreColor(r.mean, limit);
+    out.set(start + r.position - 1, colour);
+  }
+  return out;
+}
+
+interface Props {
+  uniprotId: string;
+  tile: TileInfo;
+  cells: Cell[];
+  mode: ScaleMode;
+  /** 1-based position inside the tile, or null. Selecting a residue in the viewer reports one back. */
+  selectedPosition: number | null;
+  onSelectPosition: (position: number) => void;
+}
+
+/**
+ * The predicted structure beside the matrix (plan-system 2.5). The model is AlphaFold's; the colours are this
+ * application's footprint, so the two always say the same thing about a position.
+ *
+ * Nothing is requested until the reader opens the section, and nothing is fetched from anywhere but this service:
+ * the model file is served by the local API (VIZ-06).
+ */
+export function StructureViewer({ uniprotId, tile, cells, mode, selectedPosition, onSelectPosition }: Props) {
+  const [open, setOpen] = useState(false);
+  const [colouring, setColouring] = useState<StructureColouring>('footprint');
+  const host = useRef<HTMLDivElement | null>(null);
+  // `any`: 3Dmol ships no type for its viewer object, and we only use documented methods.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const viewer = useRef<any>(null);
+  const [viewerError, setViewerError] = useState<string | null>(null);
+  // A ref does not re-render, so the styling effect would run once with no viewer and never again. This state is
+  // what tells it the model is in place.
+  const [ready, setReady] = useState(false);
+
+  const infoQ = useQuery({
+    queryKey: ['structure', uniprotId],
+    queryFn: ({ signal }) => api.getStructure(uniprotId, signal),
+    enabled: open,
+    retry: false,
+    staleTime: 300_000,
+  });
+  const fileQ = useQuery({
+    queryKey: ['structure-file', uniprotId],
+    queryFn: ({ signal }) => api.getStructureFile(uniprotId, signal),
+    enabled: open && infoQ.data?.state === 'available',
+    retry: false,
+    staleTime: 300_000,
+  });
+
+  const colors = useMemo(() => residueColors(cells, tile, mode), [cells, tile, mode]);
+  const start = tile.start_pos ?? 0;
+  const end = tile.end_pos ?? 0;
+  const tileResidues = useMemo(
+    () => Array.from({ length: Math.max(0, end - start + 1) }, (_, i) => start + i), [start, end]);
+
+  useEffect(() => {
+    if (!open || !fileQ.data || !host.current) return;
+    let cancelled = false;
+    const element = host.current;
+    // Loaded only when the reader asks for it: the library is the largest dependency of this application and a
+    // result page must not pay for it.
+    void (async () => {
+      try {
+        const mol = await import('3dmol');
+        if (cancelled) return;
+        const v = mol.createViewer(element, { backgroundAlpha: 0 });
+        viewer.current = v;
+        v.addModel(fileQ.data, 'cif');
+        v.setStyle({}, { cartoon: { color: OUTSIDE_TILE } });
+        v.render();
+        if (!cancelled) setReady(true);
+      } catch (e) {
+        if (!cancelled) setViewerError(e instanceof Error ? e.message : String(e));
+      }
+    })();
+    return () => {
+      cancelled = true;
+      setReady(false);
+      try {
+        viewer.current?.clear?.();
+      } catch { /* the viewer is being torn down with the page */ }
+      viewer.current = null;
+    };
+  }, [open, fileQ.data]);
+
+  // Colours are applied separately from loading, so switching the scale or the colouring never refetches the model.
+  useEffect(() => {
+    const v = viewer.current;
+    if (!v || !ready) return;
+    try {
+      // One `colorfunc` rather than a selection per residue: 3Dmol calls it with each atom, so the colour of a
+      // residue is decided by the same lookup the matrix uses, and nothing depends on a selection spelling.
+      if (colouring === 'plddt') {
+        v.setStyle({}, { cartoon: { colorfunc: (atom: { b?: number }) => plddtColor(atom?.b ?? 0) } });
+      } else {
+        v.setStyle({}, {
+          cartoon: { colorfunc: (atom: { resi?: number }) => colors.get(atom?.resi ?? -1) ?? OUTSIDE_TILE },
+        });
+      }
+      if (selectedPosition !== null) {
+        v.addStyle({ resi: start + selectedPosition - 1 }, { stick: { radius: 0.25 }, cartoon: { color: 'black' } });
+      }
+      v.render();
+    } catch (e) {
+      setViewerError(e instanceof Error ? e.message : String(e));
+    }
+  }, [ready, colors, colouring, selectedPosition, start]);
+
+  // Framing is its own effect, and deliberately does **not** depend on the colouring or the selection: re-running
+  // `zoomTo` when the reader picks a cell would throw away the camera they had set.
+  useEffect(() => {
+    const v = viewer.current;
+    if (!v || !ready) return;
+    try {
+      // Frame the tile, not the whole protein: on a 2 000-residue chain the 28 residues in question would be a
+      // speck. The residues are listed one by one rather than as a `622-649` string, so the selection cannot
+      // silently match nothing and leave the view framing the whole model. `resize` first, because the canvas is
+      // laid out after the viewer was created.
+      v.resize();
+      v.zoomTo({ resi: tileResidues });
+      v.zoom(0.45);                       // a little context around the tile; below 1 widens the view in 3Dmol
+      v.render();
+    } catch { /* framing is a convenience; a model that cannot be framed is still shown */ }
+  }, [ready, tileResidues]);
+
+  // Clicking a residue of the tile selects the same position in the matrix.
+  useEffect(() => {
+    const v = viewer.current;
+    if (!v || !ready) return;
+    try {
+      v.setClickable({ resi: tileResidues }, true, (atom: { resi?: number }) => {
+        const resi = atom?.resi;
+        if (typeof resi === 'number' && resi >= start && resi <= end) onSelectPosition(resi - start + 1);
+      });
+      v.render();
+    } catch { /* clicking is a convenience; a viewer that cannot bind it still shows the model */ }
+  }, [ready, start, end, tileResidues, onSelectPosition]);
+
+  const info: StructureInfo | undefined = infoQ.data;
+  return (
+    <section aria-labelledby="structure-heading" className="secondary-panel" data-testid="structure-section">
+      <h2 id="structure-heading">Predicted structure</h2>
+      <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} data-testid="structure-toggle">
+        {open ? 'Hide the predicted structure' : 'Show the predicted structure'}
+      </button>
+      <p className="muted" style={{ margin: '0.25rem 0' }}>
+        <Explain testId="structure-explain" label="Predicted model; below pLDDT 70 not reliable">
+          A model predicted by AlphaFold, not an experimental structure; a region with pLDDT below 70 is not
+          reliable. Nothing is requested until this section is opened.
+        </Explain>
+      </p>
+
+      {open && infoQ.isError && <ErrorBanner error={infoQ.error} onRetry={() => void infoQ.refetch()} />}
+      {open && info && info.state !== 'available' && (
+        <p className="muted" data-testid="structure-state">{info.reason}</p>
+      )}
+      {open && fileQ.isError && <ErrorBanner error={fileQ.error} onRetry={() => void fileQ.refetch()} />}
+      {viewerError && (
+        <p className="banner warn" role="status" data-testid="structure-viewer-error">
+          The 3D viewer could not start in this browser: {viewerError}. The matrix above is unaffected.
+        </p>
+      )}
+
+      {open && info?.state === 'available' && (
+        <>
+          <div className="row" role="group" aria-label="Residue colouring of the model">
+            <label>
+              <input
+                type="radio"
+                name="structure-colouring"
+                checked={colouring === 'footprint'}
+                onChange={() => setColouring('footprint')}
+              />{' '}
+              Colour by footprint
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="structure-colouring"
+                checked={colouring === 'plddt'}
+                onChange={() => setColouring('plddt')}
+              />{' '}
+              Colour by pLDDT
+            </label>
+          </div>
+          <div
+            ref={host}
+            className="structure-canvas"
+            data-testid="structure-canvas"
+            role="img"
+            aria-label={`Predicted structure of ${uniprotId}, residues ${start} to ${end} coloured by ${colouring === 'plddt' ? 'AlphaFold confidence' : 'the footprint of this tile'}. The table below the matrix carries the same values.`}
+          />
+          {colouring === 'plddt' && (
+            <ul className="legend" aria-label="AlphaFold confidence bands" style={{ listStyle: 'none', padding: 0 }}>
+              {PLDDT_BANDS.map(([, colour, label]) => (
+                <li key={label}>
+                  <span className="plddt-swatch" style={{ background: colour }} aria-hidden="true" /> {label}
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="muted" data-testid="structure-provenance">
+            {info.entry_id} (AlphaFold v{info.alphafold_version}
+            {info.model_created ? `, model of ${info.model_created.slice(0, 10)}` : ''}), checked against the
+            reference sequence of release {info.reference_release}. Mean pLDDT {info.global_plddt?.toFixed(1)} of 100.{' '}
+            {colouring === 'plddt'
+              ? 'The whole model is coloured by AlphaFold’s own confidence; below 70 it is not reliable.'
+              : 'Residues outside this tile are grey.'}{' '}
+            {info.provenance.data_sources.map((s) => s.attribution_text).join(' ')}
+          </p>
+        </>
+      )}
+    </section>
+  );
+}

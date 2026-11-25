@@ -7,7 +7,20 @@ from datetime import UTC, date, datetime, timedelta
 from sqlalchemy import delete, func, or_, select
 from sqlalchemy.orm import Session
 
-from db.models import ClinvarVariant, DataSource, MeasuredCell, ModelVersion, PredictionCell, PredictionRun, Protein, Tile
+from db.models import (
+    ClinvarSnapshot,
+    ClinvarVariant,
+    DataSource,
+    FeatureProteinExcluded,
+    FeatureSnapshot,
+    MeasuredCell,
+    ModelVersion,
+    PredictionCell,
+    PredictionRun,
+    Protein,
+    Tile,
+    UniprotFeature,
+)
 from degron_footprint.validation import n_tiles
 
 
@@ -109,14 +122,112 @@ def measured_cells(s: Session, tile_id: int) -> list[MeasuredCell]:
                           .order_by(MeasuredCell.position, MeasuredCell.mut_aa)).scalars())
 
 
+def active_clinvar_snapshot(s: Session) -> ClinvarSnapshot | None:
+    """The snapshot that answers requests (migration 0009, plan-system 3.2). At most one row can be active."""
+    return s.execute(select(ClinvarSnapshot).where(ClinvarSnapshot.state == 'active')).scalars().first()
+
+
+def list_clinvar_snapshots(s: Session) -> list[ClinvarSnapshot]:
+    return list(s.execute(select(ClinvarSnapshot)
+                          .order_by(ClinvarSnapshot.clinvar_file_date.desc(),
+                                    ClinvarSnapshot.loaded_at.desc())).scalars())
+
+
+def clinvar_difference(s: Session, active_id: str, other_id: str) -> dict:
+    """How another loaded snapshot differs from the active one (plan-system 3.2, DATA-05).
+
+    Both were loaded with their own `--clinvar-scope`, which the caller shows beside the numbers: comparing two
+    snapshots loaded for different regions would count a difference of scope as a difference of data.
+    """
+    cols = (ClinvarVariant.variation_id, ClinvarVariant.uniprot_acc, ClinvarVariant.protein_pos,
+            ClinvarVariant.ref_aa, ClinvarVariant.alt_aa, ClinvarVariant.clinsig)
+    old = {r.variation_id: r for r in s.execute(select(*cols).where(ClinvarVariant.snapshot_id == active_id))}
+    new = {r.variation_id: r for r in s.execute(select(*cols).where(ClinvarVariant.snapshot_id == other_id))}
+    added = sorted(set(new) - set(old))
+    removed = sorted(set(old) - set(new))
+    reclassified = [v for v in sorted(set(old) & set(new)) if old[v].clinsig != new[v].clinsig]
+
+    def sample(vids: list[int], side: dict, with_before: bool = False) -> list[dict]:
+        out = []
+        for v in vids[:20]:
+            r = side[v]
+            row = {'variation_id': v, 'uniprot_acc': r.uniprot_acc, 'protein_pos': r.protein_pos,
+                   'ref_aa': r.ref_aa, 'alt_aa': r.alt_aa, 'clinsig': r.clinsig}
+            if with_before:
+                row['clinsig_before'] = old[v].clinsig
+            out.append(row)
+        return out
+
+    return {
+        'counts': {'old_total': len(old), 'new_total': len(new), 'added': len(added), 'removed': len(removed),
+                   'reclassified': len(reclassified),
+                   'unchanged': len(set(old) & set(new)) - len(reclassified)},
+        'added': sample(added, new),
+        'removed': sample(removed, old),
+        'reclassified': sample(reclassified, new, with_before=True),
+        'truncated': {'added': max(0, len(added) - 20), 'removed': max(0, len(removed) - 20),
+                      'reclassified': max(0, len(reclassified) - 20)},
+    }
+
+
 def clinvar_variants(s: Session, acc: str, start: int, end: int) -> list[ClinvarVariant]:
+    """Variants of the **active** snapshot only: an available one is there to be compared, not to be served."""
+    active = active_clinvar_snapshot(s)
+    if active is None:
+        return []
     return list(s.execute(select(ClinvarVariant).where(
+        ClinvarVariant.snapshot_id == active.snapshot_id,
         ClinvarVariant.uniprot_acc == acc, ClinvarVariant.protein_pos.between(start, end))
         .order_by(ClinvarVariant.protein_pos, ClinvarVariant.variation_id)).scalars())
 
 
 def clinvar_file_date(s: Session) -> date | None:
-    return s.execute(select(func.max(ClinvarVariant.clinvar_file_date))).scalar_one_or_none()
+    """The date of the active snapshot. Before migration 0009 this was max() over the one table that existed."""
+    active = active_clinvar_snapshot(s)
+    return active.clinvar_file_date if active else None
+
+
+# ----------------------------------------------------------------- uniprot features (plan-system 2.4)
+def active_feature_snapshot(s: Session) -> FeatureSnapshot | None:
+    """The feature snapshot that answers requests (migration 0010). At most one row can be active."""
+    return s.execute(select(FeatureSnapshot).where(FeatureSnapshot.state == 'active')).scalars().first()
+
+
+def list_feature_snapshots(s: Session) -> list[FeatureSnapshot]:
+    return list(s.execute(select(FeatureSnapshot)
+                          .order_by(FeatureSnapshot.feature_release.desc(),
+                                    FeatureSnapshot.loaded_at.desc())).scalars())
+
+
+def uniprot_features(s: Session, acc: str, start: int, end: int) -> list[UniprotFeature]:
+    """Features of the **active** snapshot that overlap [start, end] in the protein.
+
+    Overlap, not containment: a domain of 300 residues that covers the tile is as relevant as a modified residue
+    inside it. The coordinates are the ones the feature release states; nothing is shifted here (plan-system 2.4).
+    """
+    active = active_feature_snapshot(s)
+    if active is None:
+        return []
+    return list(s.execute(select(UniprotFeature).where(
+        UniprotFeature.snapshot_id == active.snapshot_id, UniprotFeature.uniprot_acc == acc,
+        UniprotFeature.start_pos <= end, UniprotFeature.end_pos >= start)
+        .order_by(UniprotFeature.start_pos, UniprotFeature.end_pos, UniprotFeature.kind,
+                  UniprotFeature.feature_index)).scalars())
+
+
+def feature_exclusion_reason(s: Session, acc: str) -> str | None:
+    """Why the active snapshot loaded no feature for this protein, or None when it was comparable.
+
+    `sequence_changed` — the protein's sequence differs between the reference release and the feature release, so
+    no coordinate can be carried over. `absent_from_feature_release` — the feature release does not hold the
+    protein at all. Either way the honest answer is "not comparable", never "no features" (FR-65).
+    """
+    active = active_feature_snapshot(s)
+    if active is None:
+        return None
+    return s.execute(select(FeatureProteinExcluded.reason).where(
+        FeatureProteinExcluded.snapshot_id == active.snapshot_id,
+        FeatureProteinExcluded.uniprot_acc == acc)).scalars().first()
 
 
 # ----------------------------------------------------------------- models

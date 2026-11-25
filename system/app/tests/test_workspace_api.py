@@ -268,3 +268,59 @@ def test_sec03_json_body_must_be_declared_json(wc, ctype):
     r = c.post('/v1/projects', content=b'{"name": "x"}', headers=headers)
     assert r.status_code == 415 and r.json()['code'] == 'INVALID_REQUEST'
     assert c.post('/v1/predict', content=f'{{"sequence": "{SEQ}"}}'.encode(), headers=headers).status_code == 415
+
+
+# --- HIST-05: search and order of projects (plan-system 10.4) -----------------------------------------------------
+
+def test_hist05_search_matches_by_name_over_every_project(wc):
+    """The filter runs in the database, so a project outside the page the interface holds is still findable."""
+    c, _app, _url = wc
+    for name in ('Kinase scan', 'p53 degron survey', 'Degron controls'):
+        new_project(c, name)
+    body = c.get('/v1/projects?q=degron').json()
+    assert {p['name'] for p in body['items']} == {'p53 degron survey', 'Degron controls'}   # case-insensitive
+    assert body['total'] == 2, 'the total must count the matches, not every project'
+    assert c.get('/v1/projects?q=nothing-matches').json()['items'] == []
+
+
+def test_hist05b_search_text_is_literal(wc):
+    """`%` and `_` are characters a project name may contain, not wildcards that match everything."""
+    c, _app, _url = wc
+    new_project(c, 'Rate 50% done')
+    new_project(c, 'Plain name')
+    assert [p['name'] for p in c.get('/v1/projects?q=%25').json()['items']] == ['Rate 50% done']
+    assert c.get('/v1/projects?q=_').json()['items'] == []
+
+
+@pytest.mark.parametrize('sort,expected', [
+    ('name', ['Alpha', 'Beta', 'Gamma']),
+    ('updated', None),
+])
+def test_hist05c_order_is_chosen_by_the_caller(wc, sort, expected):
+    c, _app, _url = wc
+    for name in ('Gamma', 'Alpha', 'Beta'):
+        new_project(c, name)
+    names = [p['name'] for p in c.get(f'/v1/projects?sort={sort}').json()['items']]
+    if expected is not None:
+        assert names == expected
+    else:
+        assert set(names) == {'Alpha', 'Beta', 'Gamma'}          # newest first; the default order is unchanged
+
+
+def test_hist05d_order_by_number_of_analyses(wc, mini):
+    c, _app, _url = wc
+    quiet = new_project(c, 'Quiet')
+    busy = new_project(c, 'Busy')
+    for _ in range(2):
+        assert save(c, busy, uniprot_id='P12345', tile_index=1).status_code == 201
+    assert save(c, quiet, uniprot_id='P12345', tile_index=1).status_code == 201
+    names = [p['name'] for p in c.get('/v1/projects?sort=analyses').json()['items']]
+    assert names[0] == 'Busy'
+
+
+def test_hist05e_a_bad_sort_or_search_is_refused(wc):
+    c, _app, _url = wc
+    assert c.get('/v1/projects?sort=whatever').status_code == 422
+    assert c.get('/v1/projects?q=' + 'x' * 201).status_code == 422
+    r = c.get('/v1/projects?q=a%00b')                              # a control character
+    assert r.status_code == 422 and r.json()['field'] == 'q'

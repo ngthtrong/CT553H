@@ -1,0 +1,65 @@
+{
+  "record": "report-validation-2026-11-22d",
+  "date": "2026-11-22",
+  "wave": "P-6, D-2 (hand-filled), 8.2 final layout review, 8.3 final validation record",
+  "scope": "form and layout only; no number, negative result or evidence boundary changed",
+  "p6": {
+    "front_matter_order": "matches reportTemplate/main.tex exactly",
+    "pages_needing_signature": [
+      "Comments of the Advisor",
+      "Acknowledgements",
+      "Commitment to Results",
+      "Thesis Revision Confirmation"
+    ]
+  },
+  "d2": {
+    "decision": "keep the Thesis Revision Confirmation page and fill it by hand",
+    "implementation": "DefenseDate and the three committee macros render as dotted fields, like SigningDate",
+    "effect": "no square-bracket placeholder remains in either PDF"
+  },
+  "rs1_tool_fix": {
+    "problem": "line-by-line matching missed a phrase split across a line break (the present / review)",
+    "fix": "matching now runs over joined paragraphs, reporting each hit at its starting line"
+  },
+  "checks": {
+    "make_all": "exit 0",
+    "make_check": "PASS, 171 pages both variants, A4, fonts embedded, smoke 9 pages",
+    "check_float_references": "PASS, 41 figures, 64 tables",
+    "check_layout": {
+      "margin_violations": 0,
+      "float_splits": 0,
+      "whitespace_warnings": 24,
+      "whitespace_note": "12 pages x 2 variants, all two one-page forms or the last page before a required clearpage boundary"
+    },
+    "check_submission_text_with_pdf": {
+      "blocking": 0,
+      "warnings": 35,
+      "approved_exceptions": 83
+    }
+  },
+  "macros": {
+    "used": 308,
+    "lost_vs_head": 0,
+    "added_vs_head": 0
+  },
+  "phase_totals": {
+    "check_submission_text_blocking": [
+      230,
+      67,
+      4,
+      0
+    ]
+  },
+  "pdf": {
+    "content": "36b8cb55ba11fab693f1cea2902b5296ff93220dbd887e1575b4ae030a5d31bc",
+    "content_twoside": "9b1298e0778503f28a8d6d0be45e0d5bb67a91e1f3d1accf2d9d4fc3027e22ba",
+    "smoke": "f82222c631ded47dc2889fabd28dcaa46a88e15858de8e5fae7538291b34ac06",
+    "pages": 171
+  },
+  "still_open": [
+    "D-R2 whether to mention the scope decision at all",
+    "system-wide sections 6.1-6.7 and P-8, waiting for the system",
+    "pre-existing hash mismatch in the research dossier (commit 1dd827a)"
+  ],
+  "not_acceptance": "formal check only; not research acceptance; campaign status remains development_not_gate_closure"
+}

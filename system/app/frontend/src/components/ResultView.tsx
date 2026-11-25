@@ -1,13 +1,14 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api/client';
 import { isStoredTile } from '../api/types';
-import type { Cell, ClinvarVariant, MeasuredCell, PredictionResult, TileRequest } from '../api/types';
+import type { Cell, ClinvarVariant, MeasuredCell, PredictionResult, TileRequest, UniprotFeature } from '../api/types';
 import { effectiveWarnings, isOverridden, unshowableReason } from '../lib/domain';
 import { useMediaQuery } from '../lib/hooks';
 import { ErrorBanner } from './ErrorBanner';
 import { EvidenceStrip } from './EvidenceStrip';
 import { ExportMenu } from './ExportMenu';
+import { FeatureTrack } from './FeatureTrack';
 import { FootprintTrack } from './FootprintTrack';
 import { GlossaryBar } from './Term';
 import { useShortcuts } from '../lib/shortcuts';
@@ -20,9 +21,21 @@ import { PriorityPanel } from './PriorityPanel';
 import { ProvenanceFooter } from './ProvenanceFooter';
 import { RankTable, type RankFilter } from './RankTable';
 import { ScaleToggle, type ScaleMode } from './ScaleToggle';
+import { StructureViewer } from './StructureViewer';
 
 const CLINVAR_FALLBACK_ATTRIBUTION = 'ClinVar variants come from NCBI ClinVar.';
 const CLINVAR_FALLBACK_DISCLAIMER = 'For research use only; not for diagnosis.';
+const FEATURE_FALLBACK_ATTRIBUTION = 'Sequence features come from UniProtKB/Swiss-Prot (CC BY 4.0).';
+/** Why the feature layer shows nothing, in the words the reader needs (plan-system 2.4, FR-65). */
+const FEATURE_STATE_TEXT: Record<string, string> = {
+  no_match: 'This protein is comparable between the two UniProt releases and the loaded release annotates no '
+    + 'feature of these kinds in this tile. That is not evidence that the residues carry no modification.',
+  sequence_not_comparable: 'No features are shown: the sequence of this protein differs between the reference '
+    + 'release served here and the release the features were curated on, so no coordinate can be carried over. '
+    + 'Nothing was realigned.',
+  mapping_unavailable: 'Features are available only for a tile chosen from a protein, not for a typed sequence.',
+  source_unavailable: 'UniProt features are not loaded in this deployment.',
+};
 
 interface Props {
   result: PredictionResult;
@@ -38,6 +51,15 @@ interface Props {
 export interface SnapshotAnnotations {
   clinvar?: { state?: string; variants?: ClinvarVariant[]; clinvar_file_date?: string; sources?: { attribution_text: string; disclaimer_text?: string | null }[] };
   measured?: { state?: string; cells?: MeasuredCell[] };
+  /** plan-system 2.4: the UniProt feature overlay frozen with the analysis (A-6, FR-66). */
+  features?: {
+    state?: string;
+    features?: UniprotFeature[];
+    feature_release?: string | null;
+    reference_release?: string | null;
+    reason?: string | null;
+    sources?: { attribution_text: string; disclaimer_text?: string | null }[];
+  };
 }
 
 /**
@@ -49,7 +71,7 @@ export function ResultView({ result, request, shared, saved, actions }: Props) {
   const narrow = useMediaQuery('(max-width: 767px)');
   const [mode, setMode] = useState<ScaleMode>('prob');
   const [view, setView] = useState<'heatmap' | 'table' | null>(null);
-  const [layers, setLayers] = useState<LayerState>({ measured: false, clinvar: false });
+  const [layers, setLayers] = useState<LayerState>({ measured: false, clinvar: false, features: false });
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [selectedFrom, setSelectedFrom] = useState<'matrix' | 'table'>('table');
   // plan-system 5.2: display choices remembered per saved analysis or reference tile (ids only), not for typed input
@@ -79,6 +101,13 @@ export function ResultView({ result, request, shared, saved, actions }: Props) {
     retry: false,
     staleTime: 300_000,
   });
+  const featuresQ = useQuery({
+    queryKey: ['tile-features', stored?.acc, stored?.n],
+    queryFn: ({ signal }) => api.getTileFeatures(stored!.acc, stored!.n, signal),
+    enabled: layers.features && stored !== null && !saved,
+    retry: false,
+    staleTime: 300_000,
+  });
   const sourcesQ = useQuery({ queryKey: ['sources'], queryFn: ({ signal }) => api.listSources(signal), retry: false, staleTime: 300_000 });
 
   const hasSpreadEarly = hasSeedSpread(result.cells);
@@ -87,12 +116,23 @@ export function ResultView({ result, request, shared, saved, actions }: Props) {
     t: () => setView((v) => ((v ?? (narrow ? 'table' : 'heatmap')) === 'table' ? 'heatmap' : 'table')),
   }), [hasSpreadEarly, narrow]);
   useShortcuts(shortcuts);
+  // Stable: the viewer binds it to every residue of the tile, and a new function each render would rebind and
+  // redraw the model on every selection.
+  const selectResiduePosition = useCallback((position: number) => {
+    const best = result.cells
+      .filter((c) => c.position === position)
+      .sort((a, b) => a.rank_in_tile - b.rank_in_tile)[0];
+    if (best) {
+      setSelectedKey(cellKey(best.position, best.mut_aa));
+      setSelectedFrom('matrix');
+    }
+  }, [result.cells]);
 
   if (reason) {
     // Rule: never show a score without the domain status and the model version.
     return (
       <div className="banner danger" role="alert" data-testid="unshowable">
-        <span className="label">Not shown</span>
+        <span className="label">Not shown</span>{' '}
         The scores are not shown because the response is incomplete: {reason}
       </div>
     );
@@ -104,11 +144,31 @@ export function ResultView({ result, request, shared, saved, actions }: Props) {
   const clinvarSource = sourcesQ.data?.items.find((s) => /clinvar/i.test(`${s.source_id} ${s.name}`));
   const clinvarAttribution = clinvarSource?.attribution_text ?? CLINVAR_FALLBACK_ATTRIBUTION;
   const clinvarDisclaimer = clinvarSource?.disclaimer_text ?? clinvarQ.data?.provenance.disclaimers.at(-1) ?? CLINVAR_FALLBACK_DISCLAIMER;
+  const featureSource = sourcesQ.data?.items.find((s) => /uniprot-features/i.test(s.source_id));
+  const featureAttribution = featureSource?.attribution_text
+    ?? saved?.annotations.features?.sources?.[0]?.attribution_text
+    ?? FEATURE_FALLBACK_ATTRIBUTION;
 
   const snapMeasured = saved?.annotations.measured?.cells;
   const snapClinvar = saved?.annotations.clinvar?.variants;
+  const snapFeatures = saved?.annotations.features?.features;
   const measured = layers.measured ? (saved ? snapMeasured : measuredQ.data?.cells) : undefined;
   const clinvar = layers.clinvar ? (saved ? snapClinvar : clinvarQ.data?.variants) : undefined;
+  // 10.3: what the inspector may report, whichever toggles are on. A saved analysis always has it; a live one has
+  // it once the layer has been fetched. Undefined means "never fetched", and the card says so rather than
+  // implying the residue carries nothing. No request is made for it.
+  const knownClinvar = saved ? snapClinvar : clinvarQ.data?.variants;
+  const featureOverlay = saved
+    ? { state: saved.annotations.features?.state, features: snapFeatures ?? [],
+        feature_release: saved.annotations.features?.feature_release ?? null,
+        reference_release: saved.annotations.features?.reference_release ?? null }
+    : featuresQ.data;
+  const features = layers.features ? featureOverlay?.features : undefined;
+  const knownFeatures = featureOverlay?.features;
+  // Nothing to draw is not the same as nothing to say: the state explains which of the four cases this is.
+  const featureStateText = layers.features && featureOverlay && (featureOverlay.features?.length ?? 0) === 0
+    ? FEATURE_STATE_TEXT[featureOverlay.state ?? ''] ?? null
+    : null;
   const unavailableReason = stored === null ? 'they are available only for a tile chosen from a protein, not for a typed sequence.' : null;
   const effectiveView = view ?? (narrow ? 'table' : 'heatmap');
   const nTop = result.cells.filter((c) => c.top10pct_in_tile).length;
@@ -119,6 +179,7 @@ export function ResultView({ result, request, shared, saved, actions }: Props) {
     setSelectedKey(cellKey(c.position, c.mut_aa));
     setSelectedFrom(from);
   }
+
 
   return (
     <>
@@ -146,6 +207,7 @@ export function ResultView({ result, request, shared, saved, actions }: Props) {
           unavailableReason={unavailableReason}
           clinvarAttribution={clinvarAttribution}
           clinvarDisclaimer={clinvarDisclaimer}
+          featureAttribution={featureAttribution}
         />
         </div>
         {layers.measured && measuredQ.isError && <ErrorBanner error={measuredQ.error} onRetry={() => void measuredQ.refetch()} />}
@@ -155,8 +217,10 @@ export function ResultView({ result, request, shared, saved, actions }: Props) {
           <p className="muted">Measured values are part of the training data of this model; they are not a validation.</p>
         )}
         {layers.clinvar && clinvarQ.isSuccess && clinvarQ.data.variants.length === 0 && <p className="muted">No ClinVar missense variant in this tile.</p>}
+        {layers.features && featuresQ.isError && <ErrorBanner error={featuresQ.error} onRetry={() => void featuresQ.refetch()} />}
+        {featureStateText && <p className="muted" data-testid="feature-state">{featureStateText}</p>}
 
-        {saved && (layers.clinvar || layers.measured) && (
+        {saved && (layers.clinvar || layers.measured || layers.features) && (
           <p className="muted">Overlays come from the snapshot saved with this analysis{saved.annotations.clinvar?.clinvar_file_date ? ` (ClinVar file ${saved.annotations.clinvar.clinvar_file_date})` : ''}.</p>
         )}
         <div className="matrix-with-track">
@@ -169,11 +233,23 @@ export function ResultView({ result, request, shared, saved, actions }: Props) {
             measured={measured}
             clinvar={clinvar}
             clinvarNote={`${clinvarAttribution} ${clinvarDisclaimer}`}
+            features={features}
+            featureNote={featureAttribution}
+            featureRelease={featureOverlay?.feature_release ?? null}
+            referenceRelease={featureOverlay?.reference_release ?? null}
+            knownClinvar={knownClinvar}
+            knownFeatures={knownFeatures}
+            proteinStart={result.tile.start_pos ?? null}
             selectedKey={selectedKey}
             onSelect={(c) => select(c, 'matrix')}
             pinned={pinned}
             onTogglePin={togglePin}
-            track={<FootprintTrack cells={result.cells} sequence={result.tile.sequence} mode={shownMode} eventDefinition={ev} />}
+            track={(
+              <div className="hm-track-group">
+                <FootprintTrack cells={result.cells} sequence={result.tile.sequence} mode={shownMode} eventDefinition={ev} />
+                {features && features.length > 0 && <FeatureTrack features={features} />}
+              </div>
+            )}
           />
         ) : (
           <>
@@ -183,6 +259,19 @@ export function ResultView({ result, request, shared, saved, actions }: Props) {
         )}
         </div>
       </section>
+
+      {/* plan-system 2.5: the predicted structure, for a tile addressed by accession. It asks for nothing until
+          the reader opens it, and it reads the same footprint numbers the matrix does. */}
+      {stored && (
+        <StructureViewer
+          uniprotId={stored.acc}
+          tile={result.tile}
+          cells={result.cells}
+          mode={shownMode}
+          selectedPosition={selectedKey ? Number(selectedKey.split(':')[0]) : null}
+          onSelectPosition={selectResiduePosition}
+        />
+      )}
 
       <div className="secondary-panel">
         <PriorityPanel cells={result.cells} eventDefinition={ev} />

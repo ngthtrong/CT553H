@@ -107,6 +107,80 @@ test('measured and ClinVar layers show real data with the attribution beside the
   await expect.poll(() => page.locator('[data-testid="heatmap"] .glyph').count()).toBeGreaterThan(0);
 });
 
+test('ANN-03/ANN-04 the UniProt feature layer shows real features, and says when a protein is not comparable',
+  async ({ page }) => {
+    // plan-system 2.4 on the loaded reference: features are release 2026_04, the sequences served are 2026_03.
+    await page.goto('/result/uniprot/A6NMZ7/28');
+    await expect(page.getByTestId('heatmap')).toBeVisible();
+    await expect(page.getByTestId('feature-notice')).toContainText(/UniProt/i);
+    await page.getByRole('checkbox', { name: 'UniProt features' }).check();
+    const legend = page.getByTestId('feature-legend');
+    await expect(legend).toContainText('release 2026_04');
+    await expect(legend).toContainText('release 2026_03');
+    await expect(legend).toContainText('CC BY 4.0');
+    // Both real features of this tile (a 1 372-residue Region and the VWFA 4 Domain) cover all 28 residues, so
+    // after plan-system 10.5 they are named rather than drawn: a band here would point at nothing.
+    await expect(page.getByTestId('feature-spanning')).toContainText('Region');
+    await expect(page.getByTestId('feature-track')).toHaveCount(0);
+
+    // A tile that does have positional features still gets its bands: P04637 tile 11 holds three Regions that
+    // cover part of the tile beside four that cover all of it.
+    await page.goto('/result/uniprot/P04637/11');
+    await expect(page.getByTestId('heatmap')).toBeVisible();
+    await page.getByRole('checkbox', { name: 'UniProt features' }).check();
+    await expect(page.getByTestId('feature-track')).toBeVisible();
+    await expect(page.getByTestId('feature-track').locator('.feature-band')).toHaveCount(3);
+    await expect(page.getByTestId('feature-spanning')).toContainText('Interaction with CCAR2');
+
+    // Q6P5S7 is the one reviewed human protein whose sequence differs between the two releases: nothing is loaded
+    // for it, and the interface must say that rather than draw an empty layer.
+    await page.goto('/result/uniprot/Q6P5S7/2');
+    await expect(page.getByTestId('heatmap')).toBeVisible();
+    await page.getByRole('checkbox', { name: 'UniProt features' }).check();
+    await expect(page.getByTestId('feature-state')).toContainText(/differs between the reference release/i);
+    await expect(page.getByTestId('feature-track')).toHaveCount(0);
+  });
+
+test('VIZ-05/VIZ-06 the predicted structure renders under the served CSP and is coloured by the footprint',
+  async ({ page }) => {
+    // plan-system 2.5 against the prepared AlphaFold store. The point of running this in a real browser is the
+    // policy: the viewer needs WebGL, and the application serves `script-src 'self'` with no eval of any kind.
+    const violations: string[] = [];
+    const errors: string[] = [];
+    page.on('console', (m) => {
+      if (/Content Security Policy/i.test(m.text())) violations.push(m.text());
+      if (m.type() === 'error') errors.push(m.text());
+    });
+    page.on('pageerror', (e) => errors.push(String(e)));
+
+    const structureCalls: string[] = [];
+    page.on('request', (r) => { if (r.url().includes('/structure')) structureCalls.push(r.url()); });
+
+    await page.goto('/result/uniprot/A6NMZ7/28');
+    await expect(page.getByTestId('heatmap')).toBeVisible();
+    await expect(page.getByTestId('structure-section')).toContainText(/pLDDT below 70 is not reliable/i);
+    expect(structureCalls, 'nothing may be requested before the viewer is opened').toEqual([]);
+
+    await page.getByTestId('structure-toggle').click();
+    await expect(page.getByTestId('structure-canvas')).toBeVisible();
+    await expect(page.getByTestId('structure-provenance')).toContainText('AF-A6NMZ7-F1');
+    await expect(page.getByTestId('structure-provenance')).toContainText('CC BY 4.0');
+
+    // the model is drawn: a canvas with a live WebGL context and a non-empty picture
+    await expect.poll(async () => page.evaluate(() => {
+      const c = document.querySelector('[data-testid="structure-canvas"] canvas') as HTMLCanvasElement | null;
+      return c ? c.width * c.height : 0;
+    }), { timeout: 30_000 }).toBeGreaterThan(0);
+
+    await page.getByRole('radio', { name: 'Colour by pLDDT' }).check();
+    await expect(page.getByRole('list', { name: 'AlphaFold confidence bands' })).toBeVisible();
+
+    expect(violations, 'the viewer must need no weakening of the policy').toEqual([]);
+    expect(errors.filter((e) => !/favicon/i.test(e))).toEqual([]);
+    // every structure request went to this instance and nowhere else
+    for (const u of structureCalls) expect(new URL(u).origin).toBe(new URL(page.url()).origin);
+  });
+
 test('CSV and JSON exports come from the server and carry the provenance', async ({ page }) => {
   await page.goto('/result/uniprot/A6NMZ7/28');
   await expect(page.getByTestId('heatmap')).toBeVisible();

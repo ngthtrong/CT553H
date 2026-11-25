@@ -1,6 +1,7 @@
 """Experimental import and comparison (UC-05, UC-09; api-spec §6–§7). Implementation plan WP6."""
 from __future__ import annotations
 
+import json
 import logging
 import uuid
 
@@ -10,7 +11,7 @@ from fastapi.responses import JSONResponse, Response
 
 from degron_footprint.errors import DomainError
 
-from .. import datasets, importer
+from .. import datasets, importer, mavedb
 from .. import workspace_store as ws
 from ..core import Core
 from ..requests import read_json_body, read_raw_body
@@ -68,6 +69,60 @@ async def preview_import(request: Request, project_id: str):
     out = await run_in_threadpool(work)
     log.info('import previewed dataset=%s rows=%d valid=%d rejected=%d committable=%s', out['dataset_id'],
              out['counts']['rows'], out['counts']['valid'], out['counts']['rejected'], out['committable'])
+    return JSONResponse(out, status_code=201)
+
+
+@router.post('/v1/projects/{project_id}/datasets/mavedb', status_code=201)
+async def import_mavedb_score_set(request: Request, project_id: str):
+    """plan-system 3.1: stage a MaveDB score set through the ordinary import pipeline (DATA-01…03).
+
+    Nothing here validates or commits: the mapped rows go through `importer.validate` and the staged-preview path a
+    hand-uploaded file takes, so the preview, the warnings and the explicit commit are the same (FR-28).
+    """
+    core = _core(request)
+    st = core.settings
+    pid = ws.parse_id(project_id, 'project_id')
+    body = await read_json_body(request, 4096)
+    if set(body) - {'urn'}:
+        raise DomainError('INVALID_REQUEST', 'The body takes only "urn".', 422)
+    urn = mavedb.parse_urn(body.get('urn') if isinstance(body.get('urn'), str) else '')
+
+    def work():
+        did = str(uuid.uuid4())
+        with core.factory() as s:
+            ws.require_active(ws.get_project(s, pid))
+        # Reading the score set touches no database: on disk by default, over the network only with permission.
+        score_set = mavedb.load(urn, directory=st.mavedb_dir, fetch_enabled=st.mavedb_fetch,
+                                base_url=st.mavedb_base_url, timeout=st.mavedb_timeout_seconds)
+        with core.factory() as s:
+            reference = datasets.protein_lookup(s)(score_set.uniprot_acc or '')
+        mapped = mavedb.to_import_csv(score_set, reference)
+        if len(mapped.csv_bytes) > st.max_import_bytes:
+            raise DomainError('PAYLOAD_TOO_LARGE',
+                              f'The mapped score set is {len(mapped.csv_bytes)} bytes, over the import limit of '
+                              f'{st.max_import_bytes}.', 413, 'urn')
+        meta = importer.parse_metadata(json.dumps(mapped.metadata).encode())
+        with core.factory() as s:
+            report = importer.validate(mapped.csv_bytes, meta, st.max_import_rows, datasets.protein_lookup(s))
+        rel = dataset_relpath(pid, did, report.suffix)
+        path = resolve_stored(st.workspace_dir, rel)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(mapped.csv_bytes)
+        try:
+            with core.factory() as s, s.begin():
+                ws.require_active(ws.get_project(s, pid))
+                d = datasets.create_staged(s, project_id=pid, dataset_id=did, meta=meta, report=report,
+                                           sha=importer.sha256(mapped.csv_bytes), relpath=rel,
+                                           hours=st.staged_import_hours)
+                return {'dataset': datasets.dataset_dict(d), 'mavedb': mapped.report}
+        except Exception:
+            path.unlink(missing_ok=True)
+            raise
+
+    out = await run_in_threadpool(work)
+    rep = out['mavedb']
+    log.info('mavedb score set staged dataset=%s urn=%s source=%s mapped=%d rows=%d',
+             out['dataset']['dataset_id'], rep['urn'], rep['source'], rep['counts']['mapped'], rep['counts']['rows'])
     return JSONResponse(out, status_code=201)
 
 

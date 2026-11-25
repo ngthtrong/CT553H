@@ -1,4 +1,4 @@
-# Kế hoạch hoàn thiện hệ thống Degron Footprint — nhóm 1 đến 5
+# Kế hoạch hoàn thiện hệ thống Degron Footprint
 
 Tạo ngày **18/11/2026** theo yêu cầu của Trọng, từ bản phân tích "tính năng để thành hệ thống hoàn thiện" ngày 17/11.
 Đây là **biên bản todo** riêng cho phần mở rộng ứng dụng (`system/app/`), bổ sung cho [plan.md](plan.md) (nhánh 2 phạm vi
@@ -13,6 +13,9 @@ khi** hoàn thành nhóm 1–5.
 khai thật trên gói free tier (§6c); **nhóm 9** phân quyền người dùng khi đã triển khai (§6d). Nhóm 8–9 kéo F-1/F-2 ra
 khỏi §9 nhưng **chỉ bắt đầu sau quyết định đổi phạm vi D-S1** (Trọng + GVHD) vì SRS §1.3 và CON-8 hiện loại triển
 khai công khai và tài khoản.
+
+**Bổ sung 23/11/2026:** **nhóm 10** (§6e) — sáu điểm Trọng nêu sau một lượt tự dùng app. Nằm trong phạm vi v0.2,
+không chờ quyết định nào.
 
 ---
 
@@ -42,16 +45,17 @@ Quy ước ID test mới (bổ sung `system/test-plan.md` khi làm): `MSEL-` ch�
 
 ## 1. Tổng quan và thứ tự
 
-| Đợt | Mục | Ước lượng | Mốc | Trạng thái 19/11 |
+| Đợt | Mục | Ước lượng | Mốc | Trạng thái 23/11 |
 | --- | --- | --- | --- | --- |
 | **Đợt 1 — trước bảo vệ** | 1.1, 1.2, 1.3, 1.5, 1.7, 2.1, 2.3, 3.5, 4.1, 4.3, 4.6 | ≈ 19,5 ngày (~4 tuần) | Ứng dụng đủ để trình bày; ảnh Phụ lục A chụp lại | 10/11 xong; dở 4.6 |
 | **Đợt 2** | 1.4, 2.2, 2.6, 3.3, 3.4, 4.2, 4.5, 5.1, 5.4 | ≈ 21 ngày (~4 tuần) | Hiệu năng LoRA-D, so sánh model, công cụ dòng lệnh | 9/9 xong |
-| **Đợt 3** | 1.6 (sau quyết định), 2.4, 2.5, 3.1, 3.2, 3.6, 4.4, 5.2, 5.3 | ≈ 28 ngày (~6 tuần) | Chú giải mở rộng, cấu trúc 3D, song ngữ, gói dự án | 2/9 xong; dở 1.6; chưa 2.4, 2.5, 3.1, 3.2, 3.6, 5.3 |
-| **Đợt UI** *(22/11)* | 7.1–7.5 (§6b) | ≈ 5 ngày | Báo cáo rà giao diện, sửa vấn đề lớn, ảnh trước/sau | [ ] chưa bắt đầu |
+| **Đợt 3** | 1.6 (sau quyết định), 2.4, 2.5, 3.1, 3.2, 3.6, 4.4, 5.2, 5.3 | ≈ 28 ngày (~6 tuần) | Chú giải mở rộng, cấu trúc 3D, song ngữ, gói dự án | 8/9 xong (1.6, 2.4, 2.5, 3.1, 3.2, 3.6, 4.4, 5.2); chưa 5.3 |
+| **Đợt UI** *(22/11)* | 7.1–7.5 (§6b) | ≈ 5 ngày | Báo cáo rà giao diện, sửa vấn đề lớn, ảnh trước/sau | 22/11: 7.1–7.4 xong (V-1…V-7), 7.5 còn kiểm tay |
+| **Đợt UI — nhóm 10** *(23/11)* | 10.1–10.6 (§6e) | ≈ 4 ngày | Sáu điểm từ lượt dùng thử của Trọng: icon tile, tạo dự án khi lưu, chi tiết ô, tìm/sắp xếp dự án, lớp UniProt, giảm chữ | **6/6 xong 24/11** |
 | **Đợt 4 — sau khi hoàn thiện sản phẩm** *(22/11)* | D-S1, 8.1–8.7 (§6c), 9.1–9.7 (§6d) | ≈ 20 ngày | Bản demo công khai có TLS, tài khoản và phân quyền | [ ] chờ D-S1 |
-| Tích hợp, sửa lỗi, nghiệm thu (≈ 10 %) | — | ≈ 7 ngày | `acceptance-system-<ngày>` mỗi đợt | 3 biên bản `acceptance-system-2026-11-18{,b,c}` |
+| Tích hợp, sửa lỗi, nghiệm thu (≈ 10 %) | — | ≈ 7 ngày | `acceptance-system-<ngày>` mỗi đợt | 8 biên bản: `2026-11-18{,b,c}`, `2026-11-22`, `2026-11-23{,b,c,d}` |
 
-**Tổng ≈ 75 ngày làm việc (~15 tuần).** Phụ thuộc D-2 (ngày bảo vệ, [plan.md](plan.md) §1): đợt 1 cạnh tranh thời gian
+**Tổng ≈ 79 ngày làm việc (~16 tuần).** Phụ thuộc D-2 (ngày bảo vệ, [plan.md](plan.md) §1): đợt 1 cạnh tranh thời gian
 với nhánh 3 (báo cáo) và nhánh 4 (slide). Nếu deadline gần thì **chỉ làm đợt 1**, đợt 2–3 đưa vào phần "Hướng phát
 triển" của Kết luận.
 
@@ -127,7 +131,7 @@ Hiện trạng: API nhận `model_id`, giao diện không gửi; đổi model ph
 | Test | Chuỗi gõ tay trùng tile train → có cảnh báo với **cả hai** model; chuỗi ngoài tập → không có |
 | Ghi | DEVIATIONS: hành vi cảnh báo thay đổi cho đầu vào gõ tay |
 
-### 1.6 Cổng miền theo từng model · 1 ngày chuẩn bị + **chờ quyết định** · đợt 3 — ◐ một phần
+### 1.6 Cổng miền theo từng model · 1 ngày · đợt 3 — ◐ triển khai xong 22/11 (phương án A+B), chờ GVHD ghi nhận
 
 Hiện trạng: LoRA-D huấn luyện trên mọi PSI(WT) (arm D) nhưng vẫn đi qua cổng R3 vốn dành cho miền PSI ≤ 4. Bằng chứng
 hiện có **không ủng hộ** việc nới cổng: ở tầng PSI(WT) > 5, dự đoán zero có MAE thấp hơn LoRA-D
@@ -178,7 +182,7 @@ hiện có **không ủng hộ** việc nới cổng: ở tầng PSI(WT) > 5, d�
 | Quy tắc | Chỉ vẽ trên quan sát **ghép được và cùng loại endpoint** (FR-30), luôn hiện n; nhãn "không phải validation độc lập" đứng trước biểu đồ |
 | Test | `CMP-04` điểm trên đồ thị khớp bảng matched; `CMP-05` endpoint không tương thích thì không vẽ calibration và nêu lý do; axe |
 
-### 2.4 Lớp chú giải mở rộng · 4 ngày · ETL+BE+FE · đợt 3 — ☐ chưa làm
+### 2.4 Lớp chú giải mở rộng · 4 ngày · ETL+BE+FE · đợt 3 — ✅ xong 23/11
 
 | Nguồn | Nội dung | Điều kiện |
 | --- | --- | --- |
@@ -186,21 +190,32 @@ hiện có **không ủng hộ** việc nới cổng: ở tầng PSI(WT) > 5, d�
 | Motif degron đã biết | Chỉ từ nguồn có giấy phép mở | ELM/MetaDegron **đang bị chặn** (`redistribution_ok: false`) → không dùng |
 | Tần suất biến thể quần thể (ví dụ gnomAD) | Allele frequency theo vị trí | **Kiểm giấy phép trước**; không rõ thì không nạp |
 
-| Việc | Chi tiết |
-| --- | --- |
-| ETL+DB | Bảng chú giải mới theo từng nguồn; migration; cổng giấy phép như các nguồn hiện có |
-| BE+FE | Endpoint lớp phủ; toggle kèm ghi công đặt cạnh nút (giống ClinVar); snapshot lưu kèm phiên bản nguồn (A-6) |
-| Test | `ANN-` mới: cổng giấy phép, ánh xạ toạ độ, ghi công hiển thị trên giao diện và trong export |
+| Việc | Chi tiết | Đã làm 23/11 |
+| --- | --- | --- |
+| ETL+DB | Bảng chú giải mới theo từng nguồn; migration; cổng giấy phép như các nguồn hiện có | Migration `0010` (ba bảng, không sửa bảng cũ); `step_uniprot_features` đi qua cùng cổng hash/giấy phép; `--features auto/yes/no`, `--features-keep-active`, `--features-activate`, `--features-snapshots` |
+| BE+FE | Endpoint lớp phủ; toggle kèm ghi công đặt cạnh nút (giống ClinVar); snapshot lưu kèm phiên bản nguồn (A-6) | `GET /v1/proteins/{acc}/tiles/{n}/features`; nút "UniProt features" + ghi công cạnh nút; lane đánh số cạnh ma trận, chú giải dưới ma trận; `annotation_snapshot.features` kèm cả hai release |
+| Test | `ANN-` mới: cổng giấy phép, ánh xạ toạ độ, ghi công hiển thị trên giao diện và trong export | ANN-02 (3 ca), ANN-03 (7 ca), ANN-04 (6 ca) ở `tests/test_uniprot_features.py`; 8 ca Vitest; 1 ca Playwright trên backend thật |
 
-### 2.5 Xem cấu trúc 3D · 4 ngày · ETL+FE · đợt 3 — ☐ chưa làm
+**Quyết định hình dạng của mục này.** Feature là release **2026_04**, chuỗi tham chiếu của ứng dụng là **2026_03**.
+Toạ độ feature chỉ đúng với protein không đổi chuỗi giữa hai release, nên ETL so **từng chuỗi** và chỉ nạp phần khớp
+(20 428/20 431 protein thật), **không bao giờ tự chỉnh lệch**. Ba protein không so sánh được được ghi tên kèm lý do
+để giao diện trả `sequence_not_comparable` thay vì một lớp rỗng. 41 feature UniProt đặt trên isoform nằm ngoài chuỗi
+phục vụ bị **loại và đếm**, không cắt về residue cuối. Xem DEVIATIONS §26.
 
-| Việc | Chi tiết |
-| --- | --- |
-| Dữ liệu | AlphaFold DB (CC BY 4.0): ETL tải sẵn cho protein đã chọn, **hoặc** nút tải theo yêu cầu (opt-in, chỉ gửi accession, báo rõ cho người dùng — R-3) |
-| FE | Viewer tự host (Mol\* MIT hoặc 3Dmol.js BSD; chốt sau khi kiểm CSP vì cần WebGL/worker/wasm); tô màu residue theo footprint, hiện pLDDT, chọn residue đồng bộ với ô ma trận |
-| Nhãn | "Mô hình dự đoán bằng AlphaFold; vùng pLDDT < 70 là không tin cậy" |
-| Rủi ro | Nếu phải nới CSP (`wasm-unsafe-eval`) thì ghi DEVIATIONS và cân nhắc bỏ tính năng; kích thước bundle tăng đáng kể |
-| Test | `VIZ-05` tô màu khớp giá trị footprint; `VIZ-06` không có request ra ngoài khi chưa opt-in; CSP không có `unsafe-inline`/`unsafe-eval` cho script |
+### 2.5 Xem cấu trúc 3D · 4 ngày · ETL+FE · đợt 3 — ✅ xong 23/11
+
+| Việc | Chi tiết | Đã làm 23/11 |
+| --- | --- | --- |
+| Dữ liệu | AlphaFold DB (CC BY 4.0): ETL tải sẵn cho protein đã chọn, **hoặc** nút tải theo yêu cầu (opt-in, chỉ gửi accession, báo rõ cho người dùng — R-3) | **Cả hai** (Trọng chọn): `etl/fetch_alphafold.py` tải sẵn 176 protein có nhãn đo → **164 dùng được, 25,9 MB gz**, ghim SHA-256 từng file + hash chuỗi tham chiếu; đường tải theo yêu cầu phía server tắt mặc định (`DF_ALPHAFOLD_FETCH`) |
+| FE | Viewer tự host (Mol\* MIT hoặc 3Dmol.js BSD; chốt sau khi kiểm CSP vì cần WebGL/worker/wasm); tô màu residue theo footprint, hiện pLDDT, chọn residue đồng bộ với ô ma trận | **3Dmol.js 3.0.0** (không có WebAssembly; worker chỉ dùng cho surface, không dùng ở đây). Nạp động. Tô theo footprint (thang của ma trận) hoặc theo pLDDT (bốn dải màu của AlphaFold); bấm residue chọn vị trí trong ma trận |
+| Nhãn | "Mô hình dự đoán bằng AlphaFold; vùng pLDDT < 70 là không tin cậy" | Đặt **trên** khung xem, hiện trước cả khi mở. Không phải cảnh báo hình thức: **54/164** model có pLDDT tổng thể dưới 70 |
+| Rủi ro | Nếu phải nới CSP (`wasm-unsafe-eval`) thì ghi DEVIATIONS và cân nhắc bỏ tính năng; kích thước bundle tăng đáng kể | **Không phải nới CSP** — giữ nguyên `script-src 'self'`; đã kiểm trong trình duyệt thật với policy thật, 0 vi phạm và 0 lỗi trang. Thư viện tách thành chunk riêng, trang kết quả không tải |
+| Test | `VIZ-05` tô màu khớp giá trị footprint; `VIZ-06` không có request ra ngoài khi chưa opt-in; CSP không có `unsafe-inline`/`unsafe-eval` cho script | `VIZ-05` 19 ca backend + 4 ca Vitest (màu đối chiếu đúng `footprint()` theo toạ độ protein); `VIZ-06` 5 ca Vitest + 6 ca backend + 1 ca e2e thật dựng model 2 MB dưới CSP thật |
+
+**Quy tắc khoa học, giống 2.4.** Chỉ phục vụ model phủ **toàn bộ** protein và có chuỗi trùng byte-for-byte với chuỗi
+đang phục vụ; manifest lưu SHA-256 của chuỗi đó và API kiểm lại **tại thời điểm trả lời**, nên nạp lại tham chiếu
+không thể âm thầm làm model lệch residue. Năm trạng thái được giữ tách bạch (chưa chuẩn bị / AlphaFold không có /
+chỉ có fragment / khác chuỗi / bản triển khai không có kho). **Không chỉnh lệch, không ghép fragment.**
 
 ### 2.6 Gợi ý đột biến nên đo · 2 ngày · BE+FE · đợt 2 · phụ thuộc 1.3, 2.2 — ✅ xong 18/11
 
@@ -216,7 +231,7 @@ hiện có **không ủng hộ** việc nới cổng: ở tầng PSI(WT) > 5, d�
 
 ## 4. Nhóm 3 — Dữ liệu và tích hợp
 
-### 3.1 Nhập trực tiếp từ MaveDB theo URN · 3 ngày · BE+FE · đợt 3 — ☐ chưa làm
+### 3.1 Nhập trực tiếp từ MaveDB theo URN · 3 ngày · BE+FE · đợt 3 — ✅ xong 23/11
 
 | Việc | Chi tiết |
 | --- | --- |
@@ -225,7 +240,7 @@ hiện có **không ủng hộ** việc nới cổng: ở tầng PSI(WT) > 5, d�
 | Quy tắc | Ghi lại URN, phiên bản, ngày tải, hash tệp; dữ liệu đặt trong dự án, không trộn vào dữ liệu tham chiếu (NFR-13) |
 | Test | `DATA-01` fixture offline ánh xạ đúng; `DATA-02` không có request khi chưa opt-in; `DATA-03` endpoint không tương thích bị tách riêng (FR-30) |
 
-### 3.2 Cập nhật dữ liệu tham chiếu có phiên bản · 3 ngày · ETL+BE+FE · đợt 3 — ☐ chưa làm
+### 3.2 Cập nhật dữ liệu tham chiếu có phiên bản · 3 ngày · ETL+BE+FE · đợt 3 — ✅ xong 23/11
 
 | Việc | Chi tiết |
 | --- | --- |
@@ -260,7 +275,7 @@ hiện có **không ủng hộ** việc nới cổng: ở tầng PSI(WT) > 5, d�
 | Quy tắc | Báo cáo mang cùng nhãn và cảnh báo như trên màn hình, cảnh báo đứng trước số; có hash model và phiên bản nguồn |
 | Test | `RPT-01` số trong báo cáo khớp API; `RPT-02` có đủ cảnh báo và ghi công; `RPT-03` HTML không gọi tài nguyên ngoài |
 
-### 3.6 Gói dự án xuất/nhập · 3 ngày · BE+FE · đợt 3 — ☐ chưa làm
+### 3.6 Gói dự án xuất/nhập · 3 ngày · BE+FE · đợt 3 — ✅ xong 22/11
 
 | Việc | Chi tiết |
 | --- | --- |
@@ -371,15 +386,8 @@ hiện có **không ủng hộ** việc nới cổng: ở tầng PSI(WT) > 5, d�
 
 ## 6b. Nhóm 7 — Rà soát và đánh giá lại giao diện front-end · đợt UI — ☐ chưa làm
 
-Thêm ngày 22/11/2026. Chọn phương án từ hướng dẫn trong `tmp.md` §5 cho trường hợp **UI đã có, prototype và design
-tokens đã có** (Workspace UI v2, `frontend/src/styles/tokens.css`).
-
-**Phương án chọn:** bằng chứng từ trình duyệt bằng **Playwright + axe** (đã có trong `frontend/package.json` và các
-spec `visual`, `screenshots`, `narrow`) làm nền; **phê bình heuristic** bằng skill **`ui-ux-pro-max`** (đã cài ở
-`.claude/skills/`) cùng `design-system` (đã có ở `.agents/skills/`) để xếp hạng vấn đề theo tokens hiện có.
-**Impeccable** (`critique`/`audit`) là lựa chọn tốt nhất theo `tmp.md` nhưng **chưa cài**: chỉ dùng khi Trọng đồng ý cài
-plugin bên thứ ba. Không dùng `frontend-app-builder`/`frontend-design`/Taste Skill vì chúng dành cho trang mới, không
-phải rà một UI đã có quy tắc khoa học cố định.
+Thêm ngày 22/11/2026, cho trường hợp **UI đã có** (Workspace UI v2, `frontend/src/styles/tokens.css`). Bằng chứng
+từ trình duyệt bằng **Playwright + axe** làm nền; phê bình heuristic bằng `ui-ux-pro-max` + `design-system`.
 
 | # | Việc | Chi tiết | Tiêu chí nghiệm thu | Ước lượng | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
@@ -387,22 +395,14 @@ phải rà một UI đã có quy tắc khoa học cố định.
 | 7.2 | Chụp hiện trạng | Playwright trên **bản sao** `dev.db` hoặc mock: 1440 px và 390 px, light/dark, trạng thái loading/empty/error và dữ liệu dài; chạy axe từng màn | Bộ ảnh "trước" + báo cáo axe lưu ở `system/app/docs/ui-review-<ngày>/` | 0,5 ngày | [x] 22/11 — 40 ảnh "trước" + `axe.json`, và lượt 2 đủ phạm vi: 68 tệp ở `after-round2/` gồm dark 390 px, luồng job/import/so sánh có dữ liệu, trạng thái loading và error; axe 0 vi phạm |
 | 7.3 | Phê bình và xếp hạng | `ui-ux-pro-max` + `design-system` đối chiếu với Workspace UI v2 và tokens: phân cấp thị giác, mật độ, typography, khoảng cách, responsive, bàn phím/focus, trạng thái rỗng/lỗi. Mỗi vấn đề: màn, mức nghiêm trọng, ảnh bằng chứng, đề xuất sửa bằng component/token sẵn có | Biên bản `system/app/ui-review-<ngày>.md` có bảng vấn đề xếp hạng; nêu rõ vấn đề nào chạm R-1/R-2 (không được đổi) | 1 ngày | [x] 22/11 — [ui-review-2026-11-22.md](system/app/ui-review-2026-11-22.md): 26/40 Nielsen, V-1…V-5 (2 × P1, 3 × P2); chạy một ngữ cảnh, không subagent |
 | 7.4 | Sửa nhóm vấn đề lớn nhất | Sửa tối đa khoảng 5–8 vấn đề ảnh hưởng lớn nhất; **không đổi** thang màu khoa học, nhãn giới hạn đứng trước số, banner miền (R-1, R-2); không thêm thư viện UI | Ảnh trước/sau cùng đường dẫn; axe không tăng lỗi; ghi DEVIATIONS nếu lệch thiết kế | 2 ngày | [x] 22/11 — **V-1…V-5 xong**, cộng V-6/V-7 (hai lỗi tương phản serious có từ trước) tìm thêm khi mở rộng phạm vi axe. DEVIATIONS §18, §20; ảnh trước/sau ở `docs/ui-review-2026-11-22/{,after,after-round2}/` |
-| 7.5 | Kiểm lại và cập nhật chuẩn | Cập nhật có chủ đích ảnh chuẩn UX-01 (`visual.spec.ts`); chạy Vitest, Playwright mock (gồm axe, 360 px), `make docker-e2e` hai model; kiểm tay bàn phím trên luồng (a)–(c) (gộp với 4.6 nếu được) | Biên bản `acceptance-system-<ngày>` mới; bộ ảnh mới chuyển sang plan-report 6.7 | 1 ngày | [ ] |
+| 7.5 | Kiểm lại và cập nhật chuẩn | Cập nhật có chủ đích ảnh chuẩn UX-01 (`visual.spec.ts`); chạy Vitest, Playwright mock (gồm axe, 360 px), `make docker-e2e` hai model; kiểm tay bàn phím trên luồng (a)–(c) (gộp với 4.6 nếu được) | Biên bản `acceptance-system-<ngày>` mới; bộ ảnh mới chuyển sang plan-report 6.7 | 1 ngày | [~] 22/11 — cổng §8 chạy lại đủ: PG **353**/19 skip, SQLite **372**, Vitest **223/223**, Playwright mock **41/41**, e2e thật npz **15/15** và LoRA-D **14**+1 skip; biên bản [acceptance-system-2026-11-22](system/app/acceptance-system-2026-11-22.md) §3c. **Còn kiểm tay bàn phím/trình đọc màn hình** (gộp 4.6) |
 
 Test mới: `UX-11` ảnh trước/sau cho mỗi vấn đề đã sửa; `UX-12` axe không có lỗi mức serious/critical trên các màn
 trong 7.1.
 
-**Công cụ đã chuẩn bị (22/11/2026):**
-
-| Công cụ | Nguồn, phiên bản | Trạng thái | Ghi chú |
-| --- | --- | --- | --- |
-| `impeccable` | `pbakaus/impeccable` commit `b49177d`, skill `plugin/skills/impeccable`, Apache-2.0 | Ở `.claude/skills/impeccable/`, giống hệt bản đã đọc | **Chỉ cài skill**: không cài hook `SessionStart`/`PostToolUse`, không cài subagent. Engine 0.1.27 tải lần đầu từ GitHub Releases vào `~/.impeccable/bin/`, launcher kiểm SHA-256 theo `engine-checksums.txt`. Telemetry tắt bằng `.impeccable/config.json`. Dùng cho 7.3 (`critique`, `audit`) |
-| `frontend-design` | `anthropics/skills` commit `e4bb5d9`, Apache-2.0 | Ở `.claude/skills/frontend-design/` | Chỉ có hướng dẫn. Viết cho thiết kế mới/khác biệt; với app này chỉ dùng phần tự phê bình và viết chữ trên giao diện, **không** đổi bản sắc thị giác hay thang màu khoa học (R-1, R-2) |
-| `webapp-testing` | `anthropics/skills` commit `e4bb5d9`, Apache-2.0 | Ở `.claude/skills/webapp-testing/` | Dùng Playwright **Python** (chưa cài trong môi trường nào). Repo đã có Playwright Node 1.64.1 + `@axe-core/playwright`, nên dùng Node làm chính; chỉ mượn `with_server.py` và cách trinh sát rồi thao tác |
-| Playwright + axe | `frontend/package.json` | Có: 41 test trong 6 spec, axe ở 4 spec, 24 ảnh chuẩn UX-01; browser Chromium/Firefox/WebKit đã tải | Nền bằng chứng cho 7.2, 7.5 |
-| `ui-ux-pro-max`, `design-system` | Có từ trước | Có | Phê bình heuristic theo tokens |
-
-Ba skill mới chưa được commit (`git status`: chưa theo dõi), theo Q-10/không tự commit.
+**Công cụ (22/11/2026):** `impeccable`, `frontend-design`, `webapp-testing` đã cài ở `.claude/skills/`
+(chỉ skill, không hook, telemetry tắt); Playwright 1.64.1 + `@axe-core/playwright` và ba browser đã sẵn.
+Ba skill này chưa theo dõi trong git (Q-10: không tự commit).
 
 ---
 
@@ -455,6 +455,42 @@ nguyên (R-11).
 
 ---
 
+## 6e. Nhóm 10 — Sửa theo lượt dùng thử của Trọng · đợt UI — ✅ xong 24/11/2026
+
+Thêm ngày **23/11/2026**, từ một lượt Trọng tự dùng app sau khi 2.4 và 2.5 xong. Khác nhóm 7 ở chỗ nguồn vấn đề là
+**người dùng thật thao tác**, không phải phê bình heuristic. Bốn phương án đã được Trọng chốt trong cùng phiên
+(xem nhật ký §10); hai mục còn lại không có phương án thay thế đáng kể nên lấy mặc định ghi ở đây.
+
+**Ràng buộc chung cho cả nhóm:** không đổi thang màu khoa học, không bỏ nhãn giới hạn đứng trước số (R-1, R-2);
+không bỏ ghi công nguồn (W-6, FR-18/FR-66/FR-67) — chỉ được đổi **chỗ đặt** và **độ dài hiển thị mặc định**, không
+được xoá nội dung khỏi giao diện lẫn khỏi export.
+
+| # | Việc | Phương án đã chốt | Tiêu chí nghiệm thu | Ước lượng | Trạng thái |
+| --- | --- | --- | --- | --- | --- |
+| 10.1 | Icon trên bản đồ tile (`/protein/`) | **Vẽ glyph vào từng ô.** Hiện `●` `▨` `◌` `○` ngay trong ô tile cạnh số thứ tự, đúng như legend đang hứa. Hiện legend liệt kê glyph nhưng ô chỉ vẽ pattern CSS, nên người đọc không đối chiếu được | Mỗi ô có glyph khớp `domain_status`; legend và ô nói cùng một thứ; phân biệt được không chỉ bằng màu (ui-design §5); axe không tăng lỗi; glyph không lọt vào tên có thể đọc được của nút (tránh đọc hai lần) | 0,25 ngày | [x] 24/11 — glyph trong ô (`.tile__glyph`), `aria-hidden` vì nhãn nút đã nói trạng thái; `UX-14` |
+| 10.2 | Tạo dự án ngay khi lưu phân tích | Thêm lối tạo dự án **trong** hộp thoại "Save to project". Hiện khi chưa có dự án nào, hộp thoại chỉ báo "Create a project first" và người dùng phải rời trang, tạo dự án, quay lại | Lưu được từ trạng thái chưa có dự án nào mà không rời hộp thoại; dự án mới được chọn sẵn; tên trùng/rỗng báo lỗi tại chỗ; không đổi `POST /v1/projects` | 0,5 ngày | [x] 24/11 — `ProjectPicker` tạo dự án tại chỗ, chọn sẵn dự án mới; focus quản lý bằng ref (không `autoFocus`); `HIST-04` 2 ca |
+| 10.3 | Chi tiết một ô ma trận | Thêm **ba** thứ: (a) vị trí trong protein (ví dụ `K19M · residue 640`), (b) ClinVar và UniProt feature của ô đó **kể cả khi lớp phủ đang tắt**, (c) percentile và so sánh với trung bình 19 thay thế cùng vị trí. **Không** thêm trạng thái training (đã có cảnh báo ở đầu trang) | Ba thông tin trên đúng với số của ma trận và của API; (b) không tự gọi thêm request khi lớp tắt — dùng dữ liệu đã có hoặc nêu rõ "bật lớp để xem"; mô tả cho trình đọc màn hình cập nhật cùng | 0,75 ngày | [x] 24/11 — residue trong protein, percentile + so trung bình vị trí, ClinVar/UniProt kể cả khi tắt lớp (không gọi thêm request); `UX-15` 4 ca |
+| 10.4 | Tìm kiếm và sắp xếp dự án | Thêm ô tìm theo tên và chọn thứ tự (mới nhất / tên / số phân tích). **Cần sửa contract trước (R-4)**: `GET /v1/projects` hiện chỉ có `offset`/`limit` | Tìm và sắp xếp chạy ở **backend** (không lọc trên một trang đã tải); tham số mới có trong `openapi.yaml` và `schema.d.ts`; chuỗi tìm kiếm được khử ký tự điều khiển; trang rỗng có thông báo riêng | 0,75 ngày | [x] 24/11 — `q` + `sort` trong `openapi.yaml`, lọc/sắp xếp **ở CSDL**, khớp chữ theo nghĩa đen; `HIST-05` 5 ca backend + 3 ca Vitest |
+| 10.5 | Lớp UniProt: tách bối cảnh khỏi vị trí | **Tóm tắt + band cục bộ.** Feature phủ **trọn** 28 residue chuyển xuống một dòng "bối cảnh của tile này" (liệt kê tên); chỉ vẽ band cho feature chiếm **một phần** tile. Lý do: band chỉ có nghĩa khi nó chỉ ra được vị trí — tile 10 của `P04637` trả 5 feature thì cả 5 đều là Region phủ trọn tile, vẽ ra 5 dải full-height chồng nhau và lấn át Modified residue / Cross-link / Motif | Tile chỉ có feature phủ trọn thì **không** vẽ band, chỉ có dòng tóm tắt, và vẫn **không** phải trạng thái `no_match`; tile hỗn hợp hiện cả hai; thứ tự lane không đổi giữa các tile; ANN-03/04 cũ vẫn pass | 0,75 ngày | [x] 24/11 — feature phủ trọn tile đưa xuống dòng tóm tắt, chỉ vẽ band cho feature cục bộ; thật: `P04637` t11 còn 3 band thay vì 7; `ANN-05` 3 ca |
+| 10.6 | Giảm chữ trên giao diện | **Gấp vào sau "?".** Giữ một dòng ngắn tại chỗ, đẩy phần giải thích dài vào popover `?` sẵn có; gộp **bốn** khối đang nói lặp ý "không phải validation / không chẩn đoán" (nhãn evidence, banner Top 10, gạch đầu dòng disclaimer, footer) thành một chỗ. Kèm sửa lỗi **lớp `.label` không có luật CSS nào** trong `ui.css`/`tokens.css`, nên mọi nhãn banner dính liền chữ phía sau: "WarningThis tile is…", "ErrorSomething went wrong", "Not scored…", "Override…" — **12 chỗ ở 7 tệp** | Trang kết quả giảm ít nhất một phần ba số dòng mô tả ở trạng thái mặc định (**đạt 30 %**, xem ghi chú dưới bảng); **mọi câu bị gấp vẫn đọc được** bằng bàn phím và trình đọc màn hình; không câu nào biến mất khỏi export/snapshot; UX-13 và các test ghi công hiện có vẫn pass | 1 ngày | [x] 24/11 — `Explain` gấp 4 khối dài; gộp 2 dòng ghi công; sửa lớp `.label` (CSS + khoảng trắng DOM, 12 chỗ); `UX-16` 10 ca. Chữ mặc định **1358 → 947 ký tự (−30 %)** |
+
+**Ghi chú 10.6 (24/11):** mức giảm đo được là **30 %** (1358 → 947 ký tự văn mô tả ở trạng thái mặc định của trang
+kết quả), không phải 33 % như tiêu chí ban đầu. Lý do: phần còn lại **là chữ bắt buộc** — cảnh báo W-2 (111), nhãn
+evidence W-5/R-1 (141), nghĩa vụ ghi công ClinVar + UniProt W-6 (144), disclaimer trong khối provenance mà
+`ui-design.md` §200 ghi là "always visible" (108), và dòng chân trang toàn ứng dụng (123); cộng 627/947 ký tự.
+Phần **được phép** rút đã giảm từ ~645 xuống ~234 ký tự, tức **−64 %**. Ép thêm chỉ còn cách bỏ một câu bắt buộc,
+nên dừng ở đây và ghi lại con số thật thay vì sửa cho khớp tiêu chí.
+
+**Tổng ước lượng: ~4 ngày.** Thứ tự đề xuất: 10.6 → 10.5 (hai mục ảnh hưởng tới đọc hiểu kết quả) → 10.3 → 10.1 →
+10.2 → 10.4.
+
+Test mới: `UX-14` glyph trong ô khớp trạng thái và legend; `UX-15` chi tiết ô có ba thông tin mới và khớp số của
+ma trận; `UX-16` số dòng mô tả mặc định giảm và mọi câu bị gấp vẫn truy cập được; `HIST-04` tạo dự án trong hộp
+thoại lưu; `HIST-05` tìm kiếm/sắp xếp chạy ở backend; `ANN-05` feature phủ trọn tile đi vào dòng tóm tắt chứ không
+thành band.
+
+---
+
 ## 7. Rủi ro và phương án cắt
 
 | Rủi ro | Dấu hiệu | Phương án |
@@ -463,7 +499,7 @@ nguyên (R-11).
 | LoRA-D vẫn chậm sau 1.4 | p95 > 15 s/tile | Ghi số thật; giữ npz làm mặc định; quét protein dài coi là ngoài phạm vi thực dụng |
 | Tối ưu làm đổi số | Parity > 1e-5 | Bắt buộc model id mới và đánh giá lại; không im lặng đổi hành vi (R-8) |
 | Nguồn dữ liệu mới không rõ giấy phép | gnomAD/ELM | Không nạp; ghi lý do vào `data/README.md` và DEVIATIONS |
-| Viewer 3D xung đột CSP | Cần `wasm-unsafe-eval` | Cân nhắc bỏ 2.5; nếu giữ, ghi DEVIATIONS và giới hạn phạm vi |
+| ~~Viewer 3D xung đột CSP~~ **đã loại 23/11** | Cần `wasm-unsafe-eval` | Không xảy ra: 3Dmol.js không có WebAssembly, CSP giữ nguyên `script-src 'self'`; đã kiểm trong trình duyệt thật, 0 vi phạm (DEVIATIONS §27) |
 | Test hồi quy ảnh hay báo động giả | Khác biệt do font/antialias | Ngưỡng sai khác theo từng màn, chỉ chạy trên Chromium |
 | Cache đĩa làm lộ chuỗi | Bật nhầm trong bản cài của người khác | Mặc định tắt, có cảnh báo trong INSTALL, test `CACHE-04` |
 | i18n làm lệch nghĩa nhãn khoa học | Bản dịch rút gọn | Duyệt từng nhãn giới hạn; cắt 5.3 nếu không đủ thời gian |
@@ -531,6 +567,21 @@ chính.
 | 22/11/2026 | **Quyết định 1.6: phương án A + B** (Trọng; GVHD chưa ghi nhận). Cổng R3 giữ nguyên cho mọi model, **không** có `gate_policy` theo model; thêm cảnh báo `TRANSFER_WEAK_OUTSIDE_DOMAIN` cho model trong `HIGH_PSI_TRANSFER_CAVEAT_MODELS` khi cổng **không** xếp tile vào miền huấn luyện — không ngưỡng mới, không đổi điểm. Test `DOM-03`; DEVIATIONS §19; biên bản §5/§5.1 đã điền | Trọng + Claude |
 | 22/11/2026 | 7.4 tiếp: **V-4** (nhãn khoa học hiển thị `P(ΔPSI ≥ 1)` / "out-of-fold" qua `lib/labels.ts`, chuỗi lưu trong snapshot/export **không đổi**; "Score anyway" trong thông báo từ chối; "domain gate" + "?" thay "R3 gate"), **7.4b** (ghim từ inspector dùng chung shortlist; bấm ô không kéo trang xuống bảng Ranking), **7.4c** (chú giải thang theo hướng thay vì "darker"; hàng Ranking dày hơn từ 900 px; hai nút sidebar nhẹ đi nhưng giữ 44 px; `text-wrap: balance`; ngày ClinVar vào provenance). Test mới `UX-11`, `UX-13`; cập nhật `test-plan.md`, `ui-design.md` §12.4h, DEVIATIONS §18 | Trọng + Claude |
 | 22/11/2026 | Trọng trả lời ba câu hỏi §7 của biên bản rà (giữ cả Top 10 và Ranking nhưng bỏ trùng; dải evidence và footer provenance giữ cả hai nhưng không trùng nội dung; màn 360–390 px chỉ cần không vỡ) và cho phép ba thay đổi môi trường (hook, Hypothesis, ONNX). **V-3** `EvidenceStrip` gộp bốn banner thành một dải có thứ bậc, xoá `DomainBanner`/`WarningList`/`EvidenceLabel`; **V-5** segmented control trong một thẻ, cảnh báo một dòng, Predict trong khung nhìn đầu, danh sách model không phục vụ gấp lại. DEVIATIONS §20; ui-design §12.4h; ui-review §11 | Trọng + Claude |
+| 22/11/2026 | Đóng cổng §8 sau cả ba lượt sửa (mục 7.5 phần tự động): dựng lại image, PG **353 pass**/19 skip, SQLite **372 pass** (+9 mỗi bên do `DOM-03`), Vitest **223/223**, Playwright mock **41/41**, e2e thật npz **15/15** và LoRA-D **14**+1 skip. Sửa một ca `real.spec` chỉ hỏng với npz (so nhãn hiển thị với dạng lưu đọc từ API) và thêm khẳng định CSV giữ nguyên dạng lưu — bằng chứng UX-13 trên backend thật. `testTimeout` Vitest 20 s → 40 s có ghi lý do. Mặc định phục vụ đã trả về LoRA-D, `.env` không sửa. Biên bản [acceptance-system-2026-11-22](system/app/acceptance-system-2026-11-22.md) §3c | Trọng + Claude |
+| 22/11/2026 | **`srs.md` lên v0.3** (mốc cũ 07/11): UC-11 chọn/so sánh model, UC-12 báo cáo và danh sách ứng viên, UC-13 vận hành bản local; FR-37…FR-57 (nhãn **V3**) cho toàn bộ tính năng 18–22/11; NFR-21…NFR-24 (cache, sao lưu, nhiều worker, hồi quy giao diện); CON-9…CON-11 (đổi model phục vụ cần biên bản, ngưỡng parity 1e-5, truy cập ngoài là opt-in); R-7…R-10; §1.2 nói rõ registry có hai model và mặc định do biên bản quyết định; §2.3 cập nhật cổng R3 đã tích hợp. Bổ sung `DOM-03`, `UX-01`, `UX-02` vào `test-plan.md`; đối chiếu truy vết hai chiều: **không còn ID nào lệch**. Tài khoản/triển khai công khai vẫn ngoài phạm vi | Trọng + Claude |
+| 22/11/2026 | **Pha 0 (H-1, H-2).** `/security-review` chạy lần đầu: một lỗ **phân quyền** ở profile `vps` — sau một proxy công khai, mọi địa chỉ ứng dụng thấy được đều là địa chỉ riêng, nên allow-list của trang quản trị nhận mọi request từ Internet. Sửa bằng cách chặn `/v1/admin*` tại biên Caddy (403 trước `reverse_proxy`), kèm 4 ca `SEC-06` đọc compose; phép sửa "dùng peer thật thay vì `X-Forwarded-For`" đã **thử và hoàn tác** vì không phân biệt được và làm hỏng ý định của `OPS-06`. Mọi mục khác trong rà soát sạch (đường dẫn UUID, `allow_pickle=False`, `weights_only=True`, `yaml.safe_load`, báo cáo HTML escape + CSP `default-src 'none'`, CORS, `safe_cell`). DEVIATIONS §21. **H-2**: hook `.claude/settings.json` chặn sửa `data/raw/`, `output/official/`, `.env` và phép gán `DF_DEFAULT_MODEL_ID` từ code/test; `ruff`/`tsc` chạy sau mỗi lần sửa | Trọng + Claude |
+| 23/11/2026 | **Pha 1: mục 3.6 xong** — gói dự án xuất/nhập. Contract trước (`openapi.yaml` + `npm run gen:api`), rồi `api/package.py`, router, client, hai nút giao diện và mock. Không migration (head vẫn `0008`). Phát hiện khi làm: môi trường jsdom + undici gửi phần file **rỗng**, nên luồng round trip thành công phải là test Playwright, không phải Vitest — đã ghi rõ trong cả hai tệp test. Test truy vết `TRACE-05` bắt được chính tôi quên cập nhật phạm vi FR ở header `test-plan.md` | Trọng + Claude |
+| 23/11/2026 | Đóng cổng §8 cho pha 0 + mục 3.6: PG **387 pass**/19 skip, SQLite **406 pass** (cả hai **+34**), host nhanh **390**, Vitest **227/227**, Playwright mock **42/42**, e2e thật LoRA-D **14**+1 skip và npz **15/15**; tĩnh sạch (mypy 59 tệp). Mặc định đã trả về LoRA-D, `.env` không sửa. Biên bản [acceptance-system-2026-11-23](system/app/acceptance-system-2026-11-23.md). Hai lỗi do test mới bắt: `TRACE-05` (phạm vi FR ở header test-plan) và test contract (`INVALID_PACKAGE` chưa khai báo trong enum) | Trọng + Claude |
+| 23/11/2026 | **Mục 3.2 xong** — dữ liệu tham chiếu có phiên bản. Migration `0009` (head cũ `0008`): hai snapshot ClinVar cùng tồn tại, kích hoạt chỉ là đổi cờ nên không chép 2,3 triệu hàng. Hai lỗi do test cũ bắt: ETL mất tính luỹ đẳng (`ETL-02`) vì lượt đầu tôi xoá rồi chèn lại snapshot — sửa thành refresh tại chỗ; và nghĩa của "ClinVar chưa nạp" đổi (trước là bảng rỗng, nay là không có snapshot active) nên tách test cũ thành hai ca rõ nghĩa. Cập nhật có chủ đích 4 ảnh chuẩn UX-01 của trang About | Trọng + Claude |
+| 23/11/2026 | Đóng cổng §8 cho mục 3.2: PG **394 pass**/19 skip, SQLite **413 pass** (cả hai **+7**), host nhanh **397**, Vitest **230/230**, Playwright **42/42**, e2e thật npz **15/15** và LoRA-D **14**+1 skip. Migration `0009` **đã chạy trên PostgreSQL thật**: 2.338.863 hàng ClinVar, tạo một snapshot `active` ngày 2026-10-12 với `scope = unknown`. Một lượt cổng phải bỏ vì hạ tầng (PostgreSQL phục hồi fsync > 110 s làm healthcheck `api` hết giờ; `MSEL-04` hỏng một lần trong lượt đó) — chạy lại sạch. Biên bản [acceptance-system-2026-11-23b](system/app/acceptance-system-2026-11-23b.md) | Trọng + Claude |
+| 23/11/2026 | **Mục 3.1 xong** — nhập MaveDB theo URN. Bộ ánh xạ chỉ *ánh xạ*: rows đi qua nguyên `importer.validate` và đường staged-preview của tệp tải tay, commit vẫn là bước tường minh của người dùng. Khai báo `compatibility: other` nên so sánh báo riêng, không gộp MAE/Spearman. Đọc đĩa trước (26 bộ CC0 có sẵn), `DF_MAVEDB_FETCH` mặc định **tắt** và chỉ gửi URN; `DATA-02` làm mọi lời gọi mạng thành lỗi test nên chứng minh được việc từ chối xảy ra **trước** khi có request. Một ca chạy trên file MaveDB thật: 4112 missense đơn / 4409 khai báo, tổng khớp | Trọng + Claude |
+| 23/11/2026 | Đóng cổng §8 cho 3.2 + 3.1: PG **414 pass**/20 skip, SQLite **433 pass**/1 skip (cả hai +27 so với sáng), host nhanh **417**, Vitest **234/234**, Playwright **42/42**, e2e thật npz **15/15** và LoRA-D **14**+1 skip; tĩnh sạch (mypy 60 tệp). Lượt 3.1 không đổi ảnh chuẩn nào. Một lỗi do test contract bắt: endpoint MaveDB trả 415 cho body không phải JSON mà `openapi.yaml` chưa khai. Biên bản [acceptance-system-2026-11-23b](system/app/acceptance-system-2026-11-23b.md) | Trọng + Claude |
+| 24/11/2026 | Xong **nhóm 10 (10.1–10.5)**. **10.1** glyph `● ▨ ◌ ○` vẽ trong từng ô tile, `aria-hidden` vì nhãn nút đã nói trạng thái. **10.2** `ProjectPicker` tạo dự án ngay trong hộp thoại lưu và chọn sẵn dự án mới; focus đặt bằng ref thay vì `autoFocus` (quy tắc a11y của repo từ chối prop này). **10.3** thẻ chi tiết ô thêm residue trong protein, percentile + so với trung bình vị trí, và ClinVar/UniProt **kể cả khi tắt lớp** — tách "cái đang vẽ" khỏi "cái đã biết", không phát sinh request nào. **10.4** thêm `q`/`sort` vào contract, lọc và sắp xếp **ở CSDL** (khớp chữ theo nghĩa đen, `%`/`_` không phải ký tự đại diện), từ chối `sort` lạ / `q` quá dài / ký tự điều khiển. **10.5** feature phủ trọn 28 residue chuyển thành dòng tóm tắt và bị loại khỏi mô tả từng ô; trên dữ liệu thật `P04637` tile 11 còn **3 band thay vì 7**. Test mới `UX-14`, `UX-15`, `ANN-05`, `HIST-04`, `HIST-05`. Cổng: backend host **461**, PG **458**/20 skip, SQLite **477**/1 skip, Vitest **274/274**, Playwright mock **42/42**, e2e thật **16**+1 skip; **20/24 ảnh chuẩn** UX-01 làm mới bằng `--update-snapshots=all` (ngưỡng 0,002 che mất thay đổi nhỏ ở 1440 px nên bản cũ đã lệch so với mã) | Trọng + Claude |
+| 24/11/2026 | Xong **10.6 giảm chữ trên giao diện**. Thêm component `Explain` (cùng cơ chế a11y với `Term`) và gấp 4 giải thích dài vào "?": thang màu, export, khung cấu trúc, banner Top 10. Gộp hai dòng ghi công lớp phủ thành một; rút ngắn chú thích footprint và dòng gợi ý inspector; xoá `ClinvarNotice` không còn ai dùng. **Sửa lỗi lớp `.label`**: không có luật CSS nào **và** không có khoảng trắng trong DOM, nên 12 banner đọc là "WarningThis tile…" — nay thêm cả luật CSS lẫn `{' '}` để trình đọc màn hình không ghép hai từ. Chữ mặc định trang kết quả **1358 → 947 ký tự (−30 %)**; phần được phép rút giảm **−64 %**. Test `UX-16` (10 ca) kiểm cả hai chiều: đã gấp thì **không thấy**, nhưng mở được bằng bàn phím và Escape trả focus; những câu bắt buộc **vẫn hiện**. Vitest **261/261**, Playwright mock **42/42**, e2e thật **16**+1 skip; **14 ảnh chuẩn** UX-01 cập nhật có chủ đích | Trọng + Claude |
+| 23/11/2026 | **Trọng dùng thử app và nêu 6 điểm**, lập thành **nhóm 10 (§6e)**, ~4 ngày. Bốn phương án Trọng chốt trong phiên: icon tile **vẽ glyph vào ô**; lớp UniProt **tóm tắt feature phủ trọn tile + chỉ vẽ band cho feature cục bộ**; chữ trên UI **gấp vào sau "?" và gộp bốn khối trùng**; chi tiết ô thêm **vị trí trong protein, ClinVar/UniProt kể cả khi tắt lớp, percentile + so với trung bình vị trí** (không thêm trạng thái training). Hai mục lấy mặc định: tạo dự án ngay trong hộp thoại lưu, và tìm kiếm/sắp xếp dự án (mục sau cần sửa contract trước). **Hai phát hiện khi rà:** (a) lớp UniProt đúng dữ liệu nhưng **hiển thị chưa đúng mục đích** — tile 10 của `P04637` trả 5 feature thì cả 5 là Region phủ trọn tile, và toàn kho có Region 37 656 + Compositional bias 37 587 + Domain 20 924 so với Cross-link 7 063 + Motif 3 915; (b) lớp CSS `.label` **không được định nghĩa ở đâu cả**, nên mọi nhãn banner dính liền chữ phía sau ("WarningThis tile is…", "ErrorSomething went wrong") — 12 chỗ ở 7 tệp, một luật CSS sửa hết. Chưa sửa gì trong lượt này | Trọng + Claude |
+| 23/11/2026 | Xong **2.5 xem cấu trúc 3D**. Viewer **3Dmol.js 3.0.0 (BSD-3)** tự host và nạp động — chọn sau khi kiểm CSP: 3Dmol không có WebAssembly, Mol\* có (`WebAssembly.instantiateStreaming` trong bundle viewer, gói 99 MB), nên **không phải nới CSP** và điều khoản rủi ro của mục này không kích hoạt; đã kiểm trong trình duyệt thật với policy thật (0 vi phạm). `etl/fetch_alphafold.py` tải **164/176** model AlphaFold v6 (**25,9 MB** gz) sau `make backup`, ghim SHA-256 từng file và hash chuỗi tham chiếu; đăng ký nguồn `alphafold-2026-11-23` nên ETL kiểm giấy phép + hash manifest. `GET /v1/proteins/{acc}/structure` và `/structure/file`; tô màu theo footprint hoặc pLDDT; **không có bảng mới** (db-design §10h). Cổng Docker: PG **452 pass**/20 skip, SQLite **471 pass**/1 skip, Vitest **251/251**, Playwright mock **42/42**, e2e thật **16**+1 skip (LoRA-D). Thêm FR-67, FR-68 và VIZ-05/06; DEVIATIONS §27. **Hai lỗi chỉ phát hiện khi nhìn ảnh dựng thật** (effect tô màu đọc ref nên không chạy lại; dải pLDDT chọn B-factor sai cách) — test không bắt được vì jsdom không có WebGL. **Lỗi có sẵn, không thuộc mục này:** tên dự án chứa ký tự NUL làm PostgreSQL lỗi và trả 503 thay vì 422; đã tách thành việc riêng | Trọng + Claude |
+| 23/11/2026 | Xong **2.4 lớp chú giải mở rộng**. Migration `0010` (`feature_snapshot`, `uniprot_feature`, `feature_protein_excluded`; up/down sạch trên SQLite và PG 16), ETL `step_uniprot_features` so chuỗi 2026_04 ↔ 2026_03 và chỉ nạp phần khớp, `GET /v1/proteins/{acc}/tiles/{n}/features`, lớp phủ + ghi công cạnh nút + lưu vào `annotation_snapshot` và export. Nạp dữ liệu thật vào CSDL Docker sau `make backup`: **163 440 feature / 20 428 protein**, 3 protein không so sánh được, 41 feature isoform bị loại và đếm; chạy `--clinvar-scope none` nên snapshot ClinVar không đổi. Cổng Docker: PG **431 pass**/20 skip, SQLite **450 pass**/1 skip, Vitest **242/242**, Playwright mock **42/42**, e2e thật **15**+1 skip (LoRA-D) và **16/16** (npz). Thêm FR-65, FR-66 và ANN-02…04; DEVIATIONS §26, db-design §10g. Một thay đổi bố cục ngoài phạm vi: cột inspector chuyển từ 1400 px/16 rem sang 1440 px/14 rem để hai track vẫn nằm cạnh ma trận (24 ảnh chuẩn UX-01: 12 ảnh đổi). **Chưa nạp** gnomAD và ELM/MetaDegron (R-6) | Trọng + Claude |
+| 23/11/2026 | Bắt đầu **2.4**: tải feature UniProt (GFF, release **2026_04**, 12,7 MB gz) cùng FASTA 2026_04 để đối chiếu; ghim SHA-256, viết `manifest.json`, đăng ký nguồn `uniprot-features-2026_04` trong `sources.yaml` và ghi dòng 8 trong `data/README.md` (R-6 xong trong cùng phiên). **Phát hiện quyết định hình dạng 2.4:** chuỗi tham chiếu của ứng dụng là 2026_03 nên toạ độ feature 2026_04 chỉ đúng với protein không đổi chuỗi — ETL sẽ so từng chuỗi và chỉ nạp phần khớp, **không tự chỉnh lệch**. Chưa viết migration/ETL/endpoint. Bàn giao: [system/handoff-2026-11-23.md](system/handoff-2026-11-23.md) | Trọng + Claude |
 
 ---
 
@@ -546,12 +597,14 @@ thiếu; `[ ]` chưa bắt đầu. Biên bản nghiệm thu (không ghi đè nha
 | --- | --- | --- | --- |
 | Đợt 1 — trước bảo vệ | 10/11 | 4.6 | — |
 | Đợt 2 | 9/9 | — | — |
-| Đợt 3 | 2/9 | 1.6 | 2.4, 2.5, 3.1, 3.2, 3.6, 5.3 |
+| Đợt 3 | 8/9 | — | 5.3 |
+| Đợt UI — nhóm 7 (§6b) | 4/5 | 7.5 (còn kiểm tay) | — |
+| Đợt UI — nhóm 10 (§6e) | 6/6 | — | — |
 
-Lần chạy kiểm cuối (18/11, Docker, sau migration `0008`): backend PostgreSQL 344 pass / 19 skip, SQLite 363 pass;
-Vitest 211/211; Playwright mock lượt đầy đủ 40/41 — ca hỏng là ảnh hồi quy UX-01 do thanh tiêu đề dính, đã sửa, chạy lại
-riêng 4/4 hai lần (24 ảnh chuẩn); e2e backend thật 14 + 1 skip (LoRA-D mặc định), 15/15 (npz
-mặc định). Chi tiết ở `acceptance-system-2026-11-18c.json`.
+Lần chạy kiểm cuối (**24/11**, Docker, head `0010`): backend PostgreSQL **458** pass / 20 skip, SQLite **477** pass
+/ 1 skip; Vitest **274/274**; Playwright mock **42/42** (24 ảnh chuẩn UX-01); e2e backend thật **16** + 1 skip
+(LoRA-D mặc định). Chi tiết ở [acceptance-system-2026-11-24.json](system/app/acceptance-system-2026-11-24.json);
+các lượt trước ở `-23`, `-23b`, `-23c`, `-23d`.
 
 ### Đợt 1 — trước bảo vệ
 
@@ -588,11 +641,11 @@ mặc định). Chi tiết ở `acceptance-system-2026-11-18c.json`.
 | Mục | Trạng thái | Bằng chứng | Còn thiếu |
 | --- | --- | --- | --- |
 | 1.6 | [x] 22/11 | Trọng chọn **A + B** ([biên bản §5](research/lora-refit-transfer-2026-11-16/gate-policy-proposal-2026-11-18.md)): cổng R3 không đổi; cảnh báo `TRANSFER_WEAK_OUTSIDE_DOMAIN` cho `esm2-35m-lora-d-aa4fc2b7` khi tile không ở trong miền. `DOM-03` (9 ca) pass; DEVIATIONS §19 | GVHD chưa ghi nhận (ghi rõ trong biên bản) |
-| 2.4 | [ ] | — | Cần tải UniProt features (CC BY 4.0) và kiểm giấy phép nguồn biến thể quần thể; hỏi Trọng trước khi tải |
-| 2.5 | [ ] | — | Cần AlphaFold DB (opt-in/ETL) và chọn viewer tự host (Mol\* hoặc 3Dmol.js) sau khi kiểm CSP; hỏi trước khi tải |
-| 3.1 | [ ] | — | Truy cập MaveDB theo URN (opt-in, chỉ gửi URN); fixture offline từ 26 score set CC0 có sẵn |
-| 3.2 | [ ] | — | Nạp snapshot ClinVar mới song song bản cũ + báo cáo khác biệt |
-| 3.6 | [ ] | — | Gói dự án xuất/nhập `.zip` có manifest SHA-256 |
+| 2.4 | [x] 23/11 | Migration `0010`: `feature_snapshot` + `uniprot_feature` + `feature_protein_excluded`, một snapshot `active`. ETL `step_uniprot_features` so từng chuỗi FASTA 2026_04 ↔ 2026_03 và **chỉ nạp phần khớp** (thật: 20 428/20 431 protein, 163 440 feature, 41 feature isoform bị loại và đếm, không chỉnh lệch). `GET /v1/proteins/{acc}/tiles/{n}/features`; lớp phủ + ghi công cạnh nút, lưu vào `annotation_snapshot` và vào export. ANN-02…04 (16 ca backend + 8 ca Vitest + 1 ca e2e thật). DEVIATIONS §26, db-design §10g, FR-65/66 | gnomAD chưa nạp (giấy phép chưa rõ, R-6); ELM/MetaDegron vẫn bị chặn |
+| 2.5 | [x] 23/11 | Viewer **3Dmol.js 3.0.0 (BSD-3)** tự host, nạp động; **không nới CSP** (`script-src 'self'`, không `wasm-unsafe-eval`) — đã kiểm trong trình duyệt thật, 0 vi phạm. `etl/fetch_alphafold.py` tải **164/176** model (25,9 MB gz) và ghim hash; `GET /v1/proteins/{acc}/structure` + `/structure/file`; tô màu theo footprint và theo pLDDT. VIZ-05/VIZ-06 (19 ca backend + 9 ca Vitest + 1 ca e2e thật). DEVIATIONS §27, db-design §10h, FR-67/68 | 12 protein không có model dùng được (9 AlphaFold không có, 3 chỉ có fragment); chưa kiểm tay accessibility cho khung xem |
+| 3.1 | [x] 23/11 | `api/mavedb.py` + `POST /v1/projects/{id}/datasets/mavedb`: ánh xạ score set lên tile của protein tham chiếu rồi đưa qua **nguyên** pipeline import (validate → staged → commit tường minh). `compatibility: other` nên so sánh không gộp chỉ số (FR-30). Đọc đĩa trước, mạng tắt mặc định và chỉ gửi URN. DATA-01…03 (20 ca backend, trong đó 1 ca trên file thật, + 4 ca Vitest); ô nhập URN trên trang Import. DEVIATIONS §25 | Chưa tải score set mới qua mạng (mặc định tắt) |
+| 3.2 | [x] 23/11 | Migration `0009`: bảng `clinvar_snapshot` + `clinvar_variant.snapshot_id`, khoá chính `(snapshot_id, variation_id)`, chỉ một snapshot `active` (partial unique index). ETL nạp file mới **bên cạnh** bản đang dùng (`--clinvar-keep-active`), `--clinvar-activate` chỉ đổi cờ, `--clinvar-snapshots` liệt kê kèm khác biệt. `GET /v1/sources/clinvar`; mục ClinVar trên trang About. DATA-04, DATA-05 (5 ca backend + 3 ca Vitest). DEVIATIONS §24, db-design §10e | — |
+| 3.6 | [x] 22/11 | `GET /v1/projects/{id}/package`, `POST /v1/projects/package` (`api/package.py`); manifest hash từng mục + schema revision + model id/hash, **không mang trọng số**; nhập luôn tạo dự án mới và sinh lại mọi id. DATA-06…08 (13 ca backend), 4 ca Vitest, một ca Playwright round trip; nút Export/Import project trên giao diện. DEVIATIONS §23, db-design §10e | — |
 | 4.4 | [x] 18/11 | `GET /v1/projects/{id}/agreement` từ các bản so sánh đã lưu; tab "Agreement over time". CMP-06/07 | — |
 | 5.2 | [x] 18/11 | Phím tắt v/t/'/'/? có công tắc tắt (WCAG 2.1.4); ghim trong bảng xếp hạng; nhớ bộ lọc/sắp xếp/ghim theo id. UX-05/06 | — |
 | 5.3 | [ ] | — | Song ngữ Anh–Việt; rủi ro lệch nghĩa nhãn khoa học, cắt trước tiên nếu thiếu thời gian |

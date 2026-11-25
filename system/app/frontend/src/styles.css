@@ -106,6 +106,9 @@ button.primary:disabled, button.primary[aria-disabled='true'] { background: var(
 .tile.empty { border-style: dashed; background: var(--bg); color: var(--muted); }
 .tile[aria-disabled='true'] { opacity: 0.45; cursor: not-allowed; }
 .tile .p { position: absolute; right: 2px; bottom: 0; font-size: 0.65rem; font-weight: 700; }
+/* 10.1: the status glyph of the legend, inside the box. Top-left so it never collides with the "p" of a predicted
+   tile at the bottom-right, and `aria-hidden` because the button's own label already states the status. */
+.tile__glyph { position: absolute; left: 3px; top: 1px; font-size: 0.7rem; line-height: 1; }
 .legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.9rem; margin: 0.5rem 0; }
 .legend .swatch { display: inline-block; width: 18px; height: 18px; vertical-align: middle; margin-right: 6px; border: 2px solid var(--border); border-radius: 3px; }
 .legend .swatch.solid { background: var(--tile-fill); border-color: var(--tile-fill); }

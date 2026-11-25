@@ -6,7 +6,7 @@ export function RefusalNotice({ error, onOverride, onBack }: { error: ApiError; 
     <section className="card" aria-labelledby="refusal-heading" data-testid="refusal">
       <h2 id="refusal-heading" style={{ marginTop: 0 }}>This tile is outside the domain of the model</h2>
       <div className="banner warn" role="alert">
-        <span className="label">Not scored</span>
+        <span className="label">Not scored</span>{' '}
         {error.message}
       </div>
       <p>

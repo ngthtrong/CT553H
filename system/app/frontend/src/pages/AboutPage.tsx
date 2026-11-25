@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api/client';
+import { ClinvarSnapshotPanel } from '../components/ClinvarSnapshotPanel';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { useDocumentTitle } from '../lib/hooks';
 
@@ -21,6 +22,13 @@ export function AboutPage() {
         server logs. A sequence is stored on this computer only when you save an analysis, submit a job or import data into
         a project, and it stays there until you delete it. The interface sends your input to no other service.
       </p>
+      <h2>ClinVar version in use</h2>
+      <p className="muted">
+        Annotations come from one loaded ClinVar file. A newer file can be loaded beside it and compared before it is
+        put in use; saved analyses keep the annotations that were stored with them, whatever is loaded later.
+      </p>
+      <ClinvarSnapshotPanel />
+
       <h2>Data sources and licences</h2>
       {q.isPending && <p role="status" aria-live="polite">Loading the sources…</p>}
       {q.isError && <ErrorBanner error={q.error} onRetry={() => void q.refetch()} />}

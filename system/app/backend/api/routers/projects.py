@@ -8,13 +8,15 @@ from datetime import UTC, datetime
 from fastapi import APIRouter, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, Response
+from sqlalchemy import select
 
+from db.models import ModelVersion
 from degron_footprint.errors import DomainError
 
-from .. import exports, snapshot
+from .. import exports, importer, package, snapshot
 from .. import workspace_store as ws
 from ..core import Core
-from ..requests import parse_predict, read_json_body
+from ..requests import parse_predict, read_json_body, read_raw_body
 from ..workspace import remove_project_dir
 from .predict import NO_STORE
 
@@ -50,10 +52,16 @@ def _only(body: dict, allowed: set[str]) -> None:
 # --- projects -----------------------------------------------------------------------------------------------------
 
 @router.get('/v1/projects')
-def list_projects(request: Request, offset: int = Query(0), limit: int = Query(50)):
+def list_projects(request: Request, offset: int = Query(0), limit: int = Query(50),
+                  q: str | None = Query(None), sort: str = Query('updated')):
+    """plan-system 10.4: `q` filters by name and `sort` orders, both in the database over every project."""
     ws.check_page(offset, limit)
+    if q is not None and len(q) > 200:
+        raise DomainError('INVALID_REQUEST', 'The search text may hold at most 200 characters.', 422, 'q')
+    if q is not None and any(ch < ' ' or ch == '\x7f' for ch in q):
+        raise DomainError('INVALID_REQUEST', 'The search text may not hold control characters.', 422, 'q')
     with _core(request).factory() as s:
-        return ws.list_projects(s, offset, limit)
+        return ws.list_projects(s, offset, limit, q=q, sort=sort)
 
 
 @router.post('/v1/projects', status_code=201)
@@ -235,3 +243,58 @@ def export_analysis(request: Request, analysis_id: str, format: str | None = Que
         if comparison_id is not None:
             comparison = exports.comparison_for_export(s, ws.parse_id(comparison_id, 'comparison_id'), aid)
     return exports.analysis_file(data, format, comparison)
+
+
+# ---- project package (plan-system 3.6) ------------------------------------------------------------------------------
+
+MULTIPART_OVERHEAD = 64 * 1024
+
+
+@router.get('/v1/projects/{project_id}/package')
+async def export_project_package(request: Request, project_id: str):
+    """DATA-06: the whole project as a `.zip`, with a manifest that hashes every entry. No model weights."""
+    core = _core(request)
+    pid = ws.parse_id(project_id, 'project_id')
+
+    def work() -> tuple[bytes, str]:
+        with core.factory() as s:
+            p = ws.get_project(s, pid)
+            return package.build(s, pid, core.settings.workspace_dir), p.name
+
+    data, name = await run_in_threadpool(work)
+    log.info('project package exported project=%s bytes=%d', pid, len(data))
+    return Response(data, media_type='application/zip', headers={
+        'Cache-Control': 'no-store',
+        'Content-Disposition': f'attachment; filename="degron-footprint_project-{pid[:8]}.zip"',
+        'X-Package-Project-Name-Length': str(len(name)),      # never the name itself: it is user text (NFR-09)
+    })
+
+
+@router.post('/v1/projects/package', status_code=201)
+async def import_project_package(request: Request):
+    """DATA-07/08: check the manifest and the schema revision first, then create a **new** project (never merge)."""
+    core = _core(request)
+    st = core.settings
+    body = await read_raw_body(request, st.max_package_bytes + MULTIPART_OVERHEAD)
+    parts = importer.parse_multipart(body, request.headers.get('content-type', ''), fields=('file',))
+    blob = parts['file']
+    if len(blob) > st.max_package_bytes:
+        raise DomainError('PAYLOAD_TOO_LARGE', f'The package must not exceed {st.max_package_bytes} bytes.',
+                          413, 'file')
+
+    def work() -> dict:
+        with core.factory() as s:
+            # The model id of an analysis is a foreign key, so what matters is the registered row, not whether the
+            # weights happen to be loaded in this process.
+            known = {m.model_id: m.weights_sha256 for m in s.scalars(select(ModelVersion))}
+            revision = package.schema_revision(s)
+        with core.factory() as s, s.begin():
+            rep = package.restore(s, blob, st.workspace_dir, known_models=known, expected_schema=revision)
+            return {'project': rep.project, 'package': rep.package, 'imported': rep.imported,
+                    'skipped': rep.skipped}
+
+    out = await run_in_threadpool(work)
+    log.info('project package imported project=%s analyses=%d datasets=%d skipped=%d',
+             out['project']['project_id'], out['imported']['analyses'], out['imported']['datasets'],
+             len(out['skipped']))
+    return JSONResponse(out, status_code=201, headers=NO_STORE)

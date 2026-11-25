@@ -33,7 +33,7 @@ export function ErrorBanner({ error, onRetry }: { error: unknown; onRetry?: () =
   if (!err) {
     return (
       <div className="banner danger" role="alert">
-        <span className="label">Error</span>Something went wrong. Try again.
+        <span className="label">Error</span>{' '}Something went wrong. Try again.
       </div>
     );
   }
@@ -43,7 +43,7 @@ export function ErrorBanner({ error, onRetry }: { error: unknown; onRetry?: () =
   if (err.code === 'RATE_LIMITED') {
     return (
       <div className="banner danger" role="alert">
-        <span className="label">Error</span>Too many requests. Try again in {left} second{left === 1 ? '' : 's'}.
+        <span className="label">Error</span>{' '}Too many requests. Try again in {left} second{left === 1 ? '' : 's'}.
         {onRetry && (
           <>
             {' '}
@@ -59,7 +59,7 @@ export function ErrorBanner({ error, onRetry }: { error: unknown; onRetry?: () =
   if (err.code === 'RUN_EXPIRED') {
     return (
       <div className="banner" role="alert">
-        <span className="label">Expired</span>This shared result has expired.
+        <span className="label">Expired</span>{' '}This shared result has expired.
       </div>
     );
   }
@@ -68,7 +68,7 @@ export function ErrorBanner({ error, onRetry }: { error: unknown; onRetry?: () =
     const ready = health.data?.status === 'ok';
     return (
       <div className="banner danger" role="alert">
-        <span className="label">Error</span>The service is not ready (model or database unavailable).{' '}
+        <span className="label">Error</span>{' '}The service is not ready (model or database unavailable).{' '}
         {ready ? (
           <>
             It seems to be back.{' '}
@@ -85,7 +85,7 @@ export function ErrorBanner({ error, onRetry }: { error: unknown; onRetry?: () =
 
   return (
     <div className="banner danger" role="alert">
-      <span className="label">Error</span>
+      <span className="label">Error</span>{' '}
       {err.message}
       {hint && <> {hint}</>}
       {err.requestId && (

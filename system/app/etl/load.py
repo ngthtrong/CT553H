@@ -17,15 +17,17 @@ import shutil
 import subprocess
 import sys
 import time
+import uuid
 from collections import Counter
 from collections.abc import Iterable, Iterator
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote
 
 import numpy as np
 import yaml
-from sqlalchemy import Connection, Table, and_, bindparam, delete, select, text
+from sqlalchemy import Connection, Table, and_, bindparam, delete, insert, select, text, update
 
 HERE = Path(__file__).resolve().parent
 APP_DIR = HERE.parent
@@ -444,8 +446,45 @@ def stream_clinvar(path: Path) -> Iterator[dict]:
                    'last_evaluated': parse_eval_date(f[le]) if le is not None and len(f) > le else None}
 
 
+def active_clinvar_snapshot(conn: Connection) -> dict | None:
+    cs = T['clinvar_snapshot']
+    row = conn.execute(select(cs).where(cs.c.state == 'active')).mappings().first()
+    return dict(row) if row else None
+
+
+def clinvar_difference(conn: Connection, old_id: str, new_id: str) -> dict:
+    """What changed between two loaded snapshots, counted over the variants they hold (plan-system 3.2, DATA-05).
+
+    Both snapshots are loaded with the same `--clinvar-scope`, so "the variants they hold" is the tile region the
+    scope describes. Three numbers, as the plan asks for: added, removed, reclassified.
+    """
+    cv = T['clinvar_variant']
+    cols = (cv.c.variation_id, cv.c.uniprot_acc, cv.c.protein_pos, cv.c.ref_aa, cv.c.alt_aa, cv.c.clinsig)
+    old = {r.variation_id: r for r in conn.execute(select(*cols).where(cv.c.snapshot_id == old_id))}
+    new = {r.variation_id: r for r in conn.execute(select(*cols).where(cv.c.snapshot_id == new_id))}
+    added = sorted(set(new) - set(old))
+    removed = sorted(set(old) - set(new))
+    reclassified = [vid for vid in sorted(set(old) & set(new)) if old[vid].clinsig != new[vid].clinsig]
+
+    def sample(vids: list[int], side: dict) -> list[dict]:
+        return [{'variation_id': v, 'uniprot_acc': side[v].uniprot_acc, 'protein_pos': side[v].protein_pos,
+                 'ref_aa': side[v].ref_aa, 'alt_aa': side[v].alt_aa, 'clinsig': side[v].clinsig,
+                 **({'clinsig_before': old[v].clinsig} if v in old and v in new else {})}
+                for v in vids[:20]]
+
+    return {
+        'counts': {'old_total': len(old), 'new_total': len(new), 'added': len(added), 'removed': len(removed),
+                   'reclassified': len(reclassified), 'unchanged': len(set(old) & set(new)) - len(reclassified)},
+        'added': sample(added, new),
+        'removed': sample(removed, old),
+        'reclassified': sample(reclassified, new),
+        'truncated': {k: max(0, n - 20) for k, n in
+                      (('added', len(added)), ('removed', len(removed)), ('reclassified', len(reclassified)))},
+    }
+
+
 def step_clinvar(conn: Connection, path: Path, seqs: dict[str, str], genes: dict[str, str | None], source_id: str,
-                 file_date: date, scope: str, report: Report) -> None:
+                 file_date: date, scope: str, report: Report, *, activate: bool = True) -> None:
     gene2acc: dict[str, list[str]] = {}
     for acc, g in genes.items():
         if g:
@@ -462,10 +501,25 @@ def step_clinvar(conn: Connection, path: Path, seqs: dict[str, str], genes: dict
     batch: list[dict] = []
     sync_c: Counter = Counter()
 
+    # plan-system 3.2: this load is its own snapshot. The one in use is left exactly as it is, so an instance keeps
+    # answering from it while the new file is read and compared.
+    previous = active_clinvar_snapshot(conn)
+    same = conn.execute(select(T['clinvar_snapshot'].c.snapshot_id).where(
+        T['clinvar_snapshot'].c.clinvar_file_date == file_date,
+        T['clinvar_snapshot'].c.scope == scope)).scalars().first()
+    snapshot_id = str(same) if same else str(uuid.uuid4())
+    if not same:
+        conn.execute(insert(T['clinvar_snapshot']).values(
+            snapshot_id=snapshot_id, clinvar_file_date=file_date, source_id=source_id, scope=scope,
+            state='available', loaded_at=datetime.now(UTC), variant_count=0, notes=None))
+    # When the same file and scope were loaded before, that snapshot is refreshed in place: `sync` leaves an equal
+    # row untouched, so running the ETL twice changes nothing (ETL-02). Its `state` is not touched here either —
+    # re-loading the file a user is already serving must not quietly take it out of use.
+
     def flush():
         nonlocal batch
         if batch:
-            sync_c.update(sync(conn, T['clinvar_variant'], ['variation_id'], batch, cols))
+            sync_c.update(sync(conn, T['clinvar_variant'], ['snapshot_id', 'variation_id'], batch, cols))
             batch = []
 
     for v in stream_clinvar(path):
@@ -494,21 +548,217 @@ def step_clinvar(conn: Connection, path: Path, seqs: dict[str, str], genes: dict
                 stats['outside_in_domain_tiles'] += 1
                 continue
         seen_ids.add(v['variation_id'])
-        batch.append({'variation_id': v['variation_id'], 'uniprot_acc': hit, 'protein_pos': v['pos'],
+        batch.append({'snapshot_id': snapshot_id, 'variation_id': v['variation_id'], 'uniprot_acc': hit,
+                      'protein_pos': v['pos'],
                       'ref_aa': v['ref'], 'alt_aa': v['alt'], 'clinsig': v['clinsig'],
                       'review_status': v['review_status'], 'last_evaluated': v['last_evaluated'],
                       'clinvar_file_date': file_date, 'source_id': source_id})
         if len(batch) >= 20000:
             flush()
     flush()
-    existing = {r[0] for r in conn.execute(select(T['clinvar_variant'].c.variation_id))}
-    stale = sorted(existing - seen_ids)
+    cvt = T['clinvar_variant']
+    existing = {r[0] for r in conn.execute(select(cvt.c.variation_id).where(cvt.c.snapshot_id == snapshot_id))}
+    stale = sorted(existing - seen_ids)                       # only inside this snapshot; the active one is untouched
     for i in range(0, len(stale), 5000):
-        conn.execute(delete(T['clinvar_variant']).where(T['clinvar_variant'].c.variation_id.in_(stale[i:i + 5000])))
+        conn.execute(delete(cvt).where(cvt.c.snapshot_id == snapshot_id,
+                                       cvt.c.variation_id.in_(stale[i:i + 5000])))
     sync_c['deleted'] += len(stale)
     report.add('clinvar_variant', sync_c)
     stats['loaded'] = len(seen_ids)
-    report.notes['clinvar'] = {'scope': scope, **{k: int(v) for k, v in stats.items()}}
+
+    cs = T['clinvar_snapshot']
+    conn.execute(update(cs).where(cs.c.snapshot_id == snapshot_id).values(
+        variant_count=len(seen_ids), notes={k: int(v) for k, v in stats.items()}))
+
+    note: dict = {'scope': scope, 'snapshot_id': snapshot_id, 'file_date': file_date.isoformat(),
+                  **{k: int(v) for k, v in stats.items()}}
+    if previous and previous['snapshot_id'] != snapshot_id:
+        note['difference_from_active'] = clinvar_difference(conn, previous['snapshot_id'], snapshot_id)['counts']
+        note['previous_file_date'] = previous['clinvar_file_date'].isoformat() \
+            if hasattr(previous['clinvar_file_date'], 'isoformat') else str(previous['clinvar_file_date'])
+    if activate or previous is None:
+        # The first snapshot of an empty instance has to answer requests, or nothing would be annotated at all.
+        conn.execute(update(cs).values(state='available'))
+        conn.execute(update(cs).where(cs.c.snapshot_id == snapshot_id).values(state='active'))
+        note['activated'] = True
+    else:
+        note['activated'] = False
+        note['activate_with'] = 'python -m etl.load --clinvar-activate ' + snapshot_id
+    report.notes['clinvar'] = note
+
+
+# ------------------------------------------------------------------ step 6b: uniprot_feature (plan-system 2.4)
+FEATURE_KINDS = ('Modified residue', 'Cross-link', 'Region', 'Motif', 'Domain', 'Compositional bias')
+
+
+def gff_unescape(s: str) -> str:
+    """Undo the percent-encoding GFF3 requires in attribute values (`%3B` for ';', `%3D` for '=', and so on)."""
+    return unquote(s)
+
+
+def read_gff_features(path: Path, kinds: Iterable[str], stats: Counter | None = None) -> Iterator[dict]:
+    """Yield the features of the wanted types from a UniProt GFF3 file.
+
+    Only the columns UniProt fills are read: accession, type, start, end and the `Note`/`evidence` attributes.
+    Lines of another type, and the rare line whose coordinates are not positive integers, are counted in `stats`
+    and dropped — never guessed at.
+    """
+    wanted = set(kinds)
+    tally: Counter = stats if stats is not None else Counter()
+    with gzip.open(path, 'rt', errors='replace') as fh:
+        for line in fh:
+            if line.startswith('#'):
+                continue
+            f = line.rstrip('\n').split('\t')
+            if len(f) < 9:
+                tally['feature_unparsable'] += 1
+                continue
+            if f[2] not in wanted:
+                tally['feature_skipped_kind'] += 1
+                continue
+            try:
+                start, end = int(f[3]), int(f[4])
+            except ValueError:
+                tally['feature_unparsable'] += 1
+                continue
+            if start < 1 or end < start:
+                tally['feature_unparsable'] += 1
+                continue
+            attrs: dict[str, str] = {}
+            for part in f[8].split(';'):
+                k, _, v = part.partition('=')
+                if k:
+                    attrs[k.strip()] = gff_unescape(v)
+            tally['feature_of_wanted_kind'] += 1
+            yield {'uniprot_acc': f[0], 'kind': f[2], 'start_pos': start, 'end_pos': end,
+                   'note': attrs.get('Note') or None, 'evidence': attrs.get('evidence') or None}
+
+
+def active_feature_snapshot(conn: Connection) -> dict | None:
+    fs = T['feature_snapshot']
+    row = conn.execute(select(fs).where(fs.c.state == 'active')).mappings().first()
+    return dict(row) if row else None
+
+
+def step_uniprot_features(conn: Connection, gff: Path, feature_fasta: Path, seqs: dict[str, str], source_id: str,
+                          feature_release: str, reference_release: str, report: Report, *,
+                          kinds: Iterable[str] = FEATURE_KINDS, activate: bool = True) -> None:
+    """Load the curated UniProt features of the reference proteins (plan-system 2.4).
+
+    The feature file and the sequences this service serves need not be the same UniProt release (23 Nov 2026:
+    features 2026_04, sequences 2026_03), and a feature coordinate is only meaningful against the sequence it was
+    curated on. So the FASTA of the *feature* release is read here and compared, protein by protein, with the
+    sequence already loaded: features are kept **only** where the two are byte-for-byte identical, and every other
+    protein is reported as not loaded. No coordinate is ever shifted, trimmed to fit or realigned — a changed
+    sequence gives no features rather than features in the wrong place.
+
+    Like ClinVar (3.2), a load is its own snapshot: a newer release lands beside the one in use.
+    """
+    kinds = tuple(kinds)
+    feature_seqs = {acc: seq for acc, seq, _, _ in read_fasta(feature_fasta)}
+    comparable = {acc for acc, seq in seqs.items() if feature_seqs.get(acc) == seq}
+    stats: Counter = Counter()
+    stats['protein_in_reference'] = len(seqs)
+    stats['protein_in_feature_file'] = len(feature_seqs)
+    stats['protein_comparable'] = len(comparable)
+    excluded = {acc: ('sequence_changed' if acc in feature_seqs else 'absent_from_feature_release')
+                for acc in seqs if acc not in comparable}
+    stats['protein_sequence_changed'] = sum(1 for r in excluded.values() if r == 'sequence_changed')
+    stats['protein_absent_from_feature_file'] = sum(
+        1 for r in excluded.values() if r == 'absent_from_feature_release')
+
+    previous = active_feature_snapshot(conn)
+    fs = T['feature_snapshot']
+    same = conn.execute(select(fs.c.snapshot_id).where(
+        fs.c.feature_release == feature_release,
+        fs.c.reference_release == reference_release)).scalars().first()
+    snapshot_id = str(same) if same else str(uuid.uuid4())
+    if not same:
+        conn.execute(insert(fs).values(
+            snapshot_id=snapshot_id, source_id=source_id, feature_release=feature_release,
+            reference_release=reference_release, kinds=list(kinds), state='available', loaded_at=datetime.now(UTC),
+            feature_count=0, protein_comparable=0, protein_not_comparable=0, notes=None))
+    # Loading the same release twice refreshes that snapshot in place; `sync` leaves an equal row untouched, so the
+    # second run reports no change (ETL-02). Its `state` is not touched: re-reading the file an instance is serving
+    # must not quietly take it out of use.
+
+    per_protein: dict[str, list[dict]] = {}
+    for f in read_gff_features(gff, kinds, stats):
+        acc = f['uniprot_acc']
+        if acc not in seqs:
+            stats['feature_protein_not_in_reference'] += 1
+            continue
+        if acc not in comparable:
+            stats['feature_protein_sequence_not_comparable'] += 1
+            continue
+        if f['end_pos'] > len(seqs[acc]):
+            # It happens even when the two sequences are identical: UniProt positions a few features on an isoform
+            # rather than on the canonical sequence (41 of 163 481 on 23 Nov 2026, mostly phosphosites). The
+            # position means nothing on the sequence served here, so the feature is dropped and counted, never
+            # clamped to the last residue.
+            stats['feature_outside_sequence'] += 1
+            continue
+        per_protein.setdefault(acc, []).append(f)
+
+    cols = ['kind', 'start_pos', 'end_pos', 'note', 'evidence', 'source_id']
+    rows: list[dict] = []
+    for acc in sorted(per_protein):
+        ordered = sorted(per_protein[acc], key=lambda f: (f['kind'], f['start_pos'], f['end_pos'], f['note'] or '',
+                                                          f['evidence'] or ''))
+        for i, f in enumerate(ordered, start=1):
+            rows.append({'snapshot_id': snapshot_id, 'uniprot_acc': acc, 'feature_index': i, 'kind': f['kind'],
+                         'start_pos': f['start_pos'], 'end_pos': f['end_pos'], 'note': f['note'],
+                         'evidence': f['evidence'], 'source_id': source_id})
+    stats['loaded'] = len(rows)
+    sync_c: Counter = Counter()
+    for i in range(0, len(rows), 20000):
+        sync_c.update(sync(conn, T['uniprot_feature'], ['snapshot_id', 'uniprot_acc', 'feature_index'],
+                           rows[i:i + 20000], cols))
+
+    uf = T['uniprot_feature']
+    keys = {(r['uniprot_acc'], r['feature_index']) for r in rows}
+    stale = [(a, i) for a, i in conn.execute(
+        select(uf.c.uniprot_acc, uf.c.feature_index).where(uf.c.snapshot_id == snapshot_id))
+        if (a, i) not in keys]
+    for acc, idx in stale:
+        conn.execute(delete(uf).where(uf.c.snapshot_id == snapshot_id, uf.c.uniprot_acc == acc,
+                                      uf.c.feature_index == idx))
+    sync_c['deleted'] += len(stale)
+    report.add('uniprot_feature', sync_c)
+
+    # Which proteins were skipped, and why: the interface must be able to say "not comparable" rather than
+    # "no features" for them (FR-65).
+    fpe = T['feature_protein_excluded']
+    ex_rows = [{'snapshot_id': snapshot_id, 'uniprot_acc': acc, 'reason': reason}
+               for acc, reason in sorted(excluded.items())]
+    ex_c = sync(conn, fpe, ['snapshot_id', 'uniprot_acc'], ex_rows, ['reason'])
+    keep = set(excluded)
+    gone = [a for a in conn.execute(select(fpe.c.uniprot_acc).where(fpe.c.snapshot_id == snapshot_id)).scalars()
+            if a not in keep]
+    for acc in gone:
+        conn.execute(delete(fpe).where(fpe.c.snapshot_id == snapshot_id, fpe.c.uniprot_acc == acc))
+    ex_c['deleted'] += len(gone)
+    report.add('feature_protein_excluded', ex_c)
+
+    conn.execute(update(fs).where(fs.c.snapshot_id == snapshot_id).values(
+        feature_count=len(rows), protein_comparable=len(comparable),
+        protein_not_comparable=len(seqs) - len(comparable), kinds=list(kinds),
+        notes={k: int(v) for k, v in stats.items()}))
+
+    note: dict = {'snapshot_id': snapshot_id, 'feature_release': feature_release,
+                  'reference_release': reference_release, 'kinds': list(kinds),
+                  **{k: int(v) for k, v in stats.items()},
+                  'coordinate_rule': 'features loaded only where the reference sequence is byte-for-byte identical '
+                                     'to the feature release; no coordinate is realigned'}
+    if activate or previous is None:
+        # The first snapshot of an empty instance has to answer requests, or nothing would be annotated at all.
+        conn.execute(update(fs).values(state='available'))
+        conn.execute(update(fs).where(fs.c.snapshot_id == snapshot_id).values(state='active'))
+        note['activated'] = True
+    else:
+        note['activated'] = False
+        note['activate_with'] = 'python -m etl.load --features-activate ' + snapshot_id
+    report.notes['uniprot_features'] = note
 
 
 # ------------------------------------------------------------------ step 7: model
@@ -711,10 +961,25 @@ def lora_wanted(mode: str, sources: dict, topic: Path) -> bool:
     return (topic / 'data' / f['path']).is_file()
 
 
+def optional_role_wanted(mode: str, role: str, sources: dict, topic: Path) -> bool:
+    """Whether an optional role is loaded: `no` never, `yes` always (a missing file then aborts the run at the
+    gate), `auto` when the source registers the role and its file is on disk."""
+    if mode == 'no':
+        return False
+    try:
+        _, f = file_of(sources, role)
+    except EtlError:
+        if mode == 'yes':
+            raise
+        return False
+    return True if mode == 'yes' else (topic / 'data' / f['path']).is_file()
+
+
 # ------------------------------------------------------------------ driver
 def run(db_url: str, data_dir_topic: Path | None = None, sources_path: Path | None = None,
         params_path: Path | None = None, clinvar_scope: str = 'in-tiles', model_dir: Path | None = None,
-        engine=None, lora: str = 'auto') -> dict:
+        engine=None, lora: str = 'auto', clinvar_activate: bool = True, features: str = 'auto',
+        features_activate: bool = True) -> dict:
     topic = data_dir_topic or find_topic()
     sources, params = load_config(sources_path or HERE / 'sources.yaml', params_path or HERE / 'params.yaml')
     model_dir = model_dir or APP_DIR / 'backend' / 'models'
@@ -723,6 +988,8 @@ def run(db_url: str, data_dir_topic: Path | None = None, sources_path: Path | No
         raise EtlError(f'unknown --clinvar-scope {clinvar_scope!r}')
     if lora not in ('auto', 'yes', 'no'):
         raise EtlError(f'unknown --lora {lora!r}')
+    if features not in ('auto', 'yes', 'no'):
+        raise EtlError(f'unknown --features {features!r}')
     started = datetime.now(UTC)
     t0 = time.time()
     report = Report()
@@ -741,6 +1008,15 @@ def run(db_url: str, data_dir_topic: Path | None = None, sources_path: Path | No
             and lora_wanted(lora, sources, topic)
         if with_lora:
             roles.append('lora_manifest')
+        # plan-system 2.4: the extended annotation layer. `auto` loads it when the registered files are on disk, so
+        # an instance without them keeps working exactly as before; `yes` makes a missing file an error.
+        with_features = optional_role_wanted(features, 'uniprot_features_gff', sources, topic)
+        if with_features:
+            roles += ['uniprot_features_gff', 'uniprot_features_fasta']
+        # plan-system 2.5: the structure store is files the API reads directly, so the ETL loads no row for it. It
+        # still goes through the gate, which is what checks the licence and the manifest hash (R-6, ETL-03).
+        if optional_role_wanted('auto', 'structure_manifest', sources, topic):
+            roles.append('structure_manifest')
         gate_error: EtlError | None = None
         paths: dict[str, Path] = {}
         with engine.begin() as conn:        # own transaction: the evidence of a failed gate must be kept
@@ -764,10 +1040,16 @@ def run(db_url: str, data_dir_topic: Path | None = None, sources_path: Path | No
             screen = read_screen(paths['screen_psi'])
             step_tiles(conn, seqs, screen, up_src['source_id'], params, report, gate_model)
             step_measured(conn, paths['sat_labels'], seqs, sat_src['source_id'], report)
+            if with_features:
+                feat_src, _ = file_of(sources, 'uniprot_features_gff')
+                step_uniprot_features(conn, paths['uniprot_features_gff'], paths['uniprot_features_fasta'], seqs,
+                                      feat_src['source_id'], _release(feat_src), _release(up_src), report,
+                                      activate=features_activate)
             if clinvar_scope != 'none':
                 cv_src, _ = file_of(sources, 'clinvar_summary')
                 step_clinvar(conn, paths['clinvar_summary'], seqs, genes, cv_src['source_id'],
-                             date.fromisoformat(str(params['clinvar']['file_date'])), clinvar_scope, report)
+                             date.fromisoformat(str(params['clinvar']['file_date'])), clinvar_scope, report,
+                             activate=clinvar_activate)
             del geo_src
         status = 'succeeded'
     except Exception as exc:
@@ -775,7 +1057,8 @@ def run(db_url: str, data_dir_topic: Path | None = None, sources_path: Path | No
         raise
     finally:
         out = {'tables': report.tables, **report.notes, 'seconds': round(time.time() - t0, 1),
-               'reference_rows_changed': report.changed(), 'clinvar_scope': clinvar_scope, 'lora': lora}
+               'reference_rows_changed': report.changed(), 'clinvar_scope': clinvar_scope, 'lora': lora,
+               'features': features}
         if error:
             out['error'] = error
         with engine.begin() as conn:
@@ -789,10 +1072,97 @@ def _release(src: dict) -> str:
     return m.group(1) if m else src['version']
 
 
+def _engine_for(db_url: str):
+    from sqlalchemy import create_engine
+    return create_engine(db_url, future=True)
+
+
+def list_clinvar_snapshots(db_url: str) -> dict:
+    """The loaded ClinVar snapshots, and for each non-active one its difference from the active one (plan 3.2)."""
+    cs = T['clinvar_snapshot']
+    with _engine_for(db_url).begin() as conn:
+        rows = [dict(r) for r in conn.execute(
+            select(cs).order_by(cs.c.clinvar_file_date.desc(), cs.c.loaded_at.desc())).mappings()]
+        active = next((r for r in rows if r['state'] == 'active'), None)
+        for r in rows:
+            if active and r['snapshot_id'] != active['snapshot_id']:
+                r['difference_from_active'] = clinvar_difference(conn, active['snapshot_id'], r['snapshot_id'])
+    return {'active_snapshot_id': active['snapshot_id'] if active else None, 'snapshots': rows}
+
+
+def activate_clinvar_snapshot(db_url: str, snapshot_id: str) -> dict:
+    """Make a loaded snapshot the one that answers requests. A flag, not a copy.
+
+    Saved analyses are not touched: each carries its own ClinVar overlay in its snapshot (A-6, FR-22). What changes
+    is what a **new** analysis sees.
+    """
+    cs = T['clinvar_snapshot']
+    with _engine_for(db_url).begin() as conn:
+        row = conn.execute(select(cs).where(cs.c.snapshot_id == snapshot_id)).mappings().first()
+        if row is None:
+            known = [str(x) for x in conn.execute(select(cs.c.snapshot_id)).scalars()]
+            raise EtlError(f'no ClinVar snapshot {snapshot_id!r} is loaded; loaded: {known or "none"}')
+        before = active_clinvar_snapshot(conn)
+        if before and before['snapshot_id'] == snapshot_id:
+            return {'activated': snapshot_id, 'changed': False, 'note': 'this snapshot was already the active one'}
+        conn.execute(update(cs).values(state='available'))
+        conn.execute(update(cs).where(cs.c.snapshot_id == snapshot_id).values(state='active'))
+        out = {'activated': snapshot_id, 'changed': True,
+               'file_date': str(row['clinvar_file_date']), 'variant_count': row['variant_count'],
+               'previous_snapshot_id': before['snapshot_id'] if before else None,
+               'note': 'saved analyses keep the ClinVar overlay stored with them; this changes what a new analysis '
+                       'sees (A-6, FR-22)'}
+        if before:
+            out['difference_from_previous'] = clinvar_difference(conn, before['snapshot_id'], snapshot_id)['counts']
+    return out
+
+
+def list_feature_snapshots(db_url: str) -> dict:
+    """The loaded UniProt feature snapshots, newest release first (plan-system 2.4)."""
+    fs = T['feature_snapshot']
+    with _engine_for(db_url).begin() as conn:
+        rows = [dict(r) for r in conn.execute(
+            select(fs).order_by(fs.c.feature_release.desc(), fs.c.loaded_at.desc())).mappings()]
+        active = next((r for r in rows if r['state'] == 'active'), None)
+    return {'active_snapshot_id': active['snapshot_id'] if active else None, 'snapshots': rows}
+
+
+def activate_feature_snapshot(db_url: str, snapshot_id: str) -> dict:
+    """Make a loaded feature snapshot the one that answers requests. A flag, not a copy.
+
+    Saved analyses are not touched: each carries its own feature overlay in its snapshot (A-6, FR-22). What changes
+    is what a **new** analysis sees.
+    """
+    fs = T['feature_snapshot']
+    with _engine_for(db_url).begin() as conn:
+        row = conn.execute(select(fs).where(fs.c.snapshot_id == snapshot_id)).mappings().first()
+        if row is None:
+            known = [str(x) for x in conn.execute(select(fs.c.snapshot_id)).scalars()]
+            raise EtlError(f'no UniProt feature snapshot {snapshot_id!r} is loaded; loaded: {known or "none"}')
+        before = active_feature_snapshot(conn)
+        if before and before['snapshot_id'] == snapshot_id:
+            return {'activated': snapshot_id, 'changed': False, 'note': 'this snapshot was already the active one'}
+        conn.execute(update(fs).values(state='available'))
+        conn.execute(update(fs).where(fs.c.snapshot_id == snapshot_id).values(state='active'))
+        return {'activated': snapshot_id, 'changed': True, 'feature_release': row['feature_release'],
+                'reference_release': row['reference_release'], 'feature_count': row['feature_count'],
+                'previous_snapshot_id': before['snapshot_id'] if before else None,
+                'note': 'saved analyses keep the feature overlay stored with them; this changes what a new analysis '
+                        'sees (A-6, FR-22)'}
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--db', default='sqlite:///./degron.db', help='SQLAlchemy URL (default: SQLite file)')
     ap.add_argument('--clinvar-scope', default='in-tiles', choices=['all', 'in-tiles', 'degron-only', 'none'])
+    # plan-system 3.2: a new ClinVar file is loaded beside the one in use. By default it becomes the one that answers
+    # requests, as before; --clinvar-keep-active loads and compares it without changing what the instance serves.
+    ap.add_argument('--clinvar-keep-active', action='store_true',
+                    help='load the ClinVar file as an available snapshot and keep serving the current one')
+    ap.add_argument('--clinvar-activate', metavar='SNAPSHOT_ID',
+                    help='make an already loaded ClinVar snapshot the one that answers requests, and exit')
+    ap.add_argument('--clinvar-snapshots', action='store_true',
+                    help='list the loaded ClinVar snapshots with the difference from the active one, and exit')
     ap.add_argument('--topic', type=Path, help='path of repository root (default: found from this file)')
     ap.add_argument('--sources', type=Path)
     ap.add_argument('--params', type=Path)
@@ -800,9 +1170,42 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument('--report', type=Path, help='also write the report as JSON to this file')
     ap.add_argument('--lora', default='auto', choices=['auto', 'yes', 'no'],
                     help='optional LoRA-D bundle: auto = load it when data/processed/lora-d-serving-v1 exists')
+    # plan-system 2.4: the extended annotation layer, loaded like ClinVar as a snapshot beside the one in use.
+    ap.add_argument('--features', default='auto', choices=['auto', 'yes', 'no'],
+                    help='UniProt sequence features: auto = load them when the registered GFF file is on disk')
+    ap.add_argument('--features-keep-active', action='store_true',
+                    help='load the feature file as an available snapshot and keep serving the current one')
+    ap.add_argument('--features-activate', metavar='SNAPSHOT_ID',
+                    help='make an already loaded feature snapshot the one that answers requests, and exit')
+    ap.add_argument('--features-snapshots', action='store_true',
+                    help='list the loaded UniProt feature snapshots, and exit')
     a = ap.parse_args(argv)
+    if a.features_activate or a.features_snapshots:
+        try:
+            out = (activate_feature_snapshot(a.db, a.features_activate) if a.features_activate
+                   else list_feature_snapshots(a.db))
+        except EtlError as exc:
+            print(f'ETL aborted: {exc}', file=sys.stderr)
+            return 2
+        print(json.dumps(out, indent=2, default=str))
+        if a.report:
+            a.report.write_text(json.dumps(out, indent=2, default=str), encoding='utf-8')
+        return 0
+    if a.clinvar_activate or a.clinvar_snapshots:
+        try:
+            out = (activate_clinvar_snapshot(a.db, a.clinvar_activate) if a.clinvar_activate
+                   else list_clinvar_snapshots(a.db))
+        except EtlError as exc:
+            print(f'ETL aborted: {exc}', file=sys.stderr)
+            return 2
+        print(json.dumps(out, indent=2, default=str))
+        if a.report:
+            a.report.write_text(json.dumps(out, indent=2, default=str), encoding='utf-8')
+        return 0
     try:
-        rep = run(a.db, a.topic, a.sources, a.params, a.clinvar_scope, a.model_dir, lora=a.lora)
+        rep = run(a.db, a.topic, a.sources, a.params, a.clinvar_scope, a.model_dir, lora=a.lora,
+                  clinvar_activate=not a.clinvar_keep_active, features=a.features,
+                  features_activate=not a.features_keep_active)
     except EtlError as exc:
         print(f'ETL aborted: {exc}', file=sys.stderr)
         return 2
@@ -816,4 +1219,7 @@ if __name__ == '__main__':
     raise SystemExit(main())
 
 
-__all__ = ['run', 'main', 'EtlError', 'LicenceBlock', 'HashMismatch', 'text', 'hashlib']
+__all__ = ['run', 'main', 'EtlError', 'LicenceBlock', 'HashMismatch', 'text', 'hashlib',
+           'clinvar_difference', 'list_clinvar_snapshots', 'activate_clinvar_snapshot',
+           'active_clinvar_snapshot', 'step_uniprot_features', 'read_gff_features', 'active_feature_snapshot',
+           'list_feature_snapshots', 'activate_feature_snapshot', 'FEATURE_KINDS']

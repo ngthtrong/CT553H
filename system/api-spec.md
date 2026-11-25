@@ -19,9 +19,12 @@
 | GET | `/v1/proteins`, `/v1/proteins/{uniprot_id}/tiles` | Search and tile selection, UC-04 | Baseline |
 | GET | `/v1/proteins/{uniprot_id}/tiles/{tile_index}/measured` | Reference observations, UC-05 | Baseline |
 | GET | `/v1/proteins/{uniprot_id}/tiles/{tile_index}/clinvar` | ClinVar, UC-06 | Baseline; v0.2 mapping states pending |
+| GET | `/v1/proteins/{uniprot_id}/tiles/{tile_index}/features` | UniProt sequence features, UC-06 | Implemented 23 Nov 2026 (plan-system 2.4) |
+| GET | `/v1/proteins/{uniprot_id}/structure` | Predicted-structure metadata, UC-06 | Implemented 23 Nov 2026 (plan-system 2.5) |
+| GET | `/v1/proteins/{uniprot_id}/structure/file` | The mmCIF model itself (gzip), UC-06 | Implemented 23 Nov 2026 (plan-system 2.5) |
 | GET | `/v1/models`, `/v1/models/{model_id}`, `/v1/sources` | Model/source evidence, UC-07 | Baseline |
 | GET | `/healthz` | Local health/readiness | Baseline |
-| GET, POST | `/v1/projects` | List/create local projects, UC-10 | Planned |
+| GET, POST | `/v1/projects` | List/create local projects, UC-10; `GET` takes `q` (name contains, literal) and `sort` = `updated`\|`name`\|`analyses` since 24 Nov 2026 (plan-system 10.4) | Planned |
 | GET, PATCH, DELETE | `/v1/projects/{project_id}` | Read/rename/delete project, UC-10 | Planned |
 | GET, POST | `/v1/projects/{project_id}/analyses` | Paginated history; explicitly save single-tile snapshot | Planned |
 | GET, DELETE | `/v1/analyses/{analysis_id}` | Reopen/delete immutable analysis | Planned |
@@ -91,6 +94,20 @@ Metadata: dataset name, assay name/version, endpoint, units, source/citation, re
 
 Validation reports row numbers and counts for valid, missing, unmatched, duplicate, conflicting and rejected records. Duplicate keys `(wt_sequence,position,mut_aa,replicate_id)` block commit; conflicting values never overwrite earlier values. Preserve replicates; any aggregation is a separate explicit comparison operation with its method recorded. Unsupported coordinate conventions, nonfinite values, incorrect WT and inconsistent PSI/ΔPSI declarations are blocking errors. File names are sanitised display metadata; storage paths are generated IDs. CSV formula text is not executed and is neutralised in exports.
 
+## 6b. MaveDB score sets (plan-system 3.1, 23 Nov 2026)
+
+One score set, named by its URN, is read and **mapped** into the schema of §6; it then takes the ordinary path —
+validation, staged preview, explicit commit. Positions come from `hgvs_pro` and are placed on the tiles of the loaded
+reference protein; a variant whose reference residue disagrees is reported, not realigned, and a position in the
+five-residue overlap of two tiles is emitted for both. Only a single missense substitution is read: synonymous, stop,
+multi-variant and nucleotide forms are counted by reason.
+
+The dataset is stored as `compatibility: other`, so §7 reports it beside the predictions without a pooled metric. The
+URN, the licence of the score set, both file hashes and when and where it was read are kept with the dataset.
+
+Reading sends the **URN alone**. A score set prepared on this computer is read from disk; reaching MaveDB is off
+unless `DF_MAVEDB_FETCH` is set, and a URL, a path or any other spelling is refused before anything is read.
+
 ## 7. Comparison and annotation semantics
 
 Comparison selects one committed dataset, one analysis and either a named replicate or an explicit mean/median aggregation. Match exact WT sequence + position + mutant; if protein mapping is supplied also check accession/release/start. Report matched/unmatched/conflicting and missing counts. For compatible GPS ΔPSI return observed value, raw predicted ΔPSI and residual `predicted − observed`; MAE and Spearman include n, aggregation and exclusions. Spearman is unavailable for insufficient/constant pairs. Other endpoints retain separate units and get no pooled ΔPSI residual/metric. Never compare a raw ΔPSI measurement directly to the calibrated probability as if units matched.
@@ -98,6 +115,15 @@ Comparison selects one committed dataset, one analysis and either a named replic
 ClinVar is mandatory in release 1. Annotation status is `available|no_match|mapping_unavailable|source_unavailable|mapping_conflict`. Source not loaded must not appear as “no variants”. Include source/release IDs, accession/residue check, clinical classification, review/conflict status and diagnostic disclaimer. UniProt sequence/coordinate mapping and approved GPS measurements are the initial supplementary sources; additional integrations require an explicit source contract. Absence of an annotation is not evidence of benignity. Save annotation snapshots/source revisions for historical runs, and copy attribution to exports.
 
 ## 8. Exports and provenance
+
+A **project package** (plan-system 3.6) is a different thing from an export: an export is one analysis or one job for
+a reader, the package is the whole project for another installation. It carries the project, its analyses with their
+cells and snapshots, its jobs with their items, its committed datasets with the uploaded files, and its comparisons,
+under a manifest that hashes every entry and records the schema revision, the code version and the model id and
+weights hash of every analysis. It carries **no model weights**: the receiving instance rebuilds them with its own
+ETL and refuses an analysis whose model it does not hold, or holds with different weights. Importing always creates a
+new project and regenerates every identifier; nothing is merged.
+
 
 Preserve the baseline nine single-tile score columns: `peptide,tile,position,wt_aa,mut_aa,score_dpsi_raw,p_dpsi_ge_1_calibrated,rank_in_tile,top10pct_in_tile`. Prefix single-tile CSV with provenance comments; ten significant digits gives the existing 5e-9 tolerance.
 
@@ -107,6 +133,6 @@ Every result/export contains model and weight hash, event definition, developmen
 
 ## 9. Errors, limits and tests
 
-Baseline coded errors remain documented in `openapi.yaml`. Planned operations additionally use `PROJECT_NOT_FOUND`, `ANALYSIS_NOT_FOUND`, `JOB_NOT_FOUND`, `DATASET_NOT_FOUND`, `CONFIRMATION_REQUIRED`, `IMPORT_INVALID`, `DATASET_NOT_COMMITTED`, `INCOMPATIBLE_ENDPOINT`, `JOB_STATE_CONFLICT` and `SNAPSHOT_UNAVAILABLE`. Use 404 for missing resources, 409 for confirmation/state conflicts, 413 for configured size limits, 422 for schema/coordinate/compatibility problems and 503 for unavailable dependencies. Item errors remain in a successful job-status response; they do not make the whole HTTP response a 500.
+Baseline coded errors remain documented in `openapi.yaml`. Planned operations additionally use `PROJECT_NOT_FOUND`, `ANALYSIS_NOT_FOUND`, `JOB_NOT_FOUND`, `DATASET_NOT_FOUND`, `CONFIRMATION_REQUIRED`, `IMPORT_INVALID`, `DATASET_NOT_COMMITTED`, `INCOMPATIBLE_ENDPOINT`, `JOB_STATE_CONFLICT` and `SNAPSHOT_UNAVAILABLE`; `LOCAL_ONLY` (403) is the administration view's address check, and `INVALID_PACKAGE` (422) a project package whose manifest, format version or schema revision does not hold — added 22 Nov 2026 with plan-system 3.6; a MaveDB URN that is not prepared and cannot be fetched answers `IMPORT_INVALID` (422) naming the setting that would allow it, and an unreachable MaveDB answers `SERVICE_UNAVAILABLE` (503). Use 404 for missing resources, 409 for confirmation/state conflicts, 413 for configured size limits, 422 for schema/coordinate/compatibility problems and 503 for unavailable dependencies. Item errors remain in a successful job-status response; they do not make the whole HTTP response a 500.
 
 Machine schema validity, baseline implementation agreement and new-operation acceptance are separate checks. Test new operations only after implementation; planned cases are in [test-plan.md](test-plan.md). This task validates documents, not the new runtime behaviour.

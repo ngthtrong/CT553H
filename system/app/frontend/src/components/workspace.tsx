@@ -3,15 +3,16 @@
  * history row and the download button for server exports. Server state is keyed by ids; no biological payload goes into
  * the URL or browser storage.
  */
-import { useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, Download, Trash2 } from 'lucide-react';
 import { workspace } from '../api/client';
 import { ApiError } from '../api/errors';
 import type { DomainStatus } from '../api/types';
 import { STATUS } from '../lib/domain';
 import { saveBlob } from '../lib/download';
-import { Banner, Button, Dialog, Select } from './ui';
+import { ErrorBanner } from './ErrorBanner';
+import { Banner, Button, Dialog, Field, Select } from './ui';
 
 const DEP_LABEL: Record<string, string> = {
   analyses: 'saved analyses', jobs: 'jobs', job_items: 'job items', running_jobs: 'unfinished jobs (they are cancelled first)',
@@ -106,19 +107,92 @@ export function DeleteConfirmation({ what, remove, onDeleted, label = 'Delete…
   );
 }
 
-/** Choose the project that receives a saved analysis, a job or an import. */
+/**
+ * Choose the project that receives a saved analysis, a job or an import — or make one here (plan-system 10.2).
+ *
+ * Before 24 Nov 2026 a reader with no project was told "Create a project first" and had to leave the dialog, make
+ * one and come back, losing the preview they were trying to keep. The new project is selected as soon as it
+ * exists, so the save the reader came for is one click away.
+ */
 export function ProjectPicker({ value, onChange, label = 'Project' }: { value: string; onChange: (id: string) => void; label?: string }) {
+  const qc = useQueryClient();
   const q = useQuery({ queryKey: ['projects'], queryFn: ({ signal }) => workspace.listProjects(0, 200, signal), retry: false });
   const items = q.data?.items ?? [];
+  const [creating, setCreating] = useState(false);
+  const [name, setName] = useState('');
+  const nameRef = useRef<HTMLInputElement>(null);
+  // Focus the field the reader just asked for. Declarative `autoFocus` is refused by the a11y rule, and rightly:
+  // this only moves focus after a click, never when the form is simply on screen.
+  useEffect(() => { if (creating) nameRef.current?.focus(); }, [creating]);
+  const nameError = name.trim().length > 200 ? 'At most 200 characters.' : null;
+  const create = useMutation({
+    mutationFn: () => workspace.createProject(name.trim()),
+    onSuccess: (p) => {
+      void qc.invalidateQueries({ queryKey: ['projects'] });
+      setCreating(false);
+      setName('');
+      onChange(p.project_id);                 // the reason for the detour: carry on with the save
+    },
+  });
+
   if (q.isPending) return <p className="muted">Loading projects…</p>;
-  if (!items.length) return <Banner tone="info" title="No project yet">Create a project first; saved work is kept in a project on this computer.</Banner>;
+
+  const form = (
+    <div className="stack" style={{ gap: 'var(--space-2)' }} data-testid="inline-project-create">
+      <Field label="Name of the new project" required error={nameError}>
+        {({ id, describedBy, invalid }) => (
+          <input
+            id={id}
+            ref={nameRef}
+            className="ui-input"
+            value={name}
+            maxLength={210}
+            aria-describedby={describedBy}
+            aria-invalid={invalid || undefined}
+            onChange={(e) => setName(e.target.value)}
+            onKeyDown={(e) => {
+              // Enter must not submit the dialog's own form and save into no project.
+              if (e.key === 'Enter') { e.preventDefault(); if (name.trim() && !nameError) create.mutate(); }
+            }}
+          />
+        )}
+      </Field>
+      <div className="row">
+        <Button
+          variant="primary"
+          busy={create.isPending}
+          disabled={!name.trim() || Boolean(nameError)}
+          onClick={() => create.mutate()}
+          data-testid="inline-project-create-submit"
+        >
+          Create and use
+        </Button>
+        {items.length > 0 && <Button onClick={() => { setCreating(false); create.reset(); }}>Cancel</Button>}
+      </div>
+      {create.isError && <ErrorBanner error={create.error} />}
+    </div>
+  );
+
+  if (!items.length) {
+    return (
+      <>
+        <Banner tone="info" title="No project yet">Saved work is kept in a project on this computer.</Banner>
+        {form}
+      </>
+    );
+  }
   return (
-    <Select
-      label={label}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      options={[{ value: '', label: 'Choose a project…' }, ...items.map((p) => ({ value: p.project_id, label: p.name }))]}
-    />
+    <>
+      <Select
+        label={label}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        options={[{ value: '', label: 'Choose a project…' }, ...items.map((p) => ({ value: p.project_id, label: p.name }))]}
+      />
+      {creating ? form : (
+        <Button onClick={() => setCreating(true)} data-testid="inline-project-new">New project…</Button>
+      )}
+    </>
   );
 }
 

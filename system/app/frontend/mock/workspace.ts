@@ -708,6 +708,127 @@ function modelComparisonRoute(m: string, seg: string[], url: URL, deps: Workspac
   return deps.ok(data);
 }
 
+// --- MaveDB score set (plan-system 3.1) ---------------------------------------------------------------------------
+// One prepared URN, so the interface can be driven end to end. The mapping itself and every refusal are the
+// backend's business (tests/test_mavedb.py); this only answers the two cases the interface has to show.
+
+const MOCK_MAVEDB_URN = 'urn:mavedb:00000013-a-1';
+const MAVEDB_TILE = 'DIMFLVDSSGSIGPENFSKMKTFMKNLV';          // A6NMZ7 tile 28, as elsewhere in the mock
+
+function importMavedb(projectId: string, body: string, deps: WorkspaceDeps): MockResponse {
+  const req = parseJson(body);
+  const urn = typeof req?.urn === 'string' ? req.urn.trim() : '';
+  if (!/^urn:mavedb:\d{8}-[a-z0-9]+-\d+$/.test(urn)) {
+    return deps.err(422, 'INVALID_REQUEST', 'Give a MaveDB score-set URN such as "urn:mavedb:00000013-a-1". A URL or '
+      + 'a file path is not accepted: only the URN is ever sent anywhere.', 'urn');
+  }
+  if (urn !== MOCK_MAVEDB_URN) {
+    return deps.err(422, 'IMPORT_INVALID', `Score set ${urn} is not among the prepared ones on this computer, and `
+      + 'this instance does not reach MaveDB. Set DF_MAVEDB_FETCH=1 to allow it; the request then sends the URN '
+      + 'alone and nothing else.', 'urn');
+  }
+  const csv = ['peptide_id,wt_sequence,position,wt_aa,mut_aa,observed_value,replicate_id',
+    `A6NMZ7_t28,${MAVEDB_TILE},1,${MAVEDB_TILE[0]},A,1.5,mavedb`,
+    `A6NMZ7_t28,${MAVEDB_TILE},2,${MAVEDB_TILE[1]},W,-0.25,mavedb`].join('\n');
+  const metadata = JSON.stringify({
+    name: 'PTEN VAMP-seq', assay: `MaveDB score set ${urn} (PTEN)`, endpoint: 'mavedb_score',
+    units: 'score of the score set (arbitrary)', source: `MaveDB ${urn}; licence CC0; read from the prepared snapshot`,
+    reference_description: 'A6NMZ7 (2026_03), every full 28-residue tile covering a mapped position',
+    compatibility: 'other',
+    rights_note: `MaveDB ${urn}, licence CC0. Imported into this project only; it is not reference data and is not `
+      + 'used for training (R-7, NFR-13).',
+  });
+  // The staged dataset goes through the mock's own import path, exactly as a file upload does.
+  const boundary = 'mavedbmock';
+  const form = [`--${boundary}`, 'Content-Disposition: form-data; name="metadata"', '', metadata,
+    `--${boundary}`, 'Content-Disposition: form-data; name="file"; filename="mavedb.csv"', '', csv,
+    `--${boundary}--`, ''].join('\r\n');
+  const staged = previewImport(projectId, form, `multipart/form-data; boundary=${boundary}`, deps);
+  if (staged.status !== 201) return staged;
+  return deps.ok({
+    dataset: parseJson(staged.body),
+    mavedb: {
+      urn, title: 'PTEN VAMP-seq', licence: 'CC0', uniprot_acc: 'A6NMZ7', reference_release: '2026_03',
+      source: 'the prepared snapshot in mavedb', read_at: now(),
+      scores_sha256: 'a'.repeat(64), metadata_sha256: 'b'.repeat(64), n_variants_declared: 4409,
+      counts: { variants_read: 4112, mapped: 2, rows: 2, missing_value: 0, reference_mismatch: 4110,
+                outside_every_tile: 0, outside_protein: 0 },
+      skipped: { not_a_single_missense: 157, non_standard_residue: 140 },
+      note: 'The score of a MaveDB set is the score of its own assay on its own scale; it is imported as an '
+        + 'incomparable endpoint, so a comparison reports it separately and never pools it with GPS ΔPSI.',
+    },
+  }, {}, 201);
+}
+
+// --- project package (plan-system 3.6) ----------------------------------------------------------------------------
+// The mock does not build a real zip: its numbers are synthetic and the archive format is covered by the backend
+// tests (DATA-06…08). It hands out a JSON stand-in labelled as a package so the interface can be driven end to end,
+// and reads back only what it produced — anything else is refused the way the real import refuses it.
+
+const MOCK_PACKAGE_TAG = 'degron-footprint-mock-package-v1';
+
+function exportPackage(p: Project): MockResponse {
+  const own = (pid: string | undefined) => pid === p.project_id;
+  const myJobs = [...jobs.values()].filter((j) => own(j.job.project_id));
+  const myDatasets = [...datasets.values()].filter((d) => own(d.dataset.project_id) && d.dataset.state === 'committed');
+  const payload = {
+    tag: MOCK_PACKAGE_TAG,
+    project: { name: p.name, description: p.description },
+    counts: {
+      analyses: [...analyses.values()].filter((a) => own(a.project_id)).length,
+      jobs: myJobs.length,
+      job_items: myJobs.reduce((n, j) => n + j.items.length, 0),
+      datasets: myDatasets.length,
+      observations: myDatasets.reduce((n, d) => n + d.rows.length, 0),
+      comparisons: 0,
+      model_comparisons: 0,
+      files: myDatasets.length,
+    },
+  };
+  return {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/zip',
+      'Content-Disposition': `attachment; filename="degron-footprint_project-${p.project_id.slice(0, 8)}.zip"`,
+      'Cache-Control': 'no-store',
+    },
+    body: JSON.stringify(payload),
+  };
+}
+
+function importPackage(body: string, deps: WorkspaceDeps): MockResponse {
+  // The browser sends multipart; the mock only needs the part that looks like its own payload.
+  const start = body.indexOf(`{"tag":"${MOCK_PACKAGE_TAG}"`);
+  const parsed = start < 0 ? null : parseJson(body.slice(start, body.lastIndexOf('}') + 1));
+  if (!parsed || parsed.tag !== MOCK_PACKAGE_TAG) {
+    return deps.err(422, 'INVALID_PACKAGE', 'The file is not a readable package: this is the mock API, which reads '
+      + 'back only the package it exported itself.', 'file');
+  }
+  const src = parsed as { project: { name: string; description: string }; counts: Record<string, number> };
+  const t = now();
+  const p: Project = {
+    project_id: randomUUID(),
+    name: `${src.project.name} (imported)`.slice(0, 200),
+    description: src.project.description ?? '',
+    created_at: t,
+    updated_at: t,
+    counts: { analyses: 0, jobs: 0, datasets: 0 },
+  };
+  projects.set(p.project_id, p);
+  return deps.ok({
+    project: counted(p),
+    package: { format_version: 1, schema_revision: '0008_job_priority', code_version: 'mock', created_at: t,
+               source_project_name: src.project.name },
+    imported: { analyses: 0, jobs: 0, job_items: 0, datasets: 0, observations: 0, comparisons: 0,
+                model_comparisons: 0, files: 0 },
+    skipped: Object.entries(src.counts)
+      .filter(([kind, n]) => n > 0 && ['analyses', 'jobs', 'datasets'].includes(kind))
+      .map(([kind, n]) => ({ kind: kind.replace(/e?s$/, '') as 'analysis' | 'job' | 'dataset',
+                             reason: 'model_not_registered' as const,
+                             detail: `the mock API does not copy rows: ${n} ${kind} stayed in the source project` })),
+  }, {}, 201);
+}
+
 // --- dispatch -----------------------------------------------------------------------------------------------------
 
 export function handleWorkspace(m: string, url: URL, headers: Record<string, string | undefined>, body: string, deps: WorkspaceDeps): MockResponse | null {
@@ -718,13 +839,28 @@ export function handleWorkspace(m: string, url: URL, headers: Record<string, str
   if (top === 'analyses' && seg[1] === 'compare' && m === 'POST') return compareModels(body, deps);
   if (top === 'model-comparisons') return modelComparisonRoute(m, seg, url, deps);
   if (top === 'analyses' && seg[2] === 'suggestions' && m === 'GET') return mockSuggestions(seg[1] ?? '', url, deps);
+  // plan-system 3.6: the package routes. `projects/package` is static, so it comes before the id check below.
+  if (top === 'projects' && seg[1] === 'package' && m === 'POST') return importPackage(body, deps);
   if (!['projects', 'analyses', 'jobs', 'datasets', 'comparisons'].includes(top ?? '')) return null;
   const id = seg[1];
   if (id !== undefined && !UUID.test(id)) return deps.err(422, 'INVALID_REQUEST', 'The id is not a UUID.');
 
   if (top === 'projects') {
     if (id === undefined) {
-      if (m === 'GET') return page([...projects.values()].sort((a, b) => b.updated_at.localeCompare(a.updated_at) || a.project_id.localeCompare(b.project_id)).map(counted), url, deps);
+      if (m === 'GET') {
+        // plan-system 10.4: the filter and the order belong to the server, so the mock does them too.
+        const sp = new URL(url, 'http://x').searchParams;
+        const q = (sp.get('q') ?? '').trim().toLowerCase();
+        const sort = sp.get('sort') ?? 'updated';
+        let rows = [...projects.values()];
+        if (q) rows = rows.filter((p) => p.name.toLowerCase().includes(q));
+        rows.sort((a, b) => (
+          sort === 'name' ? a.name.toLowerCase().localeCompare(b.name.toLowerCase())
+            : sort === 'analyses' ? counted(b).counts.analyses - counted(a).counts.analyses
+              : b.updated_at.localeCompare(a.updated_at)
+        ) || a.project_id.localeCompare(b.project_id));
+        return page(rows.map(counted), url, deps);
+      }
       if (m === 'POST') {
         const req = parseJson(body);
         const name = typeof req?.name === 'string' ? req.name.trim() : '';
@@ -738,6 +874,7 @@ export function handleWorkspace(m: string, url: URL, headers: Record<string, str
     }
     const p = projects.get(id);
     if (!p) return deps.err(404, 'PROJECT_NOT_FOUND', 'No project with this id.');
+    if (seg[2] === 'package' && m === 'GET') return exportPackage(p);
     const sub = seg[2];
     if (sub === undefined) {
       if (m === 'GET') return deps.ok(counted(p));
@@ -808,6 +945,8 @@ export function handleWorkspace(m: string, url: URL, headers: Record<string, str
       if (m === 'POST') return submitJob(id, body, deps);
     }
     if (sub === 'datasets') {
+      // plan-system 3.1: the URN route is more specific, so it comes first
+      if (seg[3] === 'mavedb' && m === 'POST') return importMavedb(id, body, deps);
       if (m === 'GET') return page(byTime([...datasets.values()].filter((d) => d.dataset.project_id === id).map((d) => d.dataset), (d) => d.dataset_id), url, deps);
       if (m === 'POST') return previewImport(id, body, headers['content-type'] ?? '', deps);
     }

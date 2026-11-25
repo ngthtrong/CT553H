@@ -128,7 +128,12 @@ for (const theme of ['light', 'dark'] as const) {
       if (route.includes('/28')) {
         await page.getByRole('checkbox', { name: 'ClinVar variants' }).check();
         await page.getByRole('checkbox', { name: 'Measured ΔPSI' }).check();
+        await page.getByRole('checkbox', { name: 'UniProt features' }).check();     // plan-system 2.4
         await expect(page.getByRole('list', { name: 'ClinVar marker shapes' })).toBeVisible();
+        await expect(page.getByTestId('feature-track')).toBeVisible();
+        // plan-system 2.5: the viewer is collapsed by default, so axe would never see it otherwise
+        await page.getByTestId('structure-toggle').click();
+        await expect(page.getByTestId('structure-canvas')).toBeVisible();
       }
       const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
       const bad = res.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.length} node(s), e.g. ${v.nodes[0]?.target.join(' ')}`);

@@ -264,12 +264,27 @@ def test_api23_clinvar_overlay(client):
 
 
 def test_clinvar_overlay_unavailable_when_not_loaded(mini, mini_db, dbcopy):
+    """Since migration 0009 (plan-system 3.2) "not loaded" means there is no active snapshot, not that the variant
+    table happens to be empty: a loaded file that simply holds nothing for this tile is a different answer."""
     eng = make_engine(dbcopy)
     with eng.begin() as c:
         c.execute(text('DELETE FROM clinvar_variant'))
+        c.execute(text('DELETE FROM clinvar_snapshot'))
     c2, _ = mk_client(mini, dbcopy)
     r = c2.get('/v1/proteins/P12345/tiles/1/clinvar')
     assert r.status_code == 503 and codes(r)[0] == 'SERVICE_UNAVAILABLE'
+
+
+def test_clinvar_overlay_loaded_but_empty_for_this_tile(mini, mini_db, dbcopy):
+    """A snapshot is loaded and holds no variant in this tile: that is an empty overlay, not an unavailable source."""
+    eng = make_engine(dbcopy)
+    with eng.begin() as c:
+        c.execute(text('DELETE FROM clinvar_variant'))        # the snapshot row stays
+    c2, _ = mk_client(mini, dbcopy)
+    r = c2.get('/v1/proteins/P12345/tiles/1/clinvar')
+    assert r.status_code == 200
+    body = r.json()
+    assert body['variants'] == [] and body['clinvar_file_date']
 
 
 def test_api24_models(client):

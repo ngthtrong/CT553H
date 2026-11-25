@@ -359,13 +359,164 @@ thay đổi môi trường · cổng miền: **A + B**) và đồng ý tải Uni
 | Quyết định kèm theo | Giữ cả Top 10 và Ranking (bỏ trùng) · dải evidence và footer provenance giữ cả hai, không trùng nội dung (FR-14 buộc footer có event/evidence) · màn 360–390 px chỉ cần không vỡ |
 | Kiểm | Vitest **223/223**, Playwright mock **41/41** (ảnh chuẩn UX-01 cập nhật lần thứ ba), tsc/eslint sạch. Hai lượt chạy song song từng báo hỏng vì hết giờ — chạy riêng thì đạt |
 
+### Mục 3.1 — nhập MaveDB theo URN, xong 23/11/2026 `[ĐO]`
+
+| Phần | Nội dung |
+| --- | --- |
+| Nguyên tắc | Bộ ánh xạ **chỉ ánh xạ**: rows đi qua nguyên `importer.validate` và đường staged-preview của tệp tải tay; commit vẫn tường minh (FR-28) |
+| Endpoint khoa học | `compatibility: other` → so sánh báo ô ghép được nhưng **không gộp** MAE/Spearman (FR-30) |
+| Quyền riêng tư | Đọc đĩa trước (26 bộ CC0 có sẵn); `DF_MAVEDB_FETCH` **mặc định tắt**, khi bật chỉ gửi URN; URL/đường dẫn/id trần bị từ chối trước khi đọc gì |
+| Toạ độ | Vị trí trong vùng chồng 5 residue xuất hiện ở **cả hai** tile, không gộp; biến thể mà residue tham chiếu không khớp thì báo cáo, không tự chỉnh lệch |
+| Test | **DATA-01…03**: 20 ca backend (1 ca trên file thật: 4112/4409, tổng khớp) + 4 ca Vitest; `DATA-02` biến mọi lời gọi mạng thành lỗi test |
+
+Còn thiếu: **chưa tải score set nào qua mạng** (mặc định tắt), nên đường fetch chưa có bằng chứng chạy thật.
+
+### Mục 3.2 — dữ liệu tham chiếu có phiên bản, xong 23/11/2026 `[ĐO]`
+
+| Phần | Nội dung |
+| --- | --- |
+| Lược đồ | Migration **`0009`**: bảng `clinvar_snapshot` (một hàng mỗi file đã nạp: ngày file, nguồn, **scope**, trạng thái, số biến thể, ghi chú ETL) và `clinvar_variant.snapshot_id`; khoá chính thành `(snapshot_id, variation_id)`; **partial unique index** đảm bảo đúng một snapshot `active` |
+| Kích hoạt là đổi cờ | Không chép hàng nào. Trên dữ liệu thật ~2,3 triệu hàng, đổi file phục vụ là tức thì |
+| ETL | Mặc định vẫn kích hoạt file vừa nạp (runbook cũ không đổi); `--clinvar-keep-active` nạp để so sánh mà không đổi thứ đang phục vụ; `--clinvar-activate <id>`; `--clinvar-snapshots` liệt kê kèm khác biệt |
+| API | `GET /v1/sources/clinvar`: file đang dùng, file đã nạp bên cạnh, và khác biệt (thêm/bớt/đổi phân loại + mẫu tối đa 20 mỗi loại, có `clinsig_before`) |
+| Giao diện | Mục "ClinVar version in use" trên trang About; **không có nút kích hoạt** — quyết định đó thuộc ETL vì nó đổi thứ mà mọi phân tích sau này được chú giải |
+| Test | **DATA-04** (phân tích đã lưu không đổi sau khi kích hoạt file mới: overlay, CSV export và báo cáo HTML; cả qua restart) và **DATA-05** (khác biệt báo cáo khớp đếm trực tiếp bằng SQL): 5 ca backend + 3 ca Vitest |
+
+Hai lỗi do test cũ bắt được: (1) **ETL mất tính luỹ đẳng** (`ETL-02`) vì lượt đầu tôi xoá rồi chèn lại snapshot — sửa
+thành refresh tại chỗ; (2) nghĩa của "ClinVar chưa nạp" đổi — trước là bảng biến thể rỗng, nay là không có snapshot
+active — nên tách test cũ thành hai ca rõ nghĩa (chưa nạp → 503; đã nạp nhưng tile này không có biến thể → 200 với
+overlay rỗng).
+
+### Mục 3.6 — gói dự án, xong 23/11/2026 `[ĐO]`
+
+| Phần | Nội dung |
+| --- | --- |
+| Contract | `openapi.yaml`: `GET /v1/projects/{id}/package` (application/zip) và `POST /v1/projects/package` (multipart) + schema `PackageImportReport`; kiểu client sinh bằng `npm run gen:api` |
+| Backend | `api/package.py`: gói gồm manifest (hash từng mục, schema revision, code version, model id + weights hash), project, analyses + cells, jobs + items, datasets committed + observations + tệp gốc, comparisons. **Không mang trọng số.** Nhập: kiểm manifest và schema **trước**, rồi luôn tạo dự án mới và sinh lại mọi id |
+| Giới hạn an toàn | Chỉ đọc đúng các mục manifest liệt kê và reader nhận; từ chối tên có `..` hoặc `/` đầu, > 5.000 mục, > 512 MiB sau giải nén; `DF_MAX_PACKAGE_BYTES` mặc định 64 MiB |
+| Không có migration | Head vẫn `0008`; gói là dữ liệu dẫn xuất (db-design §10e) |
+| Test | **DATA-06…08**: 13 ca backend (vòng xuất–nhập trên CSDL sạch so từng ô và từng trường provenance; 9 kiểu gói hỏng; schema khác), 4 ca Vitest, 1 ca Playwright round trip trong trình duyệt thật |
+| Giao diện | Nút "Export project" ở trang dự án, "Import project" ở danh sách dự án; hộp thoại nói rõ **luôn tạo dự án mới** và **không mang trọng số**; mục không nhập được hiện thành câu, không hiện mã lý do |
+
+Hai điều phát hiện khi làm: (1) môi trường **jsdom + undici gửi phần file rỗng**, nên luồng round trip thành công
+phải là Playwright chứ không phải Vitest — đã ghi lý do trong cả hai tệp test; (2) `TRACE-05` (vừa viết ở pha 0) bắt
+được chính tôi quên cập nhật phạm vi FR ở header `test-plan.md`.
+
+### 7.5 — cổng §8 chạy lại sau cả ba lượt sửa `[ĐO]` 22/11
+
+| Nhóm | Kết quả |
+| --- | --- |
+| Backend PostgreSQL 16 (Docker) | **353 pass**, 19 skip (+9 do `DOM-03`) |
+| Backend SQLite (Docker) | **372 pass** (+9) |
+| Vitest | **223/223** (24 tệp) |
+| Playwright mock | **41/41** |
+| E2E thật, npz mặc định | **15/15** |
+| E2E thật, LoRA-D mặc định | **14 pass**, 1 skip (NF-06) |
+
+Một ca `real.spec` hỏng **chỉ với npz** đã sửa: test so nhãn trên màn hình với dạng lưu đọc từ API, trong khi UX-13 cố
+ý viết `out-of-fold` trên giao diện; nhãn LoRA-D không chứa "OOF" nên lượt LoRA-D không phát hiện. Thêm khẳng định CSV
+giữ nguyên `# evidence_label=<dạng lưu>`.
+
 ### Còn lại ngay sau đây
 
 | Việc | Chặn bởi |
 | --- | --- |
-| 7.5 đóng nhóm 7 | Đang chạy: `make docker-test` hai backend + `make docker-e2e` hai model |
+| Kiểm tay bàn phím và trình đọc màn hình (4.6/UX-02, phần cuối của 7.5) | **Người** — và phải làm trên bố cục mới |
 | Kiểm tay a11y (4.6/UX-02) | Người; và phải sau khi bố cục chốt |
 | 3.6, 3.1 offline, 3.2 cơ chế, 2.4, 2.5 | — (2.4/2.5 đã được đồng ý tải dữ liệu) |
 | H-1 `/security-review`, H-2 hook, H-3 truy vết, H-4 DOME, H-5 mở rộng, H-6 golden sample | — |
 | 1.4c ONNX | — (đã được phép thêm phụ thuộc) |
 | 5.3 song ngữ | Làm sau cùng theo quyết định |
+
+---
+
+## N. Thứ tự thực hiện đề xuất cho phần còn lại — 22/11/2026
+
+Thay cho §I (viết trước khi làm nhóm 7). Nguyên tắc sắp thứ tự, theo mức độ ưu tiên:
+
+1. **Việc chặn người khác thì đẩy sớm** — `/security-review` là điều kiện của 8.3/9.6; hook bảo vệ quy tắc cho mọi
+   lượt sau; `srs.md` là đầu vào của Ch.1 luận văn.
+2. **Việc của người chạy song song, không xếp hàng** — kiểm tay a11y, D-S1, tài khoản đám mây không cần Claude chờ.
+3. **Mục không cần dữ liệu ngoài làm trước** mục cần tải, để một lần tải dữ liệu phục vụ được nhiều mục.
+4. **Chốt phiên bản luận văn sớm, không chờ hết hệ thống** — nhánh báo cáo là đường tới hạn nộp, không phải nhánh
+   tính năng.
+5. **Rủi ro cao để sau** — 2.5 (CSP/WebGL) và 5.3 (dịch nhãn khoa học) là hai mục dễ phải cắt.
+
+### Pha 0 — ngay bây giờ, song song hai luồng · ≈ 1,5 ngày Claude + 1 ngày người
+
+| Luồng | Việc | Vì sao đặt đầu |
+| --- | --- | --- |
+| **Người** | **4.6/UX-02** kiểm tay bàn phím và trình đọc màn hình trên bố cục mới | Chặn việc đóng hẳn 7.5, và chặn ảnh Phụ lục A (plan-report 6.7). Làm ngay vì bố cục vừa chốt; nếu đợi thì phải kiểm lại lần nữa |
+| Người | **D-S1** và **P-7** đưa ra trao đổi với GVHD | Hai quyết định này chặn 26 ngày việc (nhóm 8–9 và đợt 3 của báo cáo); hỏi sớm thì không phải chờ về sau |
+| Claude | ~~**H-1 `/security-review`**~~ — **xong 22/11**: một lỗ phân quyền ở profile `vps`, đã sửa ở biên Caddy + 4 ca `SEC-06`; mọi mục khác sạch. [DEVIATIONS §21](app/DEVIATIONS.md) | Chưa chạy lần nào. Là điều kiện của 8.3/9.6; phát hiện sớm thì còn thời gian sửa |
+| Claude | ~~**H-2 hook**~~ — **xong 22/11**: `.claude/settings.json` + `.claude/hooks/`; chặn `data/raw/`, `output/official/`, `.env`, phép gán `DF_DEFAULT_MODEL_ID` từ code/test; `ruff`/`tsc` async sau mỗi lần sửa. Đã kiểm hook chặn thật | Giá trị giảm dần theo thời gian: hook chỉ bảo vệ những lượt làm **sau** nó |
+| Claude | ~~**G.1 `srs.md`**~~ — **xong 22/11**: v0.3 với UC-11…13, FR-37…57, NFR-21…24, CON-9…11, R-7…10; thêm `DOM-03`/`UX-01`/`UX-02` vào test-plan; truy vết hai chiều không còn ID lệch | Tài liệu lệch xa nhất (mốc 07/11) và là đầu vào trực tiếp của plan-report 6.1 và 6.4 |
+
+### Pha 1 — đợt 3 phần không cần dữ liệu ngoài · ≈ 6 ngày
+
+| Thứ tự | Việc | Vì sao ở đây |
+| --- | --- | --- |
+| 1 | ~~**3.6 gói dự án xuất/nhập `.zip`**~~ — **xong 23/11**, cổng §8 đã đóng ([biên bản](app/acceptance-system-2026-11-23.md)) | Hoàn toàn độc lập, không chờ ai. Giá trị khoa học cao (tái lập một kết quả trên máy khác — B-5), và là thứ hội đồng dễ hỏi |
+| 2 | ~~**3.2 dữ liệu tham chiếu có phiên bản**~~ — **xong 23/11** | Làm **trước** 2.4: cơ chế "nạp snapshot mới song song bản cũ + báo cáo khác biệt" nay đã có và 2.4 dùng lại được cho nguồn UniProt. Chỉ việc **tải** snapshot ClinVar mới thật là còn lại (cần Trọng đồng ý tải) |
+
+~~Chen vào giữa hai mục trên~~ — **H-3 và H-6 xong 22/11**: `tests/test_traceability.py` (`TRACE-01…05`, tìm thêm hai
+lỗ NFR-12/NFR-17 và đã vá bằng `NF-08`, `COV-01`) và `tests/test_golden_sample.py` (`GOLD-01…04`, 10 ca). Xem
+[DEVIATIONS §22](app/DEVIATIONS.md).
+
+### Pha 2 — chốt phiên bản luận văn · ≈ 5 ngày, **chạy song song** với pha 3
+
+Ngay khi pha 1 xong là có một mốc đủ tốt để đưa vào luận văn: nhóm 1–5 còn thiếu 2.4, 2.5, 3.1, 5.3 — tất cả đều có
+thể viết vào Future Work mà không ảnh hưởng các claim chính. Khi Trọng chốt **P-7** thì làm plan-report 6.1–6.7
+(use case, kiến trúc, PDM từ migration mới, Ch.1, số test từ `acceptance-system-2026-11-22.json`, Phụ lục A).
+
+**Không chờ hết hệ thống mới viết báo cáo**: hạn nộp là ràng buộc cứng, tính năng thì không.
+
+### Pha 3 — đợt 3 phần cần dữ liệu ngoài · ≈ 12,5 ngày
+
+| Thứ tự | Việc | Vì sao ở đây |
+| --- | --- | --- |
+| 1 | **H-9 prototype** cho 2.4 và 3.1 (0,5 ngày/mục) | Hai mục này đổi màn hình nhiều; dựng fixture HTML cho một nhà nghiên cứu thử trước khi code (tip §2.2) |
+| 2 | **2.4 chú giải mở rộng** (4 ngày) | Đã có đồng ý tải UniProt features. Dùng lại cơ chế phiên bản của 3.2. **gnomAD vẫn không nạp** khi chưa rõ giấy phép (R-6) |
+| 3 | ~~**3.1 MaveDB theo URN**~~ — **xong 23/11** | Phần offline làm bằng 26 score set CC0 đã có; `DF_MAVEDB_FETCH` mặc định tắt nên **chưa tải gì qua mạng** |
+| 4 | **2.5 cấu trúc 3D** (4 ngày) | Để sau cùng trong pha: rủi ro CSP (`wasm-unsafe-eval`) và kích thước bundle là cao nhất. Kiểm CSP **trước** khi chọn viewer; nếu phải nới CSP thì cân nhắc bỏ mục này |
+
+Chen vào: **H-4** mục DOME trong model card (0,5 ngày), **H-5** mở rộng bộ sinh Hypothesis (0,5 ngày), **1.4c ONNX**
+(1 ngày, parity ≤ 1e-5 là điều kiện giữ model id).
+
+### Pha 4 — triển khai và phân quyền · ≈ 17 ngày · **chỉ sau D-S1**
+
+Thứ tự bên trong pha này quan trọng vì liên quan an toàn dữ liệu:
+
+```text
+D-S1 (0,5)
+ └─> 9.1 bảng quyền → 9.2 xác thực → 9.3 phân quyền API → 9.4 migration 0009+   (5,5)
+       └─> 8.1 chọn gói → 8.2 ngân sách tài nguyên → 8.3 profile public         (3)
+             └─> 9.5 giao diện → 9.6 ma trận RBAC + bảo mật                     (2,5)
+                   └─> 8.4 quyền riêng tư → 8.5 vận hành → 8.6 kiểm thật → 8.7 DEPLOY.md (3,5)
+                         └─> 9.7 đồng bộ luận văn + H-7 skill triển khai        (1,25)
+```
+
+Lý do đặt **9.1–9.4 trước 8.3**: không mở cổng ra Internet khi phân quyền chưa có ở tầng API. Lý do đặt **8.1–8.2
+trước 9.5**: số đo RAM/CPU quyết định model phục vụ ở profile công khai, mà điều đó đổi nội dung màn hình.
+
+### Pha 5 — cuối cùng · ≈ 4 ngày
+
+**5.3 song ngữ Anh–Việt**, theo quyết định "làm sau cùng". Nếu đến đây mà hạn nộp gần thì cắt và ghi Future Work —
+không mất gì đã làm.
+
+### Tổng và điểm cắt
+
+| Pha | Ngày | Cắt được không |
+| --- | --- | --- |
+| 0 | 1,5 + 1 (người) | Không — chặn mọi thứ khác |
+| 1 | 6 | 3.2 có thể hoãn; 3.6 nên giữ |
+| 2 | 5 | **Không** — là đường tới hạn nộp |
+| 3 | 12,5 | 2.5 cắt trước, rồi 2.4 |
+| 4 | 17 | Cắt cả pha nếu không có D-S1 → Future Work |
+| 5 | 4 | Cắt đầu tiên |
+| Tích hợp, nghiệm thu (≈ 10 %) | 4,5 | Không |
+| **Tổng** | **≈ 50,5 ngày** | Bản local hoàn thiện không có pha 4–5: **≈ 29,5 ngày** |
+
+**Nếu hạn bảo vệ gần:** làm pha 0 → pha 1 → pha 2 rồi dừng (≈ 16 ngày), đưa 2.4, 2.5, 3.1, 5.3, triển khai và phân
+quyền vào phần "Hướng phát triển" của Kết luận. Đây là phương án an toàn nhất vì nó giữ đủ bằng chứng cho mọi claim
+đã viết và không để lại tính năng dở trong mã nguồn chính.

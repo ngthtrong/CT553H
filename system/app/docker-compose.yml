@@ -17,6 +17,9 @@ x-backend-env: &backend-env
   DF_LORA_THREADS: ${DF_LORA_THREADS:-4}
   DF_LORA_MERGE: ${DF_LORA_MERGE:-0}            # plan-system 1.4: 1 merges LoRA into the weights at load (<= 1e-5)
   DF_LORA_BATCH: ${DF_LORA_BATCH:-}
+  # plan-system 2.5: the prepared AlphaFold models, mounted read-only below. Reaching AlphaFold stays off.
+  DF_ALPHAFOLD_DIR: /srv/structures
+  DF_ALPHAFOLD_FETCH: ${DF_ALPHAFOLD_FETCH:-0}
 
 x-backend-build: &backend-build
   context: ../
@@ -59,6 +62,9 @@ services:
     volumes:
       - models:/srv/system/app/backend/models
       - workspace:/data/workspace
+      # plan-system 2.5: the predicted models are files, read-only and nothing else of the checkout. ALPHAFOLD_DIR
+      # names the prepared snapshot, so a later one is a change of .env rather than of this file.
+      - ${TOPIC_DIR:-../..}/data/raw/${ALPHAFOLD_DIR:-alphafold-2026-11-23}:/srv/structures:ro
     networks: [internal]
     expose: ["8000"]
 
@@ -111,6 +117,13 @@ services:
     networks: [internal]
 
   # VPS only: automatic TLS in front of `web`.   docker compose --profile vps up -d
+  #
+  # The admin endpoints (plan-system 4.2) are refused here, at the only entry point an outside client can reach.
+  # They cannot be protected by the API's address allow-list: behind this chain the API sees the address of the `web`
+  # container and `web` sees the address of this one — both private, whoever the original client is — so the
+  # allow-list would accept every request from the internet. Blocking the path at the edge is the boundary that
+  # actually holds (security review, 22 Nov 2026). A public instance with real roles is plan-system §6c/§6d, which
+  # starts only after the D-S1 scope-change record.
   caddy:
     profiles: ["vps"]
     image: caddy:2-alpine
@@ -118,7 +131,7 @@ services:
     depends_on: [web]
     ports: ["80:80", "443:443"]
     environment: {SITE_ADDRESS: "${SITE_ADDRESS:?set SITE_ADDRESS to the domain name}"}
-    command: ["sh", "-c", "printf '%s {\\n  reverse_proxy web:8080\\n}\\n' \"$$SITE_ADDRESS\" > /etc/caddy/Caddyfile && caddy run --config /etc/caddy/Caddyfile"]
+    command: ["sh", "-c", "printf '%s {\\n  @admin path /v1/admin*\\n  respond @admin 403\\n  reverse_proxy web:8080\\n}\\n' \"$$SITE_ADDRESS\" > /etc/caddy/Caddyfile && caddy run --config /etc/caddy/Caddyfile"]
     volumes: [caddydata:/data]
     networks: [internal]
 

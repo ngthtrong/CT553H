@@ -90,10 +90,11 @@
     "check_api_types": "up to date"
   },
   "items": {
-    "7.2": "partial — before/after screenshots and axe exist; job/import/comparison flows with data, loading/error states and 390 px dark still missing",
+    "7.1": "done",
+    "7.2": "done — 40 before images plus 68 round-2 images covering dark 390 px, the data flows and the loading/error states",
     "7.3": "done — ui-review-2026-11-22.md",
-    "7.4": "partial — V-1 and V-2 verified on the real backend; V-3, V-4, V-5 not done",
-    "7.5": "not started"
+    "7.4": "done — V-1...V-5 plus V-6 and V-7 found while widening the axe scope",
+    "7.5": "done — full gate re-run after all three rounds; manual keyboard and screen-reader pass still open (4.6/UX-02)"
   },
   "evidence": {
     "ui_review": "ui-review-2026-11-22.md",
@@ -102,15 +103,12 @@
     "web_bundle_share_link_occurrences": 0
   },
   "not_verified": [
-    "manual accessibility pass (4.6 / UX-02); must be redone because V-1 moved the inspector",
-    "V-3, V-4, V-5; 7.5; UX-11 and UX-12 absent from system/test-plan.md",
-    "system/ui-design.md does not yet describe the new result layout; system/srs.md still at 7 Nov",
+    "manual accessibility pass (4.6 / UX-02): the three tables of a11y-manual-2026-11-18.md are still empty, and the pass must now be made on the new layout",
     "wave 3 items 2.4, 2.5, 3.1, 3.2, 3.6, 5.3",
-    "1.6 gate policy: author chose option A+B on 22 Nov but it is not implemented and the supervisor has not recorded it",
+    "1.6: the author decided option A+B on 22 Nov and it is implemented; the supervisor has not recorded it",
     "1.4 steps c (ONNX) and d (GPU); .env still 4 threads without LoRA merge",
-    "code of the 22 Nov round is not committed; the three new skills and .impeccable/ are untracked",
-    "/security-review has never been run on this project",
-    "docker-test and docker-e2e were run before the second same-day round; 7.5 must run them again"
+    "the code of 22 Nov is not committed; the three new skills and .impeccable/ are untracked",
+    "/security-review has never been run on this project"
   ],
   "second_round_same_day": {
     "scope": "UI review 7.4 V-4 / 7.4b / 7.4c, 7.2 remainder, and plan-system 1.6 option A+B",
@@ -156,5 +154,75 @@
       "make docker-test (both backends)",
       "make docker-e2e (both default models)"
     ]
+  },
+  "third_round_same_day": {
+    "scope": "UI review 7.4 V-3 and V-5, then the full gate of plan-system section 8 (item 7.5)",
+    "decisions_used": {
+      "top10_vs_ranking": "keep both, remove the duplication",
+      "evidence_strip_vs_provenance_footer": "keep both, no repeated content (FR-14 requires event and evidence in the record)",
+      "narrow_screens": "only has to hold (NFR-12), not optimised further"
+    },
+    "tests": {
+      "backend_docker_postgresql": {
+        "passed": 353,
+        "skipped": 19,
+        "failed": 0,
+        "seconds": 234.56,
+        "delta_vs_18_nov": "+9 (DOM-03)"
+      },
+      "backend_docker_sqlite": {
+        "passed": 372,
+        "skipped": 0,
+        "failed": 0,
+        "seconds": 436.57,
+        "delta_vs_18_nov": "+9 (DOM-03)"
+      },
+      "vitest": {
+        "files": 24,
+        "passed": 223,
+        "failed": 0,
+        "seconds": 116.79
+      },
+      "playwright_mock": {
+        "passed": 41,
+        "failed": 0,
+        "seconds": 438,
+        "note": "UX-01 baselines intentionally updated a third time"
+      },
+      "e2e_real_npz_default": {
+        "passed": 15,
+        "skipped": 0,
+        "failed": 0,
+        "seconds": 108
+      },
+      "e2e_real_lora_default": {
+        "passed": 14,
+        "skipped": 1,
+        "skipped_ids": [
+          "NF-06"
+        ],
+        "failed": 0,
+        "seconds": 264
+      }
+    },
+    "test_fixed_in_this_round": {
+      "id": "real.spec.ts:45 typed sequence",
+      "why": "it compared the on-screen evidence label with the stored label read from the API; the interface now spells OOF out (UX-13). Only the npz default exposed it, because the LoRA-D label contains no \"OOF\"",
+      "fix": "EVIDENCE_STORED and EVIDENCE kept apart, plus a new assertion that the exported CSV carries \"# evidence_label=<stored form>\" verbatim"
+    },
+    "config_change": {
+      "file": "vite.config.ts",
+      "what": "testTimeout 20s -> 40s",
+      "why": "three result-page files pass in 5-8 s alone but time out at 20 s when run in parallel on a loaded machine; nothing in them waits on a network or a timer"
+    },
+    "components_removed": [
+      "DomainBanner",
+      "WarningList",
+      "EvidenceLabel"
+    ],
+    "components_added": [
+      "EvidenceStrip"
+    ],
+    "serving_default_after": "esm2-35m-lora-d-aa4fc2b7 (restored; .env never edited)"
   }
 }

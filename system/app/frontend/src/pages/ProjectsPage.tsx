@@ -4,8 +4,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FolderKanban, FolderPlus } from 'lucide-react';
 import { workspace } from '../api/client';
 import { ErrorBanner } from '../components/ErrorBanner';
-import { Banner, Button, Dialog, EmptyState, Field, Skeleton } from '../components/ui';
-import { useDocumentTitle } from '../lib/hooks';
+import { ImportProjectPackage } from '../components/ProjectPackage';
+import { Banner, Button, Dialog, EmptyState, Field, Select, Skeleton } from '../components/ui';
+import { useDebounced, useDocumentTitle } from '../lib/hooks';
 import { fmtDateTime } from '../lib/format';
 
 /** UC-10, screen 9.1: local projects with their counts; no account, no expiry. */
@@ -13,7 +14,17 @@ export function ProjectsPage() {
   useDocumentTitle('Projects');
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const q = useQuery({ queryKey: ['projects'], queryFn: ({ signal }) => workspace.listProjects(0, 200, signal), retry: false });
+  // plan-system 10.4. The text is debounced so a keystroke is not a request; both run in the database, so a
+  // project on a later page is findable by name.
+  const [search, setSearch] = useState('');
+  const [sort, setSort] = useState('updated');
+  const debounced = useDebounced(search, 250);
+  const q = useQuery({
+    queryKey: ['projects', debounced, sort],
+    queryFn: ({ signal }) => workspace.listProjects(0, 200, signal, { q: debounced || undefined, sort }),
+    retry: false,
+    placeholderData: (prev) => prev,
+  });
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -37,10 +48,49 @@ export function ProjectsPage() {
         <Button variant="primary" icon={FolderPlus} onClick={() => { setName(''); setDescription(''); create.reset(); setOpen(true); }}>
           New project
         </Button>
+        <ImportProjectPackage />
       </div>
+      {/* No point offering a search on an empty workspace; it stays once a search is active, so the reader can
+          always clear it. */}
+      {((q.data?.items.length ?? 0) > 0 || debounced) && (
+        <div className="row" role="search" style={{ alignItems: 'flex-end' }}>
+          <Field label="Find a project">
+            {({ id, describedBy }) => (
+              <input
+                id={id}
+                type="search"
+                className="ui-input"
+                value={search}
+                maxLength={200}
+                placeholder="Name contains…"
+                aria-describedby={describedBy}
+                onChange={(e) => setSearch(e.target.value)}
+                data-testid="project-search"
+              />
+            )}
+          </Field>
+          <Select
+            label="Order"
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+            data-testid="project-sort"
+            options={[
+              { value: 'updated', label: 'Most recently updated' },
+              { value: 'name', label: 'Name' },
+              { value: 'analyses', label: 'Number of analyses' },
+            ]}
+          />
+        </div>
+      )}
       {q.isPending && <Skeleton lines={4} label="Loading projects" />}
+      {q.isSuccess && q.data.items.length === 0 && debounced && (
+        <EmptyState icon={FolderKanban} title="No project matches that name"
+          action={<Button onClick={() => setSearch('')}>Clear the search</Button>}>
+          The search looks at every project on this computer, not only the ones on screen.
+        </EmptyState>
+      )}
       {q.isError && <ErrorBanner error={q.error} onRetry={() => void q.refetch()} />}
-      {q.isSuccess && q.data.items.length === 0 && (
+      {q.isSuccess && q.data.items.length === 0 && !debounced && (
         <EmptyState icon={FolderKanban} title="No project yet" action={<Button variant="primary" icon={FolderPlus} onClick={() => setOpen(true)}>Create the first project</Button>}>
           A quick prediction does not need a project; saving, batch jobs and imports do.
         </EmptyState>

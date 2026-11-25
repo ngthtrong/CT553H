@@ -125,7 +125,7 @@ function SingleInput({ modelId }: { modelId: string | undefined }) {
             <form onSubmit={submit} noValidate>
               <SequenceInput value={seq} onChange={(v) => { setSeq(v); setBlocked(false); }} forceShow={blocked} inputRef={inputRef} />
               <p className="input-card__note" role="note">
-                <span className="label">Warning</span>
+                <span className="label">Warning</span>{' '}
                 The domain of a typed sequence is predicted from its sequence by the <Term id="domain">domain gate</Term>, not
                 measured. The model was trained only on tiles that behave as degrons (intrinsic wild-type PSI ≤ 4.0).
               </p>

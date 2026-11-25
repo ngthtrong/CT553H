@@ -110,7 +110,7 @@ export function TilePickerPage() {
             </p>
             {tile.domain_status === 'measured_out_of_domain' && (
               <div className="banner warn" role="note">
-                <span className="label">Warning</span>
+                <span className="label">Warning</span>{' '}
                 This tile is measured to be outside the domain of the model. The next page will ask before scoring it.
               </div>
             )}

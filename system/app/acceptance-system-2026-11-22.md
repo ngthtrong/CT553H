@@ -90,10 +90,16 @@ chứng UX-13 trên backend thật, không chỉ trên mock.
 
 | Nhóm | Kết quả sau khi sửa test |
 | --- | --- |
-| Vitest | *(điền sau lượt chạy riêng — xem §3c.1)* |
+| Vitest | **223/223** (24 tệp, 117 s) |
 | Playwright mock | **41/41** (7,3 phút), ảnh chuẩn UX-01 cập nhật có chủ đích lần thứ ba |
-| E2E thật, npz mặc định | *(điền sau)* |
-| E2E thật, LoRA-D mặc định | *(điền sau)* |
+| E2E thật, npz mặc định | **15/15** (1,8 phút) |
+| E2E thật, LoRA-D mặc định | **14 pass**, 1 skip (NF-06) (4,4 phút) |
+| Tĩnh | ruff, mypy 58 tệp, contract, `tsc`, ESLint, `check:api`: sạch |
+
+**`testTimeout` của Vitest nâng 20 s → 40 s** (`vite.config.ts`, có ghi lý do tại chỗ): ba tệp test trang kết quả
+(`presentation`, `seed-spread`, `shortcuts`) đạt trong 5–8 s khi chạy riêng nhưng hết giờ ở 20 s khi chạy song song
+trên máy đang tải. Không có test nào chờ mạng hay timer — 40 s chỉ bù độ trễ xếp lịch. Trong ngày đã thấy cùng một
+lượt đầy đủ cho ra 220/220, rồi 5 hỏng, rồi 3 hỏng tuỳ tải; sau khi nâng thì 223/223.
 
 Mặc định phục vụ đã trả về `esm2-35m-lora-d-aa4fc2b7` sau khi đo (xác nhận qua `/healthz`); `.env` không bị sửa.
 

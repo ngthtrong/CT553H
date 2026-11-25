@@ -72,10 +72,14 @@ export function ImportPage() {
     mutationFn: (d: Dataset) => workspace.commitDataset(d.dataset_id, ack),
     onSuccess: (d) => { void qc.invalidateQueries({ queryKey: ['datasets', d.project_id] }); navigate(`/datasets/${d.dataset_id}`); },
   });
+  // plan-system 3.1: the same staged dataset can come from a file or from a MaveDB score set.
+  const [urn, setUrn] = useState('');
+  const mave = useMutation({ mutationFn: () => workspace.importMavedb(project, urn.trim()), onSuccess: () => setAck(false) });
   const set = (k: keyof ImportMetadata) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setMeta((m) => ({ ...m, [k]: e.target.value }));
   const required: (keyof ImportMetadata)[] = ['name', 'assay', 'endpoint', 'units', 'source', 'reference_description'];
   const ready = Boolean(project && file && required.every((k) => String(meta[k] ?? '').trim()));
-  const d = preview.data;
+  const d = preview.data ?? mave.data?.dataset;
+  const report = mave.data?.mavedb;
   const hasWarnings = d?.issues.some((i) => i.severity === 'warning') ?? false;
   const text = (k: keyof ImportMetadata, label: string, hint?: string) => (
     <Field label={label} required={required.includes(k)} hint={hint}>
@@ -110,6 +114,49 @@ export function ImportPage() {
         <Button type="submit" variant="primary" icon={FileUp} disabled={!ready} busy={preview.isPending}>Validate file</Button>
         {preview.isError && <ErrorBanner error={preview.error} />}
       </form>
+      <form className="panel" data-testid="mavedb-form" onSubmit={(e) => { e.preventDefault(); if (project && urn.trim()) mave.mutate(); }}>
+        <h2>Or read a MaveDB score set</h2>
+        <p className="muted">
+          The score set is mapped onto the tiles of the loaded reference protein and staged like any other import: the
+          same validation, the same preview and the same explicit commit. A MaveDB score is the score of its own assay
+          on its own scale, so it is stored as <strong>another endpoint</strong> — a comparison reports it separately
+          and never pools it with the model&apos;s ΔPSI.
+        </p>
+        <p className="muted">
+          Only the URN is ever sent. A score set already prepared on this computer is read from disk; reaching MaveDB
+          over the network is off unless the operator turns it on.
+        </p>
+        <Field label="Score-set URN" hint="For example urn:mavedb:00000013-a-1. A URL or a file path is not accepted.">
+          {({ id, describedBy }) => (
+            <input id={id} className="ui-input" value={urn} placeholder="urn:mavedb:00000013-a-1"
+                   aria-describedby={describedBy} onChange={(e) => setUrn(e.target.value)} />
+          )}
+        </Field>
+        <Button type="submit" variant="primary" icon={FileUp} disabled={!project || !urn.trim()} busy={mave.isPending}>
+          Read score set
+        </Button>
+        {mave.isError && <ErrorBanner error={mave.error} />}
+      </form>
+      {report && (
+        <div className="panel" data-testid="mavedb-report">
+          <h2>What was read from {report.urn}</h2>
+          <dl className="kv">
+            <dt>Licence</dt><dd>{report.licence}</dd>
+            <dt>Protein</dt><dd><code>{report.uniprot_acc}</code> ({report.reference_release})</dd>
+            <dt>Read from</dt><dd>{report.source}</dd>
+            <dt>Variants read</dt><dd className="num">{report.counts.variants_read}</dd>
+            <dt>Mapped onto tiles</dt><dd className="num">{report.counts.mapped} → {report.counts.rows} rows</dd>
+            {report.counts.reference_mismatch ? (
+              <><dt>Not mapped: the reference disagrees</dt><dd className="num">{report.counts.reference_mismatch}</dd></>
+            ) : null}
+            {report.counts.outside_every_tile ? (
+              <><dt>Not mapped: outside every full tile</dt><dd className="num">{report.counts.outside_every_tile}</dd></>
+            ) : null}
+            <dt>File hash</dt><dd className="mono">{report.scores_sha256?.slice(0, 16)}…</dd>
+          </dl>
+          <p className="muted">{report.note}</p>
+        </div>
+      )}
       {d && (
         <>
           <ValidationReport d={d} />

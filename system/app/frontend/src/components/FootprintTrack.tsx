@@ -32,7 +32,7 @@ export function FootprintTrack({ cells, sequence, mode, eventDefinition: rawEven
           );
         })}
       </svg>
-      <figcaption className="muted">{label[0]!.toUpperCase() + label.slice(1)} over the 19 substitutions of each position.</figcaption>
+      <figcaption className="muted">{label[0]!.toUpperCase() + label.slice(1)}, per position.</figcaption>
       {/* a table ignores width/overflow, so the hiding wrapper must be a block */}
       <div className="visually-hidden">
       <table>

@@ -372,13 +372,20 @@ Legacy only: written for the baseline share links, outside v0.2 acceptance. `sha
 | `tile.psi_wt_measured`, `reads_measured` | Zhang et al. 2023, GEO GSE240610 Table S1 | open (GEO terms, public) | yes | Attribution to Zhang et al. 2023 |
 | `measured_cell` | Zhang et al. 2023, Mendeley Data v2 saturation tables | open (CC BY 4.0) | yes | Attribution; label "training data" |
 | `clinvar_variant` | NCBI ClinVar `variant_summary.txt.gz` | attribution_required | yes, with duty | Attribution to ClinVar (PMID 29165669) **and** the diagnostic disclaimer wherever shown |
+| `uniprot_feature`, `feature_snapshot` | UniProtKB/Swiss-Prot 2026_04 sequence features (GFF) | open (CC BY 4.0) | yes | Attribution to UniProt, with both release identifiers (plan-system 2.4) |
+| *(no table)* | AlphaFold DB v6 predicted models | open (CC BY 4.0) | yes, as files | Attribution to AlphaFold and the label "prediction, pLDDT < 70 not reliable" wherever a model is shown (plan-system 2.5) |
 | `model_version`, `prediction_*` | Own work | open | yes | — |
 | *(not loaded)* | Koren et al. 2018 (NIHMS manuscript) | internal_only | **no** | Used only in offline research; ETL aborts if a row references it |
 | *(not loaded)* | MetaDegron, ELM-derived tables | unknown / academic only | **no** | Not imported into any table |
 | *(not loaded)* | Larsen et al. 2025 | unknown (MIT of repo, data coverage pending) | **no** | Until the email confirmation is on file |
 | *(not loaded)* | Voutsinos et al. 2026 (MIT) | open | not needed by v1 | Used for the gate model R3 only if it is trained on it; then registered as `trained_on_sources` |
 
-The ETL enforces the "no" rows: any attempt to insert a `data_source` with `redistribution_ok = false` into `protein`, `tile`, `measured_cell` or `clinvar_variant` fails (§7 step 0).
+The ETL enforces the "no" rows: any attempt to insert a `data_source` with `redistribution_ok = false` into `protein`, `tile`, `measured_cell`, `clinvar_variant` or `uniprot_feature` fails (§7 step 0).
+
+Two sources were considered for the annotation layer of plan-system 2.4 and **not** loaded, for licence reasons
+rather than scientific ones: population allele frequencies (gnomAD), whose terms were not established, and the
+ELM-derived degron motifs of MetaDegron, which carry `redistribution_ok: false` above. They stay out until a
+licence is on file (R-6).
 
 ## 7. ETL design
 
@@ -464,6 +471,94 @@ removes it. Up/down: `tests/test_workspace_schema.py::test_migration_0006_*`.
   calls a worker alive when it reported within 30 s. Operational only.
 * `0008` column `analysis_job.priority` (int, default 0): 1 for jobs of at most 10 items or asked "high"; workers
   claim by priority, then oldest job, and never more than `DF_JOB_MAX_RUNNING_ITEMS` (2) live items of one job.
+
+## 10e. Migration `0009` — 23 Nov 2026 (plan-system 3.2): more than one ClinVar snapshot
+
+Until `0009`, `clinvar_variant` had `variation_id` alone as its primary key, so loading a new ClinVar file replaced
+the old one and there was nothing to compare.
+
+| Change | Note |
+| --- | --- |
+| New table `clinvar_snapshot` | one row per loaded file: `snapshot_id`, `clinvar_file_date`, `source_id`, `scope` (the `--clinvar-scope` it was loaded with), `state`, `loaded_at`, `variant_count`, `notes` (the ETL's own counters) |
+| At most one active snapshot | a **partial unique index** on `state` where `state = 'active'` — the database enforces it, not whoever writes next. Supported on both SQLite and PostgreSQL 16 |
+| `clinvar_variant.snapshot_id` | new column, foreign key with `ON DELETE CASCADE`; the primary key becomes `(snapshot_id, variation_id)` |
+| Existing rows | become one snapshot, `active`, so a running instance answers exactly as before. Its `scope` is recorded as `unknown`, because the old schema did not store it |
+
+**Cost:** the primary key changes, so on SQLite the table is rebuilt (`recreate='always'`). On the real reference of
+about 2.3 M rows that takes a while and needs room for a copy — take a backup first, as for every migration. On
+PostgreSQL the key is replaced in place.
+
+Activation moves the flag only: no variant row is copied or deleted, so putting a new file in use is instant whatever
+its size. What it changes is what a **new** analysis is annotated with; a saved analysis reads its own overlay out of
+`analysis_run.annotation_snapshot` and is never touched (A-6, FR-22, DATA-04).
+
+## 10f. Project package — 22 Nov 2026 (plan-system 3.6): **no schema change**
+
+The package is derived, not stored: `api/package.py` reads the project-owned tables and writes a `.zip`, and the
+import inserts ordinary rows. There is no migration and no new table, so that work left the head where it was.
+
+What the package covers, and in this order on import, because each depends on the one before it:
+
+| Order | Tables | Note |
+| --- | --- | --- |
+| 1 | `project` | one new row; the name and description travel, the id does not |
+| 2 | `analysis_job`, `job_item` | the job is restored before an analysis can point at it; `cancel_requested` and the lease columns are not restored (operational, not history) |
+| 3 | `analysis_run`, `analysis_cell` | `model_id` is a foreign key to `model_version`, so an analysis whose model is not registered here cannot be imported and is reported instead; `parent_analysis_id` is re-pointed inside the package and dropped when the parent did not travel |
+| 4 | `import_dataset`, `import_observation` | committed datasets only; the uploaded file is rewritten into the new project's workspace directory under a generated name, and its SHA-256 must match what the dataset recorded when it was committed |
+| 5 | `comparison`, `model_comparison` | imported only when both sides came across |
+
+Every identifier is regenerated, which is what lets a package be imported into the instance that produced it. The
+manifest records the schema revision; an import onto a different revision is refused rather than guessed at
+(`DATA-08`).
+
+## 10g. Migration `0010` — 23 Nov 2026 (plan-system 2.4): the extended annotation layer
+
+The curated UniProt sequence features of a protein, so a tile can be read beside what is already known about those
+residues. Same shape as `0009`, for the same reason: a newer release lands beside the one in use.
+
+| Change | Note |
+| --- | --- |
+| New table `feature_snapshot` | one row per loaded feature file: `snapshot_id`, `source_id`, `feature_release`, `reference_release`, `kinds` (the feature types kept), `state`, `loaded_at`, `feature_count`, `protein_comparable`, `protein_not_comparable`, `notes` |
+| At most one active snapshot | the same partial unique index on `state` as `clinvar_snapshot` |
+| New table `uniprot_feature` | `(snapshot_id, uniprot_acc, feature_index)` primary key, plus `kind`, `start_pos`, `end_pos`, `note`, `evidence`, `source_id`; index on `(uniprot_acc, start_pos)` for the overlay query |
+| New table `feature_protein_excluded` | `(snapshot_id, uniprot_acc)` and a `reason` of `sequence_changed` or `absent_from_feature_release` |
+| No existing table changes | so the migration is a pure addition: it adds no column and rebuilds nothing |
+
+**Why two releases are recorded.** The feature file and the sequences this service serves need not be the same
+UniProt release — on 23 Nov 2026 the features are 2026_04 and the sequences 2026_03 — and a feature coordinate only
+means something against the sequence it was curated on. The ETL therefore compares the two FASTA files protein by
+protein and loads features **only** where the sequences are byte-for-byte identical. On the real reference that is
+20 428 of 20 431 proteins; the other three are named in `feature_protein_excluded`, which is what lets the
+interface answer "not comparable" instead of "no features".
+
+`feature_index` is the ordinal of the feature within its protein in a deterministic order (kind, start, end, note,
+evidence), not a UniProt identifier: most feature types do not have one. It exists so a second load of the same
+file updates rows in place rather than deleting and re-inserting them (ETL-02).
+
+**Cost:** three new tables and 163 440 rows on the real reference (41.5 s for the whole run with
+`--clinvar-scope none`). Nothing is rebuilt, so `downgrade` is three `DROP TABLE`s; verified up and down on SQLite
+and on PostgreSQL 16.
+
+## 10h. Predicted structures — 23 Nov 2026 (plan-system 2.5): **no schema change**
+
+The models are files, and deliberately stay files. Nothing queries them, joins them or compares them across
+proteins: one protein is asked for one model, by accession. A table would add a migration, a second place for the
+truth to live and a synchronisation problem, and would buy nothing — the same reasoning as the project package in
+§10f.
+
+| Where | What |
+| --- | --- |
+| `data/raw/alphafold-<date>/` | one `AF-<acc>-F1-model_v<n>.cif.gz` per protein, written by `etl/fetch_alphafold.py` |
+| `…/manifest.json` | per protein: the file, its SHA-256 (compressed and not), the AlphaFold version and model date, the global pLDDT, **and the SHA-256 of the reference sequence the model was checked against**; or `unusable` with a reason |
+| `data_source` | one row, from `sources.yaml` like every other source, so the attribution the viewer shows comes from the register and the ETL gate checks the licence and the manifest hash |
+
+The sequence hash in the manifest is what makes the store safe to keep across a reference reload: the API compares
+it with the sequence it serves **now** and refuses the model when they differ, so a reference update can never
+leave a model silently mapped onto the wrong residues. That check is the structural equivalent of the
+`feature_protein_excluded` table of `0010`; here it needs no table because it is one value per file.
+
+The API container has no access to the checkout, so the prepared directory is bind-mounted read-only at
+`/srv/structures` and named by `DF_ALPHAFOLD_DIR`.
 
 ## 11. Planned first-release workspace migration
 

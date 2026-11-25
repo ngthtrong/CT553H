@@ -3,6 +3,7 @@ import { api, workspace } from '../api/client';
 import { ApiError } from '../api/errors';
 import type { ExportFormat, Provenance, TileRequest } from '../api/types';
 import { exportFileName, saveBlob } from '../lib/download';
+import { Explain } from './Explain';
 
 interface Props {
   /** The request that produced the result. Null on a shared page, which exports by run id. */
@@ -57,8 +58,10 @@ export function ExportMenu({ request, shared, saved, provenance, onError }: Prop
         )}
       </div>
       <p className="muted" style={{ margin: '0.25rem 0' }}>
-        Files contain the model version, data sources, domain status and the disclaimer.{' '}
-        {saved ? 'They are written from the saved snapshot, not recomputed.' : 'Nothing is stored on the server for an export.'}
+        <Explain testId="export-explain" label="What a file contains">
+          Files contain the model version, data sources, domain status and the disclaimer.{' '}
+          {saved ? 'They are written from the saved snapshot, not recomputed.' : 'Nothing is stored on the server for an export.'}
+        </Explain>
       </p>
       {message && (
         <div

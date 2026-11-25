@@ -1,0 +1,139 @@
+{
+  "date": "2026-11-24",
+  "round": "",
+  "scope": "plan-system group 10 (10.1-10.6): fixes from the author's own trial run of the application",
+  "record": "acceptance-system-2026-11-24.md",
+  "previous_records": [
+    "acceptance-system-2026-11-23.md",
+    "acceptance-system-2026-11-23b.md",
+    "acceptance-system-2026-11-23c.md",
+    "acceptance-system-2026-11-23d.md"
+  ],
+  "scientific_status": "development_not_gate_closure",
+  "gates": {
+    "G2": "closed in development scope (17 Nov, GVHD not recorded)",
+    "G3": "open"
+  },
+  "default_serving_model": {
+    "model_id": "esm2-35m-lora-d-aa4fc2b7",
+    "changed_in_this_round": false
+  },
+  "migrations": {
+    "head": "0010",
+    "new_in_this_round": []
+  },
+  "contract_change": {
+    "endpoint": "GET /v1/projects",
+    "added": [
+      "q",
+      "sort"
+    ],
+    "compatible": "the default order is unchanged, so a client that sends neither sees exactly what it saw before"
+  },
+  "items": {
+    "10.1": "the glyph of the legend drawn inside each tile box, aria-hidden",
+    "10.2": "a project can be created inside the save dialog and is selected at once",
+    "10.3": "the cell card adds the protein residue, the percentile and the position mean, and reports ClinVar/UniProt even when the layer is off",
+    "10.4": "q and sort on GET /v1/projects, both executed in the database",
+    "10.5": "a feature covering the whole tile becomes a summary line instead of a band",
+    "10.6": "long explanations folded behind the same \"?\" as the glossary; the .label badge fixed"
+  },
+  "tests": {
+    "backend_host_fast": {
+      "passed": 461,
+      "skipped": 1,
+      "deselected": 16,
+      "failed": 0,
+      "seconds": 176.19,
+      "delta": "+6"
+    },
+    "backend_docker_postgresql": {
+      "passed": 458,
+      "skipped": 20,
+      "failed": 0,
+      "seconds": 385.22,
+      "delta": "+6"
+    },
+    "backend_docker_sqlite": {
+      "passed": 477,
+      "skipped": 1,
+      "failed": 0,
+      "seconds": 602.58,
+      "delta": "+6 over 23 Nov (471)"
+    },
+    "vitest": {
+      "files": 30,
+      "passed": 274,
+      "failed": 0,
+      "delta": "+23"
+    },
+    "playwright_mock": {
+      "passed": 42,
+      "failed": 0,
+      "note": "20 of 24 UX-01 baselines refreshed with --update-snapshots=all"
+    },
+    "e2e_real_lora_default": {
+      "passed": 16,
+      "skipped": 1,
+      "skipped_ids": [
+        "NF-06"
+      ],
+      "failed": 0
+    }
+  },
+  "static": {
+    "ruff": "clean",
+    "mypy": {
+      "files": 62,
+      "errors": 0
+    },
+    "openapi_contract": "valid",
+    "tsc": "clean",
+    "eslint": "clean",
+    "check_api_types": "up to date"
+  },
+  "new_test_ids": {
+    "UX-14": 1,
+    "UX-15": 4,
+    "UX-16": 10,
+    "ANN-05": 3,
+    "HIST-04": 2,
+    "HIST-05": {
+      "backend": 5,
+      "vitest": 3
+    },
+    "contract_params": 1
+  },
+  "text_reduction": {
+    "measured_on": "the default state of the result page, characters of descriptive prose",
+    "before": 1358,
+    "after": 947,
+    "reduction_percent": 30.3,
+    "target_was_percent": 33,
+    "why_short": "the remainder is text that a rule requires: the W-2 warning (111), the evidence label before the numbers (141), the ClinVar and UniProt attribution duties (144), the provenance disclaimer that ui-design.md 200 calls always visible (108) and the application footer (123) — 627 of the 947 left",
+    "reducible_part": {
+      "before": 645,
+      "after": 234,
+      "reduction_percent": 64
+    }
+  },
+  "bugs_found": [
+    {
+      "what": "the CSS class `.label` was defined in no stylesheet, so 12 banners across 7 files rendered as `WarningThis tile…`, `ErrorSomething went wrong`, `Not scored…`",
+      "found_by": "measuring the prose on the rendered page, not by reading the code",
+      "fix": "a CSS rule and an explicit space in the markup; the stylesheet alone leaves the accessible text as one word"
+    },
+    {
+      "what": "the UniProt layer drew a full-height band for every feature covering the whole tile: on the real P04637 tile 10 all five features are such Regions, and on tile 11 four of seven",
+      "found_by": "querying the real endpoint tile by tile while reviewing the author's remark",
+      "fix": "features covering all 28 residues are named in one line under the matrix and left out of the per-cell description; tile 11 now draws 3 bands instead of 7"
+    }
+  ],
+  "not_verified": [
+    "the manual accessibility pass (4.6 / UX-02) has not been redone, and this round added four new folded popovers",
+    "no performance measurement of the project list with many projects: q and sort run in the database but `name` has no index of its own, and sort=analyses counts with a subquery per row",
+    "the text reduction was measured on the result page with mock data only; the other screens were not measured",
+    "/security-review has still not been re-run on the diff of the rounds after phase 0",
+    "wave 3 item 5.3 (bilingual) remains; phase 2 waits on P-7 and phase 4 on D-S1"
+  ]
+}

@@ -93,8 +93,42 @@ const SOURCE_CLINVAR = {
   attribution_text: 'Variants from NCBI ClinVar (Landrum et al.), file of 2026-10-12.',
 };
 const CLINVAR_DISCLAIMER = 'ClinVar data are not for diagnostic use; they are shown for research only.';
+const SOURCE_UNIPROT_FEATURES = {
+  source_id: 'uniprot-features-2026_04',
+  name: 'UniProtKB/Swiss-Prot human sequence features',
+  version: 'release 2026_04, snapshot 2026-11-23',
+  license_name: 'CC BY 4.0',
+  attribution_text: 'UniProtKB/Swiss-Prot release 2026_04 sequence features, CC BY 4.0 (https://www.uniprot.org)',
+};
+const SOURCE_ALPHAFOLD = {
+  source_id: 'alphafold-db',
+  name: 'AlphaFold Protein Structure Database',
+  version: 'prepared snapshot on this computer',
+  license_name: 'CC BY 4.0',
+  attribution_text: 'AlphaFold Protein Structure Database (Jumper et al. 2021; Varadi et al. 2024), CC BY 4.0',
+};
+const FEATURE_RELEASE = '2026_04';
+const REFERENCE_RELEASE = '2026_03';
 
-function provenance(extra: { clinvar?: boolean; modelId?: string } = {}) {
+// A minimal but real mmCIF: three alanines with a B-factor (pLDDT) each, enough for the viewer to render and for a
+// test to assert that the colouring follows the numbers rather than the file.
+const MOCK_CIF = [
+  'data_AF-A6NMZ7-F1',
+  '#',
+  'loop_',
+  '_atom_site.group_PDB', '_atom_site.id', '_atom_site.type_symbol', '_atom_site.label_atom_id',
+  '_atom_site.label_comp_id', '_atom_site.label_asym_id', '_atom_site.label_seq_id', '_atom_site.Cartn_x',
+  '_atom_site.Cartn_y', '_atom_site.Cartn_z', '_atom_site.occupancy', '_atom_site.B_iso_or_equiv',
+  '_atom_site.auth_seq_id', '_atom_site.auth_asym_id',
+  'ATOM 1 N N ALA A 622 0.000 0.000 0.000 1.00 95.12 622 A',
+  'ATOM 2 C CA ALA A 622 1.458 0.000 0.000 1.00 95.12 622 A',
+  'ATOM 3 C C  ALA A 623 2.009 1.420 0.000 1.00 62.40 623 A',
+  'ATOM 4 O O  ALA A 623 3.220 1.600 0.000 1.00 62.40 623 A',
+  'ATOM 5 C CB ALA A 624 1.988 -0.773 -1.199 1.00 41.70 624 A',
+  '#',
+].join('\n');
+
+function provenance(extra: { clinvar?: boolean; features?: boolean; structure?: boolean; modelId?: string } = {}) {
   const modelId = extra.modelId ?? MODEL_ID;
   return {
     model_id: modelId,
@@ -104,7 +138,9 @@ function provenance(extra: { clinvar?: boolean; modelId?: string } = {}) {
     event_definition: 'P(DeltaPSI >= 1.0)',
     evidence_label: 'development OOF benchmark, not external validation (MOCK FIXTURE: synthetic numbers, not model output)',
     domain_description: '28-mer internal tiles, GPS assay (Zhang 2023), intrinsic PSI(WT) <= 4.0',
-    data_sources: extra.clinvar ? [SOURCE_ZHANG, SOURCE_CLINVAR] : [SOURCE_ZHANG],
+    data_sources: extra.structure ? [SOURCE_ZHANG, SOURCE_ALPHAFOLD]
+      : extra.features ? [SOURCE_ZHANG, SOURCE_UNIPROT_FEATURES]
+      : extra.clinvar ? [SOURCE_ZHANG, SOURCE_CLINVAR] : [SOURCE_ZHANG],
     code_version: 'mock',
     generated_at: new Date().toISOString(),
     disclaimers: extra.clinvar
@@ -376,7 +412,7 @@ export function handle(method: string, rawUrl: string, headers: Record<string, s
     return ok({ protein: { ...p, n_tiles: list.length }, tiles: list, provenance: provenance() });
   }
 
-  const overlay = /^\/v1\/proteins\/([^/]+)\/tiles\/(\d+)\/(measured|clinvar)$/.exec(path);
+  const overlay = /^\/v1\/proteins\/([^/]+)\/tiles\/(\d+)\/(measured|clinvar|features)$/.exec(path);
   if (overlay && m === 'GET') {
     const acc = decodeURIComponent(overlay[1] ?? '');
     const n = Number(overlay[2]);
@@ -391,6 +427,55 @@ export function handle(method: string, rawUrl: string, headers: Record<string, s
         : [];
       return ok({ tile, cells, provenance: provenance() });
     }
+    if (overlay[3] === 'features') {
+      // plan-system 2.4. One protein of the fixture (P04637) is deliberately not comparable between the two
+      // releases, so the interface can be seen saying "not comparable" rather than "no features".
+      if (acc === 'P04637') {
+        return ok({
+          tile, state: 'sequence_not_comparable', features: [], feature_release: FEATURE_RELEASE,
+          reference_release: REFERENCE_RELEASE,
+          reason: 'The sequence of this protein differs between the reference release served here and the release '
+            + 'the features were curated on, so no feature coordinate can be carried over. Nothing was realigned.',
+          provenance: provenance({ features: true }),
+        });
+      }
+      // plan-system 10.5: tile 27 carries only features that cover the whole tile, so the interface can be seen
+      // summarising them instead of drawing five identical full-height bands (the real `P04637` tile 10 case).
+      if (acc === 'A6NMZ7' && n === 27) {
+        return ok({
+          tile,
+          state: 'available',
+          features: [
+            { kind: 'Region', start_pos: 20, end_pos: 1391, tile_start: 1, tile_end: 28, note: 'Nonhelical region', evidence: 'ECO:0000256' },
+            { kind: 'Domain', start_pos: 599, end_pos: 768, tile_start: 1, tile_end: 28, note: 'VWFA 4', evidence: null },
+          ],
+          feature_release: FEATURE_RELEASE,
+          reference_release: REFERENCE_RELEASE,
+          reason: null,
+          provenance: provenance({ features: true }),
+        });
+      }
+      const features = training
+        ? [
+            { kind: 'Region', start_pos: 20, end_pos: 1391, tile_start: 1, tile_end: 28, note: 'Nonhelical region', evidence: 'ECO:0000256' },
+            { kind: 'Modified residue', start_pos: 631, end_pos: 631, tile_start: 10, tile_end: 10, note: 'Phosphoserine; by CK2', evidence: 'ECO:0000250' },
+            { kind: 'Cross-link', start_pos: 635, end_pos: 635, tile_start: 14, tile_end: 14, note: 'Glycyl lysine isopeptide (Lys-Gly) (interchain with G-Cter in ubiquitin)', evidence: 'ECO:0000269|PubMed:21873635' },
+            { kind: 'Region', start_pos: 620, end_pos: 644, tile_start: 1, tile_end: 23, note: 'Disordered', evidence: 'ECO:0000256' },
+            { kind: 'Motif', start_pos: 637, end_pos: 641, tile_start: 16, tile_end: 20, note: 'Degron motif', evidence: 'ECO:0000255' },
+          ]
+        : [];
+      return ok({
+        tile,
+        state: features.length > 0 ? 'available' : 'no_match',
+        features,
+        feature_release: FEATURE_RELEASE,
+        reference_release: REFERENCE_RELEASE,
+        reason: features.length > 0 ? null
+          : 'This protein is comparable between the two releases and the loaded release holds no feature of these '
+            + 'kinds in this tile. That is not evidence that the residues carry no modification.',
+        provenance: provenance({ features: true }),
+      });
+    }
     const variants = training
       ? [
           { variation_id: 900001, protein_pos: 635, position: 14, ref_aa: 'P', alt_aa: 'L', clinsig: 'likely_benign', review_status: 'criteria provided, single submitter', last_evaluated: '2024-03-01' },
@@ -402,6 +487,43 @@ export function handle(method: string, rawUrl: string, headers: Record<string, s
         ]
       : [];
     return ok({ tile, variants, clinvar_file_date: '2026-10-12', provenance: provenance({ clinvar: true }) });
+  }
+
+  // plan-system 2.5: the predicted structure. A6NMZ7 has one; P04637 is deliberately not comparable, so the
+  // interface can be seen saying so; everything else is simply not prepared on this computer.
+  const structure = /^\/v1\/proteins\/([^/]+)\/structure(\/file)?$/.exec(path);
+  if (structure && m === 'GET') {
+    const acc = decodeURIComponent(structure[1] ?? '');
+    const p = PROTEINS.find((x) => x.uniprot_id === acc);
+    if (!p) return err(404, 'UNKNOWN_ACCESSION', `No reviewed human protein has the accession ${acc}.`);
+    const available = acc === 'A6NMZ7';
+    if (structure[2]) {
+      if (!available) {
+        return err(404, 'STRUCTURE_NOT_AVAILABLE', 'No usable predicted model is available for this protein.');
+      }
+      return { status: 200, headers: { 'Content-Type': 'chemical/x-cif' }, body: MOCK_CIF };
+    }
+    const states: Record<string, [string, string | null]> = {
+      A6NMZ7: ['available', null],
+      P04637: ['sequence_not_comparable', 'The AlphaFold model was built on a different sequence from the one '
+        + 'served here, so its residue numbers do not correspond to the tiles. No model is shown and nothing was '
+        + 'offset to fit.'],
+    };
+    const [state, reason] = states[acc] ?? ['not_prepared', 'This protein is not among the structures prepared on '
+      + 'this computer, and this instance does not reach AlphaFold.'];
+    return ok({
+      uniprot_id: acc,
+      state,
+      reason,
+      entry_id: available ? `AF-${acc}-F1` : null,
+      alphafold_version: available ? 6 : null,
+      model_created: available ? '2025-08-01T00:00:00Z' : null,
+      residues: available ? p.length : null,
+      global_plddt: available ? 74.8 : null,
+      plddt_fractions: available ? { very_low: 0.3, low: 0.1, confident: 0.07, very_high: 0.53 } : null,
+      reference_release: '2026_03',
+      provenance: provenance({ structure: true }),
+    });
   }
 
   if (path === '/v1/models' && m === 'GET') {
@@ -458,7 +580,34 @@ export function handle(method: string, rawUrl: string, headers: Record<string, s
         { ...SOURCE_ZHANG, citation: 'Zhang et al. 2023', url: 'https://doi.org/10.17632/32h94v2yv2.2', disclaimer_text: null },
         { source_id: 'uniprot-2026-03', name: 'UniProtKB/Swiss-Prot', version: 'release 2026_03', citation: 'UniProt Consortium', url: 'https://www.uniprot.org', license_name: 'CC BY 4.0', attribution_text: 'UniProt Consortium, UniProtKB/Swiss-Prot 2026_03.', disclaimer_text: null },
         { ...SOURCE_CLINVAR, citation: 'Landrum et al.', url: 'https://www.ncbi.nlm.nih.gov/clinvar/', disclaimer_text: CLINVAR_DISCLAIMER },
+        { ...SOURCE_UNIPROT_FEATURES, citation: 'The UniProt Consortium, UniProt Knowledgebase, release 2026_04', url: 'https://www.uniprot.org', disclaimer_text: null },
+        { ...SOURCE_ALPHAFOLD, citation: 'Jumper et al. 2021; Varadi et al. 2024', url: 'https://alphafold.ebi.ac.uk/', disclaimer_text: 'AlphaFold models are predictions, not experimental structures. A region with pLDDT below 70 is not reliable.' },
       ],
+    });
+  }
+
+  // plan-system 3.2: one file in use and one loaded beside it, so the interface can show a real difference.
+  if (path === '/v1/sources/clinvar' && m === 'GET') {
+    return ok({
+      active: { snapshot_id: '11111111-1111-4111-8111-111111111111', clinvar_file_date: '2026-10-12',
+                scope: 'in-tiles', state: 'active', loaded_at: '2026-10-13T08:00:00Z', variant_count: 1842 },
+      available: [{
+        snapshot_id: '22222222-2222-4222-8222-222222222222', clinvar_file_date: '2026-11-09',
+        scope: 'in-tiles', state: 'available', loaded_at: '2026-11-10T09:30:00Z', variant_count: 1871,
+        difference_from_active: {
+          counts: { old_total: 1842, new_total: 1871, added: 34, removed: 5, reclassified: 2, unchanged: 1835 },
+          added: [], removed: [],
+          reclassified: [
+            { variation_id: 404101, uniprot_acc: 'A6NMZ7', protein_pos: 646, ref_aa: 'G', alt_aa: 'R',
+              clinsig: 'likely_pathogenic', clinsig_before: 'vus' },
+            { variation_id: 404137, uniprot_acc: 'A6NMZ7', protein_pos: 651, ref_aa: 'P', alt_aa: 'L',
+              clinsig: 'vus', clinsig_before: 'likely_benign' },
+          ],
+          truncated: { added: 0, removed: 0, reclassified: 0 },
+        },
+      }],
+      note: 'A loaded snapshot does not change what this instance serves until it is activated with the ETL, and '
+        + 'activating one never changes a saved analysis: each keeps the ClinVar overlay stored with it.',
     });
   }
 

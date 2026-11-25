@@ -12,7 +12,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from degron_footprint.provenance import utc_iso
-from degron_footprint.sources import CLINVAR_PREFIX
+from degron_footprint.sources import CLINVAR_PREFIX, UNIPROT_FEATURES_PREFIX
 from degron_footprint.validation import tile_bounds
 
 from . import repository as repo
@@ -56,6 +56,50 @@ def clinvar_annotation(s: Session, tile: dict) -> dict[str, Any]:
                         for x in sources]}
 
 
+FEATURE_EXCLUSION_REASON = {
+    'sequence_changed': 'The sequence of this protein differs between the reference release and the release the '
+                        'features were curated on, so no feature coordinate can be carried over.',
+    'absent_from_feature_release': 'The release the features were curated on does not hold this protein.',
+}
+
+
+def features_annotation(s: Session, tile: dict) -> dict[str, Any]:
+    """UniProt sequence features for one tile, frozen into the analysis (plan-system 2.4, A-6, FR-65/FR-66).
+
+    The four states of the overlay endpoint, with the release of the feature file and the attribution, so reopening
+    the analysis shows what was annotated then — not what a later feature release says.
+    """
+    if not tile.get('uniprot_id') or not tile.get('tile_index'):
+        return {'state': 'mapping_unavailable', 'features': [],
+                'reason': 'Typed sequence: no verified UniProt mapping, so features were not looked up.'}
+    snap = repo.active_feature_snapshot(s)
+    sources = [x for x in repo.servable_sources(s) if x['source_id'].startswith(UNIPROT_FEATURES_PREFIX)]
+    if snap is None or not sources:
+        return {'state': 'source_unavailable', 'features': [],
+                'reason': 'UniProt sequence features are not loaded in this database.'}
+    start, end = tile_bounds(int(tile['tile_index']))
+    excluded = repo.feature_exclusion_reason(s, tile['uniprot_id'])
+    rows = [] if excluded else repo.uniprot_features(s, tile['uniprot_id'], start, end)
+    features = [{'kind': f.kind, 'start_pos': f.start_pos, 'end_pos': f.end_pos,
+                 'tile_start': max(1, f.start_pos - start + 1), 'tile_end': min(end, f.end_pos) - start + 1,
+                 'note': f.note, 'evidence': f.evidence} for f in rows]
+    state = ('sequence_not_comparable' if excluded else 'available' if features else 'no_match')
+    out: dict[str, Any] = {
+        'state': state, 'features': features, 'feature_release': snap.feature_release,
+        'reference_release': snap.reference_release,
+        'sources': [{k: x[k] for k in ('source_id', 'version', 'attribution_text', 'disclaimer_text')}
+                    for x in sources],
+    }
+    if excluded:
+        out['reason'] = FEATURE_EXCLUSION_REASON[excluded]
+    return out
+
+
+def features_annotation_typed() -> dict[str, Any]:
+    return {'state': 'mapping_unavailable', 'features': [],
+            'reason': 'Typed sequence: no verified UniProt mapping, so features were not looked up.'}
+
+
 def measured_annotation(s: Session, tile_id: int | None) -> dict[str, Any]:
     if tile_id is None:
         return {'state': 'mapping_unavailable', 'cells': []}
@@ -97,10 +141,11 @@ def build(s: Session | None, outcome: Outcome, req: PredictRequest, lm: LoadedMo
     if s is None:
         annotations: dict[str, Any] = {
             'clinvar': clinvar_annotation_typed(), 'measured': {'state': 'mapping_unavailable', 'cells': []},
+            'features': features_annotation_typed(),
             'reference': {'uniprot_id': None, 'uniprot_release': None, 'protein_sequence_sha256': None}}
     else:
         annotations = {'clinvar': clinvar_annotation(s, tile), 'measured': measured_annotation(s, outcome.tile_id),
-                       'reference': reference_snapshot(s, tile)}
+                       'features': features_annotation(s, tile), 'reference': reference_snapshot(s, tile)}
     return result, provenance, annotations
 
 

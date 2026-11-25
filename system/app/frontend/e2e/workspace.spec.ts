@@ -287,3 +287,46 @@ test.describe('UX-04 first visit', () => {
     await expect(page.getByRole('note').filter({ hasText: 'A full 28-residue window' })).toBeHidden();
   });
 });
+
+// plan-system 3.6: the package round trip in a real browser. It cannot be a Vitest test — in jsdom + undici a file
+// chosen through an <input type="file"> reaches the server with an empty body, so no package can travel there.
+test('DATA-06 project package round trip: export, import into a new project, report the counts', async ({ page }) => {
+  const pid = await newProject(page, `Package ${Date.now()}`);
+  await page.goto('/');
+  await page.getByLabel(/Tile sequence/).fill(SEQ);
+  await page.getByRole('button', { name: 'Predict' }).click();
+  await expect(page.getByTestId('heatmap')).toBeVisible();
+  await page.getByRole('button', { name: 'Save to project' }).click();
+  await page.getByRole('dialog').getByLabel('Project').selectOption(pid);
+  await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
+  await expect(page).toHaveURL(/\/analyses\//);
+
+  await page.goto(`/projects/${pid}`);
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: /Export project/ }).click(),
+  ]);
+  const name = download.suggestedFilename();
+  expect(name).toMatch(/^degron-footprint_project-[0-9a-f]{8}_\d{4}-\d{2}-\d{2}\.zip$/);
+  const file = await download.path();
+  expect(file).toBeTruthy();
+
+  await page.goto('/projects');
+  await page.getByRole('button', { name: /Import project/ }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText(/always creates a new project/i);
+  await expect(dialog).toContainText(/no model weights/i);
+  await dialog.getByLabel('Package file').setInputFiles(file!);
+  await dialog.getByRole('button', { name: 'Import' }).click();
+
+  const report = page.getByTestId('package-import-report');
+  await expect(report).toBeVisible();
+  await expect(report).toContainText(/A new project was created/i);
+  await expect(report).toContainText(/Written on schema/i);
+  // every skipped item is a sentence, never a bare reason code
+  expect(await report.textContent()).not.toContain('model_not_registered');
+  await page.getByRole('button', { name: /Open the new project/ }).click();
+  await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/);
+  await expect(page).not.toHaveURL(new RegExp(pid));
+  await noBiologyInBrowserState(page);
+});

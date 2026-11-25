@@ -2,6 +2,8 @@
 SRC_ZHANG_SAT = 'zhang2023-mendeley-v2'          # saturation labels: the model's training data
 SRC_ZHANG_GEO = 'zhang2023-geo-gse240610'        # GPS peptidome screen: tier-1 domain status
 CLINVAR_PREFIX = 'clinvar-'
+UNIPROT_FEATURES_PREFIX = 'uniprot-features-'   # plan-system 2.4: the extended annotation layer
+STRUCTURE_PREFIX = 'alphafold-'                 # plan-system 2.5: predicted structures, files on disk
 
 # Sources that must never be served or loaded into a public table (db-design §6). Enforced by the ETL.
 BLOCKED_SOURCE_IDS = frozenset({'koren2018-nihms967427', 'metadegron', 'elm-academic', 'larsen2025-github'})

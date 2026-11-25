@@ -1,0 +1,115 @@
+{
+  "date": "2026-11-23",
+  "round": "c",
+  "scope": "plan-system 2.4 (extended annotation layer: UniProt sequence features)",
+  "record": "acceptance-system-2026-11-23c.md",
+  "previous_records_same_day": [
+    "acceptance-system-2026-11-23.md",
+    "acceptance-system-2026-11-23b.md"
+  ],
+  "scientific_status": "development_not_gate_closure",
+  "gates": {
+    "G2": "closed in development scope (17 Nov, GVHD not recorded)",
+    "G3": "open"
+  },
+  "default_serving_model": {
+    "model_id": "esm2-35m-lora-d-aa4fc2b7",
+    "changed_in_this_round": false,
+    "restored_after_measuring": true
+  },
+  "migrations": {
+    "head": "0010",
+    "previous_head": "0009",
+    "new_in_this_round": ["0010_uniprot_features"],
+    "shape": "pure addition: three new tables, no existing table altered and nothing rebuilt",
+    "new_tables": ["feature_snapshot", "uniprot_feature", "feature_protein_excluded"],
+    "up_down_verified_on": ["sqlite", "postgresql_16"],
+    "applied_on_real_postgresql": {
+      "when": "by `make docker-up` before the data load",
+      "backup_taken_first": ".data/backups/backup-20261123T085014Z (68.6 MB, schema 0010)"
+    }
+  },
+  "real_data_load": {
+    "command": "docker compose --profile tools run --rm etl … --clinvar-scope none --features yes",
+    "why_clinvar_none": "the active ClinVar snapshot of this deployment has scope 'unknown' (created by migration 0009 from the pre-existing rows); a default run would have built a second 2.3 M-row snapshot with scope 'in-tiles' and activated it, changing what the instance serves. The feature step needed none of that.",
+    "seconds": 41.5,
+    "feature_release": "2026_04",
+    "reference_release": "2026_03",
+    "kinds_loaded": ["Modified residue", "Cross-link", "Region", "Motif", "Domain", "Compositional bias"],
+    "protein_in_reference": 20431,
+    "protein_in_feature_file": 20429,
+    "protein_comparable": 20428,
+    "protein_sequence_changed": 1,
+    "protein_absent_from_feature_release": 2,
+    "excluded_accessions": {
+      "Q6P5S7": "sequence_changed",
+      "H0UI37": "absent_from_feature_release",
+      "O95397": "absent_from_feature_release"
+    },
+    "feature_of_wanted_kind": 163481,
+    "feature_skipped_kind": 613206,
+    "feature_outside_sequence": 41,
+    "loaded": 163440,
+    "rows_by_kind": {
+      "Modified residue": 56295,
+      "Region": 37656,
+      "Compositional bias": 37587,
+      "Domain": 20924,
+      "Cross-link": 7063,
+      "Motif": 3915
+    },
+    "coordinate_rule": "features loaded only where the reference sequence is byte-for-byte identical to the feature release; no coordinate is shifted, trimmed or realigned",
+    "feature_outside_sequence_note": "not hypothetical: UniProt positions these 41 features (mostly phosphosites) on an isoform rather than the canonical sequence, so they fall past the end of the sequence served here. They are dropped and counted, never clamped to the last residue."
+  },
+  "tests": {
+    "backend_docker_postgresql": {"passed": 431, "skipped": 20, "failed": 0, "seconds": 388.66, "delta": "+17 over round b (414)"},
+    "backend_docker_sqlite": {"passed": 450, "skipped": 1, "failed": 0, "seconds": 585.97, "delta": "+17 over round b (433)"},
+    "backend_host_fast": {"passed": 434, "skipped": 1, "deselected": 16, "failed": 0, "seconds": 161.93, "delta": "+17 over round b (417)"},
+    "vitest": {"files": 28, "passed": 242, "failed": 0, "delta": "+8 over round b (234)"},
+    "playwright_mock": {"passed": 42, "failed": 0, "seconds": 402, "note": "12 UX-01 baselines updated deliberately (About, result-training-tile, result-out-of-domain, each light/dark × 1440/360); the other 12 unchanged"},
+    "e2e_real_lora_default": {"passed": 15, "skipped": 1, "skipped_ids": ["NF-06"], "failed": 0, "seconds": 264, "delta": "+1 (the new ANN-03/ANN-04 real-backend case)"},
+    "e2e_real_npz_default": {"passed": 16, "skipped": 0, "failed": 0, "seconds": 108, "delta": "+1"}
+  },
+  "static": {
+    "ruff": "clean",
+    "mypy": {"files": 60, "errors": 0},
+    "openapi_contract": "valid",
+    "tsc": "clean",
+    "eslint": "clean",
+    "check_api_types": "up to date"
+  },
+  "new_test_ids": {
+    "ANN-02": 3,
+    "ANN-03": 7,
+    "ANN-04": 6,
+    "backend_total": 16,
+    "vitest": 8,
+    "e2e_real": 1,
+    "note": "16 backend cases in tests/test_uniprot_features.py, 8 in frontend/tests/uniprot-features.test.tsx, one Playwright case against the real backend; the existing A11Y-01 and the axe test now also switch the layer on"
+  },
+  "new_requirements": {
+    "FR-65": "coordinates and the four states; nothing realigned",
+    "FR-66": "attribution and both releases everywhere; a newer release never changes a saved analysis"
+  },
+  "layout_change_outside_the_feature": {
+    "what": "the sticky inspector column now starts at 1440 px instead of 1400 px, and its minimum is 14 rem instead of 16 rem",
+    "why": "with a third column of tracks the matrix row needs that width at 1440 px, which is the width UX-01 captures; otherwise the tracks wrap below the matrix and their rows stop lining up with the positions they describe",
+    "measured_widths": [1280, 1366, 1400, 1439, 1440, 1512, 1600, 1920],
+    "result": "the tracks stay beside the matrix at every one of those widths"
+  },
+  "unrelated_flake_found": {
+    "test": "tests/test_jobs.py::test_job_listing",
+    "what": "failed once in a full host run and passed on its own and in both Docker runs",
+    "cause": "backend/api/jobs.py orders by (created_at desc, job_id); two jobs created in the same timestamp tick are ordered by a random UUID",
+    "action": "not changed in this round; flagged as its own task"
+  },
+  "not_verified": [
+    "the manual accessibility pass (4.6 / UX-02) has not been redone, and the result screen gained a toggle, a track and a legend",
+    "no second UniProt feature release has been downloaded: ANN-04f activates a second snapshot built by hand, so there is no evidence yet on two genuinely different feature releases",
+    "no measurement of how the layer affects response time; the overlay is a separate request and NF-01/NF-06 were not re-measured for it",
+    "gnomAD was not loaded (licence not established, R-6) and ELM/MetaDegron stays blocked, so 'population allele frequency' in plan 2.4 is not covered at all",
+    "the 41 features dropped as outside the served sequence were characterised by reading the GFF, not by an automated test",
+    "/security-review has still not been re-run on the diff of the rounds after phase 0",
+    "wave 3 items 2.5 and 5.3; phase 2 waits on P-7 and phase 4 on D-S1"
+  ]
+}

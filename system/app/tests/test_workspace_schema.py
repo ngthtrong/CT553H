@@ -102,7 +102,7 @@ def dataset_row(pid, **kw) -> ImportDataset:
 def test_head_has_all_workspace_tables(mini_db):
     assert counts(mini_db['url'], WORKSPACE) == dict.fromkeys(WORKSPACE, 0)
     with make_engine(mini_db['url']).connect() as c:
-        assert c.execute(text('SELECT version_num FROM alembic_version')).scalar_one() == '0008'
+        assert c.execute(text('SELECT version_num FROM alembic_version')).scalar_one() == '0010'
 
 
 @pytest.mark.sqlite_only

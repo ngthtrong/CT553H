@@ -11,10 +11,14 @@ ghi `[-]` kèm lý do, không xoá dòng. Thay đổi phạm vi ghi vào [§12 N
 `report/branch3-validation-2026-11-18.md`. Hai mục còn mở được chuyển sang đây: 3.7 (đồng bộ tên trên slide,
 → mục 8.4) và D-2 (metadata ngày bảo vệ/hội đồng, → mục 7.5).
 
-**Tình trạng ngày 19/11/2026:** đợt 1 xong (5.2 bỏ theo yêu cầu); §8b (V-1…V-6) xong; đợt 2 xong 7.2, 7.4,
-7.7, còn một phần ở 7.1, 7.3, 7.6, 8.1; đợt 3 chờ cổng G-SYS (riêng sơ đồ kiến trúc đã làm sớm ở V-3); 7.5 chờ
-D-2; 8.2–8.4 ở bước bàn giao. Bản dựng mới nhất: 168 trang, 41 hình, 64 bảng, `make all`/`make check`/kiểm float
-PASS cả hai bản (§12, 19/11).
+**Tình trạng ngày 22/11/2026 (mới nhất):** đợt 1 xong (5.2 bỏ theo yêu cầu); §8b (V-1…V-6) xong; **đợt 2 xong
+cả 7.1–7.7 và 8.1**; **§7b xong P-1…P-9 (trừ P-8) và RS-1…RS-9**; 8.2/8.3 xong. Chỉ còn **đợt 3 (6.1–6.7) và
+P-8 chờ hoàn thành hệ thống** theo quyết định P-7, cộng D-R2 tuỳ chọn và 8.4 (slide) chỉ làm khi được yêu cầu.
+Bản dựng cuối: **171 trang**, 41 hình, 64 bảng; `make all`/`make check`/float/layout PASS cả hai bản;
+`check_submission_text.py` **0 chỗ chặn** kể cả khi quét PDF; 308/308 macro số liệu giữ nguyên
+(§12, 22/11d — [report/report-validation-2026-11-22d.md](report/report-validation-2026-11-22d.md)).
+
+*Mốc 19/11 trước đó: 168 trang, đợt 2 mới xong 7.2/7.4/7.7.*
 
 **Đổi giai đoạn ngày 22/11/2026:** theo yêu cầu của Trọng, báo cáo **không còn là báo cáo tiến độ** mà đang được
 hoàn thiện để nộp. Thêm ràng buộc Q-11/Q-12 (§0) và gói rà soát toàn văn **§7b** (P-1…P-9 xử lý nội dung pending,
@@ -36,6 +40,13 @@ placeholder hành chính chờ D-2. Bản dựng **172 trang**, 41 hình, 64 b�
 layout **0 chặn**, 308/308 macro số liệu giữ nguyên. Biên bản
 [report/report-validation-2026-11-22b.md](report/report-validation-2026-11-22b.md).
 Còn lại sau đợt 2: RS-9 + 8.1, rồi 8.2/8.3, D-2, P-6, và nhóm chờ hệ thống.
+**Khép giai đoạn — 22/11/2026d:** P-6 (thứ tự phần đầu khớp mẫu Khoa; bốn trang ký tay), D-2 (giữ trang xác
+nhận chỉnh sửa, điền tay → hết placeholder), 8.2 (**0 chặn** bố cục) và 8.3 (biên bản cuối kèm hash).
+**RS-1 qua bốn lượt: 230 → 67 → 4 → 0 chỗ chặn**, kể cả khi quét văn bản PDF. Bản dựng cuối **171 trang**,
+41 hình, 64 bảng, 308/308 macro số liệu giữ nguyên. Biên bản
+[report/report-validation-2026-11-22d.md](report/report-validation-2026-11-22d.md).
+Phần báo cáo đã ở dạng nộp được; còn D-R2 (tuỳ chọn) và nhóm chờ hệ thống.
+
 **Đợt rà soát 3 — 22/11/2026c (RS-9 + 8.1):** đọc toàn văn sau khi chạy công cụ xác định. `chktex` tìm ra 101
 chỗ khoảng trắng cuối câu sai sau chữ in hoa (đã sửa 39 chỗ là dấu chấm, phần còn lại là dấu `;`/`:` nên không
 cần); 1.894 câu không có câu nào trùng nguyên văn. Sửa lỗi "Tile Tile" ở bảng thuật ngữ, hai mục trùng tên
@@ -206,15 +217,20 @@ mục đích/người dùng → luồng → quy tắc khoa học phải tôn tr�
 **Cổng G-SYS:** [plan-system.md](plan-system.md) đạt mốc nghiệm thu của đợt được chọn đưa vào luận văn
 (`system/app/acceptance-system-<ngày>.json` tồn tại). Trước cổng, không làm các mục dưới đây.
 
+**Cập nhật 22/11/2026:** ba biên bản `acceptance-system-2026-11-18{,b,c}.json` đã tồn tại, nên cổng theo nghĩa
+đen đã mở; nhưng **Trọng chốt "đợi hoàn thành hệ thống"** (P-7), không chốt phiên bản trung gian. Vì vậy cả §6
+và P-8 nằm lại cho tới khi plan-system xong. Phần chưa có trong bản nộp hiện tại được trình bày như **phạm vi**
+và **Future Work**, không mô tả như tính năng đã có.
+
 | # | Việc | Chi tiết | Ước lượng | Trạng thái |
 | --- | --- | --- | --- | --- |
-| 6.1 | Use case tổng thể | Vẽ lại từ SRS mới (thêm use case của plan-system: chọn model, so sánh, báo cáo…) | 0,5 ngày | [ ] |
-| 6.2 | Kiến trúc hệ thống và triển khai | Từ `docker-compose.yml` và code thực tế; có thể theo kiểu C4 container như T2 | 1 ngày | [ ] |
-| 6.3 | CDM/LDM/PDM | Chạy lại `dump_app_schema.py` → `build_app_assets.py`; migration mới (từ `0005`) | 0,5 ngày | [ ] |
-| 6.4 | Chương 1 đặc tả | Cập nhật use case/FR/NFR theo SRS mới; FR-20 giữ trạng thái retired | 1 ngày | [ ] |
-| 6.5 | Ch.4B số test và hiệu năng | Generator đọc biên bản `acceptance-system-<ngày>.json` mới; giữ nguyên số cũ nếu đợt hệ thống không đổi chúng | 0,5 ngày | [ ] |
-| 6.6 | Tính năng mới đủ quan trọng | Chỉ thêm vào 3B nếu là tính năng chính (ví dụ 1.3 phân tán seed, 2.1 footprint cấp protein); còn lại một dòng trong bảng chức năng | 1 ngày | [ ] |
-| 6.7 | Phụ lục A | Chụp lại ảnh bằng `e2e/screenshots.spec.ts` trên **bản sao** DB; cập nhật hướng dẫn | 0,5 ngày | [ ] |
+| 6.1 | Use case tổng thể | Vẽ lại từ SRS mới (thêm use case của plan-system: chọn model, so sánh, báo cáo…) | 0,5 ngày | [ ] chờ hệ thống (P-7) |
+| 6.2 | Kiến trúc hệ thống và triển khai | Từ `docker-compose.yml` và code thực tế; có thể theo kiểu C4 container như T2 | 1 ngày | [ ] chờ hệ thống (P-7) |
+| 6.3 | CDM/LDM/PDM | Chạy lại `dump_app_schema.py` → `build_app_assets.py`; migration mới (từ `0005`) | 0,5 ngày | [ ] chờ hệ thống (P-7) |
+| 6.4 | Chương 1 đặc tả | Cập nhật use case/FR/NFR theo SRS mới; FR-20 giữ trạng thái retired | 1 ngày | [ ] chờ hệ thống (P-7) |
+| 6.5 | Ch.4B số test và hiệu năng | Generator đọc biên bản `acceptance-system-<ngày>.json` mới; giữ nguyên số cũ nếu đợt hệ thống không đổi chúng | 0,5 ngày | [ ] chờ hệ thống (P-7) |
+| 6.6 | Tính năng mới đủ quan trọng | Chỉ thêm vào 3B nếu là tính năng chính (ví dụ 1.3 phân tán seed, 2.1 footprint cấp protein); còn lại một dòng trong bảng chức năng | 1 ngày | [ ] chờ hệ thống (P-7) |
+| 6.7 | Phụ lục A | Chụp lại ảnh bằng `e2e/screenshots.spec.ts` trên **bản sao** DB; cập nhật hướng dẫn | 0,5 ngày | [ ] chờ hệ thống (P-7) |
 
 ---
 
@@ -222,12 +238,12 @@ mục đích/người dùng → luồng → quy tắc khoa học phải tôn tr�
 
 | # | Việc | Chi tiết | Ước lượng | Trạng thái |
 | --- | --- | --- | --- | --- |
-| 7.1 | Ch.4A theo câu hỏi nghiên cứu | Xếp lại kết quả theo câu hỏi (độ phủ nhãn, biểu diễn, LoRA, hiệu chuẩn, ưu tiên hoá, chuyển nguồn T); mỗi mục mở bằng câu trả lời ngắn có nhãn bằng chứng | 2 ngày | [~] 18/11 — đoạn dẫn theo RQ + Part A/B; giữ thứ tự thời gian có chủ đích (`report/report-validation-2026-11-18-wave2.md`) |
+| 7.1 | Ch.4A theo câu hỏi nghiên cứu | Xếp lại kết quả theo câu hỏi (độ phủ nhãn, biểu diễn, LoRA, hiệu chuẩn, ưu tiên hoá, chuyển nguồn T); mỗi mục mở bằng câu trả lời ngắn có nhãn bằng chứng | 2 ngày | [x] 22/11b — xong qua RS-5: Part A xếp thành RQ1–RQ6 (phương án A), mỗi mục mở bằng câu trả lời ngắn in đậm; kiểm 913 dòng nội dung, 0 dòng mất |
 | 7.2 | Giảm bảng trong mạch chính | Mục tiêu đề xuất: Ch.4 ≤ 30 bảng; bảng seed/epoch/inventory/kiểm tra phụ chuyển Phụ lục B; ưu tiên hình cho kết quả chính | 1,5 ngày | [x] 18/11 — `report/report-validation-2026-11-18-wave2.md` |
-| 7.3 | Mở đầu (Part 1) | Mục tiêu, phạm vi, đóng góp khớp đúng những gì Ch.3/Ch.4 chứng minh; bỏ chữ "progress report" khi bản nộp chính thức | 0,5 ngày | [~] 18/11 — sửa câu sai, mô tả Part A/B; bỏ "progress report" khi chốt bản nộp |
+| 7.3 | Mở đầu (Part 1) | Mục tiêu, phạm vi, đóng góp khớp đúng những gì Ch.3/Ch.4 chứng minh; bỏ chữ "progress report" khi bản nộp chính thức | 0,5 ngày | [x] 22/11 — xong qua RS-3: ba tiêu đề mới, §Contributions gồm bảy đóng góp mỗi cái trỏ một mục chứng minh, hết chữ "progress report" |
 | 7.4 | Kết luận (Part 3) | Đóng góp, giới hạn L1–L10, hướng phát triển (gồm nhóm 6 của plan-system) | 0,5 ngày | [x] 18/11 — `report/report-validation-2026-11-18-wave2.md` |
 | 7.5 | Metadata (D-2) | `\ThesisDate`, `\DefenseDate`, hội đồng | 0,1 ngày | [x] 22/11d — `\ThesisDate{12/2026}`; ngày bảo vệ và hội đồng là dòng chấm điền tay theo quyết định của Trọng. Nếu có tên hội đồng trước khi in thì chỉ thay bốn macro trong `config/metadata.tex` |
-| 7.6 | Abstract/Tóm tắt bản cuối | Viết lại sau 7.1–7.4; mỗi bản một trang | 0,5 ngày | [~] 18/11 — đã đối chiếu, vẫn một trang; viết lại bản cuối sau D-2/bản nộp |
+| 7.6 | Abstract/Tóm tắt bản cuối | Viết lại sau 7.1–7.4; mỗi bản một trang | 0,5 ngày | [x] 22/11 — viết lại cả hai (bỏ mốc bằng chứng, bỏ câu về người quyết định); lần dựng đầu dòng *Keywords* tràn sang trang sau nên đã rút gọn, nay **mỗi bản đúng một trang**; rà lại ở RS-9 |
 | 7.7 | Danh mục thuật ngữ và tài liệu tham khảo | Bổ sung thuật ngữ từ 3.11; kiểm mọi nguồn trích trong chú thích hình có trong `references.bib` | 0,5 ngày | [x] 18/11 — `report/report-validation-2026-11-18-wave2.md` |
 
 ---
@@ -239,6 +255,10 @@ lại toàn bộ nội dung và cách trình bày theo Q-1…Q-12. Không đổi
 chỉ đổi cách viết, cấu trúc và phần hành chính.
 
 ### 7b.1 Kiểm kê ban đầu (đếm trên nguồn ngày 22/11, bỏ comment `%`)
+
+> Đây là **ảnh chụp trước khi sửa**, giữ nguyên để đối chiếu. Số cuối cùng sau ba đợt rà soát:
+> `check_submission_text.py` **0 chỗ chặn** (xem §12 và biên bản 22/11d). Tệp
+> `sections/research-progress.tex` nhắc trong bảng nay đã đổi tên thành `sections/design-rationale.tex`.
 
 | Nhóm | Hiện trạng | Vị trí chính |
 | --- | --- | --- |
@@ -261,8 +281,8 @@ chỉ đổi cách viết, cấu trúc và phần hành chính.
 | P-5 | Tiểu mục *Remaining Evaluation*, *Priorities for the Next Research Phase*, *Contributions Achieved and Still Expected* | Đổi thành **Future Work** và **Contributions**. Việc chưa làm được trình bày như hướng phát triển hoặc giới hạn, không phải danh sách việc còn nợ | Claude | [x] 22/11 — *Remaining Evaluation* → Ch.4 §*What the Results Do Not Cover* (4 ranh giới) + Conclusion §*Future Work* (4 đoạn, không mất mục nào); *Priorities…* → §*Future Work*; *Contributions Achieved and Still Expected* → §*Contributions*, mỗi đóng góp trỏ mục chứng minh |
 | P-6 | Biểu mẫu nhận xét GVHD, xác nhận chỉnh sửa, cam đoan | Giữ trống theo mẫu Khoa (điền tay khi bảo vệ). Đối chiếu `guideline-thesis/` xem bản nộp có cần ký trước không | Trọng | [x] 22/11d — thứ tự phần đầu **khớp bản gốc** `reportTemplate/main.tex`; bốn trang cần ký tay: nhận xét GVHD, lời cảm ơn, cam đoan, xác nhận chỉnh sửa |
 | P-7 | Đợt 3 (6.1–6.7) chờ G-SYS; ảnh mới 06b/07b/08b của hệ thống | Chốt **phiên bản hệ thống đưa vào luận văn**. **22/11: Trọng chốt "đợi hoàn thành hệ thống"** — không chốt phiên bản trung gian, nên §6 và phần hệ thống của RS-6 nằm lại đến khi plan-system xong. Phần chưa xong → Future Work, không mô tả như tính năng đã có | Trọng (mốc chốt) | [-] chờ hệ thống |
-| P-8 | Use case chỉ có actor *Researcher*; phạm vi "một người vận hành, không tài khoản" | Nếu plan-system nhóm 9 (phân quyền) được làm trước hạn nộp: cập nhật sơ đồ use case, đặc tả UC (actor Khách, Nhà nghiên cứu, Quản trị viên), NFR bảo mật, PDM và test case → gộp vào 6.1/6.4. Nếu không: giữ phạm vi local, đưa triển khai + phân quyền vào Future Work | Theo D-S1 (plan-system) | [ ] |
-| P-9 | Abstract/Tóm tắt bản cuối (7.6), mở đầu (7.3) | Viết lại sau P-2…P-5 và RS-2…RS-6, không còn "evidence cutoff"/"progress"; mỗi bản một trang | Claude | [~] 22/11 — đã viết lại Abstract, Tóm tắt và Introduction (bỏ mốc bằng chứng; 3 tiêu đề mới; Contributions trỏ mục chứng minh); mỗi bản vẫn một trang. Rà lần cuối sau RS-4/RS-5 |
+| P-8 | Use case chỉ có actor *Researcher*; phạm vi "một người vận hành, không tài khoản" | Nếu plan-system nhóm 9 (phân quyền) được làm trước hạn nộp: cập nhật sơ đồ use case, đặc tả UC (actor Khách, Nhà nghiên cứu, Quản trị viên), NFR bảo mật, PDM và test case → gộp vào 6.1/6.4. Nếu không: giữ phạm vi local, đưa triển khai + phân quyền vào Future Work | Theo D-S1 (plan-system) | [-] chờ hệ thống (P-7). Hiện bản nộp giữ phạm vi local: Ch.3B nói rõ một người vận hành, không tài khoản, là **quyết định phạm vi** chứ không phải tính năng thiếu; triển khai và phân quyền nằm ở Future Work |
+| P-9 | Abstract/Tóm tắt bản cuối (7.6), mở đầu (7.3) | Viết lại sau P-2…P-5 và RS-2…RS-6, không còn "evidence cutoff"/"progress"; mỗi bản một trang | Claude | [x] 22/11c — Abstract, Tóm tắt và Introduction viết lại ở đợt 1, rà lại trong RS-9; mỗi bản đúng một trang, không còn "evidence cutoff"/"progress" |
 
 ### 7b.3 Quy tắc cần quyết định
 
@@ -271,6 +291,11 @@ chỉ đổi cách viết, cấu trúc và phần hành chính.
 | D-R2 | Có nhắc việc tác giả/GVHD quyết định đóng mục tiêu development trong luận văn không (P-4)? | Không nhắc; chỉ nêu claim và giới hạn. **22/11: Trọng cho bỏ câu đó trước; D-R2 (có nhắc lại hay không khi GVHD ghi nhận) quyết định sau** |
 | D-R3 | Ngoại lệ của Q-12: lệnh cài đặt trong Phụ lục A và tên endpoint/bảng trong bảng thiết kế Ch.3 có được giữ không? | **✅ 22/11: giữ** hướng dẫn cài đặt và đặc tả thiết kế, bỏ khỏi văn xuôi; §*Offline Research Campaign Workflow* **rút gọn** (theo yêu cầu của Trọng) thành §*Reproducing the Research Results* ở mức khái niệm |
 | D-R4 | Ch.4A xếp lại theo câu hỏi nghiên cứu (7.1) thay cho thứ tự thời gian? | **✅ 22/11: có**, và Trọng chốt **phương án A** cho bộ câu hỏi: giữ số RQ1–RQ4, đổi tên RQ3 → *Cross-endpoint pre-training*, tách RQ5 cũ thành RQ5 *Generalisation…* + RQ6 *Calibration and decision utility* ([rq-structure-decision-2026-11-22.md](report/rq-structure-decision-2026-11-22.md)). §*Research Progress and Data Evolution* đã rút thành *Design Rationale* |
+| D-2 | Ngày trên bìa, ngày bảo vệ, hội đồng, ngày ký | **✅ 22/11: `\ThesisDate` = 12/2026** (chưa xác định ngày); **giữ trang *Thesis Revision Confirmation* trong bản nộp và điền tay** — ngày bảo vệ và ba thành viên hội đồng là dòng chấm `\DottedField`, không còn placeholder ngoặc vuông |
+| P-7 | Phiên bản hệ thống nào được đưa vào luận văn | **✅ 22/11: đợi hoàn thành hệ thống**, không chốt bản trung gian dù ba biên bản `acceptance-system-2026-11-18*` đã có. §6 và P-8 nằm lại; phần chưa có được viết như phạm vi và Future Work |
+
+**Tất cả quyết định của ngày 22/11 nằm trong bảng này; D-R2 là mục duy nhất còn mở và không chặn việc gì —
+văn bản hiện tại đã không nhắc tới người quyết định.**
 
 ### 7b.4 Gói việc rà soát
 
@@ -283,7 +308,7 @@ chỉ đổi cách viết, cấu trúc và phần hành chính.
 | RS-5 | Ch.4A | Hoàn tất 7.1 theo câu hỏi nghiên cứu; *Remaining Evaluation* → chuyển Future Work (P-5); thay "(L1)…(L10)" bằng câu giới hạn đầy đủ; bỏ `cnn2w1` và tên nội bộ; giữ kết quả âm gt5/Koren | Mỗi mục mở bằng câu trả lời ngắn; số liệu không đổi (so macro trước/sau) | 2 ngày | [x] 22/11b — Part A xếp lại thành 7 tệp mục (`evaluation-setup`, `rq1`…`rq6`), mỗi mục mở bằng câu trả lời ngắn; kiểm **913 dòng nội dung, 0 dòng mất**; bảng tổng hợp 6 dòng; bỏ hết mã G2/E2/P0/P1/P3/R0/R6 kể cả trong generator; giữ gt5 + Koren |
 | RS-6 | Ch.3B, Ch.4B, Ch.1 | Bỏ ngày nghiệm thu khỏi văn xuôi và `tab-app-tests` (thay bằng "first release"); endpoint/bảng chỉ trong bảng thiết kế (D-R3); actor theo P-8 | RS-1 không báo lỗi ở các tệp này | 1 ngày | [x] 22/11 cho phần không chờ hệ thống — `build_app_assets.py` bỏ cột Date và tên tệp test; Ch.1/Ch.3B/Ch.4B dùng "the agreed scope"/"the acceptance run of the first release"; RS-1 sạch ở các tệp này. **Actor (P-8) chờ hệ thống** |
 | RS-7 | Conclusion | *Provisional Findings at the Progress Cutoff* → *Findings*/*Contributions*; *Priorities for the Next Research Phase* → *Future Work*; Limitations giữ đủ 10 giới hạn bằng lời | Không còn "provisional"/"next phase" | 0,5 ngày | [x] 22/11 — *Findings*, *Limitations and Challenges* (thêm câu ba tập dữ liệu khác nhau + ba seed một partition), *Future Work* 4 đoạn gồm cả hướng của Ch.4 cũ và nhóm ngoài phạm vi |
-| RS-8 | Phụ lục | A: giữ cài đặt + hướng dẫn dùng; xử lý §*Offline Research Campaign Workflow* theo D-R3. B: *Source Code and Data Availability* giữ mức khái niệm, không tên tệp | RS-1 sạch trừ ngoại lệ đã duyệt | 0,5 ngày | [~] 22/11 — §*Offline Research Campaign Workflow* → §*Reproducing the Research Results* (2 đoạn khái niệm, bỏ lệnh `.cmd`, tên script, "session", mốc 633 job); B giữ mức khái niệm; thư mục hình `campaign-2026-11-06` → `campaign`. **Còn lại:** Hình A.6 đã **vẽ lại bằng TikZ** (`assets/figures/campaign-lineage.tex`) ở đợt 22/11b: bỏ "Kaggle" và "Still required" trong ảnh, số 633 lấy từ macro |
+| RS-8 | Phụ lục | A: giữ cài đặt + hướng dẫn dùng; xử lý §*Offline Research Campaign Workflow* theo D-R3. B: *Source Code and Data Availability* giữ mức khái niệm, không tên tệp | RS-1 sạch trừ ngoại lệ đã duyệt | 0,5 ngày | [x] 22/11b — §*Offline Research Campaign Workflow* → §*Reproducing the Research Results* (2 đoạn khái niệm, bỏ lệnh `.cmd`, tên script, "session", mốc 633 job); B giữ mức khái niệm; thư mục hình `campaign-2026-11-06` → `campaign`; Hình A.6 **vẽ lại bằng TikZ** (`assets/figures/campaign-lineage.tex`) ở đợt 22/11b: bỏ "Kaggle" và "Still required" trong ảnh, số 633 lấy từ macro |
 | RS-9 | Đọc toàn văn và kiểm cuối | Đọc liền một lượt (sau 8.1) để bắt câu lặp, câu kiểu nhật ký, thuật ngữ không thống nhất; chạy RS-1 + quét placeholder (P-1) trước 8.2/8.3 | 0 vi phạm Q-11/Q-12 ngoài ngoại lệ; placeholder chỉ còn khi chưa có D-2 | 1 ngày | [x] 22/11c — `chktex` + quét trùng câu (1.894 câu, **0 trùng**) + quét thuật ngữ/văn phong; sửa 39 chỗ khoảng trắng cuối câu, lỗi "Tile Tile" ở bảng thuật ngữ, hai mục trùng tên "Design Rationale", câu trạng thái cũ ở Ch.1, câu P-4 sót ở Ch.3B, dẫn hồ sơ/phiên bản nội bộ (SRS, deviation record, scope v0.2, v3, runner), 4 câu nhật ký và 6 cặp thuật ngữ. Biên bản `report/report-validation-2026-11-22c.md` |
 
 Thứ tự: RS-1 → (D-R2, D-R3, D-R4) → RS-2…RS-8 → 8.1 → RS-9 → 8.2 → 8.3. Kết thúc bằng biên bản **mới**
@@ -296,8 +321,8 @@ Thứ tự: RS-1 → (D-R2, D-R3, D-R4) → RS-2…RS-8 → 8.1 → RS-9 → 8.2
 | # | Việc | Chi tiết | Ước lượng | Trạng thái |
 | --- | --- | --- | --- | --- |
 | 8.1 | Rà ngôn ngữ tiếng Anh | Thống nhất thuật ngữ (tile/window, arm, recipe); bỏ câu lặp và câu mang tính nhật ký ("this review", ngày tháng không cần thiết) | 2 ngày | [x] 22/11c — gộp vào RS-9: prototype→application, runner→research implementation, pre-training/pre-trained/dataset/fixed-in-advance thống nhất; tile vs window giữ theo định nghĩa ở bảng thuật ngữ |
-| 8.2 | Rà bố cục cuối | Một mặt và hai mặt; trang có hình/bảng và trang liền kề; khoảng trống > 1/3 phải có lý do | 0,5 ngày | [~] 22/11 — có script `report/scripts/check_layout.py` (lề/V-6, float cắt đoạn/V-5, khoảng trống > 1/3): hiện **0 chặn**; 16 khoảng trống đã phân loại (trang cuối chương/mục lục là có chủ đích). Chạy lại lần cuối sau RS-4/RS-5 |
-| 8.3 | Biên bản validation cuối | `report/report-validation-<ngày>.{md,json}`, hash PDF | 0,25 ngày | [ ] |
+| 8.2 | Rà bố cục cuối | Một mặt và hai mặt; trang có hình/bảng và trang liền kề; khoảng trống > 1/3 phải có lý do | 0,5 ngày | [x] 22/11d — `check_layout.py` trên bản dựng cuối: **0 chặn** (0 chữ ngoài lề, 0 float cắt đoạn); 24 cảnh báo khoảng trống = 12 trang × 2 bản, **tất cả** là biểu mẫu một trang hoặc trang cuối trước ranh giới `\clearpage` bắt buộc của mẫu Khoa |
+| 8.3 | Biên bản validation cuối | `report/report-validation-<ngày>.{md,json}`, hash PDF | 0,25 ngày | [x] 22/11d — `report/report-validation-2026-11-22d.{md,json}` kèm hash cả ba PDF; bổ sung `.json` còn thiếu cho biên bản 22/11 |
 | 8.4 | Đồng bộ tên trên slide (3.7 cũ) | Chỉ khi Trọng yêu cầu làm nhánh 4 (Q-10) | — | [ ] |
 
 ---
@@ -322,10 +347,12 @@ lại ở đợt 3 (6.2).
 | Đợt | Mục | Ước lượng | Mốc | Trạng thái 19/11 |
 | --- | --- | --- | --- | --- |
 | **Đợt 1 — ngay** | 1.3 (D-R1), 2.0, 3.1–3.11, 4.1–4.5, 5.1–5.6 | ≈ 17 ngày | Ch.2 đủ hình; Ch.3 tách mạch; tính năng chính hoàn chỉnh | [x] xong 18/11; 5.2 `[-]` |
-| **Đợt 2** | 7.1–7.4, 7.6, 7.7, 8.1 | ≈ 8 ngày | Mạch nghiên cứu gọn; mở đầu/kết luận khớp | [~] 7.2, 7.4, 7.7 xong; 7.1, 7.3, 7.6, 8.1 một phần |
-| **Đợt 3 — sau G-SYS** | 6.1–6.7 | ≈ 5 ngày | Phần hệ thống tổng thể cập nhật một lần | [ ] chờ G-SYS; kiến trúc làm sớm ở V-3 |
+| **Đợt 2** | 7.1–7.4, 7.6, 7.7, 8.1 | ≈ 8 ngày | Mạch nghiên cứu gọn; mở đầu/kết luận khớp | [x] 22/11c — 7.2/7.4/7.7 xong 18/11; 7.1 qua RS-5, 7.3 qua RS-3, 7.6 qua P-9, 8.1 qua RS-9 |
+| **Đợt 3 — sau khi xong hệ thống** | 6.1–6.7 (+ P-8) | ≈ 5 ngày | Phần hệ thống tổng thể cập nhật một lần | [ ] **chờ hoàn thành hệ thống** (P-7, 22/11); kiến trúc đã làm sớm ở V-3 |
 | **Rà soát bản nộp** *(22/11)* | §7b: P-1…P-9, RS-1…RS-9 | ≈ 7,5 ngày | Không còn văn phong tiến độ; Q-11/Q-12 sạch | [x] 22/11c — **RS-1…RS-9 xong** (RS-6 trừ phần hệ thống, P-7/P-8 chờ hệ thống); RS-1 còn 4 chỗ chặn = placeholder chờ D-2 |
 | Hoàn tất | 7.5, 8.2, 8.3 | ≈ 1 ngày | Bản nộp | [x] 22/11d — 7.5 xong (ngày bảo vệ/hội đồng điền tay), 8.2 và 8.3 chạy trên bản dựng cuối |
+
+**Thứ tự cho phần việc còn lại: xem [§9b](#9b-thứ-tự-thực-hiện-tiếp-theo--chốt-22112026).**
 
 **Tổng ≈ 31 ngày làm việc.** Đợt 1 có thể chạy song song với đợt 1 của plan-system, vì hai phần không chạm
 cùng tệp. Nếu deadline gần: giữ 3.2, 3.4, 3.5, 3.7, 4.2, 4.3, 5.1–5.6 và 7.6; các hình còn lại của Ch.2 thay
@@ -339,6 +366,69 @@ D-R1 ──> 4.1 tách mạch ──> 4.2–4.5 ──> 7.1 Ch.4A theo câu hỏ
 ```
 
 ---
+
+## 9b. Thứ tự thực hiện tiếp theo — chốt 22/11/2026
+
+Sau khi §7b và §8 đóng, phần còn lại của báo cáo gần như chỉ phụ thuộc hệ thống. Mục này ghi thứ tự đã thống
+nhất với Trọng ngày 22/11.
+
+**Con số quyết định cách xếp thứ tự:** luận văn đang mô tả **bản phát hành đầu** — 19 bảng, **4 migration** —
+trong khi ứng dụng đã có **8 migration** (0005 seed spread, 0006 model comparison, 0007 worker heartbeat,
+0008 job priority). Khoảng cách rộng thêm sau mỗi đợt hệ thống, và §6 phải làm lại **nguyên lô** mỗi lần.
+Vì vậy câu hỏi không phải "làm §6 khi nào" mà **"đóng băng hệ thống ở đâu"**.
+
+```text
+D-S1 ─┬─ KHÔNG ─> 7.5 (kiểm tay + ảnh chuẩn) ─> nghiệm thu chốt ─> §6 một lượt (~5 ngày) ─> nộp
+      └─ CÓ ────> 9.1–9.4 tài khoản ─> 8.3–8.6 triển khai ─> 9.7 ─> P-8 ─> §6 ─> nộp   (+~20 ngày)
+```
+
+**D-S1 là quyết định quyết định mọi thứ, không phải D-2.** Nó định đoạt §6 là việc 5 ngày hay 25 ngày, và là
+thứ duy nhất chặn P-8.
+
+### Giai đoạn 0 — hai quyết định (không tốn ngày công)
+
+| # | Việc | Ai | Ghi chú |
+| --- | --- | --- | --- |
+| G0-1 | **D-S1**: có làm bản công khai + tài khoản/phân quyền không | Trọng + GVHD | Khi chưa biết D-2, cam kết thêm 20 ngày là rủi ro. Nếu **không**: P-8 tự giải quyết, use case giữ một actor, triển khai và phân quyền nằm ở Future Work — **đúng như bản nộp hiện tại, không phải sửa gì** |
+| G0-2 | **D-R2**: có nhắc quyết định đóng mục tiêu phạm vi development không | Trọng | Văn bản hiện tại đã không nhắc; chỉ cần xác nhận "giữ nguyên" là đóng |
+
+### Giai đoạn 1 — đóng băng hệ thống (việc nằm ở [plan-system.md](plan-system.md))
+
+| # | Việc | Vì sao đứng trước |
+| --- | --- | --- |
+| G1-1 | **7.5** kiểm tay bàn phím, chạy lại Vitest/Playwright/axe, cập nhật 24 ảnh chuẩn | Cổng trực tiếp của **6.7** (ảnh Phụ lục A); cũng xoá "manual accessibility pass" khỏi Future Work của luận văn |
+| G1-2 | **4.6** phần kiểm tay còn dở | Gộp luôn với G1-1 |
+| G1-3 | **Cắt đợt 3 sang Hướng phát triển**: 2.4 UniProt features, 2.5 cấu trúc 3D, 3.1 MaveDB, 3.2 ClinVar snapshot, 3.6 gói `.zip`, 5.3 song ngữ | plan-system §1 đã có sẵn phương án này. Mỗi mục giữ lại là **một vòng §6 nữa** |
+| G1-4 | Một **biên bản nghiệm thu chốt** | Là nguồn mà §6 trỏ tới |
+
+### Giai đoạn 2 — §6 làm một lượt (≈ 5 ngày)
+
+Thứ tự trong lô, vì các mục dùng chung nguồn:
+
+| Thứ tự | Mục | Ghi chú |
+| --- | --- | --- |
+| 1 | **6.3** CDM/LDM/PDM | `dump_app_schema.py` → `build_app_assets.py`, migration 0005→0008. Làm trước vì 6.2 và 6.4 đọc kết quả |
+| 2 | **6.2** kiến trúc và triển khai | Nếu D-S1 = không, hình V-3 hiện tại gần như giữ nguyên |
+| 3 | **6.1 + 6.4 + P-8** | Use case và đặc tả Ch.1 theo SRS chốt |
+| 4 | **6.5** Ch.4B | Generator đọc biên bản nghiệm thu mới; đây là chỗ số migration và số test đổi |
+| 5 | **6.6** | Chỉ thêm vào Ch.3B nếu là tính năng chính (ứng viên: 1.3 phân tán seed, 2.1 footprint cấp protein) |
+| 6 | **6.7** ảnh Phụ lục A | Chụp trên **bản sao DB**, sau khi UI chốt ở G1-1 |
+
+### Giai đoạn 3 — khoá bản nộp (≈ 1 ngày)
+
+| Thứ tự | Việc |
+| --- | --- |
+| 1 | Chạy lại RS-1, `check_layout.py`, `make all`/`check`, kiểm float — §6 vừa thêm hình/bảng nên phải soát bố cục lại |
+| 2 | Biên bản validation mới kèm hash (lặp khuôn của 8.3) |
+| 3 | **D-2** khi có: điền bốn macro trong `config/metadata.tex`, dựng lại |
+| 4 | **8.4** đồng bộ tên trên slide — chỉ khi Trọng mở nhánh 4 (Q-10) |
+
+### Nếu deadline gần
+
+Chốt hệ thống ở trạng thái hôm nay: làm G1-1 rồi vào thẳng giai đoạn 2. Bản nộp hiện tại **đã hợp lệ về hình
+thức** (RS-1 0 chặn, layout 0 chặn); nó mô tả bản phát hành đầu thay vì bản mới nhất, điều đó không sai, chỉ cũ
+hơn thực tế. Việc duy nhất trong plan-report làm được ngay mà không chờ ai là **xác nhận D-R2**.
+
 
 ## 10. Rủi ro và phương án cắt
 
@@ -359,8 +449,8 @@ D-R1 ──> 4.1 tách mạch ──> 4.2–4.5 ──> 7.1 Ch.4A theo câu hỏ
 | --- | --- | --- |
 | M-R1 (hết đợt 1) | D-R1 có quyết định; Ch.2 ≥ 8 hình theo Q-3/Q-4/Q-5; Ch.3 tách 3A/3B; 5 tính năng chính theo khuôn; biên bản validation mới | **Đạt 18/11** — D-R1 = A; Ch.2 có 10 hình; Part A/B; `report-validation-2026-11-18*.md` |
 | M-R2 (hết đợt 2) | Ch.4A theo câu hỏi; Ch.4 ≤ 30 bảng (hoặc ghi lý do); mở đầu/kết luận/Abstract khớp; biên bản validation mới | **Đạt 22/11b** — Ch.4A xếp theo RQ1–RQ6, Ch.4 29 bảng, mở đầu/kết luận/Abstract đã viết lại; còn RS-9 (đọc toàn văn, gộp 8.1) |
-| M-R3 (sau G-SYS) | 6.1–6.7 xong; số liệu hệ thống trỏ biên bản nghiệm thu hệ thống mới | Chưa — chờ G-SYS |
-| M-R4 (bản nộp) | D-2 điền; §7b xong (RS-1 không còn vi phạm Q-11/Q-12 ngoài ngoại lệ đã duyệt, không còn văn phong tiến độ); validation cuối PASS cả hai bản; hash PDF lưu | Gần đạt — §7b xong, RS-1 chỉ còn 4 placeholder của D-2; còn **D-2** (ngày bảo vệ + hội đồng), P-6, rồi 8.2/8.3 |
+| M-R3 (sau khi xong hệ thống) | 6.1–6.7 và P-8 xong; số liệu hệ thống trỏ biên bản nghiệm thu mới | Chưa — chờ hoàn thành hệ thống (P-7, 22/11). Đây là mốc duy nhất của báo cáo còn mở |
+| M-R4 (bản nộp) | D-2 điền; §7b xong (RS-1 không còn vi phạm Q-11/Q-12 ngoài ngoại lệ đã duyệt, không còn văn phong tiến độ); validation cuối PASS cả hai bản; hash PDF lưu | **Đạt 22/11d** cho phần báo cáo — RS-1 **0 chặn** kể cả trên PDF, 8.2 0 chặn, hash lưu ở `report-validation-2026-11-22d`. Còn D-R2 (tuỳ chọn) và phần hệ thống chờ plan-system |
 
 ---
 
@@ -377,6 +467,8 @@ D-R1 ──> 4.1 tách mạch ──> 4.2–4.5 ──> 7.1 Ch.4A theo câu hỏ
 | 18/11/2026 | Xong V-1…V-6: biểu tượng và ma trận cho Hình 2.5/2.9/3.1/3.2, vẽ lại Hình 3.3, kiến trúc chi tiết có 11 logo (Simple Icons CC0), vẽ lại use case/sequence/trạng thái/CDM (sửa quan hệ CDM sai), 0 float cắt đoạn, 0 bảng tràn lề; số liệu hợp đồng API ghim ở bản nghiệm thu. Biên bản `report/report-validation-2026-11-18-visual.md` | Trọng + Claude |
 | 19/11/2026 | Biên dịch lại theo yêu cầu: `make -C report all` exit 0; `make -C report check` PASS (168/168 trang, smoke 9); `check_float_references.py` PASS (41 hình, 64 bảng); nguồn không đổi so với biên bản V-1…V-6. SHA-256 PDF một mặt `6c37bdad…07aa`, hai mặt `d8e31355…190d`. Cập nhật cột trạng thái ở §9, §11 và tóm tắt đầu file | Trọng + Claude |
 | 22/11/2026 | Đổi giai đoạn: báo cáo tiến độ → bản nộp. Thêm Q-11 (không ghi ngày thực hiện), Q-12 (không dẫn mã nguồn/phiên) và §7b: kiểm kê nguồn (0 thẻ `[PENDING]`; placeholder metadata; khoảng 50 mốc ngày; tham chiếu mã ở Phụ lục A/Ch.4), đề xuất P-1…P-9, quyết định chờ D-R2/D-R3/D-R4, gói RS-1…RS-9. Chưa sửa nguồn LaTeX | Trọng + Claude |
-| 22/11/2026c | **RS-9 + 8.1 — đọc toàn văn và rà ngôn ngữ.** Chạy `chktex` (đã cài), quét trùng câu (1.894 câu, 0 trùng nguyên văn; 5 cặp gần trùng đã xem, 1 lặp có chủ đích), quét biến thể thuật ngữ và văn phong. Sửa: 39 chỗ `\@` cho khoảng trắng cuối câu sau chữ in hoa (chktex W13 còn 0 trên dấu chấm); lỗi "Tile Tile" nhân đôi ở bảng thuật ngữ; hai mục cùng tên *Design Rationale* (Ch.3B đổi thành *Technology Choices and Trade-offs*); câu trạng thái cũ ở Ch.1 ("flows still require implementation"); câu P-4 sót ở Ch.3B ("supervisor approval"); dẫn hồ sơ nội bộ (system SRS, deviation record, design note, container validation record) và phiên bản nội bộ (scope v0.2 ×2, v3 ×4), runner ×6; 4 câu nhật ký. Thống nhất 6 cặp thuật ngữ: prototype→application, research runner→research implementation, pretraining→pre-training, pretrained→pre-trained, data set→dataset, pre-registered→fixed in advance (kể cả trong generator). Biên bản `report/report-validation-2026-11-22c.md` | Trọng + Claude |
-| 22/11/2026b | **Đợt rà soát 2 (RS-4, RS-5).** Trọng chốt **phương án A**: RQ3 đổi tên *Cross-endpoint pre-training*, RQ5 cũ tách thành RQ5 *Generalisation across protein groups and to a held-out source* + **RQ6** *Calibration and decision utility*; Mở đầu nêu thang can thiệp RQ1–RQ4 và ghi rõ ứng dụng là Specific Objective 5. Ch.4 Part A xếp lại theo câu hỏi thành 7 tệp (`evaluation-setup`, `rq1-coverage`…`rq6-reliability`); `current-evidence`/`campaign-results` thành tệp trỏ; kiểm **913 dòng nội dung, 0 dòng mất**. §Research Progress → `design-rationale.tex` (*Design Rationale*), Bảng 3.1 bỏ 9 mốc ngày, thêm mục *What Was Fixed in Advance and What Was Exploratory*. Bảng `tab:question-assessment` 6 dòng; Hình 3.2 thêm dòng RQ6; Hình A.6 vẽ lại bằng TikZ (bỏ "Kaggle"/"Still required" trong ảnh); bỏ hết mã G2/E2/P0/P1/P3/R0/R6 kể cả trong generator; bỏ macro hash `\nTCampaign`. RS-1 67 → **4 chặn** (đều là placeholder chờ D-2). Biên bản `report/report-validation-2026-11-22b.md` | Trọng + Claude |
 | 22/11/2026 | **Đợt rà soát 1.** Quyết định: D-R3 (giữ ngoại lệ, rút gọn §Offline Research Campaign Workflow), D-R4 (xếp lại theo câu hỏi, rà luồng logic câu hỏi trước), P-4 (bỏ câu về người quyết định ngay), P-7 (đợi hoàn thành hệ thống), `\ThesisDate{12/2026}`. Hai script mới: `check_submission_text.py` (RS-1, có allowlist) và `check_layout.py` (V-5/V-6/8.2). Bỏ trang *Research Progress Status*; viết lại Abstract/Tóm tắt (mỗi bản một trang); Introduction 3 tiêu đề mới + §Contributions trỏ mục chứng minh; *Remaining Evaluation* → Ch.4 §*What the Results Do Not Cover* + Conclusion §*Future Work*; Conclusion đổi tên mục; Phụ lục A rút gọn phần campaign; bỏ (L1)…(L10), `cnn2w1`, Kaggle/Windows, ngày nghiệm thu; bảng giới hạn đổi sang số 1–10; sửa tràn lề Hình 4.x. RS-1 230 → 67 chặn. 169 trang, build/check/float/layout PASS. Chờ phương án câu hỏi nghiên cứu (`report/rq-structure-decision-2026-11-22.md`) | Trọng + Claude |
+| 22/11/2026b | **Đợt rà soát 2 (RS-4, RS-5).** Trọng chốt **phương án A**: RQ3 đổi tên *Cross-endpoint pre-training*, RQ5 cũ tách thành RQ5 *Generalisation across protein groups and to a held-out source* + **RQ6** *Calibration and decision utility*; Mở đầu nêu thang can thiệp RQ1–RQ4 và ghi rõ ứng dụng là Specific Objective 5. Ch.4 Part A xếp lại theo câu hỏi thành 7 tệp (`evaluation-setup`, `rq1-coverage`…`rq6-reliability`); `current-evidence`/`campaign-results` thành tệp trỏ; kiểm **913 dòng nội dung, 0 dòng mất**. §Research Progress → `design-rationale.tex` (*Design Rationale*), Bảng 3.1 bỏ 9 mốc ngày, thêm mục *What Was Fixed in Advance and What Was Exploratory*. Bảng `tab:question-assessment` 6 dòng; Hình 3.2 thêm dòng RQ6; Hình A.6 vẽ lại bằng TikZ (bỏ "Kaggle"/"Still required" trong ảnh); bỏ hết mã G2/E2/P0/P1/P3/R0/R6 kể cả trong generator; bỏ macro hash `\nTCampaign`. RS-1 67 → **4 chặn** (đều là placeholder chờ D-2). Biên bản `report/report-validation-2026-11-22b.md` | Trọng + Claude |
+| 22/11/2026c | **RS-9 + 8.1 — đọc toàn văn và rà ngôn ngữ.** Chạy `chktex` (đã cài), quét trùng câu (1.894 câu, 0 trùng nguyên văn; 5 cặp gần trùng đã xem, 1 lặp có chủ đích), quét biến thể thuật ngữ và văn phong. Sửa: 39 chỗ `\@` cho khoảng trắng cuối câu sau chữ in hoa (chktex W13 còn 0 trên dấu chấm); lỗi "Tile Tile" nhân đôi ở bảng thuật ngữ; hai mục cùng tên *Design Rationale* (Ch.3B đổi thành *Technology Choices and Trade-offs*); câu trạng thái cũ ở Ch.1 ("flows still require implementation"); câu P-4 sót ở Ch.3B ("supervisor approval"); dẫn hồ sơ nội bộ (system SRS, deviation record, design note, container validation record) và phiên bản nội bộ (scope v0.2 ×2, v3 ×4), runner ×6; 4 câu nhật ký. Thống nhất 6 cặp thuật ngữ: prototype→application, research runner→research implementation, pretraining→pre-training, pretrained→pre-trained, data set→dataset, pre-registered→fixed in advance (kể cả trong generator). Biên bản `report/report-validation-2026-11-22c.md` | Trọng + Claude |
+| 22/11/2026d | **P-6, D-2, 8.2, 8.3 — khép giai đoạn rà soát bản nộp.** P-6: thứ tự phần đầu khớp đúng `reportTemplate/main.tex`; bốn trang cần ký tay. **D-2: Trọng chốt giữ trang *Thesis Revision Confirmation* và điền tay** — bốn macro ngày bảo vệ/hội đồng đổi thành dòng chấm (`\DottedField`) cùng kiểu `\SigningDate`, nên **không còn placeholder ngoặc vuông nào**. Vá một lỗ hổng của RS-1: so khớp theo dòng bỏ sót cụm bị ngắt dòng ("the present / review"), script chuyển sang so khớp theo đoạn văn; thêm ngoại lệ cho mã băm trong URL trích dẫn. 8.2: **0 chặn**, 24 cảnh báo khoảng trống đều có lý do. 8.3: biên bản `report/report-validation-2026-11-22d.{md,json}`. **RS-1 qua bốn lượt: 230 → 67 → 4 → 0 chặn** (kể cả quét PDF). 171 trang, 41 hình, 64 bảng, 308/308 macro giữ nguyên | Trọng + Claude |
+| 22/11/2026d | Thêm **§9b Thứ tự thực hiện tiếp theo** theo yêu cầu của Trọng: đối chiếu plan-report với plan-system để dựng đường găng. Ghi nhận luận văn đang mô tả bản phát hành đầu (19 bảng, 4 migration) trong khi ứng dụng đã có 8 migration, nên §6 phải làm lại nguyên lô mỗi lần hệ thống đổi. Bốn giai đoạn: (0) chốt D-S1 và D-R2; (1) đóng băng hệ thống qua 7.5/4.6 và cắt đợt 3 sang Hướng phát triển; (2) §6 làm một lượt theo thứ tự 6.3 → 6.2 → 6.1/6.4/P-8 → 6.5 → 6.6 → 6.7; (3) khoá bản nộp. **D-S1 là quyết định quyết định mọi thứ, không phải D-2** | Trọng + Claude |

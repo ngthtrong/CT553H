@@ -4,14 +4,23 @@ from __future__ import annotations
 import re
 
 from fastapi import APIRouter, Depends, Query
+from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
 from degron_footprint.errors import DomainError
 from degron_footprint.provenance import build_provenance, utc_iso
-from degron_footprint.sources import CLINVAR_PREFIX, NOT_USED_SOURCES, SRC_ZHANG_GEO, SRC_ZHANG_SAT
+from degron_footprint.sources import (
+    CLINVAR_PREFIX,
+    NOT_USED_SOURCES,
+    SRC_ZHANG_GEO,
+    SRC_ZHANG_SAT,
+    STRUCTURE_PREFIX,
+    UNIPROT_FEATURES_PREFIX,
+)
 from degron_footprint.validation import MODEL_ID_RE, check_accession, n_tiles, tile_bounds
 
 from .. import repository as repo
+from .. import structures as struct
 from ..core import Core
 from ..deps import get_core, get_session
 
@@ -114,6 +123,122 @@ def clinvar(uniprot_id: str, tile_index: str, core: Core = Depends(get_core), s:
     }
 
 
+EXCLUSION_REASON = {
+    'sequence_changed': 'The sequence of this protein differs between the reference release served here and the '
+                        'release the features were curated on, so no feature coordinate can be carried over. '
+                        'Nothing was loaded for it and nothing was realigned.',
+    'absent_from_feature_release': 'The release the features were curated on does not hold this protein, so there '
+                                   'is nothing to carry over.',
+}
+
+
+@router.get('/v1/proteins/{uniprot_id}/tiles/{tile_index}/features', tags=['reference'])
+def tile_features(uniprot_id: str, tile_index: str, core: Core = Depends(get_core),
+                  s: Session = Depends(get_session)):
+    """plan-system 2.4: the curated UniProt features that overlap the tile.
+
+    Four outcomes are kept apart, because they mean different things to a reader: the source is not loaded at all;
+    the protein is not comparable between the two releases so nothing was loaded for it; the protein is comparable
+    and this tile carries no feature of these kinds; or there are features. An empty list is never used to say any
+    of the first two.
+    """
+    prot, tile = _tile(s, uniprot_id, tile_index)
+    snap = repo.active_feature_snapshot(s)
+    srcs = [x for x in repo.servable_sources(s) if x['source_id'].startswith(UNIPROT_FEATURES_PREFIX)]
+    if snap is None or not srcs:
+        raise DomainError('SERVICE_UNAVAILABLE', 'UniProt sequence features are not loaded in this deployment.', 503)
+    start, end = tile_bounds(tile.tile_index)
+    excluded = repo.feature_exclusion_reason(s, prot.uniprot_acc)
+    rows = [] if excluded else repo.uniprot_features(s, prot.uniprot_acc, start, end)
+    features = [{'kind': f.kind, 'start_pos': f.start_pos, 'end_pos': f.end_pos,
+                 'tile_start': max(1, f.start_pos - start + 1),
+                 'tile_end': min(end, f.end_pos) - start + 1,
+                 'note': f.note, 'evidence': f.evidence} for f in rows]
+    state = ('sequence_not_comparable' if excluded else 'available' if features else 'no_match')
+    reason = (EXCLUSION_REASON[excluded] if excluded
+              else None if features
+              else 'This protein is comparable between the two releases and the loaded release holds no feature of '
+                   'these kinds in this tile. That is not evidence that the residues carry no modification.')
+    return {
+        'tile': _tile_info(prot, tile),
+        'state': state,
+        'features': features,
+        'feature_release': snap.feature_release,
+        'reference_release': snap.reference_release,
+        'reason': reason,
+        'provenance': build_provenance(_default_info(core), srcs),
+    }
+
+
+# --- predicted structures (plan-system 2.5) ----------------------------------------------------------------------
+
+def _structure_sources(s: Session) -> list[dict]:
+    """The registered AlphaFold source. The ETL writes it into `data_source` from `sources.yaml` like every other
+    source, so the attribution the viewer shows is the one the register holds, not a copy kept in the code.
+
+    A deployment whose ETL predates this source still has to attribute the models it serves, so the constants of
+    `structures.py` stand in when the row is absent."""
+    rows = [x for x in repo.servable_sources(s) if x['source_id'].startswith(STRUCTURE_PREFIX)]
+    if rows:
+        return rows
+    return [{'source_id': 'alphafold-db', 'name': 'AlphaFold Protein Structure Database',
+             'version': 'prepared snapshot on this computer', 'license_name': 'CC BY 4.0',
+             'attribution_text': struct.ATTRIBUTION, 'disclaimer_text': struct.DISCLAIMER}]
+
+
+def _store(core: Core) -> struct.StructureStore:
+    return struct.StructureStore(core.settings.alphafold_dir)
+
+
+@router.get('/v1/proteins/{uniprot_id}/structure', tags=['reference'])
+def structure_info(uniprot_id: str, core: Core = Depends(get_core), s: Session = Depends(get_session)):
+    """plan-system 2.5: whether a predicted model may be shown for this protein, and what it is.
+
+    Metadata only, so a result page costs nothing until the viewer is opened. The states are kept apart for the
+    same reason as the feature layer: "not prepared here", "AlphaFold has none" and "the model is of another
+    sequence" are different facts, and none of them is "this protein has no structure".
+    """
+    prot = _protein(s, uniprot_id)
+    state, reason = _store(core).state(prot.uniprot_acc, prot.sequence)
+    entry = _store(core).entry(prot.uniprot_acc, prot.sequence) if state == 'available' else None
+    prov = build_provenance(_default_info(core), _structure_sources(s))
+    return {
+        'uniprot_id': prot.uniprot_acc,
+        'state': state,
+        'reason': reason,
+        'entry_id': entry.entry_id if entry else None,
+        'alphafold_version': entry.alphafold_version if entry else None,
+        'model_created': entry.model_created if entry else None,
+        'residues': entry.residues if entry else None,
+        'global_plddt': entry.global_plddt if entry else None,
+        'plddt_fractions': entry.plddt_fractions if entry else None,
+        'reference_release': prot.uniprot_release,
+        'provenance': prov,
+    }
+
+
+@router.get('/v1/proteins/{uniprot_id}/structure/file', tags=['reference'])
+def structure_file(uniprot_id: str, core: Core = Depends(get_core), s: Session = Depends(get_session)):
+    """The mmCIF itself, served gzipped from disk. Requested only when the viewer is opened."""
+    prot = _protein(s, uniprot_id)
+    entry = _store(core).entry(prot.uniprot_acc, prot.sequence)
+    if entry is None:
+        state, reason = _store(core).state(prot.uniprot_acc, prot.sequence)
+        raise DomainError('STRUCTURE_NOT_AVAILABLE',
+                          f'No usable predicted model is available for this protein ({state}). '
+                          f'{reason or ""}'.strip(), 404, 'uniprot_id')
+    return Response(
+        entry.file.read_bytes(),
+        media_type='chemical/x-cif',
+        headers={
+            'Content-Encoding': 'gzip',
+            'Content-Disposition': f'inline; filename="{entry.entry_id}.cif"',
+            'X-Structure-Attribution': struct.ATTRIBUTION,
+            'Cache-Control': 'no-store',
+        },
+    )
+
+
 def _is_default(core: Core, m) -> bool:
     """For effect models, the one that answers requests naming no model (DF_DEFAULT_MODEL_ID may differ from the
     registry row, plan 2.12); for the gate, the registry flag."""
@@ -180,3 +305,31 @@ def model_card(model_id: str, core: Core = Depends(get_core), s: Session = Depen
 def sources(s: Session = Depends(get_session)):
     keys = ('source_id', 'name', 'version', 'citation', 'url', 'license_name', 'attribution_text', 'disclaimer_text')
     return {'items': [{k: x[k] for k in keys} for x in repo.servable_sources(s)]}
+
+
+def _snapshot_dict(row) -> dict:
+    return {'snapshot_id': row.snapshot_id, 'clinvar_file_date': row.clinvar_file_date.isoformat(),
+            'scope': row.scope, 'state': row.state, 'loaded_at': utc_iso(repo.aware(row.loaded_at)),
+            'variant_count': row.variant_count}
+
+
+@router.get('/v1/sources/clinvar', tags=['reference'])
+def clinvar_snapshots(s: Session = Depends(get_session)):
+    """plan-system 3.2: the ClinVar file in use and any loaded beside it, each with its difference from the active one.
+
+    Reading only: a snapshot becomes the one that answers requests through the ETL (`--clinvar-activate`), never from
+    the interface, because that decides what every later analysis is annotated with.
+    """
+    rows = repo.list_clinvar_snapshots(s)
+    active = next((r for r in rows if r.state == 'active'), None)
+    out: dict = {'active': _snapshot_dict(active) if active else None, 'available': []}
+    for r in rows:
+        if active is not None and r.snapshot_id == active.snapshot_id:
+            continue
+        item = _snapshot_dict(r)
+        if active is not None:
+            item['difference_from_active'] = repo.clinvar_difference(s, active.snapshot_id, r.snapshot_id)
+        out['available'].append(item)
+    out['note'] = ('A loaded snapshot does not change what this instance serves until it is activated with the ETL, '
+                   'and activating one never changes a saved analysis: each keeps the ClinVar overlay stored with it.')
+    return out

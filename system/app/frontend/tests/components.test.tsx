@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { Heatmap, cellKey } from '../src/components/Heatmap';
 import { RankTable, type RankFilter } from '../src/components/RankTable';
 import { SequenceInput } from '../src/components/SequenceInput';
-import { TileMap } from '../src/components/TileMap';
+import { DomainLegend, TileMap } from '../src/components/TileMap';
 import { EvidenceStrip } from '../src/components/EvidenceStrip';
 import { handle } from '../mock/handler';
 import type { Cell, ClinvarVariant, MeasuredCell, PredictionResult, TileSummary } from '../src/api/types';
@@ -74,7 +74,8 @@ describe('Heatmap (FR-06, ui-design §3.3, §6, §7)', () => {
     cell.focus();
     await user.keyboard('{Enter}');
     expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ position: 14, mut_aa: 'W' }));
-    expect(screen.getByTestId('cell-details')).toHaveTextContent(/Position 14, P → W\. Probability P\(ΔPSI ≥ 1\)/);
+    // 10.3: the card leads with the substitution, then the position and the probability
+    expect(screen.getByTestId('cell-details')).toHaveTextContent(/P14W at position 14\. Probability P\(ΔPSI ≥ 1\)/);
   });
 
   it('does not select a wild-type cell', async () => {
@@ -242,6 +243,22 @@ describe('TileMap (FR-16, ui-design §3.2)', () => {
     { tile_index: 3, start_pos: 47, end_pos: 74, sequence: 'A'.repeat(28), scorable: true, domain_status: 'measured_out_of_domain', psi_wt_measured: 4.8, reads_measured: 30 },
     { tile_index: 4, start_pos: 70, end_pos: 97, sequence: 'A'.repeat(28), scorable: true, domain_status: 'predicted_in_domain', psi_wt_measured: null, reads_measured: null },
   ];
+
+  // UX-14 (plan-system 10.1): the legend lists ● ▨ ◌ ○, so the boxes must actually carry them. Until 24 Nov 2026
+  // the glyph existed only in a visually-hidden span and a sighted reader had to tell the four states apart by a
+  // border style.
+  it('UX-14 each box carries the glyph of its status, and the legend lists the same ones', () => {
+    const { container } = render(<TileMap tiles={tiles} onSelect={() => {}} />);
+    const glyphs = [...container.querySelectorAll('.tile__glyph')].map((e) => e.textContent);
+    expect(glyphs).toEqual(['●', '○', '▨', '●']);      // in domain, unknown, out of domain, predicted in domain
+    // the glyph is decoration: the button's own name already states the status, so it must not be read twice
+    for (const g of container.querySelectorAll('.tile__glyph')) {
+      expect(g).toHaveAttribute('aria-hidden', 'true');
+    }
+    render(<DomainLegend />);
+    const legend = screen.getByRole('list', { name: /legend of the tile map/i });
+    for (const g of ['●', '▨', '◌', '○']) expect(legend).toHaveTextContent(g);
+  });
 
   it('has one tab stop, skips disabled tiles with the arrow keys, and selects with Enter', async () => {
     const user = userEvent.setup();

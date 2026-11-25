@@ -37,6 +37,8 @@ Dữ liệu tải về là dữ liệu không tin cậy: đọc bằng `python3 
 | 5 | **UniProtKB/Swiss-Prot** người (snapshot) | `rest.uniprot.org/uniprotkb/stream`, truy vấn `(organism_id:9606) AND (reviewed:true)`, **release 2026_03** | CC BY 4.0 | 12/10 | `raw/human-reviewed-2026-10-12.fasta.gz` | SHA-256 trong `raw/human-reviewed-2026-10-12.fasta.manifest.json`, script kiểm lại mỗi lần chạy |
 | 6 | **UniProtKB** — 17 accession không có trong snapshot (đã đổi tên/gộp/rút) | `rest.uniprot.org/uniprotkb/<acc>.fasta`, ghi cả URL sau redirect | CC BY 4.0 | 12/10 | `raw/uniprot-additional/` | SHA-256 trong `raw/uniprot-additional/manifest.json` |
 | 7 | **AlphaFold DB v6** — 8 cấu trúc protein MaveDB | `alphafold.ebi.ac.uk/files/AF-<acc>-F1-model_v6.pdb` (**cần User-Agent**, nếu không EBI trả 403) | CC BY 4.0 | 14/10 | `raw/alphafold/` | Số residue + SHA-256 trong `raw/alphafold/manifest.txt` |
+| 7b | **AlphaFold DB v6** — 164 cấu trúc cho protein có nhãn đo, phục vụ [plan-system 2.5](../plan-system.md) | API `alphafold.ebi.ac.uk/api/prediction/<acc>` rồi `cifUrl` của **entry chuẩn** `AF-<acc>-F1` (**cần User-Agent**, nếu không EBI trả 403); API trả thêm một entry cho mỗi isoform — **không** phải fragment, đã lọc theo `entryId` | CC BY 4.0 | 23/11 | `raw/alphafold-2026-11-23/` (lưu `.cif.gz`, 25,9 MB) | SHA-256 từng file (cả bản `.cif` gốc và bản `.gz`) trong `raw/alphafold-2026-11-23/manifest.json`, kèm phiên bản AlphaFold, ngày mô hình, pLDDT tổng thể và SHA-256 của chuỗi tham chiếu đã đối chiếu. Sinh bởi `system/app/etl/fetch_alphafold.py`. **Quy tắc khoa học:** chỉ nhận model phủ **toàn bộ** chuỗi và trùng byte-for-byte với chuỗi 2026_03 đang phục vụ; 164/176 đạt, 9 protein AlphaFold không có, 3 protein dài (4 600–6 900 aa) chỉ có fragment nên bị loại — **không ghép fragment, không chỉnh lệch số residue** |
+| 8 | **UniProtKB/Swiss-Prot** — feature chuỗi người (modified residue, cross-link, region, motif) cho [plan-system 2.4](../plan-system.md) | `rest.uniprot.org/uniprotkb/stream`, truy vấn `(organism_id:9606) AND (reviewed:true)`, định dạng GFF, **release 2026_04** (ngày phát hành 04/11/2026); kèm FASTA 2026_04 để đối chiếu chuỗi | CC BY 4.0 | 23/11 | `raw/uniprot-features-2026-11-23/` | SHA-256 trong `raw/uniprot-features-2026-11-23/manifest.json`; UniProt không công bố checksum nên hash ghi lúc tải. **Lưu ý khoa học:** feature là 2026_04 còn chuỗi tham chiếu của ứng dụng là 2026_03, nên toạ độ chỉ đúng với protein **không đổi chuỗi** giữa hai release — ETL phải so từng chuỗi và chỉ nạp phần khớp, không tự chỉnh lệch |
 | 8 | **Larsen et al. 2025** — bộ nhân, tile TF | GitHub `KULL-Centre/_2025_Larsen_degron_transcriptionfactors` tag **`v1.0`** (commit `2698ecc6`) | **MIT** (repo); ⚠ phủ cả file dữ liệu hay không **đang chờ xác nhận qua email** | 15/10 | `raw/larsen-2025/` | SHA-256 + audit trong [SOURCE.md](raw/larsen-2025/SOURCE.md) |
 | 9 | **NCBI ClinVar** — phân loại biến thể lâm sàng | `ftp.ncbi.nlm.nih.gov/pub/clinvar/tab_delimited/variant_summary.txt.gz`, `Last-Modified` **12/10/2026**. ⚠ **Không có số phiên bản, ghi đè mỗi tuần** | ⚠ **Không có giấy phép kiểu CC** — chỉ **yêu cầu ghi công** + câu phủ nhận chẩn đoán phải đi theo đầu ra ứng dụng | 15/10 | `raw/clinvar/` | SHA-256 `a5198a11…28218`, nguyên văn điều khoản trong [SOURCE.md](raw/clinvar/SOURCE.md) |
 | 10 | **MetaDegron**, *Briefings in Bioinformatics* 2024, DOI `10.1093/bib/bbae519`; repo, toàn văn, supplementary S1–S5, web và truy nguồn ELM | GitHub `BioDataStudy/MetaDegron` @ **`ca12c0cf9d2e2d76655689973ac45c6c063a899d`** (20/06/2024); PMC11491831 / Europe PMC supplementaryFiles | **Repo không có LICENSE: chưa xác nhận**; bài CC BY 4.0; quyền dữ liệu nhập từ ELM không suy ra từ giấy phép bài. Đã đọc ELM Academic License, chỉ dùng truy nguồn nội bộ; chưa nhập vào train/ứng dụng | 21/10 | `raw/metadegron/` | SHA-256 từng file dữ liệu/trọng số tải đủ, URL, lỗi truy cập, license và script trong [manifest](../research/metadegron-analysis-2026-10-21/source-manifest.json); [báo cáo](../research/metadegron-analysis-2026-10-21/README.md) |
@@ -251,6 +253,37 @@ Nằm trong `interim/zhang-scanning-unzip/.../Replicate 1 (BAG6 genotype unclear
 Mỗi file là **một bin của một điều kiện**. Tab-separated, **không có header**, hai cột: `id` và số read thô (số nguyên). Thứ tự bin theo số `S<k>`: với bộ quét Replicate 1 và bộ bão hòa nửa A là `S1..S6` = bin 1..6; Replicate 2 và nửa B là `S7..S12` = bin 1..6. Ánh xạ đầy đủ từ file sang điều kiện nằm trong `CONDITIONS` của `research/full-data-audit/build_psi.py`.
 
 ## 5. Nhật ký xử lý
+
+- **23/11/2026 — tải cấu trúc AlphaFold cho mục 2.5 (plan-system):** `system/app/etl/fetch_alphafold.py` tải
+  **164/176** protein có nhãn đo vào `raw/alphafold-2026-11-23/`, lưu `.cif.gz` (**25,9 MB**), ghim SHA-256 của cả
+  bản gốc lẫn bản nén trong `manifest.json` cùng phiên bản AlphaFold (**v6**), ngày mô hình, pLDDT tổng thể và
+  SHA-256 chuỗi tham chiếu. Mỗi request chỉ gửi **một accession** và tên chương trình chung
+  (`degron-footprint-etl/0.1`), không kèm thông tin người chạy (R-3).
+  **12 protein không dùng được, ghi rõ lý do:** 9 protein AlphaFold không có model; 3 protein dài
+  (`Q86UP3`, `Q8TD57`, `Q8WXH0`, 4 600–6 900 aa) chỉ được dự đoán theo **fragment chồng lấn** nên không có entry
+  `AF-<acc>-F1` phủ toàn chuỗi — **không ghép fragment** vì làm thế là bịa toạ độ.
+  **Phát hiện khi tra:** API trả thêm một entry cho **mỗi isoform** (`AF-<acc>-2-F1`, …) chứ không phải fragment;
+  lọc sai sẽ loại oan gần hết bộ. Đã lọc theo `entryId == AF-<acc>-F1`.
+  **Chất lượng mô hình:** pLDDT tổng thể trung vị 76,6 (min 35,7, max 97,8); **54/164 model dưới 70**, nên nhãn
+  "vùng pLDDT < 70 là không tin cậy" không phải cảnh báo hình thức. Bộ 8 cấu trúc `.pdb` tải 14/10 ở
+  `raw/alphafold/` giữ nguyên, không bị thay thế.
+
+- **23/11/2026 — nạp feature UniProt vào CSDL ứng dụng (plan-system 2.4):** Không tải
+  thêm file nào; đọc chỉ-đọc hai file đã ghim ngày 23/11 ở
+  `raw/uniprot-features-2026-11-23/`. ETL `system/app/etl/load.py`
+  (`step_uniprot_features`) so **từng chuỗi** giữa FASTA 2026_04 và chuỗi 2026_03 đang
+  lưu, chỉ nạp feature cho protein khớp byte-for-byte: **20 428/20 431 protein khớp**,
+  1 đổi chuỗi (`Q6P5S7`), 2 không có trong release mới (`H0UI37`, `O95397`) — ba
+  protein này được ghi tên vào bảng `feature_protein_excluded` kèm lý do, giao diện
+  báo "không so sánh được" chứ không vẽ lớp rỗng. Giữ 6 loại feature
+  (Modified residue, Cross-link, Region, Motif, Domain, Compositional bias):
+  **163 440 hàng** nạp, 613 206 dòng thuộc loại không phục vụ bị bỏ, và **41 feature bị
+  loại vì toạ độ nằm ngoài chuỗi phục vụ** (UniProt đặt chúng trên isoform) — bị bỏ và
+  đếm, **không** cắt về residue cuối. Không chỉnh lệch toạ độ trong bất kỳ trường hợp
+  nào. Chạy với `--clinvar-scope none` nên snapshot ClinVar đang phục vụ không đổi; đã
+  `make backup` trước khi chạy (schema 0010).
+  **Chưa nạp:** gnomAD (giấy phép chưa rõ → R-6) và ELM/MetaDegron
+  (`redistribution_ok: false`); xem `system/db-design.md` §6.
 
 - **17/11/2026 — bundle phục vụ LoRA-D:** Tạo `processed/lora-d-serving-v1/` bằng
   `system/app/etl/export_lora.py` (đọc chỉ-đọc artifact nhánh 1 đã kiểm SHA-256 theo

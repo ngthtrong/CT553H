@@ -25,6 +25,21 @@ class Settings(BaseSettings):
     max_batch_peptides: int = 100
     max_protein_residues: int = 10_000
     max_import_bytes: int = 10 * 1024 * 1024
+    # plan-system 3.6: a project package carries every analysis of a project, so it is larger than one import
+    max_package_bytes: int = 64 * 1024 * 1024
+
+    # plan-system 3.1: MaveDB score sets. The prepared snapshot on this computer is read from disk; reaching MaveDB
+    # over the network is off by default and sends the URN alone when it is on (R-3, CON-11).
+    mavedb_dir: Path | None = APP_DIR.parent.parent.parent / 'data' / 'raw' / 'mavedb'
+    mavedb_fetch: bool = False
+    mavedb_base_url: str = 'https://api.mavedb.org/api/v1'
+    mavedb_timeout_seconds: float = 20.0
+    # plan-system 2.5: AlphaFold models prepared by etl/fetch_alphafold.py. Disk first; reaching AlphaFold is off by
+    # default and sends the accession alone when it is on (R-3, CON-11).
+    alphafold_dir: Path | None = APP_DIR.parent.parent.parent / 'data' / 'raw' / 'alphafold-2026-11-23'
+    alphafold_fetch: bool = False
+    alphafold_base_url: str = 'https://alphafold.ebi.ac.uk/api/prediction'
+    alphafold_timeout_seconds: float = 60.0
     max_import_rows: int = 100_000
     staged_import_hours: int = 24
     job_lease_seconds: int = 60

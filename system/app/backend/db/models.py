@@ -169,6 +169,31 @@ class MeasuredCell(Base):
     source_id: Mapped[str] = mapped_column(ForeignKey('data_source.source_id'))
 
 
+class ClinvarSnapshot(Base):
+    """One loaded ClinVar file (migration 0009, plan-system 3.2).
+
+    A new file lands beside the one in use so the two can be compared; exactly one row is `active`, enforced by a
+    partial unique index rather than by whoever writes next. Activation only moves this flag — no variant row is
+    copied or deleted — and it changes what **new** analyses see, never what a saved one reads back (A-6).
+    """
+    __tablename__ = 'clinvar_snapshot'
+    __table_args__ = (
+        CheckConstraint("state IN ('active','available')", name='state'),
+        CheckConstraint('variant_count >= 0', name='variant_count_nonneg'),
+        Index('clinvar_snapshot_one_active', 'state', unique=True,
+              sqlite_where=text("state = 'active'"), postgresql_where=text("state = 'active'")),
+        Index('clinvar_snapshot_date_idx', 'clinvar_file_date'),
+    )
+    snapshot_id: Mapped[str] = mapped_column(String(36), primary_key=True)   # `Uuid` is defined further down
+    clinvar_file_date: Mapped[date] = mapped_column(Date)
+    source_id: Mapped[str] = mapped_column(ForeignKey('data_source.source_id'))
+    scope: Mapped[str] = mapped_column(Text)              # the --clinvar-scope the ETL ran with
+    state: Mapped[str] = mapped_column(Text, default='available', server_default='available')
+    loaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    variant_count: Mapped[int] = mapped_column(Integer, default=0, server_default=text('0'))
+    notes: Mapped[dict | None] = mapped_column(JSON)      # the ETL's own counters for this load
+
+
 class ClinvarVariant(Base):
     __tablename__ = 'clinvar_variant'
     __table_args__ = (
@@ -180,6 +205,9 @@ class ClinvarVariant(Base):
         # migration 0004: max(clinvar_file_date) runs for every annotated tile; without it a 2.3 M-row scan (~290 ms)
         Index('clinvar_file_date_idx', 'clinvar_file_date'),
     )
+    # migration 0009: a variant belongs to one snapshot, so two snapshots can hold the same variation_id
+    snapshot_id: Mapped[str] = mapped_column(ForeignKey('clinvar_snapshot.snapshot_id', ondelete='CASCADE'),
+                                             primary_key=True)
     variation_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
     uniprot_acc: Mapped[str] = mapped_column(ForeignKey('protein.uniprot_acc', ondelete='CASCADE'))
     protein_pos: Mapped[int] = mapped_column(Integer)
@@ -190,6 +218,84 @@ class ClinvarVariant(Base):
     last_evaluated: Mapped[date | None] = mapped_column(Date)
     clinvar_file_date: Mapped[date] = mapped_column(Date)
     source_id: Mapped[str] = mapped_column(ForeignKey('data_source.source_id'))
+
+
+FEATURE_KINDS = ("('Modified residue','Cross-link','Region','Motif','Domain','Compositional bias')")
+
+
+class FeatureSnapshot(Base):
+    """One loaded UniProt feature file (migration 0010, plan-system 2.4).
+
+    Same shape as `clinvar_snapshot`: a newer release lands beside the one in use, exactly one row is `active`, and
+    activation moves only that flag. It records **two** releases because they need not agree — the feature file is
+    one UniProt release and the sequences this service serves are another — and a feature coordinate only means
+    something against the sequence it was curated on. `reference_release` is what the features were matched to; the
+    ETL loads a protein's features only where the two sequences are byte-for-byte identical.
+    """
+    __tablename__ = 'feature_snapshot'
+    __table_args__ = (
+        CheckConstraint("state IN ('active','available')", name='state'),
+        CheckConstraint('feature_count >= 0', name='feature_count_nonneg'),
+        CheckConstraint('protein_comparable >= 0 AND protein_not_comparable >= 0', name='protein_counts_nonneg'),
+        Index('feature_snapshot_one_active', 'state', unique=True,
+              sqlite_where=text("state = 'active'"), postgresql_where=text("state = 'active'")),
+        Index('feature_snapshot_release_idx', 'feature_release'),
+    )
+    snapshot_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    source_id: Mapped[str] = mapped_column(ForeignKey('data_source.source_id'))
+    feature_release: Mapped[str] = mapped_column(Text)        # release of the feature file, e.g. '2026_04'
+    reference_release: Mapped[str] = mapped_column(Text)      # release of the sequences it was compared with
+    kinds: Mapped[list] = mapped_column(JSON)                 # the feature types this load kept
+    state: Mapped[str] = mapped_column(Text, default='available', server_default='available')
+    loaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    feature_count: Mapped[int] = mapped_column(Integer, default=0, server_default=text('0'))
+    protein_comparable: Mapped[int] = mapped_column(Integer, default=0, server_default=text('0'))
+    protein_not_comparable: Mapped[int] = mapped_column(Integer, default=0, server_default=text('0'))
+    notes: Mapped[dict | None] = mapped_column(JSON)
+
+
+class UniprotFeature(Base):
+    """One curated UniProt sequence feature of one protein, inside one snapshot (migration 0010).
+
+    `feature_index` is the ordinal within the protein in a deterministic order, not a UniProt identifier: most
+    feature types do not have one. It makes a second load of the same file update rows in place (ETL-02).
+    """
+    __tablename__ = 'uniprot_feature'
+    __table_args__ = (
+        CheckConstraint('feature_index >= 1', name='index_pos'),
+        CheckConstraint('start_pos >= 1', name='start_pos_pos'),
+        CheckConstraint('end_pos >= start_pos', name='end_after_start'),
+        CheckConstraint(f'kind IN {FEATURE_KINDS}', name='kind'),
+        Index('uniprot_feature_pos_idx', 'uniprot_acc', 'start_pos'),
+    )
+    snapshot_id: Mapped[str] = mapped_column(ForeignKey('feature_snapshot.snapshot_id', ondelete='CASCADE'),
+                                             primary_key=True)
+    uniprot_acc: Mapped[str] = mapped_column(ForeignKey('protein.uniprot_acc', ondelete='CASCADE'),
+                                             primary_key=True)
+    feature_index: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
+    kind: Mapped[str] = mapped_column(Text)
+    start_pos: Mapped[int] = mapped_column(Integer)
+    end_pos: Mapped[int] = mapped_column(Integer)
+    note: Mapped[str | None] = mapped_column(Text)
+    evidence: Mapped[str | None] = mapped_column(Text)
+    source_id: Mapped[str] = mapped_column(ForeignKey('data_source.source_id'))
+
+
+class FeatureProteinExcluded(Base):
+    """A protein the feature load deliberately skipped, and why (migration 0010).
+
+    It keeps "this tile carries no curated feature" apart from "this protein's sequence is not the one the features
+    were curated on, so nothing could be carried over" (FR-65). Without the row the two would look the same.
+    """
+    __tablename__ = 'feature_protein_excluded'
+    __table_args__ = (
+        CheckConstraint("reason IN ('sequence_changed','absent_from_feature_release')", name='reason'),
+    )
+    snapshot_id: Mapped[str] = mapped_column(ForeignKey('feature_snapshot.snapshot_id', ondelete='CASCADE'),
+                                             primary_key=True)
+    uniprot_acc: Mapped[str] = mapped_column(ForeignKey('protein.uniprot_acc', ondelete='CASCADE'),
+                                             primary_key=True)
+    reason: Mapped[str] = mapped_column(Text)
 
 
 class PredictionRun(Base):

@@ -7,6 +7,10 @@ Proteins (sequences are synthetic, from a fixed seed):
   P22222 (GENE2, 100 aa, 4 tiles): tile 1 PSI = 4.0 / reads = 10 (in, boundary); tile 2 PSI just above 4.0 (out);
          tile 3 reads 9.99 (unreliable); tile 4 contains X (not scorable).
   O00001 (GENE3, 20 aa): no tile.
+
+UniProt features (plan-system 2.4) are written as a second, newer "release": P12345 and O00001 keep their
+sequence, so their features load; P22222 is one residue different in that release, so nothing of it may be loaded
+and the overlay must say "not comparable" rather than "no features".
 """
 from __future__ import annotations
 
@@ -136,6 +140,62 @@ def write_clinvar(path: Path) -> None:
             fh.write('\t'.join(r) + '\n')
 
 
+FEATURE_RELEASE = '2026_04'          # the features are a newer release than the sequences (as in the real tree)
+
+# (accession, kind, start, end, note, evidence) in the protein's own coordinates.
+# P12345 tile 1 is residues 1-28, tile 2 is 24-51, ... tile 5 is 93-120. Region 20-30 deliberately straddles the
+# first two tiles, Domain 1-40 runs past the end of tile 1, and tile 5 is left with no feature at all so that
+# "no feature in this tile" can be told apart from "this protein is not comparable" (ANN-03).
+FEATURES = [
+    ('P12345', 'Modified residue', 5, 5, 'Phosphoserine%3B by CK1', 'ECO:0000250'),
+    ('P12345', 'Cross-link', 12, 12, 'Glycyl lysine isopeptide (Lys-Gly) (interchain with G-Cter in ubiquitin)',
+     'ECO:0000269|PubMed:1'),
+    ('P12345', 'Region', 20, 30, 'Disordered', 'ECO:0000256'),
+    ('P12345', 'Domain', 1, 40, 'Synthetic domain spanning the first two tiles', None),
+    ('P12345', 'Motif', 60, 64, 'Degron motif%3B D-box', 'ECO:0000255'),
+    ('P12345', 'Compositional bias', 70, 90, 'Polar residues', 'ECO:0000256'),
+    ('P12345', 'Helix', 5, 15, 'dropped: not a kind this service loads', None),
+    ('P22222', 'Modified residue', 10, 10, 'Phosphothreonine', 'ECO:0000250'),   # never loaded: sequence changed
+    ('O00001', 'Region', 2, 6, 'Short protein region', None),                     # loaded, but the protein has no tile
+]
+
+
+def feature_sequences() -> dict[str, str]:
+    """The sequences of the feature release: P22222 differs from the reference by one residue."""
+    out = {acc: seq for acc, (_, _, seq) in PROTEINS.items()}
+    s = out['P22222']
+    out['P22222'] = s[:50] + ('A' if s[50] != 'A' else 'G') + s[51:]
+    return out
+
+
+def write_feature_fasta(path: Path) -> None:
+    seqs = feature_sequences()
+    with gzip.open(path, 'wt') as fh:
+        for acc, (gene, name, _) in PROTEINS.items():
+            fh.write(f'>sp|{acc}|{gene}_HUMAN {name} OS=Homo sapiens OX=9606 GN={gene} PE=1 SV=1\n')
+            seq = seqs[acc]
+            for i in range(0, len(seq), 60):
+                fh.write(seq[i:i + 60] + '\n')
+
+
+def write_features_gff(path: Path) -> None:
+    with gzip.open(path, 'wt') as fh:
+        fh.write('##gff-version 3\n')
+        for acc, kind, start, end, note, ev in FEATURES:
+            attrs = []
+            if note:
+                attrs.append(f'Note={note}')
+            if ev:
+                attrs.append(f'Ontology_term={ev.split("|")[0]}')
+                attrs.append(f'evidence={ev}')
+            fh.write('\t'.join([acc, 'UniProtKB', kind, str(start), str(end), '.', '.', '.',
+                                 ';'.join(attrs)]) + '\n')
+        fh.write('\t'.join(['P12345', 'UniProtKB', 'Region', 'not-a-number', '30', '.', '.', '.',
+                             'Note=dropped: unparsable coordinates']) + '\n')
+        fh.write('\t'.join(['Q77777', 'UniProtKB', 'Motif', '2', '5', '.', '.', '.',
+                             'Note=dropped: accession not in the reference']) + '\n')
+
+
 _THREE = {'A': 'Ala', 'R': 'Arg', 'N': 'Asn', 'D': 'Asp', 'C': 'Cys', 'Q': 'Gln', 'E': 'Glu', 'G': 'Gly',
           'H': 'His', 'I': 'Ile', 'L': 'Leu', 'K': 'Lys', 'M': 'Met', 'F': 'Phe', 'P': 'Pro', 'S': 'Ser',
           'T': 'Thr', 'W': 'Trp', 'Y': 'Tyr', 'V': 'Val'}
@@ -157,12 +217,15 @@ def build(root: Path, *, extra_sources: list[dict] | None = None) -> dict:
     fasta, screen = data / 'raw/proteins.fasta.gz', data / 'interim/screen.tsv'
     sat, model = data / 'processed/sat.npz', data / 'processed/model.npz'
     clin = data / 'raw/variant_summary.txt.gz'
+    gff, feat_fasta = data / 'raw/features.gff.gz', data / 'raw/features-proteins.fasta.gz'
     calib, curve = topic / 'research/calib/results.json', topic / 'research/curve/results.json'
     write_fasta(fasta)
     write_screen(screen)
     write_sat(sat)
     write_model(model)
     write_clinvar(clin)
+    write_features_gff(gff)
+    write_feature_fasta(feat_fasta)
     write_results(calib, curve)
     # the real frozen R3 gate (tracked in git): the ETL copies it and labels tiles with its tier-1 logistic
     r3 = topic / 'research/r3-domain-gate-2026-10-22/run-kaggle-20261022'
@@ -183,6 +246,10 @@ def build(root: Path, *, extra_sources: list[dict] | None = None) -> dict:
         base('clinvar-2026-10-12', cls='attribution_required',
              disclaimer_text='ClinVar is not for diagnostic use (test text).',
              files=[{'role': 'clinvar_summary', 'path': 'raw/variant_summary.txt.gz', 'sha256': sha256(clin)}]),
+        base(f'uniprot-features-{FEATURE_RELEASE}', version=f'release {FEATURE_RELEASE}, test', files=[
+            {'role': 'uniprot_features_gff', 'path': 'raw/features.gff.gz', 'sha256': sha256(gff)},
+            {'role': 'uniprot_features_fasta', 'path': 'raw/features-proteins.fasta.gz',
+             'sha256': sha256(feat_fasta)}]),
         base('own-model', files=[
             {'role': 'model_weights', 'path': 'processed/model.npz', 'sha256': sha256(model)},
             {'role': 'model_results', 'path': '../research/calib/results.json', 'sha256': sha256(calib)},
@@ -208,4 +275,5 @@ def build(root: Path, *, extra_sources: list[dict] | None = None) -> dict:
     params_path = root / 'params.yaml'
     params_path.write_text(yaml.safe_dump(params))
     return {'topic': topic, 'sources': sources_path, 'params': params_path, 'model_dir': root / 'models',
-            'files': {'fasta': fasta, 'screen': screen, 'sat': sat, 'model': model, 'clinvar': clin}}
+            'files': {'fasta': fasta, 'screen': screen, 'sat': sat, 'model': model, 'clinvar': clin,
+                      'features_gff': gff, 'features_fasta': feat_fasta}}

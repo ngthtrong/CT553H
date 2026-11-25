@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Cell } from '../api/types';
 import { fmtProb, fmtScore } from '../lib/format';
 import { prettyEvent } from '../lib/labels';
+import { Explain } from './Explain';
 
 /**
  * Top-k prioritisation of one tile (plan.md 2.11). The evidence label comes before any number in the DOM: the ranking
@@ -14,9 +15,12 @@ export function PriorityPanel({ cells, eventDefinition: rawEvent }: { cells: Cel
   return (
     <section className="panel" aria-labelledby="priority-h" data-testid="priority-panel">
       <h2 id="priority-h" style={{ marginTop: 0 }}>Top {k} substitutions to test first</h2>
+      {/* 10.6: the limit itself stays in the open (plan 2.6 wants it before the list); only the elaboration folds. */}
       <p className="ui-banner ui-banner--warn" data-testid="priority-label" style={{ margin: '0 0 var(--space-3)' }}>
-        Retrospective, development benchmark: ranked within this tile by {eventDefinition}. Not a validated
-        prioritisation and not comparable across tiles or proteins.
+        <Explain testId="priority-explain" label="Not a validated prioritisation">
+          Retrospective, development benchmark: ranked within this tile by {eventDefinition}. Not a validated
+          prioritisation and not comparable across tiles or proteins.
+        </Explain>
       </p>
       <label>
         Show{' '}

@@ -3,33 +3,38 @@ import type {
   AdminStatus,
   AgreementSeries,
   ClinvarOverlay,
+  ClinvarSnapshots,
   Comparison,
   ComparisonPage,
   ComparisonRequest,
+  DataSource,
   Dataset,
   DatasetPage,
+  ExportFormat,
+  FeatureOverlay,
+  Health,
   ImportMetadata,
   Job,
   JobFootprint,
   JobItemPage,
-  ModelComparison,
-  ModelComparisonPage,
-  Suggestions,
   JobPage,
   JobRequest,
-  Project,
-  ProjectPage,
-  SavedAnalysis,
-  SavedAnalysisPage,
-  DataSource,
-  ExportFormat,
-  Health,
+  MavedbMappingReport,
   MeasuredOverlay,
   ModelCard,
+  ModelComparison,
+  ModelComparisonPage,
   ModelSummary,
+  PackageImportReport,
   PredictionResult,
+  Project,
+  ProjectPage,
   ProteinSummary,
   RunCreated,
+  StructureInfo,
+  SavedAnalysis,
+  SavedAnalysisPage,
+  Suggestions,
   TileList,
   TileRequest,
 } from './types';
@@ -83,6 +88,16 @@ async function json<T>(path: string, init?: RequestInit): Promise<T> {
   }
 }
 
+/** A body that is not JSON (plan-system 2.5: the mmCIF model). The same error handling as `json`. */
+async function text(path: string, init?: RequestInit): Promise<string> {
+  const res = await send(path, init);
+  try {
+    return await res.text();
+  } catch {
+    throw new ApiError({ status: res.status, code: 'BAD_RESPONSE', message: 'The service sent an unreadable answer.' });
+  }
+}
+
 function post(body: unknown, signal?: AbortSignal): RequestInit {
   return { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal };
 }
@@ -96,7 +111,11 @@ const pageQuery = (offset = 0, limit = 50) => `offset=${offset}&limit=${limit}`;
 
 /** Workspace operations (projects, analyses, jobs, datasets, comparisons). Ids only in URLs, never sequences. */
 export const workspace = {
-  listProjects: (offset = 0, limit = 50, signal?: AbortSignal) => json<ProjectPage>(`/v1/projects?${pageQuery(offset, limit)}`, { signal }),
+  /** plan-system 10.4: `q` filters by name and `sort` orders, both in the database. */
+  listProjects: (offset = 0, limit = 50, signal?: AbortSignal, opts: { q?: string; sort?: string } = {}) =>
+    json<ProjectPage>(`/v1/projects?${pageQuery(offset, limit)}`
+      + (opts.q ? `&q=${encodeURIComponent(opts.q)}` : '')
+      + (opts.sort && opts.sort !== 'updated' ? `&sort=${encodeURIComponent(opts.sort)}` : ''), { signal }),
   createProject: (name: string, description = '') => json<Project>('/v1/projects', post({ name, description })),
   getProject: (pid: string, signal?: AbortSignal) => json<Project>(`/v1/projects/${id(pid)}`, { signal }),
   renameProject: (pid: string, body: { name?: string; description?: string }) => json<Project>(`/v1/projects/${id(pid)}`, jsonBody('PATCH', body)),
@@ -118,6 +137,15 @@ export const workspace = {
   exportAnalysis: async (aid: string, format: ExportFormat, comparisonId?: string): Promise<Blob> =>
     (await send(`/v1/analyses/${id(aid)}/export?format=${format}${comparisonId ? `&comparison_id=${id(comparisonId)}` : ''}`)).blob(),
 
+  /** plan-system 3.6: the whole project as a package, and an import that always creates a new project. */
+  exportProjectPackage: async (pid: string): Promise<Blob> =>
+    (await send(`/v1/projects/${id(pid)}/package`)).blob(),
+  importProjectPackage: (file: File) => {
+    const form = new FormData();
+    form.append('file', file);
+    return json<PackageImportReport>('/v1/projects/package', { method: 'POST', body: form });
+  },
+
   listJobs: (pid: string, offset = 0, limit = 50, signal?: AbortSignal) => json<JobPage>(`/v1/projects/${id(pid)}/jobs?${pageQuery(offset, limit)}`, { signal }),
   submitJob: (pid: string, body: JobRequest) => json<Job>(`/v1/projects/${id(pid)}/jobs`, post(body)),
   getJob: (jid: string, signal?: AbortSignal) => json<Job>(`/v1/jobs/${id(jid)}`, { signal }),
@@ -135,6 +163,9 @@ export const workspace = {
     form.append('file', file);
     return json<Dataset>(`/v1/projects/${id(pid)}/datasets`, { method: 'POST', body: form });
   },
+  /** plan-system 3.1: stage a MaveDB score set by URN through the ordinary import pipeline. */
+  importMavedb: (pid: string, urn: string) =>
+    json<{ dataset: Dataset; mavedb: MavedbMappingReport }>(`/v1/projects/${id(pid)}/datasets/mavedb`, post({ urn })),
   getDataset: (did: string, signal?: AbortSignal) => json<Dataset>(`/v1/datasets/${id(did)}`, { signal }),
   commitDataset: (did: string, acknowledgeWarnings: boolean) =>
     json<Dataset>(`/v1/datasets/${id(did)}`, post({ action: 'commit', acknowledge_warnings: acknowledgeWarnings })),
@@ -177,11 +208,25 @@ export const api = {
   getClinvar: (acc: string, n: number, signal?: AbortSignal) =>
     json<ClinvarOverlay>(`/v1/proteins/${encodeURIComponent(acc)}/tiles/${n}/clinvar`, { signal }),
 
+  /** plan-system 2.4: the curated UniProt features that overlap the tile. */
+  getTileFeatures: (acc: string, n: number, signal?: AbortSignal) =>
+    json<FeatureOverlay>(`/v1/proteins/${encodeURIComponent(acc)}/tiles/${n}/features`, { signal }),
+
+  /** plan-system 2.5: whether a predicted model may be shown for this protein. Metadata only. */
+  getStructure: (acc: string, signal?: AbortSignal) =>
+    json<StructureInfo>(`/v1/proteins/${encodeURIComponent(acc)}/structure`, { signal }),
+
+  /** The mmCIF itself, as text. Requested only when the viewer is opened. */
+  getStructureFile: (acc: string, signal?: AbortSignal) =>
+    text(`/v1/proteins/${encodeURIComponent(acc)}/structure/file`, { signal }),
+
   listModels: (signal?: AbortSignal) => json<{ items: ModelSummary[] }>('/v1/models', { signal }),
 
   getModel: (id: string, signal?: AbortSignal) => json<ModelCard>(`/v1/models/${encodeURIComponent(id)}`, { signal }),
 
   listSources: (signal?: AbortSignal) => json<{ items: DataSource[] }>('/v1/sources', { signal }),
+  /** plan-system 3.2: the ClinVar file in use and any loaded beside it, with the difference. */
+  clinvarSnapshots: (signal?: AbortSignal) => json<ClinvarSnapshots>('/v1/sources/clinvar', { signal }),
 
   createRun: (req: TileRequest, ttlDays: number, signal?: AbortSignal) =>
     json<RunCreated>('/v1/runs', post({ ...req, ttl_days: ttlDays }, signal)),

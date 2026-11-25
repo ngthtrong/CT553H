@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I /home/ngthtrong/CT553H/.claude/hooks/guard-protected.py",
+            "timeout": 10,
+            "statusMessage": "Checking the project's protected paths"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/home/ngthtrong/CT553H/.claude/hooks/after-edit-checks.sh",
+            "timeout": 180,
+            "async": true,
+            "statusMessage": "ruff / tsc on the edited file"
+          }
+        ]
+      }
+    ]
+  }
+}

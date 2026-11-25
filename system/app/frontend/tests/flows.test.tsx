@@ -415,9 +415,11 @@ describe('E2E-07 model card and about', () => {
   it('lists every data source with its licence and attribution', async () => {
     renderApp('/about');
     const table = await screen.findByTestId('sources-table');
-    expect(within(table).getAllByRole('row')).toHaveLength(4);
+    expect(within(table).getAllByRole('row')).toHaveLength(6);   // header + three sources + UniProt features (2.4) + AlphaFold (2.5)
     expect(table).toHaveTextContent('CC BY 4.0');
     expect(table).toHaveTextContent('NCBI terms of use (attribution required)');
+    expect(table).toHaveTextContent('UniProtKB/Swiss-Prot release 2026_04 sequence features');
+    expect(table).toHaveTextContent('AlphaFold Protein Structure Database');
     expect(table).toHaveTextContent('not for diagnostic use');
     expect(screen.getByText(/It gives no diagnosis, no risk of disease/)).toBeInTheDocument();
   });

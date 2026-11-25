@@ -65,12 +65,39 @@ def _clinvar_comments(snapshot: dict) -> list[str]:
     return out
 
 
+def _feature_comments(snapshot: dict) -> list[str]:
+    """The UniProt feature overlay of the saved analysis, in the CSV header (plan-system 2.4, FR-66, ANN-04).
+
+    The state and the release are written even when there is nothing to show, so an export cannot be read as "no
+    features here" when the truth is "this protein was not comparable between the two releases".
+    """
+    ft = (snapshot.get('annotations') or {}).get('features') or {}
+    if not ft:
+        return []
+    out = [_comment('uniprot_features_state', ft.get('state', 'source_unavailable'))]
+    if ft.get('feature_release'):
+        out.append(_comment('uniprot_feature_release', ft['feature_release']))
+    if ft.get('reference_release'):
+        out.append(_comment('uniprot_reference_release', ft['reference_release']))
+    if ft.get('reason'):
+        out.append(_comment('uniprot_features_reason', ft['reason']))
+    for src in ft.get('sources') or []:
+        out.append(_comment('attribution', f"{src['source_id']}: {src['attribution_text']}"))
+        if src.get('disclaimer_text'):
+            out.append(_comment('disclaimer_detail', src['disclaimer_text']))
+    if ft.get('features'):
+        out.append(_comment('uniprot_features', f"{len(ft['features'])} overlapping this tile "
+                                                '(one-to-many; listed in the JSON export)'))
+    return out
+
+
 def analysis_csv(data: dict, comparison: dict | None) -> str:
     result, snap = data['result'], data['snapshot']
     base = to_csv(result)                                   # provenance comments + nine columns + seed spread
     head, _, table = base.partition(','.join(COLUMNS) + '\n')
     extra = [_comment('analysis_id', data['analysis_id']), _comment('project_id', data['project_id']),
-             _comment('analysis_created_at', data['created_at']), *_clinvar_comments(snap)]
+             _comment('analysis_created_at', data['created_at']), *_clinvar_comments(snap),
+             *_feature_comments(snap)]
     if comparison is None:
         return head + ''.join(extra) + ','.join(COLUMNS) + '\n' + table
     prov = comparison['provenance']

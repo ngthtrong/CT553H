@@ -120,6 +120,89 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/proteins/{uniprot_id}/tiles/{tile_index}/features": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * UniProt sequence features that overlap the tile (UC-06)
+         * @description plan-system 2.4, implemented 23 Nov 2026. The curated UniProt features — modified residue, cross-link,
+         *     region, motif, domain, compositional bias — that overlap the 28 residues of the tile, with the position
+         *     range expressed both in the protein and inside the tile.
+         *
+         *     A feature is served only for a protein whose reference sequence in this service is byte-for-byte identical
+         *     to the sequence of the feature release; where the sequence changed between releases the coordinates would
+         *     not be comparable, so the ETL loads nothing for that protein and the response states
+         *     `sequence_not_comparable` rather than an empty list. Coordinates are never shifted or realigned.
+         *
+         *     Every response carries the UniProt attribution in `provenance.data_sources` and the release of the feature
+         *     file in `feature_release`. Clients must display the attribution beside the overlay.
+         */
+        get: operations["getTileFeatures"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/proteins/{uniprot_id}/structure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Whether a predicted structure is available for this protein, and what it is (UC-06)
+         * @description plan-system 2.5, implemented 23 Nov 2026. Metadata only; the model itself is a separate request, so a page
+         *     that merely mentions the protein does not pull a megabyte.
+         *
+         *     The structures are AlphaFold predictions prepared on this computer. A model is offered **only** when it is a
+         *     single full-length entry whose sequence is byte-for-byte identical to the reference sequence this service
+         *     serves; otherwise its residue numbers would not line up with the tiles, and the response says which case it
+         *     is instead of returning a model nobody may trust. Nothing is offset, stretched or trimmed to fit.
+         *
+         *     `global_plddt` is AlphaFold's own confidence for the whole model, and the per-residue value is the B-factor
+         *     column of the model file. A region below 70 is not reliable and the interface must say so.
+         */
+        get: operations["getStructure"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/proteins/{uniprot_id}/structure/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The predicted model itself, as mmCIF (UC-06)
+         * @description The prepared AlphaFold model, served gzipped from this computer. It is requested only when the viewer is
+         *     opened, never while a result page loads.
+         *
+         *     The body is the mmCIF text exactly as AlphaFold published it, so the attribution and the licence in its own
+         *     header travel with it; the response repeats them as headers.
+         */
+        get: operations["getStructureFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/models": {
         parameters: {
             query?: never;
@@ -712,6 +795,118 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/sources/clinvar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * ClinVar snapshots and the difference between them
+         * @description plan-system 3.2, implemented 23 Nov 2026. The ClinVar file this instance answers from, and any other file that
+         *     has been loaded beside it, each with how it differs from the active one: how many variants were added,
+         *     removed or reclassified in the tile region both were loaded for, with a short sample of each.
+         *
+         *     A loaded snapshot does **not** change what the instance serves until it is activated with the ETL
+         *     (`--clinvar-activate`), and activating one never changes a saved analysis: every analysis keeps the ClinVar
+         *     overlay that was stored with it.
+         */
+        get: operations["clinvarSnapshots"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{project_id}/datasets/mavedb": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stage a MaveDB score set as a project dataset
+         * @description plan-system 3.1, implemented 23 Nov 2026. Reads one MaveDB score set by its URN, maps its protein variants
+         *     onto the tiles of the loaded reference protein, and stages it through the **ordinary** import pipeline: the
+         *     same validation, the same preview and the same explicit commit as a file uploaded by hand (FR-28).
+         *
+         *     The score set is declared **incomparable with GPS ΔPSI** (`compatibility: other`): a MaveDB score is the score
+         *     of its own assay on its own scale, so a comparison reports it separately and never pools it (FR-30).
+         *
+         *     A score set among the ones prepared on this computer is read from disk. Fetching a URN that is not prepared is
+         *     **opt-in** (`DF_MAVEDB_FETCH=1`) and sends the URN alone — never a sequence and never an observation (R-3).
+         *     The response carries the staged dataset and a mapping report naming the URN, the licence, the file hashes and
+         *     how many variants were mapped, skipped or left unmapped.
+         */
+        post: operations["importMavedbScoreSet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{project_id}/package": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * Export the whole project as a package
+         * @description plan-system 3.6, implemented 22 Nov 2026. A `.zip` holding the project metadata, every saved analysis with its
+         *     cells and snapshot, every job with its items, every committed dataset with its original uploaded file, and the
+         *     saved comparisons — plus a manifest with the SHA-256 of each entry, the schema revision and the code version.
+         *
+         *     **No model weights.** The manifest records the model id and weights hash of every analysis so the receiving
+         *     instance can check that it holds the same model; the weights themselves are rebuilt by its own ETL.
+         */
+        get: operations["exportProjectPackage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/package": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import a project package into a new project
+         * @description plan-system 3.6, implemented 22 Nov 2026. Reads a package produced by `exportProjectPackage`, checks the
+         *     manifest hash of every entry and the schema revision, then **always creates a new project**: nothing existing
+         *     is overwritten or merged, and every identifier is regenerated. The report names what was imported and what was
+         *     not, with a reason — most often an analysis whose model is not registered on this instance, or one whose model
+         *     id matches but whose weights hash differs.
+         *
+         *     `multipart/form-data` with one `file` part. A package whose manifest does not match its contents, or whose
+         *     schema revision is not the one this instance runs, is refused and nothing is created.
+         */
+        post: operations["importProjectPackage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/projects/{project_id}/datasets": {
         parameters: {
             query?: never;
@@ -1012,6 +1207,79 @@ export interface components {
             clinvar_file_date: string;
             provenance: components["schemas"]["Provenance"];
         };
+        /**
+         * @description The UniProt feature types this service loads (plan-system 2.4). The names are UniProt's own, as they appear
+         *     in the GFF `type` column.
+         * @enum {string}
+         */
+        FeatureKind: "Modified residue" | "Cross-link" | "Region" | "Motif" | "Domain" | "Compositional bias";
+        UniprotFeature: {
+            kind: components["schemas"]["FeatureKind"];
+            /** @description First residue of the feature in the protein, 1-based, as the feature release states it. */
+            start_pos: number;
+            end_pos: number;
+            /** @description First residue of the feature inside the tile, clipped to 1 when the feature starts before it. */
+            tile_start: number;
+            tile_end: number;
+            /** @description The UniProt `Note` of the feature */
+            note: string | null;
+            /** @description The ECO evidence codes UniProt gives for the feature. */
+            evidence: string | null;
+        };
+        FeatureOverlay: {
+            tile: components["schemas"]["TileInfo"];
+            /**
+             * @description `available` — features overlap the tile. `no_match` — the protein's sequence is comparable and the
+             *     loaded release has no feature of these kinds in this tile; absence of a feature is not evidence that
+             *     the residues are unannotated. `source_unavailable` — no feature snapshot is loaded in this deployment.
+             *     `sequence_not_comparable` — the protein's sequence differs between the reference release and the
+             *     feature release, so no coordinate can be carried over and nothing was loaded.
+             * @enum {string}
+             */
+            state: "available" | "no_match" | "source_unavailable" | "sequence_not_comparable";
+            features: components["schemas"]["UniprotFeature"][];
+            /** @description UniProt release of the feature file, for example `2026_04`. */
+            feature_release: string | null;
+            /** @description UniProt release of the protein sequences this service serves, for example `2026_03`. */
+            reference_release: string | null;
+            /** @description Why nothing is shown */
+            reason?: string | null;
+            provenance: components["schemas"]["Provenance"];
+        };
+        StructureInfo: {
+            uniprot_id: components["schemas"]["UniprotId"];
+            /**
+             * @description `available` — a full-length model whose sequence matches the reference is on this computer.
+             *     `not_prepared` — this protein is not in the prepared set and this instance does not reach AlphaFold.
+             *     `absent_from_alphafold` — AlphaFold holds no prediction for the accession.
+             *     `sequence_not_comparable` — AlphaFold's model is of another sequence or covers only part of it, so its
+             *     residue numbers do not correspond to the tiles and no model is offered.
+             *     `source_unavailable` — no structure store is configured in this deployment.
+             * @enum {string}
+             */
+            state: "available" | "not_prepared" | "absent_from_alphafold" | "sequence_not_comparable" | "source_unavailable";
+            /** @description Why no model is offered */
+            reason?: string | null;
+            /** @example AF-P04637-F1 */
+            entry_id?: string | null;
+            /** @example 6 */
+            alphafold_version?: number | null;
+            /** Format: date-time */
+            model_created?: string | null;
+            residues?: number | null;
+            /** @description AlphaFold's mean pLDDT for the model, 0-100. Below 70 the region is not reliable. */
+            global_plddt?: number | null;
+            /** @description Fraction of residues in each AlphaFold confidence band. */
+            plddt_fractions?: {
+                very_low?: number;
+                low?: number;
+                confident?: number;
+                very_high?: number;
+            } | null;
+            /** @description Release of the sequence the model was checked against, for example `2026_03`. */
+            reference_release: string | null;
+            provenance: components["schemas"]["Provenance"];
+        };
         ModelSummary: {
             model_id: string;
             /** @enum {string} */
@@ -1101,7 +1369,7 @@ export interface components {
         };
         Error: {
             /** @enum {string} */
-            code: "INVALID_REQUEST" | "INVALID_LENGTH" | "INVALID_CHARACTER" | "INVALID_FORMAT" | "UNKNOWN_ACCESSION" | "TILE_OUT_OF_RANGE" | "TILE_NOT_SCORABLE" | "OUT_OF_DOMAIN" | "MODEL_NOT_FOUND" | "RUN_NOT_FOUND" | "RUN_EXPIRED" | "TOKEN_REQUIRED" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "PROJECT_NOT_FOUND" | "ANALYSIS_NOT_FOUND" | "JOB_NOT_FOUND" | "DATASET_NOT_FOUND" | "CONFIRMATION_REQUIRED" | "IMPORT_INVALID" | "DATASET_NOT_COMMITTED" | "INCOMPATIBLE_ENDPOINT" | "JOB_STATE_CONFLICT" | "SNAPSHOT_UNAVAILABLE" | "COMPARISON_NOT_FOUND" | "IMPORT_EXPIRED" | "LOCAL_ONLY";
+            code: "INVALID_REQUEST" | "INVALID_LENGTH" | "INVALID_CHARACTER" | "INVALID_FORMAT" | "UNKNOWN_ACCESSION" | "TILE_OUT_OF_RANGE" | "TILE_NOT_SCORABLE" | "OUT_OF_DOMAIN" | "MODEL_NOT_FOUND" | "RUN_NOT_FOUND" | "RUN_EXPIRED" | "TOKEN_REQUIRED" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "PROJECT_NOT_FOUND" | "ANALYSIS_NOT_FOUND" | "JOB_NOT_FOUND" | "DATASET_NOT_FOUND" | "CONFIRMATION_REQUIRED" | "IMPORT_INVALID" | "DATASET_NOT_COMMITTED" | "INCOMPATIBLE_ENDPOINT" | "JOB_STATE_CONFLICT" | "SNAPSHOT_UNAVAILABLE" | "COMPARISON_NOT_FOUND" | "IMPORT_EXPIRED" | "LOCAL_ONLY" | "INVALID_PACKAGE" | "STRUCTURE_NOT_AVAILABLE";
             message: string;
             /** @description Planned 409 CONFIRMATION_REQUIRED dependency counts; no deletion performed. */
             dependencies?: {
@@ -1577,6 +1845,123 @@ export interface components {
             offset: number;
             limit: number;
         };
+        /** @description How one snapshot differs from the active one, over the variants both hold. */
+        ClinvarSnapshotDifference: {
+            counts: {
+                old_total: number;
+                new_total: number;
+                added: number;
+                removed: number;
+                reclassified: number;
+                unchanged: number;
+            };
+            added?: components["schemas"]["ClinvarSnapshotVariant"][];
+            removed?: components["schemas"]["ClinvarSnapshotVariant"][];
+            reclassified?: components["schemas"]["ClinvarSnapshotVariant"][];
+            /** @description How many further variants of each kind are not in the sample above. */
+            truncated?: {
+                added?: number;
+                removed?: number;
+                reclassified?: number;
+            };
+        };
+        ClinvarSnapshotVariant: {
+            variation_id: number;
+            uniprot_acc: string;
+            protein_pos: number;
+            ref_aa: string;
+            alt_aa: string;
+            clinsig: string;
+            /** @description Present for a reclassified variant: what the active snapshot says. */
+            clinsig_before?: string;
+        };
+        ClinvarSnapshot: {
+            /** Format: uuid */
+            snapshot_id: string;
+            /** Format: date */
+            clinvar_file_date: string;
+            /** @description The --clinvar-scope the ETL loaded this file with; two snapshots are comparable only when it matches. */
+            scope: string;
+            /** @enum {string} */
+            state: "active" | "available";
+            /** Format: date-time */
+            loaded_at: string;
+            variant_count: number;
+            difference_from_active?: components["schemas"]["ClinvarSnapshotDifference"];
+        };
+        ClinvarSnapshots: {
+            /** @description The snapshot that answers requests; null when no ClinVar file is loaded. */
+            active: components["schemas"]["ClinvarSnapshot"] | null;
+            /** @description Other loaded snapshots, each with its difference from the active one. */
+            available: components["schemas"]["ClinvarSnapshot"][];
+            note?: string;
+        };
+        /** @description What was read and what was mapped, so the import can be traced back to the score set. */
+        MavedbMappingReport: {
+            urn: string;
+            title?: string;
+            licence: string;
+            uniprot_acc: string;
+            reference_release: string;
+            /** @description Where the files came from — the prepared snapshot on this computer, or MaveDB. */
+            source: string;
+            /** Format: date-time */
+            read_at: string;
+            scores_sha256?: string;
+            metadata_sha256?: string;
+            n_variants_declared?: number | null;
+            counts: {
+                variants_read: number;
+                /** @description Variants placed on at least one tile. One variant can give two rows, since tiles overlap. */
+                mapped: number;
+                rows: number;
+                missing_value?: number;
+                /** @description The reference residue at that position is not the one the variant names, so it is not mapped. */
+                reference_mismatch?: number;
+                outside_every_tile?: number;
+                outside_protein?: number;
+            };
+            /** @description Rows of the score file that are not a single missense substitution, by reason. */
+            skipped?: {
+                [key: string]: number;
+            };
+            note: string;
+        };
+        PackageImportReport: {
+            project: components["schemas"]["Project"];
+            /** @description What the package said about itself, as read from its manifest. */
+            package: {
+                format_version: number;
+                schema_revision: string;
+                code_version: string;
+                /** Format: date-time */
+                created_at: string;
+                source_project_name: string;
+            };
+            /** @description How many rows of each kind the new project received. */
+            imported: {
+                analyses: number;
+                jobs: number;
+                job_items: number;
+                datasets: number;
+                observations: number;
+                comparisons: number;
+                model_comparisons: number;
+                files: number;
+            };
+            /** @description Everything the package held that this instance could not take, each with its reason. */
+            skipped: {
+                /** @enum {string} */
+                kind: "analysis" | "job" | "dataset" | "comparison" | "model_comparison";
+                /** @description The identifier the package used, for tracing back to the exporting instance. */
+                source_id?: string;
+                /** @description A human-readable name of the item, when it has one. */
+                label?: string;
+                /** @enum {string} */
+                reason: "model_not_registered" | "weights_hash_differs" | "parent_missing" | "dataset_missing" | "analysis_missing" | "file_missing";
+                detail?: string;
+            }[];
+        };
         DatasetPage: {
             items: components["schemas"]["Dataset"][];
             total: number;
@@ -1814,6 +2199,109 @@ export interface operations {
             422: components["responses"]["Error"];
             429: components["responses"]["Error"];
             503: components["responses"]["Error"];
+        };
+    };
+    getTileFeatures: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                uniprot_id: components["parameters"]["UniprotId"];
+                tile_index: components["parameters"]["TileIndex"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Features overlapping the tile, possibly empty */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeatureOverlay"];
+                };
+            };
+            /** @description Unknown accession (`UNKNOWN_ACCESSION`), or a tile number outside the protein (`TILE_OUT_OF_RANGE`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            422: components["responses"]["Error"];
+            429: components["responses"]["Error"];
+            503: components["responses"]["Error"];
+        };
+    };
+    getStructure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                uniprot_id: components["parameters"]["UniprotId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The state of the structure for this protein, with its metadata when there is one */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StructureInfo"];
+                };
+            };
+            /** @description Unknown accession (`UNKNOWN_ACCESSION`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            422: components["responses"]["Error"];
+            429: components["responses"]["Error"];
+        };
+    };
+    getStructureFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                uniprot_id: components["parameters"]["UniprotId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The mmCIF model */
+            200: {
+                headers: {
+                    "Content-Encoding"?: "gzip";
+                    "X-Structure-Attribution"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "chemical/x-cif": string;
+                };
+            };
+            /** @description Unknown accession (`UNKNOWN_ACCESSION`), or no usable model is prepared for it (`STRUCTURE_NOT_AVAILABLE`). `GET …/structure` says which case it is. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            422: components["responses"]["Error"];
+            429: components["responses"]["Error"];
         };
     };
     listModels: {
@@ -2054,6 +2542,17 @@ export interface operations {
             query?: {
                 offset?: number;
                 limit?: number;
+                /**
+                 * @description plan-system 10.4. Match projects whose **name** contains this text, ignoring case. The search runs in the
+                 *     database over every project, not over the page already fetched, so a project on page three is findable.
+                 *     It is matched literally: `%`, `_` and control characters carry no special meaning.
+                 */
+                q?: string;
+                /**
+                 * @description plan-system 10.4. `updated` is the order this endpoint has always used (most recently updated first) and
+                 *     stays the default, so an existing client sees no change.
+                 */
+                sort?: "updated" | "name" | "analyses";
             };
             header?: never;
             path?: never;
@@ -2793,6 +3292,123 @@ export interface operations {
             413: components["responses"]["Error"];
             422: components["responses"]["Error"];
             503: components["responses"]["Error"];
+        };
+    };
+    clinvarSnapshots: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The active snapshot and the ones available beside it */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClinvarSnapshots"];
+                };
+            };
+            503: components["responses"]["Error"];
+        };
+    };
+    importMavedbScoreSet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description A MaveDB score-set URN, for example `urn:mavedb:00000013-a-1`. A URL or a path is refused. */
+                    urn: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The staged dataset and the mapping report */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        dataset: components["schemas"]["Dataset"];
+                        mavedb: components["schemas"]["MavedbMappingReport"];
+                    };
+                };
+            };
+            400: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+            413: components["responses"]["Error"];
+            415: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+            503: components["responses"]["Error"];
+        };
+    };
+    exportProjectPackage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Package of the project */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": string;
+                };
+            };
+            400: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+        };
+    };
+    importProjectPackage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The new project and the import report */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackageImportReport"];
+                };
+            };
+            400: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+            413: components["responses"]["Error"];
+            422: components["responses"]["Error"];
         };
     };
     listDatasets: {

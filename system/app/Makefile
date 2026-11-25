@@ -8,7 +8,7 @@ export DF_DATABASE_URL := $(DB)
 export PYTHONPATH := $(APP)backend
 
 .PHONY: help venv dev-api dev-worker pg-up pg-down test-pg db-migrate etl etl-docker seed-dev test test-fast lint typecheck contract latency up down clean-dev \
-        docker-env docker-up docker-down docker-etl docker-logs docker-ps docker-dev docker-dev-down docker-test docker-e2e lora-bundle \
+        docker-env docker-up docker-down docker-etl docker-logs docker-ps docker-dev docker-dev-down docker-test docker-e2e lora-bundle structures \
         backup restore
 
 help:
@@ -28,6 +28,7 @@ help:
 	@echo "backup      one-command backup of the Docker stack: DB dump + project files + manifest (OUT=dir optional)"
 	@echo "restore     BACKUP=dir: check the manifest and schema, show what is overwritten, ask, then restore"
 	@echo "lora-bundle export the LoRA-D serving bundle from branch-1 artifacts into data/processed (needs .venv-lora)"
+	@echo "structures  prepare the AlphaFold store in data/raw (plan-system 2.5; ACCESSIONS=<tsv> or SET=measured)"
 	@echo "pg-up       local PostgreSQL 16 in Docker on 127.0.0.1:55432 (password in .data/pg-dev.env)"
 	@echo "test-pg     the backend suite on PostgreSQL (needs pg-up)"
 
@@ -121,6 +122,13 @@ docker-e2e:
 LORA_PY ?= $(APP).venv-lora/bin/python
 lora-bundle:
 	$(LORA_PY) $(APP)etl/export_lora.py
+
+# Predicted structures (plan-system 2.5): downloads one AlphaFold model per protein into data/raw/alphafold-<date>.
+# Resumable, and it writes nothing outside that directory. ACCESSIONS=<file> takes `accession<TAB>sequence` lines,
+# which is how to run it when the database is not reachable from the host (the production compose publishes no port).
+SET ?= measured
+structures:
+	cd $(APP) && PYTHONPATH=backend $(PY) -m etl.fetch_alphafold $(if $(ACCESSIONS),--accessions-file $(ACCESSIONS),--db $(DB) --set $(SET))
 
 # ---- PostgreSQL 16 for development and the parity suite (WP8). Loopback only; the password stays in .data/.
 PG_ENV  := $(APP).data/pg-dev.env

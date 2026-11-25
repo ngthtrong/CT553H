@@ -1,0 +1,144 @@
+{
+  "date": "2026-11-23",
+  "round": "b",
+  "scope": "plan-system 3.2 (versioned reference data) and 3.1 (MaveDB score set by URN)",
+  "record": "acceptance-system-2026-11-23b.md",
+  "previous_record_same_day": "acceptance-system-2026-11-23.md",
+  "scientific_status": "development_not_gate_closure",
+  "gates": {
+    "G2": "closed in development scope (17 Nov, GVHD not recorded)",
+    "G3": "open"
+  },
+  "default_serving_model": {
+    "model_id": "esm2-35m-lora-d-aa4fc2b7",
+    "changed_in_this_round": false,
+    "restored_after_measuring": true
+  },
+  "migrations": {
+    "head": "0009",
+    "new_in_this_round": [
+      "0009_clinvar_snapshots"
+    ],
+    "applied_on_real_postgresql": {
+      "clinvar_rows": 2338863,
+      "snapshot_created": 1,
+      "snapshot_state": "active",
+      "clinvar_file_date": "2026-10-12",
+      "scope": "unknown"
+    },
+    "sqlite_note": "the primary key changes, so the table is rebuilt (recreate='always'); back up first"
+  },
+  "tests": {
+    "backend_docker_postgresql": {
+      "passed": 414,
+      "skipped": 20,
+      "failed": 0,
+      "seconds": 323.12,
+      "delta": "+27 over the 23 Nov morning gate"
+    },
+    "backend_docker_sqlite": {
+      "passed": 433,
+      "skipped": 1,
+      "failed": 0,
+      "seconds": 554.83,
+      "delta": "+27"
+    },
+    "backend_host_fast": {
+      "passed": 417,
+      "skipped": 1,
+      "deselected": 16,
+      "failed": 0,
+      "seconds": 146.39
+    },
+    "vitest": {
+      "files": 27,
+      "passed": 234,
+      "failed": 0,
+      "delta": "+7"
+    },
+    "playwright_mock": {
+      "passed": 42,
+      "failed": 0,
+      "note": "4 About baselines updated for 3.2; none changed for 3.1"
+    },
+    "e2e_real_npz_default": {
+      "passed": 15,
+      "skipped": 0,
+      "failed": 0,
+      "seconds": 108
+    },
+    "e2e_real_lora_default": {
+      "passed": 14,
+      "skipped": 1,
+      "skipped_ids": [
+        "NF-06"
+      ],
+      "failed": 0,
+      "seconds": 234
+    }
+  },
+  "static": {
+    "ruff": "clean",
+    "mypy": {
+      "result": "clean",
+      "source_files": 59
+    },
+    "openapi_contract": "valid",
+    "tsc": "clean",
+    "eslint": "clean",
+    "check_api_types": "up to date"
+  },
+  "new_test_ids": {
+    "DATA-04": 2,
+    "DATA-05": 3,
+    "clinvar_loaded_but_empty": 1,
+    "DATA-01": 7,
+    "DATA-02": 8,
+    "DATA-03": 2,
+    "contract_params": 2,
+    "note": "one DATA-01 case is marked realdata and runs on the prepared MaveDB files; it skips in the container, where that directory is not mounted"
+  },
+  "discarded_run": {
+    "why": "PostgreSQL in Docker was recovering with a data-directory fsync of over 110 s after an unclean stop, so the api healthcheck timed out and docker-up failed; MSEL-04 also failed once in that run",
+    "outcome": "waited for the database to become healthy and re-ran; both e2e rounds passed"
+  },
+  "bugs_found_by_existing_tests": [
+    {
+      "test": "ETL-02",
+      "what": "the ETL stopped being idempotent because the first version deleted and re-inserted the snapshot; changed to refresh it in place"
+    },
+    {
+      "test": "test_clinvar_overlay_unavailable_when_not_loaded",
+      "what": "'ClinVar not loaded' used to mean an empty variant table; it now means no active snapshot, so the test was split into two cases with distinct meanings"
+    },
+    {
+      "test": "test_workspace_schema / test_backup / test_admin",
+      "what": "three pins of head 0008 had to move to 0009"
+    },
+    {
+      "test": "test_api50_contract",
+      "what": "the MaveDB endpoint answers 415 for a non-JSON body and openapi.yaml did not document that status code"
+    }
+  ],
+  "not_verified": [
+    "no real newer ClinVar file has been downloaded: DATA-05 checks the arithmetic against a second snapshot built from the active one, so there is no evidence yet on two genuinely different ClinVar releases (needs the author's agreement to download, R-6)",
+    "no MaveDB score set has been fetched over the network: DF_MAVEDB_FETCH is off and every test reads the prepared files, so the fetch path itself has no runtime evidence",
+    "manual accessibility pass (4.6 / UX-02); the About and Import pages both gained a section",
+    "1.6: the author decided option A+B on 22 Nov and it is implemented, but the supervisor has not recorded it",
+    "wave 3 items 2.4, 2.5, 5.3; phase 2 waits on P-7 and phase 4 on D-S1"
+  ],
+  "items_3_1": {
+    "maps_only": "api/mavedb.py builds a file in the import schema; the endpoint reuses importer.validate and the staged-preview path, and the commit stays the user's explicit step (FR-28)",
+    "incomparable_endpoint": "compatibility 'other': the comparison matches substitutions but pools no metric (FR-30)",
+    "privacy": "disk first; DF_MAVEDB_FETCH off by default; only the URN is ever sent; a URL or path is refused before any read, and DATA-02 makes any network call fail the test",
+    "real_file_evidence": {
+      "urn": "urn:mavedb:00000013-a-1",
+      "declared": 4409,
+      "single_missense_read": 4112,
+      "skipped": {
+        "not_a_single_missense": 157,
+        "non_standard_residue": 140
+      }
+    }
+  }
+}

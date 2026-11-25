@@ -187,3 +187,99 @@ describe('plan 2.11 priority panel', () => {
     expect(within(panel).getAllByRole('listitem')).toHaveLength(5);
   });
 });
+
+/**
+ * HIST-04 (plan-system 10.2): a reader who has no project yet can make one without leaving the save dialog.
+ * Before 24 Nov 2026 the dialog said "Create a project first" and offered nothing to click, so the preview the
+ * reader was trying to keep had to be abandoned and re-run.
+ */
+describe('HIST-04 a project can be created where it is needed', () => {
+  it('offers the form inside the save dialog and selects the new project', async () => {
+    const user = userEvent.setup();
+    renderApp('/result/uniprot/A6NMZ7/28');
+    await screen.findByTestId('heatmap');
+    await user.click(screen.getByRole('button', { name: /save to project/i }));
+
+    const dialog = await screen.findByRole('dialog');
+    // either the empty state's form, or the "New project…" button beside the picker
+    const newButton = within(dialog).queryByTestId('inline-project-new');
+    if (newButton) await user.click(newButton);
+    const form = await within(dialog).findByTestId('inline-project-create');
+
+    await user.type(within(form).getByRole('textbox'), 'Made from the save dialog');
+    await user.click(within(form).getByTestId('inline-project-create-submit'));
+
+    // the picker now holds the new project, so Save is reachable without leaving
+    await waitFor(() => {
+      const select = within(dialog).getByRole('combobox', { name: /project/i }) as HTMLSelectElement;
+      expect(select.selectedOptions[0]?.textContent).toBe('Made from the save dialog');
+    });
+    expect(within(dialog).getByRole('button', { name: /^save$/i })).toBeEnabled();
+  });
+
+  it('refuses an empty or over-long name without calling the API', async () => {
+    const user = userEvent.setup();
+    renderApp('/result/uniprot/A6NMZ7/28');
+    await screen.findByTestId('heatmap');
+    await user.click(screen.getByRole('button', { name: /save to project/i }));
+    const dialog = await screen.findByRole('dialog');
+    const newButton = within(dialog).queryByTestId('inline-project-new');
+    if (newButton) await user.click(newButton);
+    const form = await within(dialog).findByTestId('inline-project-create');
+
+    expect(within(form).getByTestId('inline-project-create-submit')).toBeDisabled();
+    await user.type(within(form).getByRole('textbox'), 'x'.repeat(201));
+    expect(within(form).getByRole('alert')).toHaveTextContent(/At most 200 characters/);
+    expect(within(form).getByTestId('inline-project-create-submit')).toBeDisabled();
+  });
+});
+
+/**
+ * HIST-05 (plan-system 10.4): finding a project must not mean "filter the page you already have". The search and
+ * the order are query parameters, so a project the interface has not fetched is still findable by name.
+ */
+describe('HIST-05 projects can be searched and ordered', () => {
+  it('sends the text to the server and shows what comes back', async () => {
+    const user = userEvent.setup();
+    seedProject('Kinase scan');
+    seedProject('p53 degron survey');
+    renderApp('/projects');
+    await screen.findByTestId('project-list');
+
+    await user.type(screen.getByTestId('project-search'), 'degron');
+    await waitFor(() => {
+      const list = screen.getByTestId('project-list');
+      expect(within(list).getByText('p53 degron survey')).toBeInTheDocument();
+      expect(within(list).queryByText('Kinase scan')).toBeNull();
+    });
+  });
+
+  it('says so when nothing matches, and the empty state is not "no project yet"', async () => {
+    const user = userEvent.setup();
+    seedProject('Kinase scan');
+    renderApp('/projects');
+    await screen.findByTestId('project-list');
+
+    await user.type(screen.getByTestId('project-search'), 'nothing matches this');
+    expect(await screen.findByText(/No project matches that name/i)).toBeInTheDocument();
+    expect(screen.queryByText(/No project yet/i)).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: /clear the search/i }));
+    await waitFor(() => expect(screen.getByTestId('project-list')).toBeInTheDocument());
+  });
+
+  it('orders by name when asked', async () => {
+    const user = userEvent.setup();
+    seedProject('Zebra last');
+    seedProject('Alpha first');
+    renderApp('/projects');
+    await screen.findByTestId('project-list');
+
+    await user.selectOptions(screen.getByTestId('project-sort'), 'name');
+    await waitFor(() => {
+      const names = within(screen.getByTestId('project-list')).getAllByRole('heading', { level: 2 })
+        .map((h) => h.textContent);
+      expect(names.indexOf('Alpha first')).toBeLessThan(names.indexOf('Zebra last'));
+    });
+  });
+});
