@@ -19,7 +19,15 @@ from sqlalchemy.orm import Session
 from db.models import AnalysisCell, AnalysisJob, AnalysisRun, DataSource, JobItem, ModelVersion
 from degron_footprint.constants import CODE_VERSION
 from degron_footprint.errors import DomainError
-from degron_footprint.validation import check_accession, is_scorable, n_tiles, normalize_sequence, tile_bounds, tile_sequence
+from degron_footprint.validation import (
+    check_accession,
+    check_text,
+    is_scorable,
+    n_tiles,
+    normalize_sequence,
+    tile_bounds,
+    tile_sequence,
+)
 
 from . import repository as repo
 from . import workspace_store as ws
@@ -59,6 +67,7 @@ def _peptide_items(peptides: Any, settings: Settings) -> tuple[list[dict], dict]
         if not isinstance(input_id, str) or not 1 <= len(input_id) <= 200:
             raise DomainError('INVALID_REQUEST', f'Peptide {i}: input_id must have 1 to 200 characters.', 422,
                               'peptides')
+        check_text(input_id, 'peptides', label=f'Peptide {i}: input_id')
         if input_id in seen_ids:
             raise DomainError('INVALID_REQUEST', f'Peptide {i}: input_id is used twice; ids must be unique.', 422,
                               'peptides')
@@ -107,7 +116,7 @@ def _protein_items(s: Session, protein: Any, settings: Settings, prefix: str = '
         raw = protein['sequence']
         if not isinstance(raw, str):
             raise DomainError('INVALID_REQUEST', 'protein.sequence must be text.', 422, 'protein.sequence')
-        input_id = typed_id
+        input_id = check_text(typed_id, 'protein.input_id')
         seq = re.sub(r'\s+', '', raw).upper()
         if not LETTERS.fullmatch(seq or 'A'):
             raise DomainError('INVALID_CHARACTER', 'protein.sequence may contain only letters (one-letter codes).',

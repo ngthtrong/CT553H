@@ -12,6 +12,7 @@ from sqlalchemy import select
 
 from db.models import ModelVersion
 from degron_footprint.errors import DomainError
+from degron_footprint.validation import check_text
 
 from .. import exports, importer, package, snapshot
 from .. import workspace_store as ws
@@ -28,7 +29,7 @@ def _core(request: Request) -> Core:
     return request.app.state.core
 
 
-def _text(body: dict, key: str, *, required: bool, max_len: int) -> str | None:
+def _text(body: dict, key: str, *, required: bool, max_len: int, multiline: bool = False) -> str | None:
     if key not in body:
         if required:
             raise DomainError('INVALID_REQUEST', f'"{key}" is required.', 422, key)
@@ -41,7 +42,7 @@ def _text(body: dict, key: str, *, required: bool, max_len: int) -> str | None:
         raise DomainError('INVALID_REQUEST', f'"{key}" must have 1 to {max_len} characters.', 422, key)
     if len(value) > max_len:
         raise DomainError('INVALID_REQUEST', f'"{key}" must have at most {max_len} characters.', 422, key)
-    return value
+    return check_text(value, key, allow_newlines=multiline)
 
 
 def _only(body: dict, allowed: set[str]) -> None:
@@ -70,7 +71,7 @@ async def create_project(request: Request):
     body = await read_json_body(request, core.settings.max_body_bytes)
     _only(body, {'name', 'description'})
     name = _text(body, 'name', required=True, max_len=200)
-    description = _text(body, 'description', required=False, max_len=2000) or ''
+    description = _text(body, 'description', required=False, max_len=2000, multiline=True) or ''
 
     def work():
         with core.factory() as s, s.begin():
@@ -95,7 +96,7 @@ async def rename_project(request: Request, project_id: str):
     body = await read_json_body(request, core.settings.max_body_bytes)
     _only(body, {'name', 'description'})
     name = _text(body, 'name', required=False, max_len=200)
-    description = _text(body, 'description', required=False, max_len=2000)
+    description = _text(body, 'description', required=False, max_len=2000, multiline=True)
 
     def work():
         with core.factory() as s, s.begin():

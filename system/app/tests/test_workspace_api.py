@@ -1,6 +1,7 @@
 """WP4: projects and saved analyses (UC-10; HIST-01…03 of test-plan.md), on private copies of the mini database."""
 from __future__ import annotations
 
+import json
 import logging
 import uuid
 
@@ -55,6 +56,65 @@ def test_hist01_project_validation(wc, body, field):
     c, _, _ = wc
     r = c.post('/v1/projects', json=body)
     assert r.status_code == 422 and r.json()['field'] == field
+
+
+# A NUL byte broke the API-50 contract run twice on 23 Nov 2026: PostgreSQL refuses it in a text value, so the
+# IntegrityError/DataError from the insert was answered 503 SERVICE_UNAVAILABLE and reported as a server error.
+# SQLite stores a NUL happily, so these cases assert the API's answer and that nothing was created - never the
+# database's own behaviour - and they hold on both backends (test-plan HIST-01).
+CONTROL = [('\x00', 'NUL'), ('\x07', 'BEL'), ('\x1b', 'ESC'), ('\x7f', 'DEL'), ('\x0b', 'VT'), ('\ud800', 'lone surrogate')]
+
+
+def post_json(c, url, body: dict, method: str = 'post'):
+    """JSON with the escapes the client library will not produce itself (a lone surrogate has no UTF-8 form)."""
+    return getattr(c, method)(url, content=json.dumps(body).encode('ascii'),
+                              headers={'Content-Type': 'application/json'})
+
+
+@pytest.mark.parametrize('ch, what', CONTROL)
+@pytest.mark.parametrize('field', ['name', 'description'])
+def test_hist01_control_characters_refused(wc, ch, what, field):
+    """Control characters in project text are refused 422 before the database is touched, not 503 after it."""
+    c, _, _ = wc
+    body = {'name': 'Follow-up of GENE1', 'description': 'tiles 1-3'}
+    body[field] = f'a{ch}b'
+    r = post_json(c, '/v1/projects', body)
+    assert r.status_code == 422, f'{what} in {field}: {r.status_code} {r.text}'
+    assert r.json()['code'] == 'INVALID_REQUEST' and r.json()['field'] == field
+    check('Error', r.json())
+    assert c.get('/v1/projects').json()['total'] == 0          # nothing was created
+
+    pid = new_project(c)                                       # the same on rename (PATCH), with no change stored
+    before = c.get(f'/v1/projects/{pid}').json()
+    r = post_json(c, f'/v1/projects/{pid}', {field: f'a{ch}b'}, method='patch')
+    assert r.status_code == 422 and r.json()['field'] == field
+    assert c.get(f'/v1/projects/{pid}').json()[field] == before[field]
+
+
+def test_hist01_newlines_only_in_the_description(wc):
+    """The description is a textarea: a line feed and a tab belong there, and nowhere else."""
+    c, _, _ = wc
+    r = c.post('/v1/projects', json={'name': 'Multi-line notes', 'description': 'first line\nsecond\tcolumn'})
+    assert r.status_code == 201 and r.json()['description'] == 'first line\nsecond\tcolumn'
+    r = c.post('/v1/projects', json={'name': 'two\nlines'})
+    assert r.status_code == 422 and r.json()['field'] == 'name'
+    r = c.post('/v1/projects', json={'name': 'carriage\rreturn', 'description': 'also\rrefused'})
+    assert r.status_code == 422 and r.json()['field'] == 'name'
+
+
+def test_control_characters_refused_in_the_other_text_fields(wc):
+    """The same hole in the other client-supplied text: job input ids and a comparison replicate id (FR-24, FR-29)."""
+    c, _, _ = wc
+    pid = new_project(c)
+    r = c.post(f'/v1/projects/{pid}/jobs',
+               json={'mode': 'peptides', 'peptides': [{'input_id': 'p\x001', 'sequence': SEQ}]})
+    assert r.status_code == 422 and r.json()['code'] == 'INVALID_REQUEST' and r.json()['field'] == 'peptides'
+    r = c.post(f'/v1/projects/{pid}/jobs',
+               json={'mode': 'protein', 'protein': {'input_id': 'typed\x00in', 'sequence': SEQ * 2}})
+    assert r.status_code == 422 and r.json()['field'] == 'protein.input_id'
+    aid = save(c, pid, sequence=SEQ).json()['analysis_id']
+    r = c.post(f'/v1/analyses/{aid}/comparisons', json={'dataset_id': str(uuid.uuid4()), 'replicate_id': 'r\x001'})
+    assert r.status_code == 422 and r.json()['field'] == 'replicate_id'
 
 
 @pytest.mark.parametrize('url', ['/v1/projects/not-a-uuid', '/v1/projects?limit=0', '/v1/projects?limit=201',

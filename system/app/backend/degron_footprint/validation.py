@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 
 from .constants import AA_INDEX, TILE_LEN, TILE_STEP
 from .errors import DomainError
@@ -15,6 +16,36 @@ def _show(ch: str) -> str:
     if ch.isascii() and ch.isprintable() and ch != ' ':
         return f"'{ch}'"
     return f'U+{ord(ch):04X}'
+
+
+def find_control_char(value: str, *, allow_newlines: bool = False) -> tuple[int, str] | None:
+    """The first control character of `value` as (1-based position, printable form), or None.
+
+    A C0/C1 control character or a lone surrogate (Unicode categories Cc and Cs) has no place in a name, a label or
+    a note, cannot be shown or exported safely, and PostgreSQL rejects a NUL byte in a text value outright - which
+    would otherwise surface as a 503 from the database layer instead of a 422 naming the field (defect of
+    23 Nov 2026). With allow_newlines a line feed and a tab are permitted, and nothing else.
+    """
+    for i, ch in enumerate(value, 1):
+        if allow_newlines and ch in '\n\t':
+            continue
+        if unicodedata.category(ch) in ('Cc', 'Cs'):
+            return i, _show(ch)
+    return None
+
+
+def check_text(value: str, field: str, *, label: str | None = None, code: str = 'INVALID_REQUEST',
+               allow_newlines: bool = False) -> str:
+    """Refuse control characters in client-supplied text, before it reaches the database.
+
+    Characters only: the caller keeps its own type and length rules (see find_control_char for the reason).
+    """
+    found = find_control_char(value, allow_newlines=allow_newlines)
+    if found is not None:
+        shown = label if label is not None else f'"{field}"'
+        raise DomainError(code, f'{shown} must not contain control characters; position {found[0]} holds '
+                          f'{found[1]}.', 422, field)
+    return value
 
 
 def normalize_sequence(raw: object) -> str:

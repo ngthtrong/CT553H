@@ -107,6 +107,32 @@ def test_imp01_metadata_required(wc, meta, field):
     assert r.status_code == 422 and r.json()['code'] == 'IMPORT_INVALID' and r.json()['field'] == field
 
 
+def test_imp01_control_characters_in_metadata_and_rows(wc):
+    """A NUL byte in an uploaded file or its metadata is a 422/rejected row, not a 503 from PostgreSQL (23 Nov 2026).
+
+    The metadata name reaches the revision query and the dataset row, and a row's accession reaches the protein
+    lookup, so both are checked before the database is touched. SQLite would accept the byte, so the assertions are
+    on the API's answer only.
+    """
+    c, _, _ = wc
+    pid = project(c)
+    seq = analysis(c, pid)['result']['tile']['sequence']
+    r = upload(c, pid, HEADER + '\n', {'name': 'GPS\x00follow-up'})
+    assert r.status_code == 422 and r.json()['code'] == 'IMPORT_INVALID' and r.json()['field'] == 'metadata.name'
+    check('Error', r.json())
+    r = upload(c, pid, HEADER + '\n', {'rights_note': 'line one\nline two'})     # prose: newlines are allowed
+    assert r.status_code == 201
+
+    body = '\n'.join([HEADER, f'p\x001,{seq},1,{seq[0]},A,0.5,r1,', f'p2,{seq},2,{seq[1]},A,0.5,r\x001,',
+                      f'p3,{seq},3,{seq[2]},A,,r1,below\x00detection', f'p4,{seq},4,{seq[3]},A,0.5,r1,'])
+    d = upload(c, pid, body).json()
+    assert d['counts']['rows'] == 4 and d['counts']['rejected'] == 3 and d['counts']['valid'] == 1
+    assert [i['code'] for i in d['issues'] if i['severity'] == 'error'] == ['CONTROL_CHARACTER'] * 3
+    assert d['committable'] is False
+    r = commit(c, d['dataset_id'])                             # refused on its own terms, never a 5xx
+    assert r.status_code == 409 and r.json()['code'] == 'IMPORT_INVALID'
+
+
 def test_imp01_inconsistent_dpsi_declaration_blocks(wc):
     c, _, _ = wc
     pid = project(c)
