@@ -123,3 +123,6 @@ dist/
 
 # Siêu dữ liệu "đã tải từ Internet" của Windows (sinh khi chép tệp qua WSL), không có giá trị
 *:Zone.Identifier
+
+# Claude Code worktrees (local, per-session)
+.claude/worktrees/
