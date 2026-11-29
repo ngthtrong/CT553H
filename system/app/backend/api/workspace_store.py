@@ -241,7 +241,9 @@ def analysis_summary(run: AnalysisRun) -> dict:
 def list_analyses(s: Session, project_id: str, offset: int, limit: int) -> dict:
     q = select(AnalysisRun).where(AnalysisRun.project_id == project_id)
     total = int(s.scalar(select(func.count()).select_from(q.subquery())) or 0)
-    rows = s.scalars(q.order_by(AnalysisRun.created_at.desc(), AnalysisRun.analysis_id)
+    # Newest first by insertion order (migration 0011): created_at is the snapshot time truncated to the second, so a
+    # job that saves several analyses within one second gave random (analysis_id) order before.
+    rows = s.scalars(q.order_by(AnalysisRun.seq.desc(), AnalysisRun.analysis_id)
                      .offset(offset).limit(limit)).all()
     return page([analysis_summary(r) for r in rows], total, offset, limit)
 

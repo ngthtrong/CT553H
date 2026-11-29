@@ -400,7 +400,9 @@ def job_dict(s: Session, job: AnalysisJob) -> dict:
 def list_jobs(s: Session, project_id: str, offset: int, limit: int) -> dict:
     q = select(AnalysisJob).where(AnalysisJob.project_id == project_id)
     total = int(s.scalar(select(func.count()).select_from(q.subquery())) or 0)
-    rows = s.scalars(q.order_by(AnalysisJob.created_at.desc(), AnalysisJob.job_id).offset(offset).limit(limit)).all()
+    # Newest first by insertion order (migration 0011): created_at alone ties when two jobs are submitted in the same
+    # clock tick, and the job_id tie-break is a random UUID, so the page could come back in either order.
+    rows = s.scalars(q.order_by(AnalysisJob.seq.desc(), AnalysisJob.job_id).offset(offset).limit(limit)).all()
     return ws.page([job_dict(s, j) for j in rows], total, offset, limit)
 
 

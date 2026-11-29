@@ -7,7 +7,8 @@ and added as a PostgreSQL-only constraint in the migration.
 """
 from __future__ import annotations
 
-from datetime import date, datetime
+import threading
+from datetime import UTC, date, datetime
 
 from sqlalchemy import (
     CHAR,
@@ -44,6 +45,27 @@ DOMAIN_STATUSES = ("('measured_in_domain','measured_out_of_domain','measured_unr
 
 # bigint primary keys must be INTEGER on SQLite to auto-increment
 BigPk = BigInteger().with_variant(Integer(), 'sqlite')
+
+_seq_lock = threading.Lock()
+_seq_last = 0
+
+
+def next_seq() -> int:
+    """Insertion order for the "newest first" listings (migration 0011): microseconds since the epoch from a clock
+    that neither repeats nor steps back inside a process, so two rows written in the same clock tick still sort in
+    the order they were inserted. `created_at` cannot carry this by itself: `analysis_run` stores the snapshot
+    timestamp, which is deliberately truncated to the second, and a wall clock may also be stepped backwards.
+
+    Values are comparable across processes to the microsecond but strictly ordered only within one; the listings keep
+    the row id as a last tie-break, so the order is total in every case. Rows inserted outside the ORM get the server
+    default 0 and keep the id tie-break; the migration backfills existing rows with 1..N in `created_at` order, far
+    below any clock value, so they stay oldest.
+    """
+    global _seq_last
+    with _seq_lock:
+        wall = int(datetime.now(UTC).timestamp() * 1_000_000)
+        _seq_last = wall if wall > _seq_last else _seq_last + 1
+        return _seq_last
 
 
 class Base(DeclarativeBase):
@@ -401,7 +423,7 @@ class AnalysisJob(Base):
         CheckConstraint(f'state IN {JOB_STATES}', name='state'),
         CheckConstraint('total >= 0', name='total_nonneg'),
         Index('analysis_job_state_idx', 'state', 'created_at'),
-        Index('analysis_job_project_idx', 'project_id', 'created_at', 'job_id'),
+        Index('analysis_job_project_idx', 'project_id', 'seq', 'job_id'),
     )
     job_id: Mapped[str] = mapped_column(Uuid, primary_key=True)
     project_id: Mapped[str] = mapped_column(ForeignKey('project.project_id', ondelete='CASCADE'))
@@ -420,6 +442,8 @@ class AnalysisJob(Base):
     cancel_requested: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text('false'))
     # migration 0008 (plan-system 4.5): workers claim higher priority first; 1 = small job, 0 = normal
     priority: Mapped[int] = mapped_column(Integer, default=0, server_default=text('0'))
+    # migration 0011: insertion order of the job list (newest first); see next_seq()
+    seq: Mapped[int] = mapped_column(BigInteger, default=next_seq, server_default=text('0'))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -476,7 +500,7 @@ class AnalysisRun(Base):
         CheckConstraint('length(input_sequence) = 28', name='len28'),
         CheckConstraint(f'domain_status IN {DOMAIN_STATUSES}', name='domain_status'),
         CheckConstraint('snapshot_version >= 1', name='snapshot_version_pos'),
-        Index('analysis_run_project_idx', 'project_id', 'created_at', 'analysis_id'),
+        Index('analysis_run_project_idx', 'project_id', 'seq', 'analysis_id'),
     )
     analysis_id: Mapped[str] = mapped_column(Uuid, primary_key=True)
     project_id: Mapped[str] = mapped_column(ForeignKey('project.project_id', ondelete='CASCADE'))
@@ -495,6 +519,9 @@ class AnalysisRun(Base):
     result: Mapped[dict] = mapped_column(JSON)                    # the PredictionResult as returned at run time
     provenance: Mapped[dict] = mapped_column(JSON)                # model/calibrator/gate ids + hashes, code, config
     annotation_snapshot: Mapped[dict] = mapped_column(JSON)       # ClinVar/UniProt/GPS data and source revisions
+    # migration 0011: insertion order of the history list; created_at is the snapshot time, truncated to the second,
+    # so a job that saves several analyses in one second cannot be ordered by it. See next_seq().
+    seq: Mapped[int] = mapped_column(BigInteger, default=next_seq, server_default=text('0'))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 

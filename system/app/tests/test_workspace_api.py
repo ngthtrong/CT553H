@@ -168,6 +168,20 @@ def test_hist02_save_and_reopen_after_restart(mini, wc):
         assert conn.execute(select(func.count()).select_from(AnalysisCell)).scalar() == 532
 
 
+def test_hist02_history_is_newest_first_within_one_second(wc):
+    """Migration 0011: `analysis_run.created_at` is the snapshot timestamp, truncated to the second, so analyses saved
+    back to back share it. The history is ordered by insertion (`seq`), not by the random analysis_id tie-break."""
+    c, _, _ = wc
+    pid = new_project(c)
+    ids = [save(c, pid, sequence=SEQ).json()['analysis_id'] for _ in range(5)]
+    listed = c.get(f'/v1/projects/{pid}/analyses').json()
+    check('SavedAnalysisPage', listed)
+    assert [r['analysis_id'] for r in listed['items']] == list(reversed(ids))
+    page = c.get(f'/v1/projects/{pid}/analyses?limit=2').json()['items']
+    page += c.get(f'/v1/projects/{pid}/analyses?offset=2&limit=3').json()['items']
+    assert [r['analysis_id'] for r in page] == list(reversed(ids))
+
+
 def test_hist02_snapshot_does_not_follow_reference_changes(wc):
     """Replacing ClinVar/tile data after saving must not change the saved analysis (A-6, db-design §11)."""
     c, _, url = wc
