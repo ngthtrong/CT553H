@@ -102,7 +102,7 @@ def dataset_row(pid, **kw) -> ImportDataset:
 def test_head_has_all_workspace_tables(mini_db):
     assert counts(mini_db['url'], WORKSPACE) == dict.fromkeys(WORKSPACE, 0)
     with make_engine(mini_db['url']).connect() as c:
-        assert c.execute(text('SELECT version_num FROM alembic_version')).scalar_one() == '0008'
+        assert c.execute(text('SELECT version_num FROM alembic_version')).scalar_one() == '0009'
 
 
 @pytest.mark.sqlite_only
@@ -403,6 +403,61 @@ def test_migration_0007_worker_heartbeat_up_and_down(dbcopy):
     assert 'worker_heartbeat' not in inspect(eng).get_table_names()
     eng.dispose()
     command.upgrade(alembic_cfg(dbcopy), 'head')
+
+
+def test_migration_0009_insertion_order_up_and_down(dbcopy):
+    """0009: analysis_job.seq and analysis_run.seq, with the per-project listing indexes on `seq`. Down removes both
+    columns and restores the created_at indexes; a re-upgrade backfills 1..N in created_at order (R-5)."""
+    from sqlalchemy import inspect
+
+    def schema(table) -> tuple[set[str], set[tuple[str, ...]]]:
+        eng = make_engine(dbcopy)
+        try:
+            ins = inspect(eng)
+            cols = {c['name'] for c in ins.get_columns(table)}
+            idx = {tuple(i['column_names']) for i in ins.get_indexes(table)}
+            return cols, idx
+        finally:
+            eng.dispose()
+
+    tables = (('analysis_job', 'job_id'), ('analysis_run', 'analysis_id'))
+    eng = make_engine(dbcopy)
+    session = make_session_factory(eng)()
+    pid = add_project(session)
+    model_id = session.scalars(select(ModelVersion.model_id).where(ModelVersion.role == 'effect')).first()
+    jobs = []
+    for i in range(3):                       # distinct created_at: the backfill orders by it, not by the random id
+        jid = add_job(session, pid, model_id)
+        session.get(AnalysisJob, jid).created_at = NOW + timedelta(minutes=i)
+        jobs.append(jid)
+    runs = [run_row(pid, model_id, created_at=NOW + timedelta(minutes=i)) for i in range(3)]
+    for r in runs:
+        session.add(r)
+    session.commit()
+    order = {'analysis_job': jobs, 'analysis_run': [r.analysis_id for r in runs]}
+    session.close()
+    eng.dispose()
+
+    for table, pk in tables:
+        cols, idx = schema(table)
+        assert 'seq' in cols and ('project_id', 'seq', pk) in idx
+    before = counts(dbcopy, REFERENCE)
+    command.downgrade(alembic_cfg(dbcopy), '0008')
+    for table, pk in tables:
+        cols, idx = schema(table)
+        assert 'seq' not in cols and ('project_id', 'created_at', pk) in idx
+    assert counts(dbcopy, REFERENCE) == before
+    command.upgrade(alembic_cfg(dbcopy), 'head')
+
+    eng = make_engine(dbcopy)
+    with eng.connect() as conn:
+        for table, pk in tables:
+            got = conn.execute(text(f'SELECT {pk}, seq FROM {table} ORDER BY seq')).all()
+            assert [row[1] for row in got] == list(range(1, len(got) + 1))           # 1..N, strictly increasing
+            # the three rows this test added keep their created_at order (the mini database adds no others)
+            assert [str(row[0]) for row in got if str(row[0]) in order[table]] == order[table]
+    eng.dispose()
+    assert counts(dbcopy, REFERENCE) == before
 
 
 def test_migration_0008_job_priority_up_and_down(dbcopy):

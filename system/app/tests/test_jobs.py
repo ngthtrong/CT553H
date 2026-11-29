@@ -11,7 +11,7 @@ import pytest
 from sqlalchemy import func, select
 
 from api.worker import Worker, from_core
-from db.models import AnalysisRun, JobItem
+from db.models import AnalysisJob, AnalysisRun, JobItem
 from db.session import make_engine
 
 from .conftest import mk_client
@@ -307,6 +307,40 @@ def test_job_listing(wc):
     check('JobPage', page)
     assert [j['job_id'] for j in page['items']] == [b['job_id'], a['job_id']]
     assert c.get(f'/v1/projects/{pid}').json()['counts']['jobs'] == 2
+
+
+def test_saved_analyses_of_one_job_are_listed_newest_first(wc):
+    """Migration 0009: a worker saves several analyses inside one second (one `created_at` for all of them); the
+    history still lists them in the order they were saved, newest first."""
+    c, app, _ = wc
+    pid = project(c)
+    job = submit(c, pid, mode='peptides',
+                 peptides=[{'input_id': f'p{i}', 'sequence': SEQ} for i in range(8)]).json()
+    worker(app).drain()
+    saved = [it['analysis_id'] for it in items(c, job['job_id'])]       # manifest order = the order the worker saved
+    assert len(saved) == 8
+    listed = c.get(f'/v1/projects/{pid}/analyses?limit=20').json()
+    assert [r['analysis_id'] for r in listed['items']] == list(reversed(saved))
+    assert len({r['created_at'] for r in listed['items']}) < 8          # several share a second: the tie is real
+
+
+def test_job_listing_is_newest_first_within_one_clock_tick(wc):
+    """Migration 0009: the page is ordered by insertion (`seq`), not by `created_at` with the random UUID as
+    tie-break. Every job here carries the same created_at, which is what two submissions in one clock tick produce."""
+    c, _, url = wc
+    pid = project(c)
+    ids = [submit(c, pid, mode='peptides', peptides=[{'input_id': f'p{i}', 'sequence': SEQ}]).json()['job_id']
+           for i in range(8)]
+    with make_engine(url).begin() as conn:
+        conn.execute(AnalysisJob.__table__.update().where(AnalysisJob.__table__.c.project_id == pid)
+                     .values(created_at=datetime(2026, 11, 23, 9, 0, tzinfo=UTC)))
+    page = c.get(f'/v1/projects/{pid}/jobs').json()
+    check('JobPage', page)
+    assert [j['job_id'] for j in page['items']] == list(reversed(ids))
+    assert len({j['created_at'] for j in page['items']}) == 1          # the tie is real, the order is not luck
+    first = c.get(f'/v1/projects/{pid}/jobs?limit=3').json()['items']
+    rest = c.get(f'/v1/projects/{pid}/jobs?offset=3&limit=5').json()['items']
+    assert [j['job_id'] for j in first + rest] == list(reversed(ids))   # pagination does not repeat or drop a job
 
 
 @pytest.mark.slow

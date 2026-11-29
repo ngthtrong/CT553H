@@ -465,6 +465,37 @@ removes it. Up/down: `tests/test_workspace_schema.py::test_migration_0006_*`.
 * `0008` column `analysis_job.priority` (int, default 0): 1 for jobs of at most 10 items or asked "high"; workers
   claim by priority, then oldest job, and never more than `DF_JOB_MAX_RUNNING_ITEMS` (2) live items of one job.
 
+## 10e. Migration `0009` — 23 Nov 2026 (insertion order of the "newest first" listings)
+
+`GET /v1/projects/{id}/jobs` and `GET /v1/projects/{id}/analyses` promise newest first. Both ordered by
+`created_at DESC` with the row's UUID as tie-break, which is stable for a given database but carries no order, so rows
+written inside one clock tick came back arbitrarily:
+
+| Listing | Tie observed | Effect before `0009` |
+|---|---|---|
+| `analysis_job` | Two jobs submitted back to back share `created_at` (microseconds, one tick on a fast host) | `tests/test_jobs.py::test_job_listing` failed intermittently (seen 23 Nov 2026 in a full `-p no:randomly` run) |
+| `analysis_run` | Every analysis a worker saves within one second: `created_at` is the snapshot timestamp (`generated_at`), truncated to the second on purpose | Measured: all 8 analyses of one 8-item job shared one `created_at` and the history listed them in UUID order (e.g. 5th, 7th, 6th saved first), not newest first |
+
+Column `seq` (bigint, NOT NULL, server default 0) on `analysis_job` and `analysis_run` carries insertion order.
+`db/models.py::next_seq()` fills it, as a column default, with microseconds since the epoch from a clock that neither
+repeats nor steps back inside a process; the listings order by `seq DESC` and keep the row id as a last tie-break, so
+the order is total in every case. The two per-project listing indexes move from `created_at` to `seq`
+(`analysis_job_project_idx`, `analysis_run_project_idx`); the queue index `(state, created_at)` is unchanged and the
+worker still claims the oldest job by `created_at`, so claim fairness is untouched.
+
+Scope and limits: the column is added with a non-null default (SQLite adds it in place, `recreate='never'`) and
+existing rows are backfilled with 1..N in `created_at` order per table, far below any clock value, so they keep their
+relative order and stay older than later rows. `seq` is comparable across processes to the microsecond but strictly
+ordered only within one, and a row inserted outside the ORM keeps the default 0 and the id tie-break. `created_at`
+values, snapshots and every other column are unchanged, and nothing is exposed in the API. The other
+`created_at DESC, id` listings (`project`, `import_dataset`, `comparison`, `model_comparison`) were left alone: their
+timestamps come from `workspace_store.now()` with microseconds and a single writer, so the same tie needs two
+insertions in one microsecond. Up/down and the backfill order:
+`tests/test_workspace_schema.py::test_migration_0009_insertion_order_up_and_down`; the listings:
+`tests/test_jobs.py::test_job_listing_is_newest_first_within_one_clock_tick`,
+`::test_saved_analyses_of_one_job_are_listed_newest_first`,
+`tests/test_workspace_api.py::test_hist02_history_is_newest_first_within_one_second`.
+
 ## 11. Planned first-release workspace migration
 
 **Design only; no migration or database writes were made in the scope-update task.** Keep the existing reference schema and introduce project-owned tables rather than overloading the legacy share-token/expiry schema.

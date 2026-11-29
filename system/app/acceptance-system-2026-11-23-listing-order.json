@@ -1,0 +1,128 @@
+{
+  "date": "2026-11-23",
+  "scope": "deterministic newest-first order of the job and saved-analysis listings (migration 0009)",
+  "record": "acceptance-system-2026-11-23-listing-order.md",
+  "scientific_status": "development_not_gate_closure",
+  "gates": {
+    "G2": "closed in development scope (17 Nov, GVHD not recorded)",
+    "G3": "open"
+  },
+  "default_serving_model": {
+    "model_id": "esm2-35m-lora-d-aa4fc2b7",
+    "changed_in_this_round": false,
+    "decision_record": "serving-decision-2026-11-18.md"
+  },
+  "migrations": {
+    "head": "0009",
+    "new_in_this_round": ["0009_insertion_order"],
+    "number_collision": {
+      "state": "unresolved, decision needed before merging",
+      "reason": "the main working tree already holds uncommitted 0009_clinvar_snapshots and 0010_uniprot_features; this worktree is based on a commit without them",
+      "renumber_to": "0011",
+      "renumber_steps": [
+        "rename backend/migrations/versions/0009_insertion_order.py to 0011_insertion_order.py, revision='0011', down_revision='0010'",
+        "bump the schema_revision/migration_head assertions 0009 -> 0011 in tests/test_workspace_schema.py, tests/test_admin.py, tests/test_backup.py and rename test_migration_0009_*",
+        "retitle system/db-design.md section 10e and the 0009 references in the acceptance record"
+      ]
+    }
+  },
+  "defect": {
+    "promise": "both listings are documented newest first",
+    "cause": "ORDER BY created_at DESC with the row UUID as tie-break; a UUID carries no order",
+    "analysis_job": {
+      "tie": "two jobs submitted back to back can share created_at (microseconds, one tick on a fast host)",
+      "symptom": "tests/test_jobs.py::test_job_listing failed intermittently in a full -p no:randomly run on 23 Nov 2026",
+      "measured_old_order_equals_insertion_order": false
+    },
+    "analysis_run": {
+      "tie": "every analysis a worker saves inside one second; created_at is the snapshot timestamp, truncated to the second on purpose",
+      "measured": "all 8 analyses of one 8-item job shared one created_at",
+      "measured_old_order_equals_insertion_order": false,
+      "old_first_three_saved_positions": [5, 7, 6],
+      "new_first_three_saved_positions": [8, 7, 6]
+    }
+  },
+  "fix": {
+    "column": "seq (bigint, NOT NULL, server default 0) on analysis_job and analysis_run",
+    "generator": "db/models.py::next_seq() as a column default: microseconds since the epoch from a clock that neither repeats nor steps back within a process",
+    "order_by": "seq DESC, then the row id as a last tie-break",
+    "indexes_moved_to_seq": ["analysis_job_project_idx", "analysis_run_project_idx"],
+    "backfill": "1..N per table in created_at order, below any clock value",
+    "unchanged": [
+      "created_at values, snapshots and exports",
+      "OpenAPI (seq is not exposed)",
+      "queue index (state, created_at) and the worker claim order in worker.py",
+      "project / import_dataset / comparison / model_comparison listings"
+    ],
+    "limits": [
+      "seq is comparable across processes to the microsecond but strictly increasing only within one process",
+      "a row inserted outside the ORM keeps the default 0 and falls back to the id tie-break",
+      "the backfill writes one UPDATE per row; sized for a local workspace database, not measured on a large table"
+    ]
+  },
+  "tests": {
+    "backend_host_sqlite": {
+      "command": ".venv/bin/python -m pytest -p no:randomly",
+      "passed": 362,
+      "skipped": 14,
+      "failed": 0,
+      "seconds": 161.11
+    },
+    "backend_host_postgresql": {
+      "command": "equivalent of make test-pg (df-pg-dev, port 55432)",
+      "runs": 3,
+      "passed": 356,
+      "skipped": 20,
+      "failed": 0,
+      "seconds": [248.1, 384.29, 268.59]
+    },
+    "backend_container_postgresql": {
+      "command": "docker compose -f docker-compose.yml -f compose.dev.yml --profile tools run --rm --no-deps test",
+      "image": "degron-footprint/backend-dev:1",
+      "database": "df_gate_insertion_order (created for the run, dropped afterwards)",
+      "passed": 356,
+      "skipped": 20,
+      "failed": 0,
+      "seconds": 227.01
+    },
+    "backend_container_sqlite": {
+      "command": "same, DF_TEST_BACKEND=sqlite",
+      "passed": 362,
+      "skipped": 14,
+      "failed": 0,
+      "seconds": 167.44
+    },
+    "backend_static": {
+      "ruff": "clean",
+      "mypy": {
+        "result": "clean",
+        "source_files": 58
+      },
+      "openapi": "valid"
+    },
+    "new_regression_tests": [
+      "tests/test_jobs.py::test_job_listing_is_newest_first_within_one_clock_tick",
+      "tests/test_jobs.py::test_saved_analyses_of_one_job_are_listed_newest_first",
+      "tests/test_workspace_api.py::test_hist02_history_is_newest_first_within_one_second",
+      "tests/test_workspace_schema.py::test_migration_0009_insertion_order_up_and_down"
+    ]
+  },
+  "shared_environment_interference": {
+    "test": "tests/test_workspace_schema.py::test_migrations_on_postgres",
+    "observed": "one host run and the first container run failed with alembic 'Can't locate revision identified by 0010'",
+    "cause": "that test downgrades and upgrades the shared database named by DF_TEST_PG_URL; the compose stack's postgres and degron databases are stamped 0010 by the uncommitted work in the main checkout (confirmed with psql)",
+    "related_to_this_change": false,
+    "mitigation": "the container gate was re-run against a private database and passed in full"
+  },
+  "untouched": {
+    "running_stack": "no container of the user's running compose stack was rebuilt or restarted (--no-deps against the healthy db)",
+    "research_data": true,
+    "frontend": "Vitest / Playwright / e2e not re-run in this round"
+  },
+  "not_done": [
+    "nothing committed or pushed (branch claude/jovial-heisenberg-da5245)",
+    "frontend gates of plan-system section 8",
+    "make latency and /security-review",
+    "worker claim order (priority desc, created_at, job_id) left as it is"
+  ]
+}
