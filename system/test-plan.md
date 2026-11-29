@@ -158,6 +158,12 @@ UT-06's old direct screen-PSI threshold expectation is superseded by DOM-01. UT-
 | OPS-03 | 4.1 | Nothing is overwritten without typing "restore" (or `--yes`); without a terminal the restore is refused | `tests/test_backup.py`, `tests/results/backup-roundtrip.json` |
 | OPS-07 | 4.3 | Start-up logs one line `default model: <id> source=<registry|setting|fallback> kind=… weights_sha256=…`; `/healthz` reports the same | `tests/test_lora.py::test_start_up_logs_*`, `tests/test_api.py::test_api26_*` |
 
+### 6.2 Regression cases from defects (added 23 Nov 2026)
+
+| ID | Requirements | Scenario and expected result | Where |
+|---|---|---|---|
+| REG-01 | NFR-08; HIST-01, IMP-01, SEC-02 | Control characters in client-supplied text (NUL, BEL, ESC, DEL, VT, a lone surrogate) are refused 422 `INVALID_REQUEST` naming the field, before any statement reaches the database: project `name`/`description` on create and rename, dataset metadata, job input ids and a comparison `replicate_id`; an imported row carrying one is rejected `CONTROL_CHARACTER` and counted, and the preview stays non-committable. A line feed and a tab remain valid in the prose fields (`description`, `metadata.reference_description`, `metadata.rights_note`) and nowhere else. SQLite stores a NUL where PostgreSQL refuses it, so the case asserts the API's answer and that nothing was created, never the database's behaviour; it must hold on both backends (`make docker-test` is the PostgreSQL run) | `tests/test_workspace_api.py::test_hist01_control_characters_refused`, `::test_hist01_newlines_only_in_the_description`, `::test_control_characters_refused_in_the_other_text_fields`, `tests/test_import.py::test_imp01_control_characters_in_metadata_and_rows`, `tests/test_contract.py` (API-50) |
+
 ## 7. Non-functional and local acceptance cases
 
 | ID | Requirements | Expected outcome |

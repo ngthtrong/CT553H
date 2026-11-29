@@ -9,6 +9,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, Response
 
 from degron_footprint.errors import DomainError
+from degron_footprint.validation import check_text
 
 from .. import datasets, importer
 from .. import workspace_store as ws
@@ -156,8 +157,10 @@ async def compare_dataset(request: Request, analysis_id: str):
     rep, agg = body.get('replicate_id'), body.get('aggregation')
     if (rep is None) == (agg is None):
         raise DomainError('INVALID_REQUEST', 'Choose one replicate_id or one aggregation (mean or median).', 422)
-    if rep is not None and (not isinstance(rep, str) or not 1 <= len(rep) <= 200):
-        raise DomainError('INVALID_REQUEST', 'replicate_id must be text.', 422, 'replicate_id')
+    if rep is not None:
+        if not isinstance(rep, str) or not 1 <= len(rep) <= 200:
+            raise DomainError('INVALID_REQUEST', 'replicate_id must be text.', 422, 'replicate_id')
+        check_text(rep, 'replicate_id')
     if agg is not None and agg not in ('mean', 'median'):
         raise DomainError('INVALID_REQUEST', 'aggregation must be "mean" or "median".', 422, 'aggregation')
 

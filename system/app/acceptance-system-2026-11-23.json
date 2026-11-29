@@ -1,0 +1,116 @@
+{
+  "date": "2026-11-23",
+  "scope": "input-validation defect: control characters in client-supplied text reached the database",
+  "record": "acceptance-system-2026-11-23.md",
+  "scientific_status": "development_not_gate_closure",
+  "gates": {
+    "G2": "closed in development scope (17 Nov, GVHD not recorded); unchanged here",
+    "G3": "open"
+  },
+  "default_serving_model": {
+    "model_id": "esm2-35m-lora-d-aa4fc2b7",
+    "changed_in_this_round": false,
+    "decision_record": "serving-decision-2026-11-18.md"
+  },
+  "migrations": {
+    "head_on_this_branch": "0008",
+    "new_in_this_round": []
+  },
+  "defect": {
+    "reported": "tests/test_contract.py::test_api50_contract[POST /v1/projects] failed intermittently; broke the Docker gate twice on 2026-11-23 on a schemathesis-generated name containing NUL",
+    "reproduced_on_running_stack": {
+      "request": "POST /v1/projects {\"name\": \"a\\u0000b\"}",
+      "status": 503,
+      "code": "SERVICE_UNAVAILABLE",
+      "log": "ERROR api.errors database error: DataError"
+    },
+    "raw_exception_classes": {
+      "U+0000": "sqlalchemy.exc.DataError -> 503 SERVICE_UNAVAILABLE",
+      "U+D800": "builtins.UnicodeEncodeError -> 500 INTERNAL_ERROR"
+    },
+    "report_said_integrityerror_actual_dataerror": true,
+    "accepted_before_fix": ["U+0007 and U+001B in project name stored as 201"],
+    "not_reproducible_on_sqlite": true
+  },
+  "fix": {
+    "new_helpers": [
+      "degron_footprint.validation.find_control_char",
+      "degron_footprint.validation.check_text"
+    ],
+    "refused_unicode_categories": ["Cc", "Cs"],
+    "newlines_allowed_in": ["project.description", "metadata.reference_description", "metadata.rights_note"],
+    "carriage_return_refused_everywhere": true,
+    "fields_covered": [
+      "project.name", "project.description",
+      "metadata.name", "metadata.assay", "metadata.assay_version", "metadata.endpoint", "metadata.units",
+      "metadata.source", "metadata.reference_description", "metadata.compatibility", "metadata.rights_note",
+      "peptides[].input_id", "protein.input_id", "comparison.replicate_id",
+      "import row: peptide_id, replicate_id, missing_reason, uniprot_id, reference_release"
+    ],
+    "error_codes_used": ["INVALID_REQUEST", "IMPORT_INVALID", "CONTROL_CHARACTER (ValidationIssue row code)"],
+    "new_codes_added_to_openapi": [],
+    "length_limits_changed": false
+  },
+  "tests": {
+    "requested_pair": {
+      "command": ".venv/bin/python -m pytest tests/test_workspace_api.py tests/test_contract.py -q",
+      "passed": 90,
+      "skipped": 0,
+      "failed": 0
+    },
+    "backend_sqlite_full": {
+      "command": "python -m pytest",
+      "passed": 373,
+      "skipped": 14,
+      "failed": 0,
+      "seconds": 135.43
+    },
+    "backend_docker_postgresql": {
+      "command": "make docker-test PYTEST_ARGS=\"--deselect tests/test_workspace_schema.py::test_migrations_on_postgres\"",
+      "passed": 366,
+      "skipped": 20,
+      "deselected": 1,
+      "failed": 0,
+      "seconds": 224.08
+    },
+    "static": {
+      "ruff": "clean",
+      "mypy": "58 files, no issues",
+      "openapi_spec_validator": "openapi.yaml valid"
+    },
+    "not_run": ["vitest", "playwright", "make docker-e2e", "manual accessibility"]
+  },
+  "end_to_end_postgresql": {
+    "how": "uvicorn on this branch's code against scratch database `nulcheck` on the compose db (PostgreSQL 16), port 8099; scratch database dropped afterwards; application database `degron` untouched",
+    "results": [
+      {"body": "{\"name\": \"a\\u0000b\"}", "status": 422, "code": "INVALID_REQUEST", "field": "name", "codepoint": "U+0000"},
+      {"body": "{\"name\":\"ok\",\"description\":\"a\\u0000b\"}", "status": 422, "code": "INVALID_REQUEST", "field": "description"},
+      {"body": "{\"name\": \"a\\u0007b\\u001bc\"}", "status": 422, "code": "INVALID_REQUEST", "field": "name", "codepoint": "U+0007"},
+      {"body": "{\"name\": \"a\\ud800b\"}", "status": 422, "code": "INVALID_REQUEST", "field": "name", "codepoint": "U+D800"},
+      {"body": "{\"name\":\"Follow-up of GENE1\",\"description\":\"line one\\nline two\"}", "status": 201},
+      {"check": "GET /v1/projects after the refused requests", "total": 1}
+    ]
+  },
+  "test_plan_and_srs": {
+    "test_plan": "system/test-plan.md section 6.2 adds REG-01 (23 Nov 2026) for NFR-08, HIST-01, IMP-01, SEC-02",
+    "srs": "system/srs.md NFR-08 now states control characters are refused before text reaches storage; links REG-01",
+    "earlier_records_overwritten": false
+  },
+  "known_gaps": [
+    "tests/test_workspace_schema.py::test_migrations_on_postgres deselected: the maintenance database `postgres` is stamped at alembic revision 0010 by the main working tree's uncommitted migrations 0009/0010, which this branch does not have (pre-existing, unrelated to this fix)",
+    "POST /v1/projects/package (plan-system 3.6, api/package.py, uncommitted in the main working tree and absent from this branch) creates a Project from a name inside the uploaded .zip manifest: the same hole, to be closed with check_text() when that work lands",
+    "the frontend was not re-checked for how it shows the new 422 message",
+    "the first `make docker-test` run recreated container degron-footprint-db-1 (same dbdata volume and password; /healthz ok and projects intact afterwards)",
+    "system/app/.env was copied from the main working tree into the worktree (mode 600, gitignored) so docker-test uses the running db's password"
+  ],
+  "code_committed": false,
+  "sha256": {
+    "backend/degron_footprint/validation.py": "630551c895688e12ad03014ae1b20ec08c85902a71e66ed5c0d5823c89ca46a9",
+    "backend/api/routers/projects.py": "e22613925f45e36e44932ace9a9d0310827edcd1a66ce866dd47f94092bf8b20",
+    "backend/api/importer.py": "a8ffbf8c9addacb3e2d44c5111b2918ff1f11160a93ba654ac6ff0aa4342c2fd",
+    "backend/api/jobs.py": "7adb66490d69c1d72d1d0554d3e4d929de90997979eb8868ef953605bd00abcf",
+    "backend/api/routers/datasets.py": "d2ddc0fd370c8ab4609fa02d3ea7666b6455825ee2fcb22c4267f22b626491a3",
+    "tests/test_workspace_api.py": "9195c6cac4aef8f1c9343e5b2f0c0d234bbf42fe0df31c5b42d197f93987568c",
+    "tests/test_import.py": "135f3f86523a5155115adfd1c95baf6e30c5f0a119d844b7fc601e6bcb06678e"
+  }
+}

@@ -164,7 +164,7 @@ Local performance numbers below are **proposed targets, not measurements**. Reco
 | NFR-05 | Reproducibility | Same normalised input and frozen configuration give identical score arrays; timestamps/IDs can differ. | PB-03, BATCH-02 |
 | NFR-06 | Integrity | Hash mismatch prevents scoring and marks health not ready. | UT-09, DEP-01 |
 | NFR-07 | Resource bounds | Proposed defaults: 4 KiB single request; 1 MiB batch JSON, 100 peptides or one protein ≤ 10,000 residues; 10 MiB import and 100,000 rows; ≤ 200 paginated items/page. Rate/concurrency bounds are configured and tested locally. | NF-04, NF-05, NF-07 |
-| NFR-08 | Input safety | Never execute imported content or interpolate input into paths/SQL; neutralise spreadsheet formula text in CSV exports. | SEC-02, IMP-01 |
+| NFR-08 | Input safety | Never execute imported content or interpolate input into paths/SQL; refuse control characters in client-supplied text before it reaches storage; neutralise spreadsheet formula text in CSV exports. | SEC-02, IMP-01, REG-01 |
 | NFR-09 | Privacy | No sequences/observations in logs, URLs or telemetry; explicit persistence for saved projects/jobs/imports. | SEC-01, HIST-01 |
 | NFR-10 | Retention | Saved work survives restart until user deletion; deletion cascades to owned files/results. Pending import previews expire and are never mistaken for committed datasets. | HIST-02, HIST-03, IMP-02 |
 | NFR-11 | Accessibility | WCAG 2.1 AA target, keyboard paths and non-colour cues. | A11Y-01…04 |

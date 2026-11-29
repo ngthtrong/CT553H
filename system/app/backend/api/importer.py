@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from degron_footprint.errors import DomainError
+from degron_footprint.validation import check_text, find_control_char
 
 AA = frozenset('ACDEFGHIKLMNPQRSTVWY')
 REQUIRED = ('peptide_id', 'wt_sequence', 'position', 'wt_aa', 'mut_aa', 'observed_value', 'replicate_id')
@@ -25,6 +26,7 @@ OPTIONAL = ('missing_reason', 'uniprot_id', 'reference_release', 'start_pos')
 MAPPING = ('uniprot_id', 'reference_release', 'start_pos')
 META_REQUIRED = ('name', 'assay', 'endpoint', 'units', 'source', 'reference_description', 'compatibility')
 META_OPTIONAL = ('assay_version', 'rights_note')
+META_MULTILINE = frozenset({'reference_description', 'rights_note'})       # prose fields; the rest are one line
 MAX_ISSUES = 500
 FORMULA = re.compile(r'^[=+\-@\t\r]')
 INT = re.compile(r'^[0-9]{1,6}$')
@@ -111,7 +113,10 @@ def parse_metadata(raw: bytes) -> dict[str, Any]:
     if meta['compatibility'] not in ('zhang_gps_dpsi', 'other'):
         raise DomainError('IMPORT_INVALID', 'metadata.compatibility must be "zhang_gps_dpsi" or "other".', 422,
                           'metadata.compatibility')
-    return {k: meta[k].strip() for k in (*META_REQUIRED, *META_OPTIONAL) if k in meta}
+    out = {k: meta[k].strip() for k in (*META_REQUIRED, *META_OPTIONAL) if k in meta}
+    for key, value in out.items():          # before the name reaches the revision query or the dataset row
+        check_text(value, f'metadata.{key}', code='IMPORT_INVALID', allow_newlines=key in META_MULTILINE)
+    return out
 
 
 # --- rows -----------------------------------------------------------------------------------------------------------
@@ -189,6 +194,11 @@ def _row(rep: Report, cells: list[str], col: dict[str, int], n: int, protein: Pr
         rep.issue('error', code, message, n)
         return None                                   # the row is not kept
 
+    for name in ('peptide_id', 'replicate_id', 'missing_reason', 'uniprot_id', 'reference_release'):
+        found = find_control_char(get(name))       # before the accession lookup or the stored row sees the cell
+        if found is not None:
+            return reject('CONTROL_CHARACTER', f'{name} holds the control character {found[1]} at position '
+                          f'{found[0]}; remove it and upload the file again.')
     peptide_id, rep_id = get('peptide_id'), get('replicate_id')
     if not peptide_id or len(peptide_id) > 200:
         return reject('INVALID_PEPTIDE_ID', 'peptide_id is required (at most 200 characters).')
