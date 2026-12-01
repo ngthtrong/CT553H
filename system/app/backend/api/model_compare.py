@@ -148,7 +148,7 @@ def list_for_project(s: Session, project_id: str, offset: int, limit: int, analy
     if analysis_id:
         q = q.where(or_(ModelComparison.analysis_a == analysis_id, ModelComparison.analysis_b == analysis_id))
     total = int(s.scalar(select(func.count()).select_from(q.subquery())) or 0)
-    rows = s.scalars(q.order_by(ModelComparison.created_at.desc(), ModelComparison.comparison_id)
+    rows = s.scalars(q.order_by(ModelComparison.seq.desc(), ModelComparison.comparison_id)
                      .offset(offset).limit(limit)).all()
     return ws.page([summary(r) for r in rows], total, offset, limit)
 

@@ -117,7 +117,7 @@ def build(s: Session, project_id: str, workspace_dir: Path, *, generated_at: dat
     now = generated_at or datetime.now(UTC)
 
     runs = list(s.scalars(select(AnalysisRun).where(AnalysisRun.project_id == project_id)
-                          .order_by(AnalysisRun.created_at, AnalysisRun.analysis_id)))
+                          .order_by(AnalysisRun.seq, AnalysisRun.analysis_id)))
     analyses = []
     for r in runs:
         cells = list(s.scalars(select(AnalysisCell).where(AnalysisCell.analysis_id == r.analysis_id)
@@ -126,7 +126,7 @@ def build(s: Session, project_id: str, workspace_dir: Path, *, generated_at: dat
 
     jobs = []
     for j in s.scalars(select(AnalysisJob).where(AnalysisJob.project_id == project_id)
-                       .order_by(AnalysisJob.created_at, AnalysisJob.job_id)):
+                       .order_by(AnalysisJob.seq, AnalysisJob.job_id)):
         items = list(s.scalars(select(JobItem).where(JobItem.job_id == j.job_id).order_by(JobItem.ordinal)))
         jobs.append({**_row(j, JOB_COLS), 'items': [_row(i, ITEM_COLS) for i in items]})
 
@@ -134,7 +134,7 @@ def build(s: Session, project_id: str, workspace_dir: Path, *, generated_at: dat
     files: dict[str, bytes] = {}
     for d in s.scalars(select(ImportDataset).where(ImportDataset.project_id == project_id,
                                                    ImportDataset.state == 'committed')
-                       .order_by(ImportDataset.created_at, ImportDataset.dataset_id)):
+                       .order_by(ImportDataset.seq, ImportDataset.dataset_id)):
         obs = list(s.scalars(select(ImportObservation).where(ImportObservation.dataset_id == d.dataset_id)
                              .order_by(ImportObservation.row_number, ImportObservation.observation_id)))
         name_in_zip = f'{FILE_PREFIX}{len(files)}{Path(d.file_path).suffix or ".csv"}'
@@ -147,10 +147,10 @@ def build(s: Session, project_id: str, workspace_dir: Path, *, generated_at: dat
 
     comparisons = [_row(c, COMPARISON_COLS) for c in
                    s.scalars(select(Comparison).where(Comparison.project_id == project_id)
-                             .order_by(Comparison.created_at, Comparison.comparison_id))]
+                             .order_by(Comparison.seq, Comparison.comparison_id))]
     model_comparisons = [_row(c, MODEL_COMPARISON_COLS) for c in
                          s.scalars(select(ModelComparison).where(ModelComparison.project_id == project_id)
-                                   .order_by(ModelComparison.created_at, ModelComparison.comparison_id))]
+                                   .order_by(ModelComparison.seq, ModelComparison.comparison_id))]
 
     payload = {
         'project.json': {'name': p.name, 'description': p.description or '',

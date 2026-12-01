@@ -1,7 +1,8 @@
 """Agreement with imported measurements over time (plan-system 4.4).
 
-One point per saved comparison of the project (compatible endpoints only: MAE and Spearman exist only there), in time
-order, with n. A point is flagged when it is clearly worse than the earlier ones; the flag is a **warning only**:
+One point per saved comparison of the project (compatible endpoints only: MAE and Spearman exist only there), in the
+order the comparisons were saved (`seq`, migration 0013; not `created_at`, which a clock step or a package restore can
+reorder or tie), with n. A point is flagged when it is clearly worse than the earlier ones; the flag is a **warning only**:
 nothing changes a model or retrains anything (R-7, R-8), and the text says why a change may have other causes.
 """
 from __future__ import annotations
@@ -28,7 +29,7 @@ def series(s: Session, project_id: str) -> dict[str, Any]:
     rows = s.execute(select(Comparison, AnalysisRun.model_id, AnalysisRun.tile_index, AnalysisRun.uniprot_acc)
                      .join(AnalysisRun, AnalysisRun.analysis_id == Comparison.analysis_id)
                      .where(Comparison.project_id == project_id)
-                     .order_by(Comparison.created_at, Comparison.comparison_id)).all()
+                     .order_by(Comparison.seq, Comparison.comparison_id)).all()
     points: list[dict[str, Any]] = []
     for c, model_id, tile_index, acc in rows:
         prov = c.provenance or {}

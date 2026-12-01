@@ -51,8 +51,8 @@ _seq_last = 0
 
 
 def next_seq() -> int:
-    """Insertion order for the "newest first" listings (migration 0011): microseconds since the epoch from a clock
-    that neither repeats nor steps back inside a process, so two rows written in the same clock tick still sort in
+    """Insertion order for the "newest first" listings (migrations 0011, 0013): microseconds since the epoch from a
+    clock that neither repeats nor steps back inside a process, so two rows written in the same clock tick still sort in
     the order they were inserted. `created_at` cannot carry this by itself: `analysis_run` stores the snapshot
     timestamp, which is deliberately truncated to the second, and a wall clock may also be stepped backwards.
 
@@ -592,6 +592,8 @@ class ImportDataset(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     committed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # migration 0013: insertion order of the dataset list; created_at may step back or be shared. See next_seq().
+    seq: Mapped[int] = mapped_column(BigInteger, default=next_seq, server_default=text('0'))
 
 
 class ImportObservation(Base):
@@ -636,7 +638,7 @@ class Comparison(Base):
         CheckConstraint('(replicate_id IS NULL) <> (aggregation IS NULL)', name='replicate_or_aggregation'),
         CheckConstraint("aggregation IS NULL OR aggregation IN ('mean','median')", name='aggregation'),
         CheckConstraint('matched >= 0', name='matched_nonneg'),
-        Index('comparison_analysis_idx', 'analysis_id', 'created_at', 'comparison_id'),
+        Index('comparison_analysis_idx', 'analysis_id', 'seq', 'comparison_id'),
         Index('comparison_dataset_idx', 'dataset_id'),
     )
     comparison_id: Mapped[str] = mapped_column(Uuid, primary_key=True)
@@ -654,6 +656,9 @@ class Comparison(Base):
     rows: Mapped[list] = mapped_column(JSON)
     provenance: Mapped[dict] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # migration 0013: insertion order of the comparison list and the agreement series; created_at may step back
+    # (clock sync) or be shared (package restore). See next_seq().
+    seq: Mapped[int] = mapped_column(BigInteger, default=next_seq, server_default=text('0'))
 
 
 class ModelComparison(Base):
@@ -665,7 +670,7 @@ class ModelComparison(Base):
         ForeignKeyConstraint(['project_id', 'analysis_b'], ['analysis_run.project_id', 'analysis_run.analysis_id'],
                              name='fk_model_comparison_project_analysis_b', ondelete='CASCADE'),
         CheckConstraint('analysis_a <> analysis_b', name='distinct_analyses'),
-        Index('model_comparison_project_idx', 'project_id', 'created_at', 'comparison_id'),
+        Index('model_comparison_project_idx', 'project_id', 'seq', 'comparison_id'),
         Index('model_comparison_a_idx', 'analysis_a'),
         Index('model_comparison_b_idx', 'analysis_b'),
     )
@@ -678,6 +683,8 @@ class ModelComparison(Base):
     disagreements: Mapped[list] = mapped_column(JSON)
     provenance: Mapped[dict] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # migration 0013: insertion order of the model-comparison list; created_at may step back or be shared. See next_seq().
+    seq: Mapped[int] = mapped_column(BigInteger, default=next_seq, server_default=text('0'))
 
 
 class WorkerHeartbeat(Base):

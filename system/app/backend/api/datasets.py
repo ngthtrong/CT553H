@@ -89,7 +89,7 @@ def dataset_dict(d: ImportDataset) -> dict:
 def list_datasets(s: Session, project_id: str, offset: int, limit: int) -> dict:
     q = select(ImportDataset).where(ImportDataset.project_id == project_id)
     total = int(s.scalar(select(func.count()).select_from(q.subquery())) or 0)
-    rows = s.scalars(q.order_by(ImportDataset.created_at.desc(), ImportDataset.dataset_id)
+    rows = s.scalars(q.order_by(ImportDataset.seq.desc(), ImportDataset.dataset_id)
                      .offset(offset).limit(limit)).all()
     return ws.page([dataset_dict(d) for d in rows], total, offset, limit)
 
@@ -256,5 +256,5 @@ def comparison_dict(c: Comparison) -> dict:
 def list_comparisons(s: Session, analysis_id: str, offset: int, limit: int) -> dict:
     q = select(Comparison).where(Comparison.analysis_id == analysis_id)
     total = int(s.scalar(select(func.count()).select_from(q.subquery())) or 0)
-    rows = s.scalars(q.order_by(Comparison.created_at.desc(), Comparison.comparison_id).offset(offset).limit(limit))
+    rows = s.scalars(q.order_by(Comparison.seq.desc(), Comparison.comparison_id).offset(offset).limit(limit))
     return ws.page([comparison_dict(c) for c in rows], total, offset, limit)

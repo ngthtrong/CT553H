@@ -102,7 +102,7 @@ def dataset_row(pid, **kw) -> ImportDataset:
 def test_head_has_all_workspace_tables(mini_db):
     assert counts(mini_db['url'], WORKSPACE) == dict.fromkeys(WORKSPACE, 0)
     with make_engine(mini_db['url']).connect() as c:
-        assert c.execute(text('SELECT version_num FROM alembic_version')).scalar_one() == '0012'
+        assert c.execute(text('SELECT version_num FROM alembic_version')).scalar_one() == '0013'
 
 
 @pytest.mark.sqlite_only
@@ -458,6 +458,76 @@ def test_migration_0011_insertion_order_up_and_down(dbcopy):
             assert [str(row[0]) for row in got if str(row[0]) in order[table]] == order[table]
     eng.dispose()
     assert counts(dbcopy, REFERENCE) == before
+
+
+def test_migration_0013_insertion_order_of_datasets_and_comparisons_up_and_down(dbcopy):
+    """0013: import_dataset.seq, comparison.seq and model_comparison.seq; the comparison and model-comparison listing
+    indexes move to `seq`. Down removes the columns and restores the created_at indexes; a re-upgrade backfills 1..N
+    in created_at order, the id breaking ties (R-5)."""
+    from sqlalchemy import inspect
+
+    from db.models import ModelComparison
+
+    def schema(table) -> tuple[set[str], set[tuple[str, ...]]]:
+        eng = make_engine(dbcopy)
+        try:
+            ins = inspect(eng)
+            return {c['name'] for c in ins.get_columns(table)}, {tuple(i['column_names']) for i in ins.get_indexes(table)}
+        finally:
+            eng.dispose()
+
+    eng = make_engine(dbcopy)
+    session = make_session_factory(eng)()
+    pid = add_project(session)
+    model_id = session.scalars(select(ModelVersion.model_id).where(ModelVersion.role == 'effect')).first()
+    runs = [run_row(pid, model_id) for _ in range(2)]
+    session.add_all(runs)
+    session.flush()
+    # inserted newest first, so the backfill must follow created_at and not the insertion it cannot see
+    stamps = [NOW + timedelta(minutes=m) for m in (2, 1, 0)]
+    datasets = [dataset_row(pid, name=f'd{i}', state='committed', committed_at=t, expires_at=None, created_at=t)
+                for i, t in enumerate(stamps)]
+    session.add_all(datasets)
+    session.flush()
+    comps = [Comparison(comparison_id=uid(), project_id=pid, analysis_id=runs[0].analysis_id, dataset_id=d.dataset_id,
+                        aggregation='mean', compatible=True, matched=1, counts={}, rows=[], provenance={}, created_at=t)
+             for d, t in zip(datasets, stamps, strict=True)]
+    models = [ModelComparison(comparison_id=uid(), project_id=pid, analysis_a=runs[0].analysis_id,
+                              analysis_b=runs[1].analysis_id, sequence_sha256='0' * 64, metrics={}, disagreements=[],
+                              provenance={}, created_at=t) for t in stamps]
+    session.add_all(comps + models)
+    session.commit()
+    order = {'import_dataset': [d.dataset_id for d in datasets][::-1], 'comparison': [x.comparison_id for x in comps][::-1],
+             'model_comparison': [x.comparison_id for x in models][::-1]}
+    session.close()
+    eng.dispose()
+
+    tables = (('import_dataset', 'dataset_id', None), ('comparison', 'comparison_id', 'analysis_id'),
+              ('model_comparison', 'comparison_id', 'project_id'))
+    for table, pk, lead in tables:
+        cols, idx = schema(table)
+        assert 'seq' in cols
+        if lead:
+            assert (lead, 'seq', pk) in idx and (lead, 'created_at', pk) not in idx
+    before = counts(dbcopy, REFERENCE + ('import_dataset', 'comparison', 'model_comparison'))
+    command.downgrade(alembic_cfg(dbcopy), '-1')
+    for table, pk, lead in tables:
+        cols, idx = schema(table)
+        assert 'seq' not in cols
+        if lead:
+            assert (lead, 'created_at', pk) in idx and (lead, 'seq', pk) not in idx
+    assert counts(dbcopy, REFERENCE + ('import_dataset', 'comparison', 'model_comparison')) == before
+    command.upgrade(alembic_cfg(dbcopy), 'head')
+
+    eng = make_engine(dbcopy)
+    with eng.connect() as conn:
+        assert conn.execute(text('SELECT version_num FROM alembic_version')).scalar_one() == '0013'
+        for table, pk, _lead in tables:
+            got = conn.execute(text(f'SELECT {pk}, seq FROM {table} ORDER BY seq')).all()
+            assert [row[1] for row in got] == list(range(1, len(got) + 1))           # 1..N, strictly increasing
+            assert [str(row[0]) for row in got if str(row[0]) in order[table]] == order[table]
+    eng.dispose()
+    assert counts(dbcopy, REFERENCE + ('import_dataset', 'comparison', 'model_comparison')) == before
 
 
 def test_migration_0008_job_priority_up_and_down(dbcopy):

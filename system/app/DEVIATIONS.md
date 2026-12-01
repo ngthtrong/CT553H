@@ -614,3 +614,14 @@ cập nhật có chủ đích (`e2e/visual.spec.ts-snapshots/`).
 Kiểm: `tsc`, ESLint sạch; Vitest **324/324** (thêm `tests/result-review.test.tsx`, 5 ca UX-17; sửa kỳ vọng ở 4 ca do đổi
 câu chữ); Playwright mock **48/48** (gồm axe hai theme và 360 px), Firefox/WebKit matrix 2/2. **Chưa** build lại image
 `web` của stack Docker đang chạy, chưa chạy e2e thật.
+
+## 41. Thứ tự lưu của dataset và so sánh — migration `0013` — 29/11/2026
+
+Thiết kế: [db-design.md](../db-design.md) §10k. Đánh số sau `0012` (§34) và các mục §35–§40 đã có trên main.
+
+| Chủ đề | Đã làm | Vì sao / bằng chứng |
+|---|---|---|
+| Thêm `seq` cho `import_dataset`, `comparison`, `model_comparison` | Cột bigint do `next_seq()` điền như 0011; danh sách, chuỗi đồng thuận và package sắp theo `seq` | §10i để các bảng này theo `created_at`. `[ĐO]` Lùi `workspace_store.now` 1 giờ trước lần lưu thứ ba thì chuỗi đồng thuận đảo thứ tự — cùng kiểu hỏng của `test_cmp06` ngày 29/11 (§34) |
+| Package khôi phục | Xuất cả năm bảng theo `seq`; `restore` chèn theo thứ tự đó | `[ĐO]` `restore` gán một `created_at` cho mọi dataset/so sánh, nên trước 0013 dự án nhập vào luôn có thứ tự theo UUID ngẫu nhiên |
+| Không đổi `project` | Danh sách dự án sắp theo tên, số lượng hoặc `updated_at`, không phải thứ tự chèn | — |
+| Kiểm `[ĐO]` | Ba test thứ tự mới **hỏng** khi bỏ phần sắp theo `seq` và qua khi có. Trên nền main `1e3e113` (có `0012` đã commit), 01/12, `make docker-test` tương đương trong project compose riêng `df-seq0013` (image/volume/mạng riêng, không mở cổng, repo mount chỉ đọc nên test realdata chạy): **PostgreSQL 16: 587 test, 566 pass/21 skip, 0 fail; SQLite: 587 test, 582 pass/5 skip, 0 fail**. Host SQLite (không có `data/`) 572 pass/15 skip; ruff sạch, mypy 71 tệp sạch. So với lượt 29/11 trên bản ghép WIP (547 test; PG 526/21, SQLite 542/5): thêm 40 test, đều pass, số skip giữ nguyên. `[DIỄN GIẢI]` Bản vá 0013 không đổi số test giữa hai lượt, nên 40 test thêm đến từ khối D (D3–D10) vào main sau lượt đó | Project tạm đã `down -v`, image tạm đã xoá; stack `degron-footprint` và CSDL thật không bị đụng. Chưa áp lên CSDL Docker thật (đang ở `0012`; cần `make backup` + Trọng đồng ý) |

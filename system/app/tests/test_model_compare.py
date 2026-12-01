@@ -3,9 +3,11 @@ from __future__ import annotations
 
 import csv
 import io
+from datetime import timedelta
 
 import numpy as np
 
+from api import workspace_store as ws
 from tests.conftest import mk_client
 from tests.contract import check
 from tests.test_seed_spread import _with_ensemble
@@ -134,3 +136,18 @@ def test_deleting_an_analysis_removes_its_model_comparisons_after_confirmation(m
     assert c.get(f'/v1/model-comparisons/{cid}').status_code == 404
     r = c.delete(f'/v1/projects/{pid}?confirm=false')
     assert r.status_code == 409 and r.json()['dependencies']['model_comparisons'] == 0
+
+
+def test_model_comparison_list_is_newest_first_when_the_wall_clock_steps_back(mini, dbcopy, monkeypatch):
+    """Migration 0013: the second comparison is saved after the wall clock stepped back an hour; it is still listed
+    first (newest first follows `seq`, not `created_at`)."""
+    c, pid, a, b, save = _setup(mini, dbcopy)
+    other = save({'sequence': SEQ})
+    body = {'analysis_a': a['analysis_id'], 'save': True}
+    first = c.post('/v1/analyses/compare', json={**body, 'analysis_b': b['analysis_id']}).json()['comparison_id']
+    real_now = ws.now
+    monkeypatch.setattr(ws, 'now', lambda: real_now() - timedelta(hours=1))
+    second = c.post('/v1/analyses/compare', json={**body, 'analysis_b': other['analysis_id']}).json()['comparison_id']
+    items = c.get(f'/v1/projects/{pid}/model-comparisons').json()['items']
+    assert items[0]['created_at'] < items[1]['created_at'], 'the clock step did not take effect'
+    assert [x['comparison_id'] for x in items] == [second, first]

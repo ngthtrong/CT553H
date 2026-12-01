@@ -156,6 +156,35 @@ def test_data06b_a_staged_dataset_does_not_travel(source, mini_db):
         assert json.loads(z.read('datasets.json')) == []
 
 
+def test_data06c_an_imported_project_keeps_the_order_of_its_datasets_and_comparisons(source, mini_db):
+    """Migration 0013. `restore` stamps every dataset and comparison with the one import time, so `created_at` cannot
+    order them in the new project; `seq` follows the package order, which is the save order of the source. Four
+    datasets and comparisons: a random order would pass by chance once in 24 for each listing."""
+    from tests.test_agreement import _dataset
+    c, mini, tmp_path = source
+    pid = c.post('/v1/projects', json={'name': 'Ordered'}).json()['project_id']
+    a = c.post(f'/v1/projects/{pid}/analyses', json={'request': {'sequence': SEQ}}).json()
+    cells = sorted(a['result']['cells'], key=lambda x: x['rank_in_tile'])[:10]
+    names = [f'run {i}' for i in range(1, 5)]
+    for i, name in enumerate(names):
+        did = _dataset(c, pid, cells, 0.01 * i, name)
+        r = c.post(f"/v1/analyses/{a['analysis_id']}/comparisons", json={'dataset_id': did, 'aggregation': 'mean'})
+        assert r.status_code == 201, r.text
+    assert [p['dataset_name'] for p in c.get(f'/v1/projects/{pid}/agreement').json()['points']] == names
+    blob = c.get(f'/v1/projects/{pid}/package').content
+
+    c2, _ = import_into(mini, tmp_path, blob, 'ordered', mini_db)
+    with c2:
+        r = c2.post('/v1/projects/package', files={'file': ('p.zip', blob, 'application/zip')})
+        assert r.status_code == 201, r.text
+        new_pid = r.json()['project']['project_id']
+        points = c2.get(f'/v1/projects/{new_pid}/agreement').json()['points']
+        assert len({p['created_at'] for p in points}) == 1, 'restore no longer stamps one time; revisit this test'
+        assert [p['dataset_name'] for p in points] == names
+        listed = c2.get(f'/v1/projects/{new_pid}/datasets').json()['items']
+        assert [x['metadata']['name'] for x in listed] == names[::-1]
+
+
 # --- DATA-07 ------------------------------------------------------------------------------------------------------
 
 def _rebuild(blob: bytes, *, drop: str | None = None, rename: tuple[str, str] | None = None,

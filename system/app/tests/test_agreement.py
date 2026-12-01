@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import json
+from datetime import timedelta
 
+from api import workspace_store as ws
 from tests.conftest import mk_client
 from tests.contract import check
 
@@ -46,3 +48,29 @@ def test_cmp06_series_matches_saved_comparisons_and_flags_a_worse_point(mini, db
     assert app.state.core.registry.default_id == before_default
     assert c.get(f'/v1/projects/{pid}').json()['counts'] == {'analyses': 1, 'jobs': 0, 'datasets': 3}
     assert c.get('/v1/projects/00000000-0000-4000-8000-000000000000/agreement').status_code == 404
+
+
+def test_cmp06_order_is_the_save_order_when_the_wall_clock_steps_back(mini, dbcopy, tmp_path, monkeypatch):
+    """Migration 0013. The wall clock steps back one hour (a time sync, as under WSL2/Docker) before the third dataset
+    and comparison are saved, so both get an earlier `created_at` than the second. The agreement series (oldest first),
+    the comparison list and the dataset list (newest first) still follow the order of saving. Before 0013 the series
+    listed the third comparison first: `test_cmp06_series_matches_saved_comparisons_…` failed once that way."""
+    c, _ = mk_client(mini, dbcopy, workspace_dir=tmp_path / 'ws')
+    pid = c.post('/v1/projects', json={'name': 'clock'}).json()['project_id']
+    a = c.post(f'/v1/projects/{pid}/analyses', json={'request': {'sequence': SEQ}}).json()
+    cells = sorted(a['result']['cells'], key=lambda x: x['rank_in_tile'])[:10]
+    real_now = ws.now
+    datasets, saved = [], []
+    for i, name in enumerate(('run 1', 'run 2', 'run 3')):
+        if i == 2:
+            monkeypatch.setattr(ws, 'now', lambda: real_now() - timedelta(hours=1))
+        datasets.append(_dataset(c, pid, cells, 0.01 * i, name))
+        r = c.post(f"/v1/analyses/{a['analysis_id']}/comparisons", json={'dataset_id': datasets[-1], 'aggregation': 'mean'})
+        assert r.status_code == 201, r.text
+        saved.append(r.json()['comparison_id'])
+    points = c.get(f'/v1/projects/{pid}/agreement').json()['points']
+    assert points[2]['created_at'] < points[1]['created_at'], 'the clock step did not take effect'
+    assert [p['comparison_id'] for p in points] == saved
+    listed = c.get(f"/v1/analyses/{a['analysis_id']}/comparisons").json()['items']
+    assert [x['comparison_id'] for x in listed] == saved[::-1]
+    assert [x['dataset_id'] for x in c.get(f'/v1/projects/{pid}/datasets').json()['items']] == datasets[::-1]

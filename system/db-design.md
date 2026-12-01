@@ -652,6 +652,39 @@ unique and check constraints); `tests/test_etl.py::test_migration_matches_models
 `tests/test_admin_cli.py` (assign-owner: dry run writes nothing, only unowned projects change, one audit entry,
 anything but an active administrator is refused).
 
+## 10k. Migration `0013` — 29 Nov 2026 (insertion order of datasets and comparisons)
+
+§10i left `import_dataset`, `comparison` and `model_comparison` on `created_at DESC, id`, on the grounds that their
+timestamps come from `workspace_store.now()` with microseconds and a single writer. Two cases break that:
+
+| Case | What happened | Effect before `0013` |
+|---|---|---|
+| The wall clock steps back between two requests (time sync under WSL2/Docker) | The later row gets the earlier `created_at` | `tests/test_agreement.py::test_cmp06_series_matches_saved_comparisons_and_flags_a_worse_point` failed once (29 Nov 2026, `make docker-test DF_TEST_BACKEND=sqlite`, phase D2): the agreement series listed the 3rd saved comparison before the 2nd. Reproduced by stepping `workspace_store.now` back before the third save |
+| `package.restore` | Every dataset, comparison and model comparison of the restored project is stamped with the one import time | The dataset, comparison and model-comparison lists and the agreement series of a restored project came back in random UUID order, every time |
+
+Column `seq` (bigint, NOT NULL, server default 0) on the three tables, filled by `db/models.py::next_seq()` as in
+0011. The listings order by `seq` and keep the row id as the last tie-break: `GET /v1/projects/{id}/datasets`,
+`GET /v1/analyses/{id}/comparisons` and `GET /v1/projects/{id}/model-comparisons` newest first, and
+`GET /v1/projects/{id}/agreement` oldest first. The project package exports all five tables (jobs and analyses
+included) in `seq` order, so `restore` inserts in the source's save order and the new rows get increasing `seq`.
+Indexes moved from `created_at` to `seq`: `comparison_analysis_idx` `(analysis_id, seq, comparison_id)` and
+`model_comparison_project_idx` `(project_id, seq, comparison_id)`; `import_dataset_project_idx` `(project_id, state)`
+and `comparison_dataset_idx` are unchanged.
+
+Scope and limits: same mechanism and limits as §10i. The column is added in place on SQLite (`recreate='never'`);
+existing rows are backfilled with 1..N in `created_at` order per table (id breaking ties), so an existing database
+keeps the order it showed before — including the arbitrary order of a project restored earlier, which cannot be
+recovered. `created_at` is unchanged and is still what the API shows; `seq` is not exposed. A package records the
+schema revision it was written on, so a package from 0012 is refused on 0013 as for every migration (DATA-08).
+`project` is untouched: its list sorts by name, size or `updated_at` (most recently changed), none of which is
+insertion order. Tests: `tests/test_workspace_schema.py::test_migration_0013_insertion_order_of_datasets_and_comparisons_up_and_down`
+(columns, indexes, backfill order, down/up keeping rows; both backends);
+`tests/test_agreement.py::test_cmp06_order_is_the_save_order_when_the_wall_clock_steps_back` (agreement series,
+comparison list, dataset list);
+`tests/test_model_compare.py::test_model_comparison_list_is_newest_first_when_the_wall_clock_steps_back`;
+`tests/test_package.py::test_data06c_an_imported_project_keeps_the_order_of_its_datasets_and_comparisons`. All three
+listing tests fail with the listings on `created_at`.
+
 ## 11. Planned first-release workspace migration
 
 **Design only; no migration or database writes were made in the scope-update task.** Keep the existing reference schema and introduce project-owned tables rather than overloading the legacy share-token/expiry schema.

@@ -51,7 +51,7 @@ def test_ops01_backup_delete_restore_gives_the_same_data(installed, tmp_path):
     assert before_state['counts']['project'] >= 1 and before_files                 # the import file exists
     out = ops.backup(target, tmp_path / 'b1')
     m = json.loads((out / 'manifest.json').read_text())
-    assert m['schema_revision'] == ops.migration_head() == '0012'
+    assert m['schema_revision'] == ops.migration_head() == '0013'
     assert m['counts'] == before_state['counts'] and m['consistent'] is True
     assert set(m['files']) == {'database.sqlite', 'workspace.tar.gz'}
     assert any(x['weights_sha256'] for x in m['models'])
