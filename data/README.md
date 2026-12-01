@@ -254,6 +254,22 @@ Mỗi file là **một bin của một điều kiện**. Tab-separated, **không
 
 ## 5. Nhật ký xử lý
 
+- **30/11/2026 — rà giấy phép phân phối công khai cho bản demo (khối D, D9; plan-system 8.4):** không tải, không xử
+  lý, **không ghi gì vào `data/`**. Bản demo công khai (`system/app/compose.public.yml`, `DF_AUTH_MODE=accounts`)
+  đưa dữ liệu tham chiếu ra Internet, nên kiểm lại từng nguồn trong `system/app/etl/sources.yaml` theo hai điều
+  kiện: `redistribution_ok: true` **và** lớp giấy phép `open` hoặc `attribution_required`; API ở chế độ này chỉ nêu
+  nguồn đạt cả hai (`repository.servable_sources(public=True)`, test `PUB-01`).
+  **Được phục vụ công khai, kèm ghi công tại chỗ dùng và trên trang nguồn:** UniProt 2026_03 và feature 2026_04
+  (CC BY 4.0), AlphaFold DB (CC BY 4.0), Zhang 2023 Mendeley (CC BY 4.0) và GEO GSE240610 (điều khoản GEO: NCBI
+  không giới hạn sử dụng/phân phối), ClinVar 2026-10-12 (chính sách dữ liệu NCBI, yêu cầu ghi công, kèm câu miễn trừ
+  chẩn đoán), và các model của chính đề tài (npz, cổng R3, LoRA-D; LoRA-D dựa trên ESM-2 MIT — ở bản demo không phục
+  vụ vì image không có torch).
+  **Không phục vụ ở đâu cả (đã chặn từ trước, giữ nguyên):** Koren 2018 (`internal_only`, ngoài PMC OA), MetaDegron
+  (không có LICENSE; ELM academic), Larsen 2025 (phạm vi MIT với tệp dữ liệu chưa xác nhận).
+  **MaveDB:** score set là dữ liệu người dùng tự nhập vào dự án của họ, không phải nguồn tham chiếu; ở bản demo việc
+  lấy qua mạng tắt (`DF_MAVEDB_FETCH=false`) và thư mục score set chuẩn bị sẵn không được gắn vào container, nên chỉ
+  còn đường tải tệp lên. **Dữ liệu dự án local của Trọng không đi lên máy chủ:** CSDL công khai dựng mới bằng ETL, không
+  khôi phục từ bản sao lưu local (`system/DEPLOY.md`).
 - **23/11/2026 — tải cấu trúc AlphaFold cho mục 2.5 (plan-system):** `system/app/etl/fetch_alphafold.py` tải
   **164/176** protein có nhãn đo vào `raw/alphafold-2026-11-23/`, lưu `.cif.gz` (**25,9 MB**), ghim SHA-256 của cả
   bản gốc lẫn bản nén trong `manifest.json` cùng phiên bản AlphaFold (**v6**), ngày mô hình, pLDDT tổng thể và

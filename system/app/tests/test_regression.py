@@ -23,7 +23,7 @@ from degron_footprint.features import feature_matrix
 from degron_footprint.model import RidgePlattModel, sha256_file
 from etl import load as etl
 
-from .conftest import APP, CONTRACT, TOPIC, settings_for
+from .conftest import APP, CONTRACT, TOPIC, settings_for, signed
 
 pytestmark = pytest.mark.realdata
 RESEARCH = TOPIC / 'research/calibration-p6-2026-10-22' if TOPIC else None
@@ -42,7 +42,8 @@ def real(tmp_path_factory):
     command.upgrade(cfg, 'head')
     report = etl.run(url, None, None, None, 'none', root / 'models')
     app = create_app(settings_for({'model_dir': root / 'models'}, url))
-    return {'url': url, 'report': report, 'client': TestClient(app), 'app': app, 'models': root / 'models'}
+    return {'url': url, 'report': report, 'client': signed(TestClient(app), app), 'app': app,
+            'models': root / 'models'}
 
 
 @pytest.fixture(scope='module')

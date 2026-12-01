@@ -25,7 +25,11 @@ WORKSPACE_COMPUTE = {'analyses', 'jobs', 'datasets', 'comparisons', 'compare'}
 
 
 def _bucket(method: str, path: str) -> str | None:
-    if path == '/healthz' or method == 'OPTIONS':
+    # Block D: every page load asks `GET /v1/auth/me` (who is using the interface). It is cheap and reveals nothing,
+    # and counting it would shrink the reference budget of the local mode below what it was before block D (R-11):
+    # behind the nginx proxy every browser request shares one client address, and the real-backend e2e started to
+    # hit 429 (DEVIATIONS §38). Sign-in, registration and resets keep their own buckets in api/auth.py.
+    if path == '/healthz' or method == 'OPTIONS' or (method == 'GET' and path == '/v1/auth/me'):
         return None
     if (method, path) in PREDICT_ROUTES:
         return 'predict'

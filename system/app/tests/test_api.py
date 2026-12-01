@@ -16,7 +16,7 @@ from sqlalchemy import select, text
 from db.models import ModelVersion, PredictionCell, PredictionRun
 from db.session import make_engine
 
-from .conftest import db_contains, mk_client
+from .conftest import AUTH_MODE, db_contains, mk_client, signed
 from .contract import check
 
 SEQ = 'DIMFLVDSSGSIGPENFSKMKTFMKNLV'
@@ -351,7 +351,8 @@ def test_api26_health_variants(mini, mini_db, dbcopy, tmp_path):
     app5.state.core.factory.kw['bind'] = make_engine(f'sqlite:///{tmp_path}/no/such/dir/y.db')
     assert c5.get('/v1/proteins/P12345/tiles').status_code == 503
     assert codes(c5.get('/v1/proteins/P12345/tiles'))[0] == 'SERVICE_UNAVAILABLE'
-    assert predict(c5, sequence=SEQ).status_code == 200
+    # In the accounts mode the session itself lives in the database, so without it nothing is served: fail closed
+    assert predict(c5, sequence=SEQ).status_code == (200 if AUTH_MODE == 'local' else 503)
 
 
 def test_api27_rate_limit(mini, mini_db):
@@ -454,6 +455,7 @@ def make_run(c, ttl=None, **body):
     return c.post('/v1/runs', json=body)
 
 
+@pytest.mark.local_only
 def test_api40_create_run(mini, dbcopy):
     c, _ = mk_client(mini, dbcopy)
     r = make_run(c)
@@ -473,6 +475,7 @@ def test_api40_create_run(mini, dbcopy):
     assert not db_contains(dbcopy, token)                                                # SEC-04: hash only
 
 
+@pytest.mark.local_only
 def test_api41_read_run_equals_original(mini, dbcopy):
     c, _ = mk_client(mini, dbcopy)
     j = make_run(c, uniprot_id='P12345', tile_index=1).json()
@@ -482,6 +485,7 @@ def test_api41_read_run_equals_original(mini, dbcopy):
     assert c.get(f"/v1/runs/{j2['run_id']}", headers={'X-Share-Token': j2['share_token']}).json() == j2['result']
 
 
+@pytest.mark.local_only
 def test_api42_token_rules(mini, dbcopy):
     c, _ = mk_client(mini, dbcopy)
     j = make_run(c).json()
@@ -495,6 +499,7 @@ def test_api42_token_rules(mini, dbcopy):
     assert j['share_token'] not in c.get(url, headers={'X-Share-Token': 'y' * 22}).text
 
 
+@pytest.mark.local_only
 def test_api43_expiry_and_purge(mini, dbcopy):
     c, app = mk_client(mini, dbcopy)
     eng = make_engine(dbcopy)
@@ -515,6 +520,7 @@ def test_api43_expiry_and_purge(mini, dbcopy):
     del j2
 
 
+@pytest.mark.local_only
 @pytest.mark.parametrize('ttl', [0, 31, '7', True, 1.5, -1])
 def test_run_ttl_validation(mini, dbcopy, ttl):
     c, _ = mk_client(mini, dbcopy)
@@ -522,6 +528,7 @@ def test_run_ttl_validation(mini, dbcopy, ttl):
     assert r.status_code == 422 and codes(r) == ('INVALID_REQUEST', 'ttl_days')
 
 
+@pytest.mark.local_only
 def test_run_refuses_what_predict_refuses(mini, dbcopy):
     c, _ = mk_client(mini, dbcopy)
     assert c.post('/v1/runs', json={'uniprot_id': 'P12345', 'tile_index': 2}).status_code == 422
@@ -530,6 +537,7 @@ def test_run_refuses_what_predict_refuses(mini, dbcopy):
         assert conn.execute(text('SELECT count(*) FROM prediction_run')).scalar() == 0     # nothing stored on failure
 
 
+@pytest.mark.local_only
 def test_api44_run_export(mini, dbcopy):
     c, _ = mk_client(mini, dbcopy)
     j = make_run(c, uniprot_id='P12345', tile_index=1).json()
@@ -545,6 +553,7 @@ def test_api44_run_export(mini, dbcopy):
 
 
 # ----------------------------------------------------------------------------- privacy and fuzz
+@pytest.mark.local_only
 def test_sec01_canaries_never_reach_logs_or_errors(mini, dbcopy, caplog):
     c, app = mk_client(mini, dbcopy)
     caplog.set_level(logging.DEBUG)
@@ -577,6 +586,7 @@ def test_sec01_canaries_never_reach_logs_or_errors(mini, dbcopy, caplog):
     assert r1.status_code == 200
 
 
+@pytest.mark.local_only
 def test_sec01_sequence_stored_only_for_explicit_share(mini, dbcopy):
     c, _ = mk_client(mini, dbcopy)
     canary = 'WYFWYFWYFWYFWYFWYFWYFWYFWYFW'[:28]
@@ -616,7 +626,7 @@ def test_sec02_query_strings(client, qs):
 def test_internal_errors_hide_details(mini, mini_db, monkeypatch):
     from fastapi.testclient import TestClient
     _, app = mk_client(mini, mini_db['url'])
-    c = TestClient(app, raise_server_exceptions=False)
+    c = signed(TestClient(app, raise_server_exceptions=False), app)
 
     def boom(*a, **k):
         raise RuntimeError('secret internal detail with /home/user/path')
@@ -664,6 +674,7 @@ def test_gzip_helper_unused():
     assert gzip.compress(b'') is not None
 
 
+@pytest.mark.local_only
 def test_background_jobs_purge_and_flush(mini, dbcopy):
     """The lifespan tasks: hourly purge and counter flush (shortened to one second here), and a final flush on shutdown."""
     import time
@@ -676,6 +687,7 @@ def test_background_jobs_purge_and_flush(mini, dbcopy):
     eng = make_engine(dbcopy)
     app = create_app(settings_for(mini, dbcopy, background_jobs=True, purge_interval_seconds=1, usage_flush_seconds=1))
     with TestClient(app) as c:
+        signed(c, app)
         j = make_run(c).json()
         predict(c, sequence=SEQ)
         past = datetime.now(UTC) - timedelta(minutes=5)

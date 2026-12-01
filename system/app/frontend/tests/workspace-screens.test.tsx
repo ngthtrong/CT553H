@@ -179,12 +179,13 @@ describe('plan 2.11 priority panel', () => {
     renderApp('/result/uniprot/A6NMZ7/28');
     const panel = await screen.findByTestId('priority-panel');
     const label = within(panel).getByTestId('priority-label');
-    const first = within(panel).getAllByRole('listitem')[0]!;
+    const rows = () => within(within(panel).getByTestId('priority-table')).getAllByRole('row').slice(1);
+    const first = rows()[0]!;
     expect(label.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(label).toHaveTextContent(/Retrospective, development benchmark/);
-    expect(within(panel).getAllByRole('listitem')).toHaveLength(10);
+    expect(rows()).toHaveLength(10);
     await userEvent.selectOptions(within(panel).getByLabelText('Number of substitutions'), '5');
-    expect(within(panel).getAllByRole('listitem')).toHaveLength(5);
+    expect(rows()).toHaveLength(5);
   });
 });
 

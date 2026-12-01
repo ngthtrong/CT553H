@@ -42,6 +42,16 @@ against `http://127.0.0.1:8080`.
 registers LoRA-D when its exported bundle is present (`backend/LORA.md`). The npz model stays the default unless
 `DF_DEFAULT_MODEL_ID` names LoRA-D.
 
+**Accounts and the public demo (block D, 30 Nov 2026).** Nothing in this guide changes: the local installation
+keeps `DF_AUTH_MODE=local` (the default), asks for no sign-in and has the same routes and screens as before. The
+accounts mode and the internet-facing profile are for a server only — see [../DEPLOY.md](../DEPLOY.md). An existing
+local database is upgraded to migration `0012` when the new image starts; take `make backup` first, as for any
+upgrade. The new tables stay empty in the local mode. To try the accounts mode on this computer: `make docker-up-accounts`, then create the first administrator with
+`docker compose exec api python -m api.admin_cli create-admin --email … --display-name …` and give it the existing
+projects with `docker compose exec api python -m api.admin_cli assign-owner --email … --dry-run` (then without
+`--dry-run`). E-mail is not sent: verification and reset links stay in the `email_outbox` table. `make docker-up`
+returns to the single-operator mode; the accounts and owners stay in the database and are ignored there.
+
 ## 1. Requirements
 
 | Item | Version used | Notes |

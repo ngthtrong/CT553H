@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { CircleHelp } from 'lucide-react';
+import { useT } from '../i18n';
 
 /**
  * A short line with the long explanation folded behind the same "?" affordance the glossary uses (plan-system 10.6).
@@ -21,6 +22,7 @@ export function Explain({ label, children, testId }: {
   testId?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const t = useT();
   const pid = useId();
   const wrap = useRef<HTMLSpanElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
@@ -37,7 +39,7 @@ export function Explain({ label, children, testId }: {
         ref={btn}
         type="button"
         className="term__button"
-        aria-label="More about this"
+        aria-label={t('More about this')}
         aria-expanded={open}
         aria-controls={pid}
         aria-describedby={open ? pid : undefined}

@@ -1,0 +1,73 @@
+# Public demo profile (block D; D-S1 scope change of 29 Nov 2026; plan-system 8.3).
+#
+#   docker compose -f docker-compose.yml -f compose.public.yml up -d --build
+#
+# Adds the only internet-facing service (Caddy: TLS from Let's Encrypt for SITE_ADDRESS, ports 80/443) and switches
+# the API and the worker to the accounts mode. The values that make this profile safe are written here literally,
+# not read from .env, so a forgotten variable cannot open the single-operator mode to the internet:
+#   DF_AUTH_MODE=accounts, secure session cookies, e-mail through SMTP, no network lookups (R-3), and the image built
+#   without PyTorch, so the npz model serves and LoRA-D is listed as not serving (serving-decision-2026-11-30-public.md).
+# Secrets (POSTGRES_PASSWORD, DF_SMTP_PASSWORD) come from .env or the environment, never from this file or an image.
+# `web` keeps its port on 127.0.0.1 for the administrator's SSH tunnel; db, api and worker publish nothing.
+
+x-public-env: &public-env
+  DF_AUTH_MODE: accounts
+  DF_SESSION_SECURE: "true"
+  DF_PUBLIC_ORIGIN: https://${SITE_ADDRESS:?set SITE_ADDRESS to the domain name}
+  DF_DEFAULT_MODEL_ID: ""
+  DF_MAVEDB_FETCH: "false"
+  DF_ALPHAFOLD_FETCH: "false"
+  DF_PREDICTION_CACHE: memory
+  DF_MAIL_BACKEND: smtp
+  DF_MAIL_FROM: ${DF_MAIL_FROM:?set DF_MAIL_FROM, e.g. "Degron Footprint <no-reply@example.org>"}
+  DF_SMTP_HOST: ${DF_SMTP_HOST:?set DF_SMTP_HOST}
+  DF_SMTP_PORT: ${DF_SMTP_PORT:-587}
+  DF_SMTP_USERNAME: ${DF_SMTP_USERNAME:-}
+  DF_SMTP_PASSWORD: ${DF_SMTP_PASSWORD:-}
+  DF_SMTP_STARTTLS: ${DF_SMTP_STARTTLS:-true}
+  DF_MAX_ACCOUNTS: ${DF_MAX_ACCOUNTS:-50}
+  DF_DEMO_TILES: ${DF_DEMO_TILES:-[]}
+  DF_RATE_LIMIT_PREDICT: ${DF_RATE_LIMIT_PREDICT:-60}
+  DF_RATE_LIMIT_REFERENCE: ${DF_RATE_LIMIT_REFERENCE:-120}
+  DF_RATE_LIMIT_LOGIN: ${DF_RATE_LIMIT_LOGIN:-20}
+  DF_RATE_LIMIT_REGISTER: ${DF_RATE_LIMIT_REGISTER:-5}
+  DF_QUOTA_MAX_PROJECTS: ${DF_QUOTA_MAX_PROJECTS:-10}
+  DF_QUOTA_MAX_JOBS_PER_DAY: ${DF_QUOTA_MAX_JOBS_PER_DAY:-20}
+  DF_QUOTA_MAX_ITEMS_PER_JOB: ${DF_QUOTA_MAX_ITEMS_PER_JOB:-100}
+  DF_QUOTA_MAX_STORAGE_BYTES: ${DF_QUOTA_MAX_STORAGE_BYTES:-104857600}
+
+services:
+  api:
+    build:
+      args:
+        WITH_LORA: "0"
+    image: degron-footprint/backend:public
+    environment:
+      <<: *public-env
+      DF_ALLOWED_ORIGINS: '["https://${SITE_ADDRESS}"]'
+  worker:
+    image: degron-footprint/backend:public
+    environment:
+      <<: *public-env
+  etl:
+    image: degron-footprint/backend:public
+    build:
+      args:
+        WITH_LORA: "0"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [web]
+    ports: ["80:80", "443:443"]
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS to the domain name}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+    networks: [internal]
+
+volumes:
+  caddydata:
+  caddyconfig:

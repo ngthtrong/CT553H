@@ -14,7 +14,7 @@ from api.worker import Worker, from_core
 from db.models import AnalysisJob, AnalysisRun, JobItem
 from db.session import make_engine
 
-from .conftest import mk_client
+from .conftest import mk_client, signed
 from .contract import check
 
 SEQ = 'DIMFLVDSSGSIGPENFSKMKTFMKNLV'
@@ -464,8 +464,10 @@ def test_whole_protein_windows_match_the_reference_tiles(mini, tmp_path):
     from tests.test_workspace_schema import alembic_cfg
     command.upgrade(alembic_cfg(f'sqlite:///{db}'), 'head')       # the copy may be older than the code (0005: 18 Nov)
     app = create_app(Settings(database_url=f'sqlite:///{db}', workspace_dir=tmp_path / 'ws', background_jobs=False,
-                              openapi_contract=None, rate_limit_predict=10**6, rate_limit_reference=10**6))
+                              openapi_contract=None, rate_limit_predict=10**6, rate_limit_reference=10**6,
+                              quota_max_items_per_job=10**6))       # a whole protein is far above the default (FR-86)
     with TestClient(app) as c:
+        signed(c, app)
         pid = c.post('/v1/projects', json={'name': 'tiles'}).json()['project_id']
         con = sqlite3.connect(f'file:{db}?mode=ro', uri=True)
         for acc in ('P60484', 'A6NMZ7', 'Q8NF91'):

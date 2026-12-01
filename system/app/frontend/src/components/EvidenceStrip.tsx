@@ -1,7 +1,9 @@
 import type { DomainInfo, Provenance, Warning } from '../api/types';
-import { STATUS } from '../lib/domain';
+import { STATUS, domainMessage } from '../lib/domain';
 import { fmtPsi } from '../lib/format';
-import { prettyEvent, prettyEvidence } from '../lib/labels';
+import { prettyEvent, prettyEvidence, shortEvidence } from '../lib/labels';
+import { Explain } from './Explain';
+import { useT } from '../i18n';
 
 const GLYPH = { solid: '●', hatched: '▨', dotted: '◌', empty: '○' } as const;
 
@@ -26,6 +28,7 @@ const MESSAGE_IS_REDUNDANT: Partial<Record<string, Warning['code']>> = {
 export function EvidenceStrip({ domain, warnings, overridden, provenance, announce = true }:
 { domain: DomainInfo; warnings: Warning[]; overridden: boolean; provenance: Provenance; announce?: boolean }) {
   const s = STATUS[domain.status];
+  const t = useT();
   const measured = domain.psi_wt_measured !== null && domain.psi_wt_measured !== undefined;
   const rest = warnings.filter((w) => w.code !== 'OUT_OF_DOMAIN_OVERRIDDEN');
   const redundant = MESSAGE_IS_REDUNDANT[domain.status];
@@ -43,29 +46,33 @@ export function EvidenceStrip({ domain, warnings, overridden, provenance, announ
       <div className="evidence-strip__head" data-testid="domain-banner" data-status={domain.status}>
         <h2 id="domain-heading">
           <span aria-hidden="true">{GLYPH[s.pattern]} </span>
-          Domain: {s.label}
-          {measured && <> — measured tile PSI {fmtPsi(domain.psi_wt_measured)}</>}
+          {t('Domain:')} {t(s.label)}
+          {measured && <> — {t('measured tile PSI {psi}', { psi: fmtPsi(domain.psi_wt_measured) })}</>}
         </h2>
-        {showMessage && <p>{domain.message}</p>}
+        {/* 29 Nov 2026: in domain, the status says it all and its source folds behind "?"; any other status keeps its
+            message in the open, because there the message is the reason the numbers need care. */}
+        {showMessage && level !== 'ok' && <p>{domainMessage(domain)}</p>}
+        {showMessage && level === 'ok' && domain.message && (
+          <p className="evidence-strip__source"><Explain testId="domain-explain" label={t('Source of the domain status')}>{domainMessage(domain)}</Explain></p>
+        )}
       </div>
 
       {overridden && (
         <p className="evidence-strip__row evidence-strip__row--danger" role={role} data-testid="override-banner">
-          <span className="label">Override</span>{' '}
-          Out-of-domain override: this tile is measured to be outside the domain of the model, and you chose to score it.
-          The numbers below are not meaningful for this tile. This warning is part of every export.
+          <span className="label">{t('Override')}</span>{' '}
+          {t('Out-of-domain override: this tile is measured to be outside the domain of the model, and you chose to score it. The numbers below are not meaningful for this tile. This warning is part of every export.')}
         </p>
       )}
 
       {rest.length > 0 && (
         <div className="evidence-strip__row evidence-strip__row--warn" role={role} data-testid="warning-list">
-          <span className="label">Warning</span>{' '}
+          <span className="label">{t('Warning')}</span>{' '}
           {rest.length === 1 ? (
-            rest[0]?.message
+            t(rest[0]?.message ?? '')
           ) : (
             <ul>
               {rest.map((w) => (
-                <li key={w.code}>{w.message}</li>
+                <li key={w.code}>{t(w.message)}</li>
               ))}
             </ul>
           )}
@@ -73,7 +80,13 @@ export function EvidenceStrip({ domain, warnings, overridden, provenance, announ
       )}
 
       <p className="evidence-strip__row evidence-strip__row--quiet" data-testid="evidence-label">
-        <strong>Evidence:</strong> {prettyEvidence(provenance.evidence_label)}. <strong>Event:</strong>{' '}
+        <strong>{t('Evidence:')}</strong>{' '}
+        {/* The stored label is never rewritten (snapshots, exports); only what is shown is translated, for the labels
+            the tables know. An unknown label is shown as stored. */}
+        {shortEvidence(provenance.evidence_label) === prettyEvidence(provenance.evidence_label)
+          ? t(prettyEvidence(provenance.evidence_label))
+          : <Explain testId="evidence-explain" label={t(shortEvidence(provenance.evidence_label))}>{t(prettyEvidence(provenance.evidence_label))}.</Explain>}
+        . <strong>{t('Event:')}</strong>{' '}
         {prettyEvent(provenance.event_definition)}.
       </p>
     </section>

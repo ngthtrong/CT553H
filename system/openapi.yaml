@@ -31,6 +31,8 @@ tags:
     description: Legacy only; excluded from v0.2 acceptance
   - name: workspace
   - name: operations
+  - name: accounts
+    description: Block D (D-S1). Active only with DF_AUTH_MODE=accounts; GET /v1/auth/me also answers in the local mode
 paths:
   /v1/predict:
     post:
@@ -60,6 +62,7 @@ paths:
                   uniprot_id: A6NMZ7
                   tile_index: 28
       responses:
+        '401': {$ref: '#/components/responses/Error'}
         '403':
           $ref: '#/components/responses/Error'
         '415':
@@ -145,6 +148,7 @@ paths:
             schema:
               $ref: '#/components/schemas/ExportRequest'
       responses:
+        '401': {$ref: '#/components/responses/Error'}
         '403':
           $ref: '#/components/responses/Error'
         '415':
@@ -191,6 +195,9 @@ paths:
           in: query
           schema: {type: integer, minimum: 1, maximum: 50, default: 10}
       responses:
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
         '200':
           description: Matches, best first
           content:
@@ -215,6 +222,8 @@ paths:
       parameters:
         - $ref: '#/components/parameters/UniprotId'
       responses:
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
         '200':
           description: All tiles
           content:
@@ -237,6 +246,8 @@ paths:
         - $ref: '#/components/parameters/UniprotId'
         - $ref: '#/components/parameters/TileIndex'
       responses:
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
         '200':
           description: Measured cells, possibly empty
           content:
@@ -263,6 +274,8 @@ paths:
         - $ref: '#/components/parameters/UniprotId'
         - $ref: '#/components/parameters/TileIndex'
       responses:
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
         '200':
           description: Variants, possibly empty
           content:
@@ -299,6 +312,8 @@ paths:
         - $ref: '#/components/parameters/UniprotId'
         - $ref: '#/components/parameters/TileIndex'
       responses:
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
         '200':
           description: Features overlapping the tile, possibly empty
           content:
@@ -333,6 +348,8 @@ paths:
       parameters:
         - $ref: '#/components/parameters/UniprotId'
       responses:
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
         '200':
           description: The state of the structure for this protein, with its metadata when there is one
           content:
@@ -361,6 +378,8 @@ paths:
       parameters:
         - $ref: '#/components/parameters/UniprotId'
       responses:
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
         '200':
           description: The mmCIF model
           headers:
@@ -425,6 +444,8 @@ paths:
         cache, database and workspace size, schema revision. Never a sequence, an input id or an imported value. Answers
         only to clients in DF_ADMIN_ALLOWED_NETWORKS (loopback by default); others get 403 LOCAL_ONLY.
       responses:
+        '401': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
         '200':
           description: Status
           content:
@@ -439,6 +460,8 @@ paths:
       summary: Reload the model registry; every weights hash is checked again
       x-implementation-status: implemented
       responses:
+        '401': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
         '200':
           description: Status after the reload
           content:
@@ -483,6 +506,7 @@ paths:
             schema:
               $ref: '#/components/schemas/RunRequest'
       responses:
+        '401': {$ref: '#/components/responses/Error'}
         '403':
           $ref: '#/components/responses/Error'
         '415':
@@ -509,6 +533,7 @@ paths:
         - $ref: '#/components/parameters/RunId'
         - $ref: '#/components/parameters/ShareToken'
       responses:
+        '403': {$ref: '#/components/responses/Error'}
         '200':
           description: The stored result
           content:
@@ -535,6 +560,7 @@ paths:
           schema:
             $ref: '#/components/schemas/ExportFormat'
       responses:
+        '403': {$ref: '#/components/responses/Error'}
         '200':
           description: File with provenance
           content:
@@ -567,6 +593,555 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Health'
+  /v1/auth/me:
+    get:
+      tags: [accounts]
+      operationId: getMe
+      summary: Who is making this request (FR-71, UC-14)
+      x-implementation-status: implemented
+      description: |
+        Block D, phase D3 (29 Nov 2026). With `DF_AUTH_MODE=local` (the default) this answers the implicit local
+        operator, so the interface has one code path; with `accounts` it answers the signed-in account, or 401
+        `AUTH_REQUIRED` without a valid session.
+      responses:
+        '200':
+          description: The caller
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AuthMe'}
+        '401': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+    delete:
+      tags: [accounts]
+      operationId: deleteMe
+      summary: Delete one's own account (FR-77, UC-15)
+      x-implementation-status: implemented
+      description: |
+        Two steps, as project deletion (FR-33): without `confirm=true` nothing is deleted and 409
+        `CONFIRMATION_REQUIRED` reports what would happen (`projects_transferred` pass to their longest-standing
+        editor, `projects_deleted` have none and are deleted with their files, `memberships` end). With
+        `confirm=true` and the current password the account, its sessions, links and memberships are removed.
+        404 in the local mode.
+      parameters:
+        - name: confirm
+          in: query
+          schema: {type: boolean, default: false}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AccountDeleteRequest'}
+      responses:
+        '204': {description: Deleted; the session cookie is cleared}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '413': {$ref: '#/components/responses/Error'}
+        '415': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /v1/auth/register:
+    post:
+      tags: [accounts]
+      operationId: register
+      summary: Register an account; a verification link goes to the address (FR-72, UC-14)
+      x-implementation-status: implemented
+      description: |
+        The answer is 202 whether or not the address already has an account, and an existing account is never
+        changed. The account cannot sign in until the link is followed (`POST /v1/auth/verify`). 403
+        `REGISTRATION_CLOSED` while the instance's account cap is reached. 404 in the local mode.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RegisterRequest'}
+      responses:
+        '202':
+          description: Accepted; a message is on its way if the address can register
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AuthAccepted'}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '413': {$ref: '#/components/responses/Error'}
+        '415': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /v1/auth/verify:
+    post:
+      tags: [accounts]
+      operationId: verifyEmail
+      summary: Follow a verification link (FR-72)
+      x-implementation-status: implemented
+      description: |
+        The link carries its token in the URL **fragment**, so it never reaches a server log; the interface posts it
+        here. A token works once and only before it expires; anything else is 400 `INVALID_TOKEN`. 404 in the local
+        mode.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TokenRequest'}
+      responses:
+        '204': {description: The address is verified; the account can sign in}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '413': {$ref: '#/components/responses/Error'}
+        '415': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /v1/auth/login:
+    post:
+      tags: [accounts]
+      operationId: login
+      summary: Sign in (FR-74, FR-75)
+      x-implementation-status: implemented
+      description: |
+        Sets the session cookie `df_session` (`HttpOnly`, `SameSite=Lax`, `Path=/`, and `Secure` when
+        `DF_SESSION_SECURE` is set). Every failure — unknown address, wrong password, unverified, locked — is the
+        same 401 `INVALID_CREDENTIALS`, so the answer never tells whether an address is registered. Five failures
+        lock the account for 15 minutes. 404 in the local mode.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/LoginRequest'}
+      responses:
+        '200':
+          description: Signed in
+          headers:
+            Set-Cookie:
+              schema: {type: string}
+              description: '`df_session=<token>; HttpOnly; SameSite=Lax; Path=/` (+ `Secure`)'
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AuthMe'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '413': {$ref: '#/components/responses/Error'}
+        '415': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /v1/auth/logout:
+    post:
+      tags: [accounts]
+      operationId: logout
+      summary: Sign out (FR-74)
+      x-implementation-status: implemented
+      description: Deletes the session on the server and clears the cookie; 204 also without a session. 404 in the local mode.
+      responses:
+        '204': {description: Signed out}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /v1/auth/password:
+    post:
+      tags: [accounts]
+      operationId: changePassword
+      summary: Change the password (FR-76, UC-15)
+      x-implementation-status: implemented
+      description: Needs the current password; ends every other session of the account. 404 in the local mode.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PasswordChangeRequest'}
+      responses:
+        '204': {description: Changed}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '413': {$ref: '#/components/responses/Error'}
+        '415': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /v1/auth/password-reset:
+    post:
+      tags: [accounts]
+      operationId: requestPasswordReset
+      summary: Ask for a password-reset link by e-mail (FR-76, UC-15)
+      x-implementation-status: implemented
+      description: 202 whether or not the address has an account; only an active account gets a message. 404 in the local mode.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PasswordResetRequest'}
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AuthAccepted'}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '413': {$ref: '#/components/responses/Error'}
+        '415': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /v1/auth/password-reset/confirm:
+    post:
+      tags: [accounts]
+      operationId: confirmPasswordReset
+      summary: Set a new password with a reset link (FR-76)
+      x-implementation-status: implemented
+      description: The token works once and only before it expires; a reset ends every session of the account. 404 in the local mode.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PasswordResetConfirm'}
+      responses:
+        '204': {description: The password is set; sign in again}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '413': {$ref: '#/components/responses/Error'}
+        '415': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /v1/projects/{project_id}/members:
+    parameters:
+      - {name: project_id, in: path, required: true, schema: {type: string}}
+    get:
+      tags: [accounts]
+      operationId: listMembers
+      summary: The owner and members of a project (FR-82, UC-18)
+      x-implementation-status: implemented
+      description: Any member reads the list; only the owner sees the members' e-mail addresses. 404 in the local mode and for a non-member.
+      responses:
+        '200':
+          description: Owner first, then members by acceptance
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MemberList'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+    post:
+      tags: [accounts]
+      operationId: inviteMember
+      summary: Invite the account of an e-mail address (FR-82)
+      x-implementation-status: implemented
+      description: |
+        Owner only. 202 whether or not the address has an account; an existing account gets a pending invitation
+        it accepts after signing in, and a notice by e-mail that names no project. Inviting the owner or an
+        existing member changes nothing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/InviteRequest'}
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AuthAccepted'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '413': {$ref: '#/components/responses/Error'}
+        '415': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /v1/projects/{project_id}/members/{user_id}:
+    parameters:
+      - {name: project_id, in: path, required: true, schema: {type: string}}
+      - {name: user_id, in: path, required: true, schema: {type: string}}
+    patch:
+      tags: [accounts]
+      operationId: changeMemberRole
+      summary: Change a member's role (owner only, FR-82)
+      x-implementation-status: implemented
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MemberRoleRequest'}
+      responses:
+        '200':
+          description: The member
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Member'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '413': {$ref: '#/components/responses/Error'}
+        '415': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+    delete:
+      tags: [accounts]
+      operationId: removeMember
+      summary: Remove a member, or leave the project (FR-82)
+      x-implementation-status: implemented
+      description: The owner removes any member; a member removes only themself (leaves). The owner can neither leave nor be removed.
+      responses:
+        '204': {description: Removed}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /v1/auth/invitations:
+    get:
+      tags: [accounts]
+      operationId: listInvitations
+      summary: The caller's pending invitations (UC-18)
+      x-implementation-status: implemented
+      responses:
+        '200':
+          description: Pending invitations, newest first
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/InvitationList'}
+        '401': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /v1/auth/invitations/{project_id}/{decision}:
+    parameters:
+      - {name: project_id, in: path, required: true, schema: {type: string}}
+      - {name: decision, in: path, required: true, schema: {type: string, enum: [accept, decline]}}
+    post:
+      tags: [accounts]
+      operationId: answerInvitation
+      summary: Accept or decline an invitation (UC-18)
+      x-implementation-status: implemented
+      responses:
+        '204': {description: Done}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /v1/auth/usage:
+    get:
+      tags: [accounts]
+      operationId: getUsage
+      summary: The caller's quota and usage (FR-86, UC-17)
+      x-implementation-status: implemented
+      responses:
+        '200':
+          description: Limits and current usage
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/QuotaUsage'}
+        '401': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /v1/admin/users:
+    get:
+      tags: [operations]
+      operationId: adminListUsers
+      summary: Accounts with their state and counts (FR-85, UC-16)
+      x-implementation-status: implemented
+      description: Administrator only, and only through the loopback entry point (CON-8). Counts and states; never a project's contents. 404 in the local mode.
+      parameters:
+        - {name: offset, in: query, schema: {type: integer, minimum: 0, default: 0}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 200, default: 50}}
+      responses:
+        '200':
+          description: A page of accounts
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AdminUserPage'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /v1/admin/users/{user_id}:
+    parameters:
+      - {name: user_id, in: path, required: true, schema: {type: string}}
+    patch:
+      tags: [operations]
+      operationId: adminUpdateUser
+      summary: Lock, unlock or change the role of an account (FR-85)
+      x-implementation-status: implemented
+      description: Locking ends the account's sessions. An administrator cannot lock or demote themself.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AdminUserUpdate'}
+      responses:
+        '200':
+          description: The account
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AdminUser'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '413': {$ref: '#/components/responses/Error'}
+        '415': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /v1/admin/users/{user_id}/quota:
+    parameters:
+      - {name: user_id, in: path, required: true, schema: {type: string}}
+    put:
+      tags: [operations]
+      operationId: adminSetQuota
+      summary: Set an account's limits; null means the instance default (FR-86)
+      x-implementation-status: implemented
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/QuotaLimits'}
+      responses:
+        '200':
+          description: The account's limits and usage
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/QuotaUsage'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '413': {$ref: '#/components/responses/Error'}
+        '415': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /v1/admin/users/{user_id}/reset-code:
+    parameters:
+      - {name: user_id, in: path, required: true, schema: {type: string}}
+    post:
+      tags: [operations]
+      operationId: adminIssueResetCode
+      summary: A one-time password-reset code for an active account (FR-76 fallback)
+      x-implementation-status: implemented
+      description: |
+        For when e-mail cannot reach the user. The code is returned **once**, is stored only as a hash, works once
+        with `POST /v1/auth/password-reset/confirm` within the reset lifetime, and replaces earlier unused links.
+      responses:
+        '201':
+          description: The code, shown once
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ResetCode'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /v1/admin/audit:
+    get:
+      tags: [operations]
+      operationId: adminAuditLog
+      summary: The audit log, newest first (FR-85, FR-87)
+      x-implementation-status: implemented
+      parameters:
+        - {name: offset, in: query, schema: {type: integer, minimum: 0, default: 0}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 200, default: 50}}
+      responses:
+        '200':
+          description: A page of entries
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AuditPage'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /v1/admin/settings:
+    get:
+      tags: [operations]
+      operationId: adminGetSettings
+      summary: Account cap and default quotas (FR-85, FR-86)
+      x-implementation-status: implemented
+      responses:
+        '200':
+          description: Settings
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/InstanceSettings'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+    put:
+      tags: [operations]
+      operationId: adminSetSettings
+      summary: Change the account cap and default quotas (FR-85, FR-86)
+      x-implementation-status: implemented
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/InstanceSettings'}
+      responses:
+        '200':
+          description: Settings
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/InstanceSettings'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '413': {$ref: '#/components/responses/Error'}
+        '415': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /v1/demo:
+    get:
+      tags: [accounts]
+      operationId: getDemo
+      summary: The sample tiles a guest may score (FR-84, UC-19)
+      x-implementation-status: implemented
+      description: Public. The tiles set by `DF_DEMO_TILES`, in order; empty when the instance offers no guest demo (always in the local mode, where nobody is a guest).
+      responses:
+        '200':
+          description: The sample tiles
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DemoTiles'}
+        '429': {$ref: '#/components/responses/Error'}
   /v1/projects:
     get:
       tags:
@@ -576,6 +1151,8 @@ paths:
       x-implementation-status: implemented
       description: Implemented 16 Nov 2026 (branch 2). See api-spec.md.
       responses:
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
         '200':
           description: Planned successful response
           content:
@@ -634,6 +1211,7 @@ paths:
       x-implementation-status: implemented
       description: Implemented 16 Nov 2026 (branch 2). See api-spec.md.
       responses:
+        '401': {$ref: '#/components/responses/Error'}
         '415':
           $ref: '#/components/responses/Error'
         '403':
@@ -671,6 +1249,8 @@ paths:
       x-implementation-status: implemented
       description: Implemented 16 Nov 2026 (branch 2). See api-spec.md.
       responses:
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
         '200':
           description: Planned successful response
           content:
@@ -697,6 +1277,7 @@ paths:
       x-implementation-status: implemented
       description: Implemented 16 Nov 2026 (branch 2). See api-spec.md.
       responses:
+        '401': {$ref: '#/components/responses/Error'}
         '415':
           $ref: '#/components/responses/Error'
         '403':
@@ -733,6 +1314,7 @@ paths:
       x-implementation-status: implemented
       description: Implemented 16 Nov 2026 (branch 2). See api-spec.md.
       responses:
+        '401': {$ref: '#/components/responses/Error'}
         '403':
           $ref: '#/components/responses/Error'
         '204':
@@ -773,6 +1355,8 @@ paths:
       x-implementation-status: implemented
       description: Implemented 16 Nov 2026 (branch 2). See api-spec.md.
       responses:
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
         '200':
           description: Planned successful response
           content:
@@ -813,6 +1397,7 @@ paths:
       x-implementation-status: implemented
       description: Implemented 16 Nov 2026 (branch 2). See api-spec.md.
       responses:
+        '401': {$ref: '#/components/responses/Error'}
         '415':
           $ref: '#/components/responses/Error'
         '403':
@@ -857,6 +1442,8 @@ paths:
       x-implementation-status: implemented
       description: Implemented 16 Nov 2026 (branch 2). See api-spec.md.
       responses:
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
         '200':
           description: Planned successful response
           content:
@@ -883,6 +1470,7 @@ paths:
       x-implementation-status: implemented
       description: Implemented 16 Nov 2026 (branch 2). See api-spec.md.
       responses:
+        '401': {$ref: '#/components/responses/Error'}
         '403':
           $ref: '#/components/responses/Error'
         '204':
@@ -939,6 +1527,7 @@ paths:
                 analysis_b: {type: string, format: uuid}
                 save: {type: boolean, default: false}
       responses:
+        '401': {$ref: '#/components/responses/Error'}
         '200':
           description: Computed, not stored
           content:
@@ -976,6 +1565,8 @@ paths:
       - {name: include_out_of_domain, in: query, schema: {type: boolean, default: false}}
       - {name: format, in: query, schema: {type: string, enum: [json, csv]}}
       responses:
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
         '200':
           description: Candidates (JSON) or a CSV file
           content:
@@ -1000,6 +1591,8 @@ paths:
       summary: A saved model comparison, with the per-cell table rebuilt from both analyses
       x-implementation-status: implemented
       responses:
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
         '200':
           description: The comparison
           content:
@@ -1027,6 +1620,8 @@ paths:
         required: true
         schema: {type: string, enum: [csv, json]}
       responses:
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
         '200':
           description: File
           content:
@@ -1055,6 +1650,8 @@ paths:
         above 1.25 × their mean or its Spearman more than 0.2 below their mean. Flags are warnings only: no model is
         changed or retrained.
       responses:
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
         '200':
           description: Series
           content:
@@ -1088,6 +1685,8 @@ paths:
         description: Only comparisons that include this analysis
         schema: {type: string, format: uuid}
       responses:
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
         '200':
           description: Page of summaries
           content:
@@ -1128,6 +1727,8 @@ paths:
           default: false
         description: true sends Content-Disposition attachment instead of inline
       responses:
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
         '200':
           description: HTML document
           content:
@@ -1160,6 +1761,8 @@ paths:
       x-implementation-status: implemented
       description: Implemented 16 Nov 2026 (branch 2). See api-spec.md.
       responses:
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
         '200':
           description: Complete snapshot export with provenance and per-item manifest, not just the current page.
           content:
@@ -1224,6 +1827,8 @@ paths:
           maximum: 200
           default: 50
       responses:
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
         '200':
           description: Paginated immutable history
           content:
@@ -1244,6 +1849,7 @@ paths:
       x-implementation-status: implemented
       description: Implemented 16 Nov 2026 (branch 2). See api-spec.md.
       responses:
+        '401': {$ref: '#/components/responses/Error'}
         '415':
           $ref: '#/components/responses/Error'
         '403':
@@ -1288,6 +1894,8 @@ paths:
       x-implementation-status: implemented
       description: Implemented 16 Nov 2026 (branch 2). See api-spec.md.
       responses:
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
         '200':
           description: Planned successful response
           content:
@@ -1322,6 +1930,8 @@ paths:
       x-implementation-status: implemented
       description: Implemented 16 Nov 2026 (branch 2). See api-spec.md.
       responses:
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
         '200':
           description: Planned successful response
           content:
@@ -1381,6 +1991,8 @@ paths:
         `uncovered`. Each tile is scored independently in its own 28-residue context: this is not a phenotype of the
         whole protein. 409 JOB_STATE_CONFLICT while the job is not finished or when it is a peptide job.
       responses:
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
         '200':
           description: One entry per job item in tile order
           content:
@@ -1413,6 +2025,7 @@ paths:
       x-implementation-status: implemented
       description: Implemented 16 Nov 2026 (branch 2). See api-spec.md.
       responses:
+        '401': {$ref: '#/components/responses/Error'}
         '403':
           $ref: '#/components/responses/Error'
         '202':
@@ -1449,6 +2062,8 @@ paths:
       x-implementation-status: implemented
       description: Implemented 16 Nov 2026 (branch 2). See api-spec.md.
       responses:
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
         '200':
           description: Complete snapshot export with provenance and per-item manifest, not just the current page.
           content:
@@ -1542,6 +2157,8 @@ paths:
                   type: string
                   description: A MaveDB score-set URN, for example `urn:mavedb:00000013-a-1`. A URL or a path is refused.
       responses:
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
         '201':
           description: The staged dataset and the mapping report
           content:
@@ -1591,6 +2208,8 @@ paths:
         **No model weights.** The manifest records the model id and weights hash of every analysis so the receiving
         instance can check that it holds the same model; the weights themselves are rebuilt by its own ETL.
       responses:
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
         '200':
           description: Package of the project
           content:
@@ -1641,6 +2260,9 @@ paths:
                   type: string
                   format: binary
       responses:
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
         '201':
           description: The new project and the import report
           content:
@@ -1664,6 +2286,8 @@ paths:
       x-implementation-status: implemented
       description: Implemented 16 Nov 2026 (branch 2). See api-spec.md.
       responses:
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
         '200':
           description: Planned successful response
           content:
@@ -1704,6 +2328,7 @@ paths:
       x-implementation-status: implemented
       description: Implemented 16 Nov 2026 (branch 2). See api-spec.md.
       responses:
+        '401': {$ref: '#/components/responses/Error'}
         '403':
           $ref: '#/components/responses/Error'
         '201':
@@ -1746,6 +2371,8 @@ paths:
       x-implementation-status: implemented
       description: Implemented 16 Nov 2026 (branch 2). See api-spec.md.
       responses:
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
         '200':
           description: Planned successful response
           content:
@@ -1772,6 +2399,7 @@ paths:
       x-implementation-status: implemented
       description: Implemented 16 Nov 2026 (branch 2). See api-spec.md.
       responses:
+        '401': {$ref: '#/components/responses/Error'}
         '415':
           $ref: '#/components/responses/Error'
         '403':
@@ -1808,6 +2436,7 @@ paths:
       x-implementation-status: implemented
       description: Implemented 16 Nov 2026 (branch 2). See api-spec.md.
       responses:
+        '401': {$ref: '#/components/responses/Error'}
         '403':
           $ref: '#/components/responses/Error'
         '204':
@@ -1861,6 +2490,8 @@ paths:
           maximum: 200
           default: 50
       responses:
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
         '200':
           description: Paginated immutable history
           content:
@@ -1881,6 +2512,7 @@ paths:
       x-implementation-status: implemented
       description: Implemented 16 Nov 2026 (branch 2). See api-spec.md.
       responses:
+        '401': {$ref: '#/components/responses/Error'}
         '415':
           $ref: '#/components/responses/Error'
         '403':
@@ -1931,6 +2563,8 @@ paths:
       x-implementation-status: implemented
       summary: Reopen stored comparison snapshot
       responses:
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
         '200':
           description: Immutable saved comparison
           content:
@@ -2421,6 +3055,27 @@ components:
                 (licence, scale or coverage reasons). Clients show this list on the model card (ui-design §3.5).
               items: {$ref: '#/components/schemas/NotUsedSource'}
             frozen_at: {type: [string, 'null'], format: date-time}
+            dome:
+              $ref: '#/components/schemas/DomeSummary'
+    DomeSummary:
+      type: object
+      description: |
+        The model card regrouped under the four DOME headings (Data, Optimization, Model, Evaluation; Walsh et al.,
+        Nature Methods 18, 2021). Built by the server from what is already recorded for the model — the registry row,
+        its metrics and calibration objects and its sources. Nothing is computed or inferred: a field the record does
+        not hold is returned as the string `not recorded`, never guessed. Added 29 Nov 2026 (plan-system H-4).
+      required: [data, optimization, model, evaluation]
+      properties:
+        data: {type: array, items: {$ref: '#/components/schemas/DomeItem'}}
+        optimization: {type: array, items: {$ref: '#/components/schemas/DomeItem'}}
+        model: {type: array, items: {$ref: '#/components/schemas/DomeItem'}}
+        evaluation: {type: array, items: {$ref: '#/components/schemas/DomeItem'}}
+    DomeItem:
+      type: object
+      required: [label, value]
+      properties:
+        label: {type: string}
+        value: {type: string}
     NotUsedSource:
       type: object
       required: [source_id, name, reason]
@@ -2505,6 +3160,13 @@ components:
             - LOCAL_ONLY
             - INVALID_PACKAGE
             - STRUCTURE_NOT_AVAILABLE
+            - AUTH_REQUIRED
+            - FORBIDDEN
+            - INVALID_CREDENTIALS
+            - INVALID_TOKEN
+            - WEAK_PASSWORD
+            - REGISTRATION_CLOSED
+            - QUOTA_EXCEEDED
         message: {type: string}
         dependencies:
           type: object
@@ -2513,6 +3175,255 @@ components:
         field:
           type: [string, 'null']
           description: Name of the offending request field, when there is one.
+
+    AuthMe:
+      type: object
+      additionalProperties: false
+      description: FR-71. In the local mode `user_id` and `email` are null and `role` is `local_operator`.
+      required: [mode, user_id, email, display_name, role]
+      properties:
+        mode: {type: string, enum: [local, accounts]}
+        user_id: {type: [string, 'null'], format: uuid}
+        email: {type: [string, 'null']}
+        display_name: {type: string}
+        role: {type: string, enum: [local_operator, researcher, admin]}
+    AuthAccepted:
+      type: object
+      additionalProperties: false
+      required: [status, message]
+      properties:
+        status: {type: string, enum: [accepted]}
+        message: {type: string}
+    AuthEmail:
+      type: string
+      minLength: 3
+      maxLength: 254
+      pattern: '^[^@\s]+@[^@\s]+$'
+    AuthPassword:
+      type: string
+      description: At least 12 characters; not on the bundled list of common passwords (FR-73). Never logged.
+      minLength: 12
+      maxLength: 256
+    AuthToken:
+      type: string
+      pattern: '^[A-Za-z0-9_-]{43}$'
+    RegisterRequest:
+      type: object
+      additionalProperties: false
+      required: [email, display_name, password]
+      properties:
+        email: {$ref: '#/components/schemas/AuthEmail'}
+        display_name: {type: string, minLength: 1, maxLength: 100}
+        password: {$ref: '#/components/schemas/AuthPassword'}
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      required: [email, password]
+      properties:
+        email: {$ref: '#/components/schemas/AuthEmail'}
+        password: {type: string, minLength: 1, maxLength: 256}
+    TokenRequest:
+      type: object
+      additionalProperties: false
+      required: [token]
+      properties:
+        token: {$ref: '#/components/schemas/AuthToken'}
+    PasswordChangeRequest:
+      type: object
+      additionalProperties: false
+      required: [current_password, new_password]
+      properties:
+        current_password: {type: string, minLength: 1, maxLength: 256}
+        new_password: {$ref: '#/components/schemas/AuthPassword'}
+    PasswordResetRequest:
+      type: object
+      additionalProperties: false
+      required: [email]
+      properties:
+        email: {$ref: '#/components/schemas/AuthEmail'}
+    PasswordResetConfirm:
+      type: object
+      additionalProperties: false
+      required: [token, new_password]
+      properties:
+        token: {$ref: '#/components/schemas/AuthToken'}
+        new_password: {$ref: '#/components/schemas/AuthPassword'}
+    AccountDeleteRequest:
+      type: object
+      additionalProperties: false
+      required: [password]
+      properties:
+        password: {type: string, minLength: 1, maxLength: 256}
+
+    Member:
+      type: object
+      additionalProperties: false
+      required: [user_id, display_name, email, role, state, invited_at, accepted_at]
+      properties:
+        user_id: {type: string, format: uuid}
+        display_name: {type: string}
+        email: {type: [string, 'null'], description: Only the owner sees it}
+        role: {type: string, enum: [owner, editor, viewer]}
+        state: {type: string, enum: [active, pending]}
+        invited_at: {type: [string, 'null'], format: date-time}
+        accepted_at: {type: [string, 'null'], format: date-time}
+    MemberList:
+      type: object
+      additionalProperties: false
+      required: [items, my_role]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/Member'}}
+        my_role: {type: string, enum: [owner, editor, viewer, local_operator]}
+    InviteRequest:
+      type: object
+      additionalProperties: false
+      required: [email, role]
+      properties:
+        email: {$ref: '#/components/schemas/AuthEmail'}
+        role: {type: string, enum: [editor, viewer]}
+    MemberRoleRequest:
+      type: object
+      additionalProperties: false
+      required: [role]
+      properties:
+        role: {type: string, enum: [editor, viewer]}
+    Invitation:
+      type: object
+      additionalProperties: false
+      required: [project_id, project_name, role, invited_by, invited_at]
+      properties:
+        project_id: {type: string, format: uuid}
+        project_name: {type: string}
+        role: {type: string, enum: [editor, viewer]}
+        invited_by: {type: [string, 'null'], description: Display name of the inviter}
+        invited_at: {type: string, format: date-time}
+    InvitationList:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/Invitation'}}
+    QuotaLimits:
+      type: object
+      additionalProperties: false
+      required: [max_projects, max_jobs_per_day, max_items_per_job, max_storage_bytes]
+      properties:
+        max_projects: {type: [integer, 'null'], minimum: 0, maximum: 100000}
+        max_jobs_per_day: {type: [integer, 'null'], minimum: 0, maximum: 100000}
+        max_items_per_job: {type: [integer, 'null'], minimum: 0, maximum: 100000}
+        max_storage_bytes: {type: [integer, 'null'], minimum: 0, maximum: 1099511627776}
+    QuotaUsage:
+      type: object
+      additionalProperties: false
+      required: [limits, usage]
+      properties:
+        limits:
+          type: object
+          additionalProperties: false
+          required: [max_projects, max_jobs_per_day, max_items_per_job, max_storage_bytes]
+          properties:
+            max_projects: {type: integer, minimum: 0}
+            max_jobs_per_day: {type: integer, minimum: 0}
+            max_items_per_job: {type: integer, minimum: 0}
+            max_storage_bytes: {type: integer, minimum: 0}
+        usage:
+          type: object
+          additionalProperties: false
+          required: [projects, jobs_today, storage_bytes]
+          properties:
+            projects: {type: integer, minimum: 0}
+            jobs_today: {type: integer, minimum: 0}
+            storage_bytes: {type: integer, minimum: 0}
+    AdminUser:
+      type: object
+      additionalProperties: false
+      required: [user_id, email, display_name, role, state, created_at, last_seen_at, locked_until, projects_owned, memberships, jobs_today, storage_bytes]
+      properties:
+        user_id: {type: string, format: uuid}
+        email: {type: string}
+        display_name: {type: string}
+        role: {type: string, enum: [researcher, admin]}
+        state: {type: string, enum: [pending, active, locked, deleting]}
+        created_at: {type: string, format: date-time}
+        last_seen_at: {type: [string, 'null'], format: date-time}
+        locked_until: {type: [string, 'null'], format: date-time}
+        projects_owned: {type: integer, minimum: 0}
+        memberships: {type: integer, minimum: 0}
+        jobs_today: {type: integer, minimum: 0}
+        storage_bytes: {type: integer, minimum: 0}
+    AdminUserPage:
+      type: object
+      additionalProperties: false
+      required: [items, total, offset, limit]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/AdminUser'}}
+        total: {type: integer, minimum: 0}
+        offset: {type: integer, minimum: 0}
+        limit: {type: integer, minimum: 1}
+    AdminUserUpdate:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        state: {type: string, enum: [active, locked]}
+        role: {type: string, enum: [researcher, admin]}
+    ResetCode:
+      type: object
+      additionalProperties: false
+      required: [token, expires_at]
+      properties:
+        token: {$ref: '#/components/schemas/AuthToken'}
+        expires_at: {type: string, format: date-time}
+    AuditEntry:
+      type: object
+      additionalProperties: false
+      required: [event_id, at, actor_id, action, target_id, detail]
+      properties:
+        event_id: {type: integer}
+        at: {type: string, format: date-time}
+        actor_id: {type: [string, 'null']}
+        action: {type: string}
+        target_id: {type: [string, 'null']}
+        detail: {type: ['object', 'null']}
+    AuditPage:
+      type: object
+      additionalProperties: false
+      required: [items, total, offset, limit]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/AuditEntry'}}
+        total: {type: integer, minimum: 0}
+        offset: {type: integer, minimum: 0}
+        limit: {type: integer, minimum: 1}
+    InstanceSettings:
+      type: object
+      additionalProperties: false
+      required: [account_cap, default_quota]
+      properties:
+        account_cap: {type: integer, minimum: 0, maximum: 100000}
+        default_quota:
+          type: object
+          additionalProperties: false
+          required: [max_projects, max_jobs_per_day, max_items_per_job, max_storage_bytes]
+          properties:
+            max_projects: {type: integer, minimum: 0, maximum: 100000}
+            max_jobs_per_day: {type: integer, minimum: 0, maximum: 100000}
+            max_items_per_job: {type: integer, minimum: 0, maximum: 100000}
+            max_storage_bytes: {type: integer, minimum: 0, maximum: 1099511627776}
+
+    DemoTiles:
+      type: object
+      additionalProperties: false
+      required: [tiles]
+      properties:
+        tiles:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [uniprot_id, tile_index]
+            properties:
+              uniprot_id: {type: string}
+              tile_index: {type: integer, minimum: 1}
 
     ProjectWrite:
       type: object

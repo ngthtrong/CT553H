@@ -9,3 +9,9 @@ alembic==1.20.1
 psycopg[binary]==3.3.6
 numpy==2.5.4
 PyYAML==6.0.3
+# block D, phase D3 (29 Nov 2026): Argon2id password hashing for DF_AUTH_MODE=accounts (FR-73).
+# argon2-cffi MIT, argon2-cffi-bindings MIT, cffi MIT-0, pycparser BSD-3-Clause (DEVIATIONS §35)
+argon2-cffi==25.1.0
+argon2-cffi-bindings==26.2.0
+cffi==2.1.1
+pycparser==3.12

@@ -38,10 +38,17 @@ def get_sources(s: Session, ids: list[str]) -> list[dict]:
     return [source_dict(rows[i]) for i in ids if i in rows and rows[i].redistribution_ok]
 
 
-def servable_sources(s: Session) -> list[dict]:
-    rows = s.execute(select(DataSource).where(DataSource.redistribution_ok.is_(True))
-                     .order_by(DataSource.source_id)).scalars()
-    return [source_dict(r) for r in rows]
+PUBLIC_LICENSE_CLASSES = ('open', 'attribution_required')
+
+
+def servable_sources(s: Session, public: bool = False) -> list[dict]:
+    """Sources the API may name. `public` (DF_AUTH_MODE=accounts, the internet-facing demo; block D, D9) also demands a
+    licence class that allows public redistribution, so a source whose terms are unknown or internal-only is never
+    listed there even if its redistribution flag were set by mistake (R-6)."""
+    stmt = select(DataSource).where(DataSource.redistribution_ok.is_(True))
+    if public:
+        stmt = stmt.where(DataSource.license_class.in_(PUBLIC_LICENSE_CLASSES))
+    return [source_dict(r) for r in s.execute(stmt.order_by(DataSource.source_id)).scalars()]
 
 
 # ----------------------------------------------------------------- proteins and tiles

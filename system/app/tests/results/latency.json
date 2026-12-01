@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-17T03:04:40+00:00",
+  "date": "2026-11-29T18:58:26+00:00",
   "host": {
     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
     "cpu_model": "AMD Ryzen 5 5500U with Radeon Graphics",
@@ -7,59 +7,59 @@
     "mem_total_mb": 7619,
     "python": "3.12.3",
     "load_average_1_5_15": [
-      0.97705078125,
-      1.5634765625,
-      1.48828125
+      2.1611328125,
+      2.83544921875,
+      2.56640625
     ],
     "note": "WSL2 on the author laptop; other processes may share the CPU"
   },
-  "server_rss_after_warmup_mb": 95.2,
+  "server_rss_after_warmup_mb": 104.8,
   "predict_typed_sequence_sequential": {
     "n": 300,
-    "p50_ms": 8.47,
-    "p95_ms": 9.48,
-    "p99_ms": 10.32,
-    "mean_ms": 8.49,
-    "max_ms": 10.33,
+    "p50_ms": 7.79,
+    "p95_ms": 8.97,
+    "p99_ms": 9.42,
+    "mean_ms": 7.89,
+    "max_ms": 12.75,
     "non_200": 0
   },
   "predict_uniprot_tile_sequential": {
     "n": 300,
-    "p50_ms": 10.7,
-    "p95_ms": 11.95,
-    "p99_ms": 13.2,
-    "mean_ms": 10.79,
-    "max_ms": 15.9,
+    "p50_ms": 10.25,
+    "p95_ms": 13.97,
+    "p99_ms": 18.63,
+    "mean_ms": 10.85,
+    "max_ms": 60.51,
     "non_200": 0
   },
   "predict_10_way_concurrent": {
     "n": 600,
-    "p50_ms": 160.66,
-    "p95_ms": 207.78,
-    "p99_ms": 244.21,
-    "mean_ms": 159.8,
-    "max_ms": 290.56,
+    "p50_ms": 122.72,
+    "p95_ms": 166.37,
+    "p99_ms": 196.9,
+    "mean_ms": 122.33,
+    "max_ms": 209.45,
     "non_200": 0,
-    "throughput_req_per_s": 61.2
+    "throughput_req_per_s": 79.3
   },
-  "server_rss_after_load_mb": 111.9,
+  "server_rss_after_load_mb": 115.0,
   "tiles_list_1028_aa_protein": {
     "n": 300,
-    "p50_ms": 6.52,
-    "p95_ms": 9.72,
-    "p99_ms": 12.3,
-    "mean_ms": 6.88,
-    "max_ms": 16.98,
+    "p50_ms": 6.59,
+    "p95_ms": 7.82,
+    "p99_ms": 10.4,
+    "mean_ms": 6.72,
+    "max_ms": 18.32,
     "non_200": 0,
     "tiles": 44
   },
   "protein_search": {
     "n": 300,
-    "p50_ms": 20.46,
-    "p95_ms": 22.52,
-    "p99_ms": 29.84,
-    "mean_ms": 20.66,
-    "max_ms": 30.99
+    "p50_ms": 19.47,
+    "p95_ms": 28.98,
+    "p99_ms": 35.81,
+    "mean_ms": 20.75,
+    "max_ms": 39.28
   },
   "thresholds_proposed": {
     "NFR-01_predict_p95_le_300ms": true,

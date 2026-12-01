@@ -8,7 +8,7 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import delete, func, insert, select, update
+from sqlalchemy import delete, func, insert, or_, select, update
 from sqlalchemy.orm import Session
 
 from db.models import (
@@ -102,16 +102,30 @@ def _escape_like(text: str) -> str:
     return text.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_')
 
 
-def list_projects(s: Session, offset: int, limit: int, q: str | None = None, sort: str = 'updated') -> dict:
+def visible_to(user_id: str):
+    """FR-81: the projects an account owns or has accepted membership of, as a WHERE condition."""
+    from db.models import ProjectMember
+    member = select(ProjectMember.project_id).where(ProjectMember.project_id == Project.project_id,
+                                                    ProjectMember.user_id == user_id,
+                                                    ProjectMember.state == 'active').exists()
+    return or_(Project.owner_id == user_id, member)
+
+
+def list_projects(s: Session, offset: int, limit: int, q: str | None = None, sort: str = 'updated',
+                  user_id: str | None = None) -> dict:
     """Projects, optionally filtered by name and ordered another way (plan-system 10.4).
 
     The filter and the order run **here**, over every project, not over a page the interface already holds: a
-    project on the third page has to be findable by typing its name.
+    project on the third page has to be findable by typing its name. With `user_id` (the accounts mode) only that
+    account's projects are selected, counted and searched, in the same statements (FR-81, RBAC-03).
     """
     if sort not in PROJECT_SORTS:
         raise DomainError('INVALID_REQUEST', f'sort must be one of {", ".join(PROJECT_SORTS)}.', 422, 'sort')
     stmt = select(Project)
     count_stmt = select(func.count()).select_from(Project)
+    if user_id is not None:
+        stmt = stmt.where(visible_to(user_id))
+        count_stmt = count_stmt.where(visible_to(user_id))
     needle = (q or '').strip()
     if needle:
         cond = Project.name.ilike(f'%{_escape_like(needle)}%', escape='\\')

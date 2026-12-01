@@ -1,0 +1,174 @@
+{
+  "date": "2026-11-29",
+  "round": "",
+  "scope": "acceptance after merging two 23 Nov worktree branches into main: control characters refused in client-supplied text, and insertion-order listings (migration 0011)",
+  "record": "acceptance-system-2026-11-29.md",
+  "previous_records": [
+    "acceptance-system-2026-11-24.md",
+    "acceptance-system-2026-11-23-control-chars.md",
+    "acceptance-system-2026-11-23-listing-order.md"
+  ],
+  "scientific_status": "development_not_gate_closure",
+  "gates": {
+    "G2": "closed in development scope (17 Nov, GVHD not recorded)",
+    "G3": "open"
+  },
+  "default_serving_model": {
+    "model_id": "esm2-35m-lora-d-aa4fc2b7",
+    "changed_in_this_round": false
+  },
+  "commits": {
+    "head": "93e4d2c",
+    "merge_control_characters": "92195d3",
+    "merge_listing_order": "61f8b7e",
+    "untrack_worktree_gitlinks": "93e4d2c"
+  },
+  "migrations": {
+    "head": "0011",
+    "new_in_this_round": [
+      "0011_insertion_order"
+    ],
+    "renumbered": {
+      "from": "0009",
+      "to": "0011",
+      "down_revision": "0010",
+      "reason": "main already had 0009_clinvar_snapshots and 0010_uniprot_features"
+    }
+  },
+  "contract_change": null,
+  "merge_conflicts_resolved": [
+    "system/srs.md NFR-08: main's text plus the control-character clause and REG-01; NFR-09 kept as on main",
+    "branch acceptance record renamed to acceptance-system-2026-11-23-control-chars.{json,md}; main's acceptance-system-2026-11-23 unchanged",
+    "schema head assertions in tests/test_admin.py, tests/test_backup.py, tests/test_workspace_schema.py set to 0011",
+    "system/db-design.md: main's sections kept, branch section retitled 10i (migration 0011)"
+  ],
+  "tests": {
+    "backend_host_fast": {
+      "command": "make test-fast",
+      "passed": 480,
+      "skipped": 1,
+      "deselected": 16,
+      "failed": 0,
+      "seconds": 383.7
+    },
+    "backend_docker_postgresql": {
+      "command": "make docker-test",
+      "passed": 477,
+      "skipped": 20,
+      "failed": 0,
+      "seconds": 458.08,
+      "delta": "+19 over 24 Nov (458)"
+    },
+    "backend_docker_sqlite": {
+      "command": "make docker-test DF_TEST_BACKEND=sqlite",
+      "passed": 496,
+      "skipped": 1,
+      "failed": 0,
+      "seconds": 788.63,
+      "delta": "+19 over 24 Nov (477)"
+    },
+    "collected_total": 497,
+    "e2e_real_npz_default": {
+      "command": "DF_DEFAULT_MODEL_ID=m3-ext4.0-platt-v1 docker compose up -d api worker web; make docker-e2e",
+      "passed": 17,
+      "skipped": 0,
+      "failed": 0,
+      "seconds": 132,
+      "note": "environment variable for this round only; .env not edited, default restored and checked on /healthz (R-8)"
+    },
+    "e2e_real_lora_default": {
+      "run_1": {
+        "passed": 15,
+        "skipped": 1,
+        "skipped_ids": [
+          "NF-06"
+        ],
+        "failed": 1,
+        "failed_ids": [
+          "MSEL-04"
+        ],
+        "seconds": 684,
+        "failure": "timeout 180 s waiting for provenance: the page was still 'Scoring 532 substitutions' for A6NMZ7 tile 1 with LoRA-D"
+      },
+      "msel04_rerun_warm": {
+        "passed": 1,
+        "seconds": 4.6,
+        "note": "cache already held the tile, so this does not test the cold path"
+      },
+      "msel04_rerun_cold": {
+        "passed": 1,
+        "seconds": 59.3,
+        "note": "after restarting api to empty the in-memory cache"
+      },
+      "run_2": {
+        "completed": false,
+        "note": "interrupted: the worker's last heartbeat is 10:05:04 and Playwright wrote nothing after 10:03:40, so Docker/WSL stopped responding about 10:05 until the machine restarted at 13:36 (WSL log: UtilAcceptVsock accept4 failed 110). The batch item left 'running' by that run was reclaimed after the restart and finished in 46 s (duration_ms 65345, attempts 2). The 'share link' timeout at 10:03 falls in the minutes before the stall and is not counted as a test result"
+      },
+      "verdict": "clean on run 3 (16 pass + 1 skip, as on 24 Nov). Run 1's MSEL-04 timeout (cold LoRA-D tile > 180 s in the full suite) is not explained: it passed alone cold in 59 s, and in run 1 the batch job of the previous test had finished before MSEL-04 started, so CPU contention with the worker is not supported either. Run 2 is an environment stall, not a test result",
+      "run_3": {
+        "start": "13:46:42",
+        "end": "13:53:46",
+        "passed": 16,
+        "skipped": 1,
+        "skipped_ids": [
+          "NF-06"
+        ],
+        "failed": 0,
+        "seconds": 414,
+        "sampling": "tests/results/e2e-lora-samples-2026-11-29.tsv, every 5 s: api CPU max 438 %, worker CPU max 2.7 %, no job item running",
+        "note": "the worker cache already held the batch peptide (scored when the leftover item was reclaimed), so the batch test took 9.5 s instead of 1.1 min and the worker stayed idle; this run does not reproduce run 1's conditions"
+      }
+    }
+  },
+  "new_tests": {
+    "control_characters": {
+      "count": 15,
+      "ids": [
+        "tests/test_workspace_api.py::test_hist01_control_characters_refused (12 parametrized)",
+        "tests/test_workspace_api.py::test_hist01_newlines_only_in_the_description",
+        "tests/test_workspace_api.py::test_control_characters_refused_in_the_other_text_fields",
+        "tests/test_import.py::test_imp01_control_characters_in_metadata_and_rows"
+      ]
+    },
+    "listing_order": {
+      "count": 4,
+      "ids": [
+        "tests/test_jobs.py::test_job_listing_is_newest_first_within_one_clock_tick",
+        "tests/test_jobs.py::test_saved_analyses_of_one_job_are_listed_newest_first",
+        "tests/test_workspace_api.py::test_hist02_history_is_newest_first_within_one_second",
+        "tests/test_workspace_schema.py::test_migration_0011_insertion_order_up_and_down"
+      ]
+    }
+  },
+  "static": {
+    "ruff": "clean",
+    "mypy": {
+      "files": 62,
+      "errors": 0
+    },
+    "openapi_contract": "valid"
+  },
+  "frontend_changed": false,
+  "not_run": [
+    "vitest and playwright mock (no frontend or openapi.yaml change in the merged commits)",
+    "a reproduction of run 1's MSEL-04 timeout",
+    "manual accessibility (4.6 / UX-02)"
+  ],
+  "test_databases": "the PostgreSQL run creates and drops throw-away databases through the maintenance database; the application database was not touched",
+  "live_database": {
+    "backup": ".data/backups/backup-20261129T013508Z (76.0 MB, 21.45 s, schema 0010, consistent)",
+    "image_rebuilt": "make docker-up: backend image created 09:35:45, web image 09:36:12 (local time). Another session's uncommitted frontend edits all date from 09:37:16 or later, so neither image contains them; backend matches 93e4d2c",
+    "upgraded_to": "0011",
+    "after_upgrade": {
+      "project": 84,
+      "analysis_job": 15,
+      "analysis_job_seq_filled": 15,
+      "analysis_run": 256,
+      "analysis_run_seq_filled": 256
+    },
+    "default_model_after_round": "esm2-35m-lora-d-aa4fc2b7 (from .env; .env not edited)"
+  },
+  "caveats": [
+    "tests/results/nf06-real.json was rewritten by the NF-06 test during the npz e2e run"
+  ]
+}

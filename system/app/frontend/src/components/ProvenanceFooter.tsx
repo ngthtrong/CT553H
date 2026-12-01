@@ -1,54 +1,62 @@
 import type { Provenance } from '../api/types';
 import { fmtDateTime } from '../lib/format';
 import { prettyEvent, prettyEvidence } from '../lib/labels';
+import { useT } from '../i18n';
 
-/** Always-visible provenance (FR-14). */
+/**
+ * Provenance (FR-14). Since 29 Nov 2026 one line stays visible — model, time and the disclaimers, the "always visible
+ * provenance line" of ui-design §200 — and the full record (hashes, versions, data sources) folds into a native
+ * `<details>`. Nothing is removed: the folded record is still in the document and in every export.
+ */
 export function ProvenanceFooter({ provenance: p, clinvarFileDate }: { provenance: Provenance; clinvarFileDate?: string | null }) {
+  const t = useT();
   return (
-    <footer className="provenance" aria-label="Provenance of this result" data-testid="provenance">
-      <strong>Provenance</strong>
+    <footer className="provenance" aria-label={t('Provenance of this result')} data-testid="provenance">
+      <p className="provenance__line" data-testid="provenance-line">
+        <strong>{t('Provenance')}</strong>{' '}
+        {t('Model')} <code>{p.model_id}</code> · {t('generated {time}', { time: fmtDateTime(p.generated_at) })}.{' '}
+        {p.disclaimers.map((d) => t(d)).join(' ')}
+      </p>
+      <details className="provenance__details">
+        <summary>{t('Full provenance')}</summary>
       <dl>
-        <dt>Model</dt>
+        <dt>{t('Model')}</dt>
         <dd>
           <code>{p.model_id}</code>
           {p.model_kind ? ` (${p.model_kind})` : ''}
         </dd>
-        <dt>Weights SHA-256</dt>
+        <dt>{t('Weights SHA-256')}</dt>
         <dd>
           <code>{p.weights_sha256}</code>
         </dd>
         {p.feature_spec && (
           <>
-            <dt>Features</dt>
+            <dt>{t('Features')}</dt>
             <dd>{p.feature_spec}</dd>
           </>
         )}
-        <dt>Event</dt>
+        <dt>{t('Event')}</dt>
         <dd>{prettyEvent(p.event_definition)}</dd>
-        <dt>Evidence</dt>
+        <dt>{t('Evidence')}</dt>
         <dd>{prettyEvidence(p.evidence_label)}</dd>
-        <dt>Domain</dt>
+        <dt>{t('Domain')}</dt>
         <dd>{p.domain_description}</dd>
-        <dt>Data sources</dt>
+        <dt>{t('Data sources')}</dt>
         <dd>
-          {p.data_sources.map((s) => `${s.name} (${s.version}; ${s.license_name})`).join('; ') || 'none listed'}
+          {p.data_sources.map((s) => `${s.name} (${s.version}; ${s.license_name})`).join('; ') || t('none listed')}
         </dd>
         {clinvarFileDate && (
           <>
-            <dt>ClinVar file</dt>
-            <dd>dated {clinvarFileDate}</dd>
+            <dt>{t('ClinVar file')}</dt>
+            <dd>{t('dated {date}', { date: clinvarFileDate })}</dd>
           </>
         )}
-        <dt>Code version</dt>
+        <dt>{t('Code version')}</dt>
         <dd>{p.code_version}</dd>
-        <dt>Generated</dt>
+        <dt>{t('Generated')}</dt>
         <dd>{fmtDateTime(p.generated_at)}</dd>
       </dl>
-      <ul>
-        {p.disclaimers.map((d) => (
-          <li key={d}>{d}</li>
-        ))}
-      </ul>
+      </details>
     </footer>
   );
 }

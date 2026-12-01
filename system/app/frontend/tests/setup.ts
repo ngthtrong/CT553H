@@ -5,6 +5,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect } from 'vitest';
 import { cleanup } from '@testing-library/react';
 import { resetMock } from '../mock/handler';
 import { requestStore } from '../src/state/requestStore';
+import { resetLang } from '../src/i18n';
 import { server } from './server';
 
 expect.extend(axeMatchers);
@@ -28,6 +29,7 @@ afterEach(() => {
   server.resetHandlers();
   resetMock();
   requestStore.clear();
+  resetLang();
   document.documentElement.removeAttribute('data-theme');
   window.sessionStorage.clear();
   window.localStorage.clear();

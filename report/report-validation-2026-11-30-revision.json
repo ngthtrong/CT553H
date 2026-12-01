@@ -1,0 +1,33 @@
+{
+  "record": "report-validation-2026-11-30-revision",
+  "scope": "formal check of the execution of revision-plan-2026-11-30; not research acceptance",
+  "scientific_status": "development_not_gate_closure",
+  "pages": {"before": 186, "after_one_sided": 188, "after_two_sided": 188},
+  "floats": {"figures_before": 42, "figures_after": 43, "tables_before": 68, "tables_after": 71},
+  "sha256": {
+    "one_sided": "14e26f7ac8189c83ac09b30fdd6b15e454089161bb3e8b3fa425d8e1683d3f48",
+    "two_sided": "807ae9de092217ca0c6950d0da79f67f1f925c9f4c562b85eccfcb08e137e061",
+    "one_sided_before": "bef1f3d0915a52e9a66c3b02313789e5e8dfff0a8d42040740942bec0b85ce13"
+  },
+  "checks": {
+    "make_all": "exit 0, 0 overfull in both variants",
+    "make_check": "PASS",
+    "check_float_references": "PASS",
+    "check_layout": {"blocking": 0, "warnings": 22},
+    "check_submission_text_pdf": {"blocking": 0, "warnings": 59, "exceptions": 93},
+    "snapshot_compare": {"macros_removed": 0, "macros_added": 102, "macro_values_changed": 0, "cite_keys_removed": 0, "labels_removed": ["fig:threshold", "tab:local-acceptance", "tab:uc-public", "tab:v3-comparisons"], "labels_added": ["fig:forest-rq1", "fig:forest-rq23"]}
+  },
+  "items": {
+    "F-1": "done", "F-2": "done", "F-3": "done (+2 pages in Ch.1; needspace on two headings)",
+    "F-4": "partial (box text shortened, overflow fixed; font size unchanged)",
+    "F-5": "done (most chktex W12 are false positives)", "F-6": "accepted with reasons",
+    "C-1": "NOT DONE (blocked by safety filter; left to the author)",
+    "C-2": "NOT DONE (citations and Related Work)",
+    "C-3": "done", "C-4": "done", "C-5": "done",
+    "C-6": "partial (Ch.3B 8297 -> 7995 words, 42 -> 41 pages; 23-page target not met)",
+    "C-7": "partial (RQ1/RQ2 condensed, two forest figures; Ch.4 still 58 pages)",
+    "C-8": "done", "C-9": "done (13 sentences)",
+    "C-10": "mostly done (102 macros, printed text unchanged by assertion)", "C-11": "accepted"
+  },
+  "open": ["C-1", "C-2", "C-6 target", "independent role review (P6)", "re-check Ch.1 pagination after the Introduction changes"]
+}

@@ -419,3 +419,198 @@ The mock of the 24 operations is `frontend/mock/workspace.ts` (synthetic numbers
 | Tìm kiếm dự án chạy ở server | `q` + `sort` trong contract trước, rồi `workspace_store.list_projects`; `ilike` với `escape` nên `%`/`_` là ký tự | Lọc trên trang đã tải sẽ không tìm thấy dự án ở trang sau — đúng thứ người dùng cần khi có nhiều dự án. `total` đếm số khớp chứ không đếm tổng |
 | Không dùng `autoFocus` | Đặt focus bằng ref trong `useEffect` khi người dùng **bấm** "New project…" | `jsx-a11y/no-autofocus` từ chối prop này; tắt luật để lách sẽ là sửa thước đo thay vì sửa việc. Focus sau một hành động của người dùng là cách đúng |
 | Ảnh chuẩn làm mới bằng `--update-snapshots=all` | 20/24 ảnh | Ngưỡng `maxDiffPixelRatio: 0.002` khiến thay đổi glyph ở 1440 px **không** vượt ngưỡng, nên bản chuẩn cũ vẫn "pass" trong khi đã lệch so với mã. Ảnh chuẩn phải là ảnh của mã hiện tại, không phải ảnh đủ giống |
+
+## 29. Trang kết quả và model card theo nhận xét của Trọng — 29/11/2026
+
+Nguồn: nhận xét của Trọng ngày 29/11 sau khi dùng app; bốn phương án Trọng chốt trong phiên (giảm chữ "gọn mạnh";
+chi tiết ô thêm ΔPSI đo + Top 10 %, tự tra ClinVar/UniProt khi chọn ô, giữ ô đã chọn khi rê chuột, dạng nhãn–giá
+trị; bấm danh sách thì cuộn tới ô). Kế hoạch: `system/plan-ui-blockB-C-2026-11-29.md` Phase 1.
+
+| Chủ đề | Đã làm | Vì sao / bằng chứng |
+|---|---|---|
+| `/model`: bỏ dòng nguồn khỏi bảng số liệu | `isProvenanceKey()` lọc `source_file`, `*_source_file`, `source_sha256` khỏi bảng Performance/Calibration; các đường dẫn đó và `metrics_source_file` gấp vào "?" *Where these numbers come from* | Đó là provenance, không phải chỉ số. Không mất thông tin: vẫn trong DOM sau "?" và trong API. Test E2E-07 bổ sung |
+| Bố cục phần dưới trang kết quả | Lưới hai cột `.result-lower`: cột trái `PinnedPanel` (tách khỏi `RankTable`) trên `PriorityPanel`, cột phải bảng Ranking đầy đủ; một cột dưới 1024 px theo thứ tự Pin → Top k → Ranking | Chỉnh lưới các panel sẵn có, **không** gộp nội dung vào một bảng (yêu cầu của Trọng). Lớp `.secondary-panel` giữ nguyên nên chế độ trình bày vẫn ẩn khối này |
+| Quay lại ô matrix từ danh sách | Bấm dòng Ranking, tên đột biến ở Top k hoặc Pin → chọn ô, chuyển về heatmap nếu đang xem bảng, `scrollIntoView({block:'center'})` (tôn trọng `prefers-reduced-motion`) rồi focus ô | Trước đây bấm dòng chỉ đổi lựa chọn, ma trận có thể nằm ngoài màn hình. Chạy một lần mỗi lần chọn (`nonce`), không chạy lại khi render. Bảng Ranking không còn tự cuộn tới dòng khi chọn trên ma trận (sẽ kéo cả trang khỏi ma trận). Test: 3 ca chọn từ ba nơi + 1 ca từ chế độ bảng |
+| **Đảo quyết định 10.3: tự tra cứu khi chọn ô** | Khi một ô được **chọn** (không phải chỉ rê chuột), trang tải ClinVar, UniProt features và ΔPSI đo của tile dù lớp đang tắt; lớp phủ trên ma trận vẫn chỉ vẽ khi bật công tắc | Trọng yêu cầu 29/11. Ba endpoint là tra cứu CSDL local theo accession/tile, không gửi chuỗi ra ngoài (R-3 không bị chạm); react-query cache nên mỗi tile một request mỗi loại. Thẻ nói rõ lý do khi chưa có dữ liệu ("select the cell to look it up", "loading…", "not available for a typed sequence", "not recorded with this analysis", "could not be loaded") — không bao giờ để trống như thể "không có". Test UX-15 viết lại |
+| Chi tiết ô dạng nhãn–giá trị | `<dl class="kv">`: Position (tile + residue), P(ΔPSI ≥ 1), Raw score, Rank (percentile), Mean at this position, **Top 10 % of tile**, Seed spread (nhãn "not a confidence interval" đứng trước số, câu đầy đủ sau "?"), **Measured ΔPSI** (kèm "training data, not a validation" khi có), ClinVar, UniProt; nút Pin/Unpin | Đoạn văn liền trước đây khó quét. ΔPSI đo trước chỉ có trong nhãn cho trình đọc màn hình |
+| Giữ ô đã chọn khi rê chuột | Thẻ luôn hiện ô đã chọn; ô đang rê có một dòng *Pointer: …* (`aria-hidden`, vì ô đã có nhãn đầy đủ khi được focus) | Trước đây rê chuột qua ô khác làm mất thông tin ô đang xem |
+| Giảm chữ "gọn mạnh" | Ghi công ClinVar/UniProt chỉ hiện cạnh công tắc khi lớp đó **bật** (và trong thẻ ô khi nêu biến thể/feature); provenance còn **một dòng** (model, thời điểm, disclaimer), bản ghi đầy đủ trong `<details>`; nhãn evidence bỏ phần trong ngoặc, chi tiết sau "?" (`shortEvidence`, chỉ ở giao diện); thông điệp miền gấp sau "?" **chỉ khi** trong miền; Top k thành bảng một tiêu đề cột; hàng "Terms" sau một nút | Đo trên trang kết quả mock `A6NMZ7` tile 28, 1440 px, trạng thái mặc định, toàn bộ chữ hiển thị (không chỉ văn mô tả như phép đo 24/11): **2428 → 1347 ký tự (−45 %)**; ảnh và văn bản trước/sau ở `docs/ui-review-2026-11-29/`. Không đổi: cảnh báo W-2, giới hạn "not external validation" vẫn ngoài sáng trước số (R-1), disclaimer vẫn hiện, snapshot/export giữ chuỗi gốc |
+| W-6 hiểu lại | Trước: ghi công in sẵn cạnh công tắc kể cả khi lớp tắt. Nay: in khi lớp bật — vẫn "directly beside the toggle" của `ui-design.md` W-6 — và trong thẻ ô | Không còn in nguồn của thứ chưa hiển thị. Test E2E-06, ANN-04, UX-16 cập nhật cho đúng thứ tự mới |
+
+## 30. Mục DOME trên model card — 29/11/2026 (plan-system H-4, tip-system B-1)
+
+| Chủ đề | Đã làm | Vì sao / bằng chứng |
+|---|---|---|
+| Contract trước | `ModelCard.dome` (`DomeSummary` → bốn mảng `DomeItem {label, value}`) trong `openapi.yaml`, rồi `npm run gen:api` | R-4. Trường thêm vào, không đổi trường cũ: client cũ bỏ qua được |
+| Dựng từ bản ghi, không tính lại | `api/dome.py::build_dome` đọc hàng `model_version`, `metrics`, `calibration` và nguồn đã có; không chạy lại ETL, không sửa CSDL, không migration | Hai thế hệ model card dùng khoá khác nhau (npz: `evidence`, `n_test_*`, `seeds`; LoRA-D: `evaluation`, `denominators`, `primary_endpoint`, `zero_baseline_note`, `limitations`), nên mỗi mục liệt kê các khoá có thể đọc theo thứ tự |
+| "not recorded" thay vì đoán | Trường bản ghi không có → chuỗi `not recorded`; số 0 vẫn là `0` | DOME-03. Một bản tóm tắt chuẩn mực mà tự điền chỗ trống sẽ trông đầy đủ hơn bằng chứng thật. Model cổng `gate-r3-v1` vì thế có nhiều dòng "not recorded" — đúng với bản ghi của nó |
+| Kết quả âm giữ nguyên | "Comparison with a simple baseline" của LoRA-D là `zero_baseline_note` (ở tầng PSI(WT) > 5, dự đoán zero có MAE thấp hơn LoRA-D) | Quy ước của repo: kết quả âm phải đi cùng claim. DOME-02 kiểm dòng này |
+| Phạm vi | Chỉ giao diện/API. Phụ lục DOME của luận văn thuộc plan-report §6 (chờ P-7) | — |
+
+## 31. Test dựa trên tính chất và lỗi chữ hoa không phải ASCII — 29/11/2026 (plan-system H-5)
+
+| Chủ đề | Đã làm | Vì sao / bằng chứng |
+|---|---|---|
+| Bộ test mới | `tests/test_properties.py`, PROP-01…06 (Hypothesis 6.170.5 đã có sẵn): chuỗi tile bất kỳ, chữ hoa/thường + khoảng trắng, ký tự điều khiển, ký tự bẫy không phải ASCII, endpoint `/v1/predict` không bao giờ 5xx, chia tile protein gõ tay, dòng import | Bổ sung cho các ca cố định: những ca cố định chỉ kiểm điều người viết đã nghĩ tới |
+| **Lỗi tìm được ngay lượt đầu** | `normalize_sequence`, job protein gõ tay và import đều gọi `str.upper()` **trước** khi kiểm ký tự. Python viết hoa `ı`→`I`, `ſ`→`S`, `ß`→`SS`, `ﬀ`→`FF`, `ﬆ`→`ST`… nên một ký tự gõ sai được chấm điểm như amino acid; trong protein, `ß` thành hai residue và **mọi tile phía sau lệch một vị trí** mà không báo gì | Xác nhận bằng tay trên mã cũ (chuỗi có `ı`/`ſ` được chấm). Sửa: `validation.ascii_upper()` trả `None` khi chuỗi có ký tự không phải ASCII; ba đường nhập dùng nó trước khi viết hoa. Chữ thường ASCII vẫn được nhận như trước (FR-01). PROP-02, PROP-05b, PROP-06 giữ lỗi này không quay lại |
+| Phạm vi ảnh hưởng | Chỉ đầu vào gõ tay/nhập file chứa ký tự không phải ASCII; chuỗi tham chiếu UniProt trong CSDL là ASCII nên kết quả theo accession không đổi | Không có migration, không đổi dữ liệu đã lưu. Một kết quả cũ đã lưu từ chuỗi như vậy (nếu có) vẫn mở được như đã lưu |
+| Thời gian | `max_examples` 40–60, `deadline=None`; cả tệp chạy vài giây | Không làm `make test-fast` chậm đáng kể |
+
+## 32. Kiểm accessibility bằng máy cho khối C — 29/11/2026 (plan-system 4.6 / 7.5)
+
+| Chủ đề | Đã làm | Vì sao / bằng chứng |
+|---|---|---|
+| Kịch bản thay vì điền tay toàn bộ | `frontend/scripts/a11y-keyboard-check.mjs` đi qua K1–K7, K11, K5b (danh sách → ô ma trận), C1–C4 và axe hai theme trên API mock; server do `with_server.py` của skill `webapp-testing` quản lý | Kết quả 18/18 tại `tests/results/a11y-keyboard-2026-11-29.json`; biên bản [a11y-manual-2026-11-29.md](a11y-manual-2026-11-29.md) tách rõ phần máy đã kiểm và phần chờ người |
+| Node thay vì Python | Skill hướng dẫn Playwright Python, nhưng máy chưa có gói Python đó; Playwright Node 1.64 và `@axe-core/playwright` đã có trong frontend, cùng bộ trình duyệt đã tải | Không cài thêm gói. Cùng một engine, cùng cách "dò rồi thao tác" của skill |
+| Hai tiêu chí sửa sau lần chạy đầu | K2 (Tab lùi) và K6 (focus ra khỏi hộp thoại) báo *không đạt*; dò từng bước cho thấy đó là trang quay vòng qua thanh trình duyệt và hành vi chuẩn của `showModal()` | Tiêu chí được sửa cho đúng câu hỏi gốc; kết quả lần đầu ghi trong biên bản, không xoá |
+| Không đánh dấu thay người | S1–S6 (trình đọc màn hình), K8–K10, K12 (cần dữ liệu thật), cảm nhận độ rõ của focus và giả lập mù màu để trống | Đúng quy tắc khối C: người xác nhận phần cần người |
+
+## 33. Song ngữ Anh–Việt — 29/11/2026 (plan-system 5.3)
+
+| Chủ đề | Đã làm | Vì sao / bằng chứng |
+|---|---|---|
+| Lớp i18n nhẹ, không thư viện | `src/i18n/index.ts`: câu tiếng Anh là khoá (`t('Show as a table')`), `{biến}` thay ở cả hai ngôn ngữ, thiếu bản dịch thì hiện tiếng Anh; ngôn ngữ giữ trong một store dùng `useSyncExternalStore` nên không cần bọc provider; `lang` của trang đổi theo; chỉ lưu mã `df-lang` (NFR-09) | Đúng yêu cầu "từ điển JSON, không thêm thư viện nặng". Câu làm khoá giúp test quét mã nguồn tìm câu chưa dịch |
+| Bảng dịch theo vùng | `src/i18n/vi/{shell,common,input,result,analysis,model}.json`, 1045 mục; `vi.ts` gộp lại | Một câu chỉ có một bản dịch (test kiểm xung đột giữa các bảng) |
+| Phạm vi | Toàn bộ giao diện: thanh bên, hướng dẫn, phím tắt, New analysis, chọn protein, bản đồ tile, trang kết quả, model card, Projects, Project, phân tích đã lưu, Job, nhập dữ liệu và MaveDB, so sánh và so sánh mô hình, ứng viên, mức đồng thuận, gói dự án, footprint protein, Admin, About/Sources, trang chia sẻ, trang 404, các component dùng chung (bảng, tab, banner, hộp thoại, trạng thái). Trang Styleguide (chỉ cho phát triển) không dịch | Các màn phụ dùng `tx()` (không phải hook) và `App` đăng ký theo ngôn ngữ để cả cây render lại khi đổi. Chữ chen giữa biểu thức được bọc bằng script hai lượt; mọi đoạn bọc được duyệt thử khô trước khi ghi, và các lỗi bọc nhầm toán tử ba ngôi/chuỗi có giữ chỗ đã được gỡ lại |
+| Không dịch, có chủ đích | Tệp xuất, bản chụp, bản ghi provenance; nhãn gốc API lưu; tên nguồn và câu ghi công/miễn trừ của ClinVar, UniProt, AlphaFold; `card_markdown` và lý do trong CSDL; câu lỗi server có kèm số | Tệp phải khớp hồ sơ nó được tạo ra; lời của nhà cung cấp dữ liệu không được viết lại |
+| Câu của server | Cảnh báo (`WARNING_TEXT`) dịch theo **chính câu tiếng Anh** server gửi; câu miền (có số) dựng lại từ trạng thái/PSI/cổng (`domainMessage`), tiếng Anh vẫn hiện nguyên văn server | Server đổi câu thì giao diện quay về tiếng Anh, không hiện bản dịch cũ sai nghĩa. UX-08 đọc `WARNING_TEXT` từ mã backend |
+| Nhãn giới hạn chờ duyệt | 174 câu mang giới hạn/cảnh báo liệt kê ở [i18n-review-2026-11-29.md](i18n-review-2026-11-29.md) | Quy tắc 5.3: mỗi nhãn giới hạn phải có bản dịch **được duyệt**; khi chưa duyệt 5.3 chỉ là `[~]` |
+| Lỗi tìm được khi làm | (a) bộ kiểm chuỗi phía client **và** bộ đọc FASTA/protein của lô (`lib/batch.ts`) có cùng lỗi viết hoa không phải ASCII như backend (§31; `ß` thành `SS` làm lệch toạ độ) — nay cả hai chỉ viết hoa ký tự ASCII; (b) khi bọc `tileDescription` tôi đảo nhầm điều kiện "cannot be scored" — test TileMap sẵn có bắt được, đã sửa trước khi bàn giao | (b) cho thấy giá trị của test cũ khi sửa hàng loạt chuỗi |
+
+## 34. Khối D, Phase D2 — migration `0012` tài khoản và phân quyền — 29/11/2026 (plan-system 9.4)
+
+Theo [plan-blockD-2026-11-29.md](../plan-blockD-2026-11-29.md) §4 và biên bản D-S1
+[scope-change-2026-11-29.md](../scope-change-2026-11-29.md). Thiết kế: [db-design.md](../db-design.md) §10j.
+
+| Chủ đề | Đã làm | Vì sao / bằng chứng |
+|---|---|---|
+| Bỏ `invite_code`, thêm bảng email | `email_token` (`verify`/`reset`), `email_outbox`, `app_setting` thay cho `invite_code` của kế hoạch | D-S1 Q2 (đăng ký tự do) + Q8 (dịch vụ email) + Q9 (xác minh, trần tài khoản) |
+| Lời mời dự án **không** có token email | `email_token.purpose` chỉ `verify`/`reset`; bỏ `project_invite` mà §10j ở D1 có ghi | Lời mời được chấp nhận **sau khi đăng nhập** (UC-18), nên thư mời chỉ là thông báo; bớt một link mang quyền có thể bị chuyển tiếp hay lộ |
+| Chủ là `project.owner_id`, không phải dòng thành viên | `project_member` chỉ `editor`/`viewer`; CHECK chặn `role='owner'` | "Đúng một Chủ" đúng theo cấu trúc, không cần ràng buộc giữa nhiều dòng |
+| `owner_id` không có ON DELETE | Xoá tài khoản còn sở hữu dự án bị CSDL **từ chối** | Ứng dụng phải chuyển chủ hoặc xoá dự án trước (FR-77); lỗi ở đó lộ ra ngay thay vì để lại dự án không ai thấy |
+| Hạn mức mặc định | `user_quota` chỉ giữ ghi đè theo người dùng (giới hạn null = mặc định); mặc định nằm ở `app_setting` | §10j viết "dòng `user_id` null = mặc định", nhưng khoá chính không nhận null |
+| SQLite dựng lại bảng ở cả hai chiều | `project` và `analysis_job` được dựng lại (tắt foreign keys, cùng chốt chặn của 0003) khi thêm và khi gỡ cột; PostgreSQL sửa tại chỗ | SQLite không thêm được FK có tên bằng ALTER (Alembic báo `NotImplementedError`) và không DROP COLUMN được cột có FK. Test `test_migration_0012_down_restores_the_0011_schema` so cấu trúc sau up/down với đúng cấu trúc 0011 tạo ra, gồm cả FK của 5 bảng con |
+| Lệnh gán chủ ở backend | `python -m api.admin_cli assign-owner --email … [--dry-run]` thay cho `python -m ops.assign_owner` của kế hoạch | Lệnh cần models CSDL và phải chạy trong container `api`, mà image không chép `ops/`. Lệnh `create-admin` của D3 sẽ thêm vào cùng tệp |
+| Backup | Manifest đếm thêm `app_user`, `project_member`, `audit_log`; docstring nói backup chứa email, băm mật khẩu và băm phiên/link, khôi phục đưa chúng về đúng như lúc sao lưu | Dump vốn lấy cả CSDL nên bảng mới đã có sẵn; chỉ thêm phần đếm để kiểm tính nhất quán |
+| Chưa áp lên CSDL Docker thật | Không `make backup`, không build lại image, không khởi động lại `api` | Container `api` tự `alembic upgrade head` khi khởi động; nâng CSDL thật cần sao lưu và Trọng đồng ý |
+| Kiểm `[ĐO]` | Host nhanh 499 pass/1 skip; Docker PG 496 pass/20 skip; Docker SQLite lượt 1: 514 pass, **1 fail** (`test_agreement.py::test_cmp06`, thứ tự điểm của chuỗi đồng thuận), lượt 2: 515 pass/1 skip. Ca hỏng chạy lại riêng 5/5 trong container và 8/8 trên host | Không thuộc code của 0012. Nghi đồng hồ lùi giữa hai request: `comparison` vẫn sắp theo `created_at` lấy từ giờ hệ thống, chỗ §10i (0011) để nguyên. Tách thành việc riêng, chưa sửa |
+
+## 35. Khối D, Phase D3 — xác thực — 29/11/2026 (plan-system 9.2)
+
+Theo [plan-blockD-2026-11-29.md](../plan-blockD-2026-11-29.md) §5 và các điều chỉnh ở biên bản D-S1 §3 (đăng ký tự do
++ xác minh email, đặt lại qua email). Contract: tag `accounts` trong `openapi.yaml`.
+
+| Chủ đề | Đã làm | Vì sao / bằng chứng |
+|---|---|---|
+| Thư viện | `argon2-cffi==25.1.0` (MIT), kéo theo `argon2-cffi-bindings` 26.2.0 (MIT), `cffi` 2.1.1 (MIT-0), `pycparser` 3.12 (BSD-3-Clause); ghim trong `backend/requirements.txt` | Kế hoạch chọn Argon2id; tham số mặc định của thư viện (RFC 9106: t=3, m=64 MiB, p=4) |
+| Danh sách mật khẩu phổ biến | `api/common_passwords.txt`, 123 mục ≥ 12 ký tự, **tự biên soạn** từ các danh sách công khai quen thuộc (Anh, Việt), không tải kho rò rỉ nào; cộng luật trong `api/passwords.py`: lặp 1–2 ký tự, dãy phím/chữ số liền nhau, chứa phần trước `@` của email hay tên hiển thị | Không gọi dịch vụ ngoài (FR-73). Không đầy đủ, có ghi rõ trong tệp |
+| Route ở chế độ local | Router luôn được đăng ký (để ma trận RBAC ở D4 thấy mọi route); mỗi handler trừ `GET /me` trả 404 **giống hệt** route không tồn tại | FR-71; AUTH-01 so nguyên thân trả lời với một route không có thật |
+| Đăng nhập sai không bị rollback | `auth.login` commit bộ đếm sai, khoá 15 phút và dòng audit **trước khi** báo lỗi; route đăng nhập không mở `s.begin()` | Nếu rollback, chính thứ chặn dò mật khẩu bị xoá — phát hiện khi viết, trước khi có test |
+| Mọi lỗi đăng nhập là một | Địa chỉ lạ, sai mật khẩu, chưa xác minh, đang khoá đều 401 `INVALID_CREDENTIALS` cùng câu; địa chỉ lạ vẫn băm với một hash giả | FR-75. Đổi lại, người dùng chưa xác minh không được báo riêng — câu lỗi nêu cả khả năng đó |
+| Thư | Lớp `api/mail.py`: luôn ghi `email_outbox` trong cùng giao dịch; `outbox` (mặc định) không gửi gì; `smtp` gửi bằng tác vụ nền của API mỗi `DF_MAIL_FLUSH_SECONDS`, xoá `body` sau khi gửi; token nằm sau `#` của link | Request không bao giờ chờ máy chủ thư, nên thời gian trả lời không lộ địa chỉ có tài khoản hay không. AUTH-12 dùng SMTP giả, không mở kết nối mạng |
+| Giới hạn tần suất | Thêm bucket `auth-login` (theo IP) và `auth-login-email` (theo email), `auth-register`, `auth-reset`(+email), `auth-token`; mặc định 20 và 5 mỗi cửa sổ 60 s | Bộ giới hạn hiện có (`api/ratelimit.py`) dùng chung một cửa sổ; khoá tài khoản thì nằm ở CSDL |
+| Phiên | Đọc cookie, so băm, kiểm hạn trượt 7 ngày và tuyệt đối 30 ngày, trạng thái `active`; phiên hết hạn bị xoá khi gặp; `last_seen_at` ghi tối đa mỗi phút một lần | FR-74 |
+| Xoá tài khoản | `DELETE /v1/auth/me` cần mật khẩu; không `confirm=true` thì 409 với số dự án chuyển/xoá/tư cách thành viên; dự án có Biên tập chuyển cho người chấp nhận sớm nhất, không có thì xoá qua đúng đường FR-33 (tách `delete_project_now` khỏi route, hành vi route không đổi) | FR-77, D1-d. **Giới hạn:** nếu xoá tệp của một dự án thất bại giữa chừng, tài khoản nằm ở `deleting`, phiên đã mất và người dùng không tự thử lại được — admin xử lý ở D4 |
+| Lệnh `create-admin` | `python -m api.admin_cli create-admin --email … --display-name … [--password-stdin]`; mật khẩu hỏi hai lần hoặc đọc stdin, không bao giờ từ tham số | Tham số lọt vào lịch sử shell và danh sách tiến trình |
+| Dời sang phase khác | AUTH-11 (quét 30 ngày, báo trước 5 ngày) → D10 cùng job định kỳ; mã đặt lại một lần của admin (FR-76) → D4 cùng route quản trị | Theo phân công phase của kế hoạch |
+| Chưa có ở D3 | Các route cũ ở chế độ `accounts` **vẫn mở** cho mọi người; kiểm quyền theo bảng D1 là D4 | Không mở cổng ra Internet trước D4 và D6 (plan-system §7) |
+
+## 36. Khối D, Phase D4 — phân quyền ở tầng API — 30/11/2026 (plan-system 9.3)
+
+Theo [plan-blockD-2026-11-29.md](../plan-blockD-2026-11-29.md) §6, bảng "Access model" của SRS §3 và các quyết định
+D1 (biên bản D-S1 §7).
+
+| Chủ đề | Đã làm | Vì sao / bằng chứng |
+|---|---|---|
+| Một bảng quy tắc, một dependency | `api/access.py`: `RULES` theo (phương thức, mẫu đường dẫn) cho **mọi** route; `enforce` gắn ở mức ứng dụng (`FastAPI(dependencies=…)`). Ở `local` không làm gì | FR-80. Không rải kiểm quyền vào từng handler nên không sót; handler chỉ thêm phần bảng không diễn đạt được (id trong body, gỡ thành viên) |
+| Route thiếu quy tắc thì app không chạy | `access.check_rules(app)` lúc khởi động, ở **cả hai** chế độ | Mạnh hơn kế hoạch (chỉ test hỏng). Phát hiện kèm: FastAPI 0.159 bọc mỗi `include_router` thành `_IncludedRouter`, nên `app.routes` **không phẳng** — lần chạy đầu của ma trận RBAC-01 pass rỗng vì không thấy route nào. Nay duyệt vào `original_router.routes` và test khẳng định thấy > 50 route |
+| Lọc ở CSDL | `access.resolve`: một câu lệnh nối tài nguyên → dự án → thành viên đã chấp nhận của người gọi; không có dòng thì 404 **cùng mã và câu** như id không tồn tại. Danh sách dự án lọc bằng `ws.visible_to(uid)` trong cùng câu đếm và tìm | FR-81. RBAC-04 bắt câu SQL: truy cập chéo chỉ chạy **một** câu, có điều kiện `owner_id`/`project_member`, không tải gì của người khác |
+| 403 cho thành viên | Xem/Biên tập ghi vượt vai trò → 403 `FORBIDDEN`; người ngoài, lời mời chưa chấp nhận, admin → 404 | Bảng D1 đã duyệt (điểm 1 của §7 biên bản D-S1) |
+| Id nằm trong body | `POST /v1/analyses/compare` kiểm **cả hai** phân tích (Xem nếu chỉ so, Biên tập nếu lưu); so sánh với dataset dùng kiểm cùng dự án sẵn có; `parent_analysis_id` vốn đã kiểm cùng dự án | Quy tắc theo đường dẫn không thấy body |
+| Chủ dự án | Tạo dự án và nhập gói dự án ở `accounts` gán `owner_id` = người gọi; job ghi `submitted_by` | Gói dự án không mang chủ (db-design §10j) |
+| Worker | `submitter_may_write`: chỉ ghi kết quả khi người gửi job vẫn là Chủ hoặc Biên tập đã chấp nhận; nếu không, mục thành `cancelled` | FR-83; RBAC-07 gồm cả trường hợp chuyển chủ khi xoá tài khoản (Biên tập còn lại vẫn chạy tiếp) |
+| Hạn mức | `api/quota.py`: dự án sở hữu, job/ngày, mục/job, dung lượng tệp trong thư mục dự án; tính cho **Chủ**; vượt → 409 `QUOTA_EXCEEDED` kèm giới hạn và mức đã dùng; mặc định 10 / 20 / 100 / 100 MiB, đổi được qua `/v1/admin/settings` | Kế hoạch ghi "429/409"; chọn 409 vì 429 đã dành cho giới hạn tần suất. Số mặc định là đề xuất, chưa đo trên gói thật (D7) |
+| Chia sẻ dự án | `routers/members.py`: liệt kê (chỉ Chủ thấy email), mời (trả 202 như nhau dù email có tài khoản hay không; thư mời **không** nêu tên dự án), đổi vai trò, gỡ/rời; lời mời của mình, chấp nhận/từ chối; `GET /v1/auth/usage` | FR-82, FR-86 |
+| Quản trị người dùng | `/v1/admin/users` (danh sách kèm số đếm), khoá/mở/đổi vai trò (không tự khoá/hạ mình; khoá thì xoá phiên), hạn mức theo người, mã đặt lại một lần (trả **một lần**, lưu băm, dùng qua `password-reset/confirm`), nhật ký kiểm toán, cài đặt; `registry_reloaded` vào nhật ký | FR-85, FR-76. Mọi route này vẫn qua kiểm mạng của trang admin và Caddy vẫn chặn ở biên (D1-a) |
+| Khách | `/v1/predict` chỉ nhận tile trong `DF_DEMO_TILES` (accession:tile) với model mặc định, không override; đọc tham chiếu chỉ cho tile/protein mẫu; tìm protein, xuất, lưu cần đăng nhập. Mặc định **rỗng** (không có demo) cho tới khi chọn tile ở D8/D9 | FR-84, D1-b |
+| `/v1/runs*` | 404 giống route không tồn tại ở `accounts`; local giữ nguyên | D1-c, RBAC-12 |
+| Contract | 13 thao tác mới; thêm 401/403/404 vào mọi thao tác cũ không công khai (83 mã), 409 cho 5 thao tác có hạn mức; mã `QUOTA_EXCEEDED` | API-50 pass ở cả hai chế độ |
+| Bộ test cũ ở `accounts` | `conftest`: khi `DF_AUTH_MODE=accounts`, CSDL mẫu có sẵn một người vận hành (admin) và mọi client không tự đặt chế độ được đăng nhập bằng phiên ghi thẳng vào CSDL | NFR-25: chạy lại toàn bộ bộ test cũ sau lớp kiểm quyền, không chỉ test mới |
+| Giới hạn | Dung lượng tính bằng duyệt thư mục mỗi lần kiểm (chấp nhận được với vài chục người); `quota.check_items` kiểm sau khi job được dựng (giao dịch rollback nên không ghi gì) | Ghi để xem lại nếu số người dùng tăng |
+| CLI và client Python ở `accounts` | Chưa có cách đăng nhập cho `python -m api.cli` / `api.client`; mọi lời gọi tới một instance `accounts` nhận 401. Test CLI đánh dấu `local_only`, cùng các test link chia sẻ `/v1/runs` (tắt theo D1-c) | FR-50 vốn là tính năng của bản local; thêm đăng nhập/token cho CLI là việc ngoài kế hoạch khối D, cần Trọng quyết nếu muốn |
+
+
+## 37. Khối D, Phase D5 — giao diện tài khoản — 30/11/2026 (plan-system 9.5)
+
+| Chủ đề | Đã làm | Vì sao / bằng chứng |
+|---|---|---|
+| Endpoint công khai mới | `GET /v1/demo` trả danh sách tile mẫu (`DF_DEMO_TILES`); rỗng ở local | Trang Khách cần biết tile nào được chấm mà không phải đăng nhập; `GET /v1/auth/me` giữ đúng hợp đồng 401 cho Khách |
+| Không chặn lần vẽ đầu | Khi chưa biết người dùng là ai, trang vẽ như cũ; chỉ chuyển hướng khi câu trả lời là Khách | Lượt đầu chặn bằng khung chờ làm hỏng 15 ca Vitest cũ của chế độ local (R-11). API vẫn tự từ chối nên không lộ gì |
+| Câu "chạy trên máy này" | Ở `accounts` đổi thành "Bản demo: những gì bạn lưu được giữ trên máy chủ này" + liên kết quyền riêng tư | Câu cũ không còn đúng ở bản công khai |
+| Trang quyền riêng tư/điều khoản làm sớm | `/privacy`, `/terms` (thuộc D9) làm ngay ở D5 vì form đăng ký phải hiện tóm tắt và liên kết **trước** form | Kế hoạch D9; nội dung theo biên bản D-S1. Ở local trang quyền riêng tư nói đúng điều của bản local |
+| Mock có chế độ `accounts` | `mock/accounts.ts`: một tài khoản "hiện tại" trong bộ nhớ, không cookie; `POST /__mock/mode`, `GET /__mock/outbox` chỉ có ở mock | Để Vitest và Playwright chạy cả hai chế độ mà không cần backend; không phải mô hình bảo mật (đã ghi đầu tệp) |
+| CSS ô email/mật khẩu | Quy tắc chung của ô nhập chỉ có `text/search/number`; thêm `email/password`, cột tài khoản 32 rem | Ảnh đầu tiên của màn Đăng nhập cho thấy ô mỏng < 44 px và trải hết chiều ngang; sửa trước khi chốt ảnh chuẩn |
+| Bộ quét i18n và câu điều kiện | `t(x === 'admin' ? 'A' : 'B')` làm bộ quét UX-07 đòi dịch cả chữ `admin`; chuyển sang bảng tra `ROLE_NAME[...]` với `msg()` | Giữ nguyên quy tắc của bộ quét |
+| Bản dịch | `src/i18n/vi/account.json` (152 câu); các câu mang giới hạn/cam kết dữ liệu thêm vào danh sách chờ duyệt `i18n-review-2026-11-29.md` (mục A…) | Quy tắc 5.3: nhãn giới hạn cần bản dịch được duyệt |
+| Ảnh chuẩn UX-01 | Thêm 4 ảnh màn Đăng nhập (sáng/tối × 1440/360), tạo có chủ đích; 24 ảnh cũ **không đổi** | Bằng chứng giao diện local giữ nguyên |
+
+## 38. Khối D, Phase D6 — rà bảo mật và hai lỗi đã sửa — 30/11/2026 (plan-system 9.6)
+
+`/security-review` chạy trên phần mã khối D (D2–D5): một lượt tìm, rồi mỗi phát hiện được một lượt lọc dương tính
+giả riêng. Quy trình của skill chỉ báo phát hiện có độ tin ≥ 8; **cả hai** phát hiện được chấm 6–8 nên không vào
+báo cáo của skill, nhưng đều là lỗi thật trong mã mới và nằm trong phạm vi D6 ("mỗi phát hiện sửa hoặc ghi"), nên
+đã sửa kèm test.
+
+| Phát hiện | Mức | Đã làm | Bằng chứng |
+|---|---|---|---|
+| **Chiếm tài khoản bằng đăng ký trước** (pre-account hijacking): kẻ tấn công đăng ký địa chỉ của nạn nhân bằng mật khẩu của mình; tài khoản `pending` giữ mật khẩu đó; khi nạn nhân tự đăng ký, mật khẩu của nạn nhân bị bỏ và link xác minh gửi tới nạn nhân kích hoạt **mật khẩu của kẻ tấn công** | Trung bình (nạn nhân tự khôi phục được bằng đặt lại mật khẩu) | Mỗi link xác minh mang băm mật khẩu và tên hiển thị của **chính lần đăng ký sinh ra nó** (`email_token.password_hash`, `display_name`, thêm vào `0012` — migration chưa áp lên CSDL thật nào); bấm link nào thì kích hoạt thông tin của lần đó; các link xác minh khác bị xoá khi địa chỉ được xác nhận; thông tin tạm trên link đã dùng bị xoá. Không chọn cách "ghi đè mật khẩu khi đăng ký lại" vì kẻ tấn công có thể đăng ký lại **sau** nạn nhân | `test_auth.py::test_auth03_preregistration_cannot_hijack_the_owner_of_the_address` |
+| **IDOR qua tham số truy vấn** `GET /v1/analyses/{id}/suggestions?compare_with=<id>`: quy tắc route chỉ kiểm id trên đường dẫn; id thứ hai được đọc bằng `s.get` trần, nên người dùng khác dự án dò được id tồn tại (404 ↔ 422), dò chuỗi tile, và khi chuỗi trùng thì đọc xác suất từng ô của phân tích người khác (JSON và CSV) | Thấp–trung bình (cần biết UUID của phân tích, ví dụ thành viên đã bị gỡ) | `access.grant(request, 'analysis', other, 'viewer')` trước khi đọc — cùng cách `POST /v1/analyses/compare` đã làm với id trong body | `test_rbac.py::test_rbac02_compare_with_in_the_query_is_checked_like_the_path` (JSON + CSV trả đúng 404 của id không tồn tại) |
+| Đã rà và **không** thấy lỗi | — | `enforce` tìm đúng quy tắc qua `_IncludedRouter` (Starlette 1.9 đặt `scope['route']` = route bên trong); HEAD/OPTIONS/sai phương thức không vượt qua; `resolve` loại lời mời chưa chấp nhận và dự án không chủ; thành viên/lời mời/hạn mức/admin; phiên và token (256 bit, lưu băm, hết hạn, dùng một lần, thu hồi khi đổi/đặt lại mật khẩu); xoá tài khoản chỉ đụng dự án mình sở hữu; demo Khách; worker FR-83; `safeReturnPath`; không SQL injection/path traversal | Ghi để lượt rà sau không lặp lại |
+
+**Lỗi thứ ba, tìm bằng e2e thật (không phải bằng rà mã):** sau D5 mỗi lần tải trang gọi thêm `GET /v1/auth/me`;
+sau proxy nginx mọi request của trình duyệt chung một địa chỉ client nên chung một bucket giới hạn tần suất, và lượt
+e2e thật với npz (nhanh) hỏng ngẫu nhiên một ca mỗi lần vì 429 ("Too many requests" trong hộp thoại xoá dự án; lần
+khác heatmap không hiện). Sửa: `GET /v1/auth/me` không tính vào bucket chung (`api/middleware.py::_bucket`), đăng nhập
+và đăng ký vẫn có bucket riêng; test `test_auth01_who_am_i_does_not_spend_the_reference_budget`. Sau sửa npz e2e thật
+18/18, LoRA-D 17 + 1 skip.
+
+Tham số `calibrator` trong yêu cầu của Khách không bị chặn — không phải vấn đề bảo mật (vẫn chỉ chấm tile mẫu bằng
+model mặc định), ghi nhận để cân nhắc ở D8.
+
+## 39. Khối D, D8–D10 — profile `public`, giấy phép phân phối, vận hành — 30/11/2026 (plan-system 8.3–8.5, 8.7)
+
+| Chủ đề | Đã làm | Vì sao / bằng chứng |
+|---|---|---|
+| Bỏ profile `vps`, thêm `compose.public.yml` | Tệp gốc không còn cổng công khai nào; bản demo là tệp chồng riêng, ghi **cứng** `DF_AUTH_MODE=accounts`, cookie `Secure`, thư SMTP, tắt tra cứu mạng, `DF_DEFAULT_MODEL_ID` rỗng, image `WITH_LORA=0` tag `backend:public`; SMTP/địa chỉ là biến bắt buộc (`:?`) | Kế hoạch cho phép "giữ `vps` hoặc đổi tên". Giữ `vps` thì vẫn có thể bật Caddy trước chế độ một người vận hành — mọi route mở ra Internet. Tách tệp làm điều đó không thể xảy ra; SEC-07 đọc tệp để giữ nguyên |
+| Caddyfile riêng | `deploy/Caddyfile` gắn chỉ đọc thay cho `printf` trong lệnh; `handle /v1/admin*` → 403 trước `reverse_proxy`; HSTS, Permissions-Policy, nosniff, no-referrer, bỏ header `Server`; `request_body max_size 70MB`; **không** bật access log (log của Caddy chứa URI kèm query, NFR-09); `admin off` | Dễ đọc, dễ test hơn chuỗi `printf`; CSP vẫn do nginx gửi như ở local |
+| nginx tin `X-Forwarded-For` từ mạng Docker | `set_real_ip_from` 172.16/12, 10/8, 192.168/16 + `real_ip_header` | Sau Caddy, nginx thấy địa chỉ của Caddy → mọi người dùng chung một bucket giới hạn tần suất. Caddy đặt lại header (bỏ giá trị client gửi), cổng web chỉ trên loopback, nên không giả mạo được từ ngoài. Hệ quả có lợi: allow-list trang admin trong API lại phân biệt được người ngoài (lớp thứ hai sau Caddy) |
+| Kiểm trên máy local | `public-profile-local-2026-11-30.json`: chuyển hướng HTTPS, header, 403 admin ở biên và 200 qua loopback cho admin, Khách chỉ tile mẫu, `/v1/runs` 404, đăng ký → xác minh (link `https://localhost/verify#token=…`) → đăng nhập, cookie đủ cờ, chủ dự án được gán, token/địa chỉ không có trong log. Cổng 80/443 gắn loopback **trong lần thử** để không lộ ra LAN qua Docker Desktop | `nmap` không có trên máy; dùng `ss -ltn` |
+| Image arm64 | `docker buildx --platform linux/arm64` (QEMU) build được image backend `WITH_LORA=0` (433 MB), nạp được các thư viện. **Không** đẩy lên registry: trên máy chủ ARM build tại chỗ (`DEPLOY.md` §6) | R-12 cấm đẩy image ra ngoài; build tại chỗ là native. Chưa chạy bộ test trong container arm64 |
+| Giấy phép phân phối công khai (D9) | `servable_sources(public=True)` thêm điều kiện lớp giấy phép `open`/`attribution_required`; test PUB-01; ghi sổ `data/README.md` | Hiện mọi nguồn đang phục vụ đều đạt; điều kiện thêm để một cờ đặt nhầm không lọt ra bản công khai (R-6) |
+| Trang quyền riêng tư/điều khoản | Đã làm từ D5 (`/privacy`, `/terms`, tóm tắt trước form đăng ký) | DEVIATIONS §37 |
+| Quét tài khoản không hoạt động (AUTH-11) | Tác vụ mỗi giờ trong tiến trình API: báo ở ngày 25 cho chủ và thành viên dự án của họ (thư không nêu tên dự án), xoá ở ngày 30 theo FR-77; địa chỉ chưa xác nhận bị gỡ sau 30 ngày; **tài khoản admin được miễn** | Đúng D-S1 Q6. Miễn admin để người vận hành không mất quyền vào instance (ghi vào FR-78). Mẫu thư `member_notice` thêm vào `0012` (chưa áp ở đâu) |
+| Sao lưu định kỳ | `ops/public-backup.sh` + `deploy/degron-backup.{service,timer}`: `ops/backup.py` → tar → `age` tới **khoá công khai** (khoá bí mật không nằm trên máy chủ) → tuỳ chọn `rclone` tới nơi Trọng cấu hình → giữ 7 ngày | Bước `ops/backup.py` đã chạy thật trên project thử ở schema `0012` (79,3 MB, 18 s, manifest nhất quán; bản thử đã xoá). **Bước `age` chưa chạy**: tải binary `age` bị chặn trong phiên, Trọng cài bằng `apt install age` |
+| `DEPLOY.md` | Tạo tài khoản, budget alarm, máy A1, firewall, DNS, chép mã và dữ liệu tham chiếu (≈ 650 MB, không chép bản sao lưu local), `.env`, build/ETL/khởi động, tạo admin, SSH tunnel, kiểm trước khi công bố, sao lưu và thử khôi phục, cập nhật/rollback, gỡ bỏ hoàn toàn | Chưa có ai làm theo trên tài khoản mới — đó là D11 |
+
+## 40. Rà giao diện trang kết quả và trang Model — 30/11/2026 (theo yêu cầu của Trọng, sau lượt critique `impeccable`)
+
+Đo bằng Playwright trên stack thật (tile mẫu A6NMZ7/28) trước khi sửa, kiểm lại trên mock sau khi sửa. Ảnh chuẩn UX-01
+cập nhật có chủ đích (`e2e/visual.spec.ts-snapshots/`).
+
+| Chủ đề | Đã làm | Vì sao / bằng chứng |
+|---|---|---|
+| Ô chi tiết bị kéo dài khi bật lớp UniProt | `.hm-legends { width: 0; min-width: 100% }` để chú giải không làm cột ma trận phình; `.kv` đổi sang `fit-content(45%) minmax(0, 1fr)`, `overflow-wrap: break-word` | Trước: ô co còn 224 px, cao 2 083 px, chữ ngắt từng ký tự. Sau (mock, 1440 px, đủ ba lớp): 308 px, 856 px |
+| Ô chi tiết dưới 1440 px | `position: sticky; bottom: 0; max-height: 45vh` | Trước: ở 390 px ô nằm cách ô vừa chọn khoảng 2 000 px |
+| Thẻ Evaluation trang Model | `.dome-grid` 2 × 2 (1 cột dưới 900 px), `align-items: start` | Trước: 3 + 1 thẻ, Evaluation rộng 1/3, cao 1 469 px; hai thẻ hàng đầu trống ~60 % |
+| Bảng Performance | Nhóm theo đoạn đầu của khoá; số thập phân > 4 chữ số hiện 4 chữ số có nghĩa, **giá trị gốc trong `title` và API không đổi**; khoá giữ nguyên văn (truy vết với hồ sơ) | `fmtMetricValue`, test UX-17 |
+| Ô chi tiết thêm thông tin | Tên theo toạ độ protein (`p.G631R`), đổi nhóm tính chất chuỗi bên (`lib/aminoacids.ts`, phân nhóm sách giáo khoa, chỉ là ngữ cảnh), hạng trong 19 thay thế tại vị trí, thanh P nhỏ, nút "Xếp hạng vị trí n" lọc bảng xếp hạng; chia nhóm *Dự đoán* / *Bằng chứng ngoài model*; nút ghim đưa lên đầu | Không đổi backend; mọi số lấy từ `cells` đã có |
+| Dấu ghim trên ma trận | Sao ở góc dưới trái của ô đã ghim, có trong chú giải và trong `aria-label` của ô ("…, pinned") | Yêu cầu của Trọng 30/11 |
+| Lớp ΔPSI đo được | Viền 3 px → dấu góc trên trái (class `.measured-ring` giữ nguyên) | Tile đo đủ làm mọi ô có viền đen |
+| Giảm chữ | Câu "dữ liệu train, không phải kiểm định" chỉ còn một dòng ngắn cạnh nút lớp (không còn đoạn riêng) và nhãn `training data` trong ô; chú giải ký hiệu thành một hàng ký hiệu; dòng phiên bản UniProt và câu "phủ cả tile" rút gọn với nguyên văn sau "?" | Các nhãn giới hạn trước số (domain, cảnh báo, evidence, R-1) **không đổi** |
+| **Ghi công nguồn (W-6) — cần Trọng duyệt** | Cạnh nút lớp chỉ hiện một dòng ngắn: "ClinVar (NCBI) · research use, not for diagnosis", "UniProtKB/Swiss-Prot · CC BY 4.0"; nguyên văn ghi công và miễn trừ của nhà cung cấp nằm sau "?" (vẫn trong DOM, trong provenance và mọi export, không dịch). Ô chi tiết làm tương tự | Trước đây W-6 được hiểu là in nguyên văn (46 từ cho ClinVar). Dạng ngắn vẫn nêu nguồn và nghĩa vụ "không dùng để chẩn đoán" ở chỗ mở; nếu Trọng cho rằng W-6 đòi nguyên văn thì đảo lại trong `LayerToggles.tsx` |
+| Hàng lọc bảng xếp hạng, footprint, bảng ghim | `ui-select` + nhãn cùng hàng; thanh footprint 120 → 72 px; bảng ghim cuộn trong panel ở 360 px | Bảng ghim làm trang tràn ngang 18 px ở 390 px (lỗi có từ trước, lộ ra khi có mục ghim) |
+| Thanh bên "dừng ở 880 px" | Không sửa | Là ảnh chụp toàn trang của phần tử `sticky; height: 100vh`, không phải lỗi khi dùng |
+
+Kiểm: `tsc`, ESLint sạch; Vitest **324/324** (thêm `tests/result-review.test.tsx`, 5 ca UX-17; sửa kỳ vọng ở 4 ca do đổi
+câu chữ); Playwright mock **48/48** (gồm axe hai theme và 360 px), Firefox/WebKit matrix 2/2. **Chưa** build lại image
+`web` của stack Docker đang chạy, chưa chạy e2e thật.

@@ -74,3 +74,18 @@ export type Comparison = S['Comparison'];
 export type ComparisonPage = S['ComparisonPage'];
 export type ComparisonRequest = S['ComparisonRequest'];
 export type AnnotationState = S['AnnotationState'];
+
+// ---- accounts (block D, D-S1 `public` profile) ---------------------------------------------------------------------
+export type AuthMe = S['AuthMe'];
+export type AuthAccepted = S['AuthAccepted'];
+export type Member = S['Member'];
+export type MemberList = S['MemberList'];
+export type Invitation = S['Invitation'];
+export type QuotaUsage = S['QuotaUsage'];
+export type QuotaLimits = S['QuotaLimits'];
+export type AdminUser = S['AdminUser'];
+export type AdminUserPage = S['AdminUserPage'];
+export type AuditPage = S['AuditPage'];
+export type InstanceSettings = S['InstanceSettings'];
+export type ResetCode = S['ResetCode'];
+export type DemoTiles = S['DemoTiles'];

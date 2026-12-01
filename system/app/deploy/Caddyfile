@@ -1,0 +1,31 @@
+# Public demo entry point (block D, D8; compose.public.yml). The only service that publishes a port to the internet.
+{
+	# no admin endpoint of Caddy itself
+	admin off
+}
+
+{$SITE_ADDRESS} {
+	# No access log: Caddy's request log would hold the full URI with its query (NFR-09); errors still go to stderr.
+
+	# The application's administration (users, quotas, audit, registry) is reached only through an SSH tunnel to the
+	# server's loopback port, never from the internet (D-S1 §7, D1-a). Refused here before any proxying.
+	handle /v1/admin* {
+		respond "Not available here." 403
+	}
+
+	handle {
+		request_body {
+			# the largest body the application accepts is a project package (64 MiB) plus multipart overhead
+			max_size 70MB
+		}
+		header {
+			Strict-Transport-Security "max-age=31536000; includeSubDomains"
+			Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+			X-Content-Type-Options "nosniff"
+			Referrer-Policy "no-referrer"
+			-Server
+		}
+		# Caddy replaces any X-Forwarded-For a client sends with the client's own address (no trusted proxies)
+		reverse_proxy web:8080
+	}
+}

@@ -6,6 +6,7 @@ import { ErrorBanner } from '../components/ErrorBanner';
 import { ResultView } from '../components/ResultView';
 import { useDocumentTitle } from '../lib/hooks';
 import { ResultHeader } from './ResultPage';
+import { msg, tx } from '../i18n';
 
 function tokenFrom(hash: string): string | null {
   const m = /(?:^#|&)t=([A-Za-z0-9_-]{22,64})(?:&|$)/.exec(hash);
@@ -17,7 +18,7 @@ export function SharedPage() {
   const { runId = '' } = useParams();
   const { hash } = useLocation();
   const token = tokenFrom(hash);
-  useDocumentTitle('Shared result');
+  useDocumentTitle(msg('Shared result'));
 
   const q = useQuery({
     queryKey: ['run', runId],
@@ -30,28 +31,28 @@ export function SharedPage() {
   if (token === null) {
     return (
       <>
-        <h1>Shared result</h1>
+        <h1>{tx('Shared result')}</h1>
         <ErrorBanner
-          error={new ApiError({ status: 401, code: 'TOKEN_REQUIRED', message: 'This link has no access token.' })}
+          error={new ApiError({ status: 401, code: 'TOKEN_REQUIRED', message: tx('This link has no access token.') })}
         />
-        <p className="muted">Copy the whole link, including the part after "#".</p>
+        <p className="muted">{tx('Copy the whole link, including the part after "#".')}</p>
       </>
     );
   }
-  if (q.isPending) return <p role="status" aria-live="polite">Loading the shared result…</p>;
+  if (q.isPending) return <p role="status" aria-live="polite">{tx('Loading the shared result…')}</p>;
   if (q.isError) {
     return (
       <>
-        <h1>Shared result</h1>
+        <h1>{tx('Shared result')}</h1>
         <ErrorBanner error={q.error} onRetry={() => void q.refetch()} />
-        <p><Link to="/">Back to the input page</Link></p>
+        <p><Link to="/">{tx('Back to the input page')}</Link></p>
       </>
     );
   }
   return (
     <>
       <ResultHeader result={q.data} />
-      <div className="banner" role="note">This is a shared result. It was stored on request and expires automatically.</div>
+      <div className="banner" role="note">{tx('This is a shared result. It was stored on request and expires automatically.')}</div>
       <ResultView result={q.data} request={null} shared={{ runId, token }} />
     </>
   );

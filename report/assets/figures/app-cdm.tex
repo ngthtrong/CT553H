@@ -1,46 +1,89 @@
-% Conceptual data model (plan-report V-4, redrawn 18 Nov 2026). Relationships follow the foreign
-% keys in report/assets/ch4/app-schema.json (dumped from the ORM): analysis_job and analysis_run
-% reference model_version; comparison references analysis_run and import_dataset. The earlier
-% drawing showed model_version -> project, which the schema does not contain.
+% Conceptual data model (plan-report V-4, redrawn 18 Nov 2026; updated for the frozen system,
+% plan-report 6.3). Relationships follow the foreign keys in report/assets/ch4/app-schema.json
+% (dumped from system/app/backend/db/models.py, migrations 0001-0012): analysis_job and
+% analysis_run reference model_version; comparison references analysis_run and import_dataset;
+% model_comparison references two analysis_run rows (0006); clinvar_variant and uniprot_feature
+% belong to their snapshot (0009, 0010). Lower panel = migration 0012: project.owner_id and
+% analysis_job.submitted_by reference app_user; project_member references project and app_user;
+% user_session, email_token and user_quota cascade from app_user; audit_log keeps ids without a
+% foreign key; email_outbox and app_setting have none.
 \begin{tikzpicture}[fig]
-  \tikzset{ent/.style={draw, rounded corners=2pt, minimum height=0.66cm, minimum width=2.6cm, align=center, fill=white},
+  \tikzset{ent/.style={draw, rounded corners=2pt, minimum height=0.56cm, minimum width=2.4cm, align=center, fill=white},
            refent/.style={ent, fill=oiGrey!12},
+           accent/.style={ent, minimum width=2.3cm, fill=oiPurple!10},
+           ghost/.style={ent, minimum width=2.3cm, dashed, draw=oiGrey},
            rel/.style={->, line width=0.6pt},
            own/.style={->, line width=1.3pt},
+           idref/.style={dashed, line width=0.6pt, oiGrey!80!black},
            lbl/.style={font=\scriptsize, fill=white, inner sep=1.2pt}}
-  \node[font=\scriptsize\itshape] at (0,0.75) {Reference};
-  \node[font=\scriptsize\itshape] at (5.4,0.75) {Workspace};
-  \node[font=\scriptsize\itshape] at (10.5,0.75) {Imported};
-  \foreach \n/\t/\y in {src/Source/0, prot/Protein/-1.3, tile/Tile/-2.6, mc/Measured cell/-3.9, cv/Variant/-5.2, mv/Model version/-6.5}
+  \node[font=\scriptsize\itshape] at (0,0.6) {Reference};
+  \node[font=\scriptsize\itshape] at (4.9,0.6) {Workspace};
+  \node[font=\scriptsize\itshape] at (9.6,0.6) {Imported};
+  \foreach \n/\t/\y in {src/Source/0, prot/Protein/-0.9, tile/Tile/-1.8, mc/Measured cell/-2.7,
+                        cvs/ClinVar release/-3.75, cv/Variant/-4.65, fs/Feature release/-5.7,
+                        sf/Sequence feature/-6.6, mv/Model version/-7.6}
     \node[refent] (\n) at (0,\y) {\t};
-  \node[ent, line width=1pt] (proj) at (5.4,-1.3) {\textbf{Project}};
-  \node[ent] (job)  at (5.4,-2.6) {Job $\rightarrow$ item};
-  \node[ent] (run)  at (5.4,-3.9) {Analysis};
-  \node[ent] (cell) at (5.4,-5.2) {Analysis cell};
-  \node[ent] (ds)   at (10.5,-1.3) {Imported dataset};
-  \node[ent] (obs)  at (10.5,-2.6) {Observation};
-  \node[ent] (cmp)  at (10.5,-3.9) {Comparison};
-  % reference chain
+  \node[ent, line width=1pt] (proj) at (4.9,-0.9) {\textbf{Project}};
+  \node[ent] (job)  at (4.9,-1.9) {Job $\rightarrow$ item};
+  \node[ent] (run)  at (4.9,-2.9) {Analysis};
+  \node[ent] (cell) at (4.9,-4.1) {Analysis cell};
+  \node[ent] (mcmp) at (4.9,-5.3) {Model comparison};
+  \node[ent] (ds)   at (9.6,-0.9) {Imported dataset};
+  \node[ent] (obs)  at (9.6,-1.9) {Observation};
+  \node[ent] (cmp)  at (9.6,-2.9) {Comparison};
+  % reference chain; the protein's variants and features are drawn on a rail at the left
   \draw[rel] (src) -- (prot);
   \draw[rel] (prot) -- (tile);
   \draw[rel] (tile) -- (mc);
-  \draw[rel] (prot.west) to[out=200, in=160] (cv.west);
+  \draw[rel] (cvs) -- (cv);
+  \draw[rel] (fs) -- (sf);
+  \draw[line width=0.6pt] (prot.west) -- (-1.5,-0.9);
+  \draw[rel] (-1.5,-0.9) |- (cv.west);
+  \draw[rel] (-1.5,-0.9) |- (sf.west);
   % workspace ownership (thick)
   \draw[own] (proj) -- node[lbl, right=3pt] {owns} (job);
   \draw[own] (job)  -- node[lbl, right=3pt] {produces} (run);
   \draw[own] (run)  -- node[lbl, right=3pt] {has 532} (cell);
   \draw[own] (proj) -- node[lbl, above=2pt] {owns} (ds);
   \draw[own] (ds)   -- node[lbl, right=3pt] {has} (obs);
+  \draw[rel] (run.east) to[out=-25, in=25] node[lbl, right=1pt] {two of} (mcmp.east);
   % cross references
-  \draw[rel] ($(tile.east)+(0,0.12)$) -- node[lbl, above=2pt, sloped, pos=0.5] {scored as} (run.west);
-  \coordinate (mvj) at (1.75,-6.5);
-  \draw[line width=0.6pt] (mv.east) -- (mvj);
-  \draw[rel] (mvj) -| node[lbl, pos=0.3, below=2pt] {pinned by every job and analysis} ($(run.south)+(-0.8,0)$);
-  \draw[rel] (mvj) |- node[lbl, pos=0.25, left=3pt, font=\tiny] {gate that labelled the tile} ($(tile.east)+(0,-0.16)$);
+  \draw[rel] ($(tile.east)+(0,0.1)$) -- node[lbl, above=1pt, sloped, pos=0.5] {scored as} (run.west);
+  \draw[line width=0.6pt] (mv.east) -- (2.75,-7.6);
+  \draw[rel] (2.75,-7.6) |- ($(run.west)+(0,-0.15)$);
+  \node[lbl, rotate=90] at (2.75,-5.6) {pinned by every job and analysis};
+  \draw[rel] (1.85,-7.6) |- ($(tile.east)+(0,-0.14)$);
+  \node[lbl, rotate=90] at (1.85,-4.6) {gate that labelled the tile};
   \draw[rel] (run.east) -- node[lbl, above=2pt] {prediction} (cmp.west);
   \draw[rel] (obs) -- node[lbl, right=3pt] {measurement} (cmp);
   % legend
-  \draw[own] (7.7,-5.6) -- ++(0.7,0); \node[font=\scriptsize, anchor=west] at (8.5,-5.6) {ownership (deleted with owner)};
-  \draw[rel] (7.7,-6.1) -- ++(0.7,0); \node[font=\scriptsize, anchor=west] at (8.5,-6.1) {reference};
-  \node[refent, minimum width=0.7cm, minimum height=0.35cm] at (8.05,-6.6) {}; \node[font=\scriptsize, anchor=west] at (8.5,-6.6) {shared reference data};
+  \draw[own] (8.1,-4.4) -- ++(0.7,0); \node[font=\scriptsize, anchor=west] at (8.9,-4.4) {ownership (deleted with owner)};
+  \draw[rel] (8.1,-4.9) -- ++(0.7,0); \node[font=\scriptsize, anchor=west] at (8.9,-4.9) {reference};
+  \draw[idref] (8.1,-5.4) -- ++(0.7,0); \node[font=\scriptsize, anchor=west] at (8.9,-5.4) {identifier only, no constraint};
+  \node[refent, minimum width=0.7cm, minimum height=0.32cm] at (8.45,-5.9) {}; \node[font=\scriptsize, anchor=west] at (8.9,-5.9) {shared reference data};
+  \node[accent, minimum width=0.7cm, minimum height=0.32cm] at (8.45,-6.4) {}; \node[font=\scriptsize, anchor=west] at (8.9,-6.4) {account data};
+  \node[ghost, minimum width=0.7cm, minimum height=0.32cm] at (8.45,-6.9) {}; \node[font=\scriptsize, anchor=west] at (8.9,-6.9) {entity repeated from above};
+
+  % ---------------- accounts and access (public configuration only)
+  \draw[oiPurple!80!black, dashed, rounded corners=6pt, line width=0.7pt] (-1.55,-8.4) rectangle (13.5,-11.75);
+  \node[font=\scriptsize\itshape, anchor=south west, text=oiPurple!70!black] at (-1.45,-11.72)
+       {Accounts and access: used only by the public configuration; empty in the local configuration};
+  \node[ghost] (gproj) at (0,-9.55) {Project};
+  \node[accent] (mem) at (3.1,-9.55) {Membership};
+  \node[accent, line width=1pt] (user) at (6.2,-9.55) {\textbf{User account}};
+  \node[accent] (sess) at (9.3,-9.55) {Session};
+  \node[accent] (tok) at (12.2,-9.55) {E-mail link};
+  \node[ghost] (gjob) at (0,-10.95) {Job};
+  \node[accent] (outb) at (3.1,-10.95) {Outbox message};
+  \node[accent] (quota) at (6.2,-10.95) {Quota};
+  \node[accent] (audit) at (9.3,-10.95) {Audit event};
+  \node[accent] (sett) at (12.2,-10.95) {Instance setting};
+  \draw[own] (gproj) -- node[lbl, above=2pt] {has} (mem);
+  \draw[own] (user) -- node[lbl, below=2pt] {holds} (mem);
+  \draw[own] (user) -- (sess);
+  \draw[own] (user.north east) to[out=25, in=155, looseness=0.7] node[lbl, pos=0.5, above=0pt] {one-time links} (tok.north);
+  \draw[own] (user) -- node[lbl, right=2pt] {limits} (quota);
+  \draw[rel] (user.north west) to[out=155, in=25, looseness=0.7] node[lbl, pos=0.5, above=0pt] {owns (exactly one owner; none locally)} (gproj.north);
+  \draw[rel] ($(user.south west)+(0.25,0)$) -- ++(0,-0.4) -| node[lbl, pos=0.28, above=0pt] {submitted by} (gjob.north);
+  \draw[idref] (user.south east) -- node[lbl, right=3pt, pos=0.45] {actor, target} (audit.north west);
 \end{tikzpicture}

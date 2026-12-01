@@ -31,8 +31,8 @@ internal degrons combined peptide screening, mutagenesis and mechanistic follow-
 assay, reporter and cellular condition used.
 
 The practical need is supported by experimental studies rather than by an assumed shortage of
-computing. For example, VAMP-seq quantified the abundance of 7,801 single-amino-acid variants of
-PTEN and TPMT, while also documenting proteins for which the assay was unsuitable
+computing. For example, VAMP-seq, a fluorescence-based abundance assay, quantified the abundance of 7\,801
+single-amino-acid variants of the proteins PTEN and TPMT, while also documenting proteins for which the assay was unsuitable
 \citep{matreyek2018}. Zhang et al.\ report that a short-peptide assay can miss conformational motifs,
 some modification-dependent signals and signals whose recognising factors are unavailable in the
 assayed cells \citep{zhang2023}. Thus, extensive measurements still leave gaps in sequence coverage
@@ -65,9 +65,9 @@ as the inspected 2025 preprint. PAP predicts peptide abundance with a convolutio
 mutant--WT score differences to investigate variant abundance effects, including selected experimental
 validation \citep{voutsinos2026}. MetaDegron predicts E3-targeted degrons using sequence and other
 features \citep{zheng2024}. DEGRONOPEDIA and DegronMD provide degron prediction and contextual
-annotation resources \citep{degronopedia,degronmd}. Degformer is an inspected software implementation
-of transformer-based peptide prediction, cited as a repository rather than as a verified peer-reviewed
-article \citep{degformer}. These works demonstrate that computational degron prediction and analysis
+annotation resources \citep{degronopedia,degronmd}. Degformer is a public software repository for
+transformer-based peptide prediction; it is cited as code, not as a peer-reviewed article
+\citep{degformer}. These works demonstrate that computational degron prediction and analysis
 of mutation effects already exist.
 
 Consequently, combining a protein language model (pLM) with a CNN is not, by itself, an established
@@ -77,6 +77,47 @@ head architecture and adaptation are compared under common protein-group-aware e
 Biological dependencies can otherwise make prediction estimates optimistic
 \citep{bernett2024}. This is a bounded empirical question on the available data, not a claim that prior
 work has never studied residue effects or controlled sequence similarity.
+
+\subsection{Variant Effects, Shared Data and Evaluation Practice}\label{sec:related-work}
+The methods of this thesis come from three bodies of work that lie outside degron research: sequence
+models used to predict variant effects, the public infrastructure that distributes mutation
+measurements, and the reporting practice that governs how such predictions are validated.
+
+Protein language models provide the representations compared here. Unsupervised training on hundreds
+of millions of sequences was shown to produce representations from which structural and functional
+properties can be read \citep{rives2021}, and the masked-language probabilities of such a model can
+score amino acid substitutions without any supervised training on assay labels \citep{meier2021}.
+Other families vary the architecture and the objective: ProtT5 is an encoder--decoder model trained
+with span corruption on large protein corpora \citep{elnaggar2022}, and Ankh obtains competitive
+accuracy with fewer parameters through an explicit design search \citep{elnaggar2023ankh}. ESM-2
+relates model scale to the quality of the learned representations \citep{lin2023esm}. Adapting such an
+encoder to a downstream task without retraining all of its weights is the purpose of low-rank
+adaptation \citep{hu2022lora}. None of these studies targets the reporter endpoint used here, and
+their reported accuracies are not transferable to it; this thesis measures each checkpoint on one
+endpoint instead.
+
+Multiplexed assays of variant effect supply the labels that such models are scored against. Early
+sequence--function experiments established both the scale and the amino-acid specificity of these
+measurements \citep{fowler2010}, and abundance assays extended them to protein stability while
+documenting the proteins for which the assay failed \citep{matreyek2018}. MaveDB distributes and
+interprets score sets from these assays in a common format \citep{esposito2019}, and ProteinGym
+assembles deep-mutational-scanning and clinical variant sets into benchmarks with standardised splits
+for fitness prediction \citep{notin2023}. Clinical and reference resources serve a different role:
+ClinVar archives submitted variant interpretations together with their supporting evidence
+\citep{landrum2018}, UniProtKB supplies reference sequences and curated feature annotation
+\citep{uniprot2023}, and the AlphaFold Protein Structure Database provides predicted structures at
+proteome scale \citep{varadi2022}. In this thesis the last three appear as annotation and display
+layers, never as labels.
+
+How such predictors should be validated and reported is itself an object of study. The DOME recommendations (data, optimisation, model, evaluation) set out what a supervised
+machine-learning study in biology has to state about each of those four aspects \citep{walsh2021}. Biological sequence similarity between
+training and test data has been shown to inflate performance estimates when it is not controlled
+\citep{bernett2024}. For probabilistic output, the Brier score is a proper score for forecasts
+\citep{brier1950}, while expected calibration error is one of the measures that exposed systematic
+overconfidence in modern neural networks \citep{guo2017}. The protein-group splitting, cluster
+bootstrap and separate probability assessment used in Chapter~\ref{chap:evaluation} follow this line
+of work, and the restricted scope that it recommends is the reason the claims of this thesis are
+stated for named populations and recipes rather than for the problem in general.
 
 \subsection{Research Questions}\label{sec:research-questions}
 Six questions define the analytical frame of the thesis and the order in which
@@ -99,18 +140,19 @@ separately from the scientific claims.
         mutation-effect prediction, and under which conditions does it fail?
   \item \textbf{RQ4---Adaptation and its cost:} Does LoRA improve over its matched frozen-encoder
         control across seeds and PSI strata, and what training and inference cost accompanies the
-        gain? Full fine-tuning requires its own completed evidence and is not inferred from LoRA\@.
+        gain? Full fine-tuning is not evaluated and is not inferred from LoRA\@.
   \item \textbf{RQ5---Generalisation across protein groups and to a held-out source:} How stable are
         predictions across held-out protein groups, where do large errors occur, and how do the
-        final models behave on a locked same-laboratory source that took no part in model selection?
+        final models behave on a locked, previously examined same-laboratory source that took no part in
+        model selection?
   \item \textbf{RQ6---Calibration and decision utility:} After calibration, how reliable are the
         predicted probabilities, and under an equal selection budget, how many measured positive
         mutations does the ranking recover compared with the locked baseline and with random choice?
 \end{enumerate}
-The thesis makes no claim of national novelty. Independent external validation and biological
+The thesis does not claim to be the first study of this problem. Independent external validation and biological
 confirmation lie outside its scope and are treated as future work.
 
-\section{Objectives}
+\needspace{6\baselineskip}\section{Objectives}
 \subsection{General Objective}
 To evaluate methods for predicting reporter-based amino acid substitution effects in degron peptides,
 with explicit control of sequence relatedness and uncertainty, and to support traceable exploration
@@ -121,13 +163,14 @@ through a local software tool.
   \item Build an auditable pipeline for source provenance, sequence mapping, technical quality control
         and endpoint-specific mutation labels.
   \item Compare ridge, ordered-context, one-hot and pre-trained-representation methods under common
-        evaluation conditions; retain historical reference experiments with their original scope.
+        evaluation conditions; report the restricted-benchmark experiments within their original scope.
   \item Test coverage, transfer, head architecture and encoder adaptation using matched controls,
         rather than presuming that greater model complexity improves prediction.
   \item Report regression error, event ranking, PSI-stratum behaviour, seed variation and cluster-level
         uncertainty, with clear distinctions between development and independent validation.
-  \item Develop a local React/FastAPI tool for peptide and tiled-protein exploration, source annotation,
-        experimental-data comparison, project history and traceable export; verify implementation
+  \item Develop a React/FastAPI tool for peptide and tiled-protein exploration, source annotation,
+        experimental-data comparison, project history and traceable export, running locally and,
+        optionally, as a public demonstration with accounts and access control; verify implementation
         separately from scientific model validity.
 \end{enumerate}
 
@@ -138,8 +181,8 @@ mutation-effect \emph{footprint} is the map of effects over positions and substi
 the assay and any stated effect threshold.
 \begin{itemize}
   \item The main labels come from the human 28-residue peptide study of Zhang et al.\ \citep{zhang2023}.
-        The current full-PSI saturation development population contains \nVthreeNPeptides{} peptides
-        in \nVthreeNGroups{} protein groups. Historical restricted populations are reported separately;
+        The full-PSI saturation development population contains \nVthreeNPeptides{} peptides
+        in \nVthreeNGroups{} protein groups. The restricted 91-peptide benchmark is reported separately;
         the enlarged population is not an independent replication of them.
   \item Sequence, substitution position and amino-acid identity are prediction inputs. Measured WT
         PSI is used to construct labels and define training arms or analysis strata; it is not an input to
@@ -148,20 +191,23 @@ the assay and any stated effect threshold.
   \item An $L\times20$ display organises predicted substitutions. WT self-substitution is a reference
         entry, not an additional experimentally observed mutation. Missing observations remain missing.
   \item The first software release targets peptide batches, 28-residue whole-protein tiling,
-        ClinVar/reference annotation, CSV/TSV comparison, persistent local projects and export.
-        These requirements were implemented and accepted in the first release. Scoring tiles across a
+        ClinVar/reference annotation, CSV/TSV comparison, persistent local projects and export; later
+        additions add model choice and comparison, a protein-level footprint, reports and operation of
+        the instance. These requirements were implemented and accepted. Scoring tiles across a
         protein does not establish full-length protein effects; imported measurements do not
         automatically become training data.
-  \item The software scope is one local application. Public deployment and accounts are outside the
-        current acceptance scope. E3 identification, clinical pathogenicity and therapeutic benefit are
-        not model outputs. No new wet-lab experiments have been performed in this project.
+  \item The standard software configuration is one local application operated without sign-in. A
+        separate public configuration with accounts, project roles and a guest demonstration has been
+        implemented and tested on the local computer; deploying it on a public host is outside this
+        thesis. E3 identification, clinical pathogenicity and therapeutic benefit are not model
+        outputs. No new wet-lab experiments have been performed in this project.
 \end{itemize}
 
 \section{Research Process and Technologies}
 The work proceeds through literature and data audits, hypothesis-driven comparisons, interpretation
 of negative as well as positive findings, and software development. Python, NumPy, pandas,
-scikit-learn and PyTorch support modelling; MMseqs2 supports similarity analysis
-\citep{steinegger2017}. Git and \LaTeX{} preserve code and report history. The application design uses
+scikit-learn \citep{pedregosa2011} and PyTorch \citep{paszke2019} support modelling; MMseqs2 supports
+similarity analysis \citep{steinegger2017}. Git and \LaTeX{} preserve code and report history. The application design uses
 React/TypeScript, FastAPI and local PostgreSQL with a durable inference worker; SQLite supports
 isolated baseline development and tests. The implementation status of this design is reported
 separately in Chapters~\ref{chap:design} and~\ref{chap:evaluation}.
@@ -173,22 +219,25 @@ endpoint-specific mutation labels (Section~\ref{sec:method-design}). A protein-g
 protocol with inner model selection and cluster bootstrap supports the comparisons that follow
 (Section~\ref{sec:experiments}). Controlled comparisons quantify the effect of training-label
 coverage, sequence representation, head architecture and encoder adaptation, each against a matched
-control (Sections~\ref{sec:res-fullpsi}--\ref{sec:lora-results}). A locked final refit scores the
+control (Sections~\ref{sec:rq1}--\ref{sec:rq4}). A locked final refit scores the
 adapted recipe once on a held-out source, where adaptation lowers the error against both prespecified
 references while remaining worse than predicting no effect in the most stable stratum
 (Section~\ref{sec:transfer-refit}). An equal-budget retrospective replay measures how many of the
 measured stabilising mutations a ranking recovers under a fixed selection budget
 (Section~\ref{sec:res-prioritization}). Unsuccessful controls, including the transfer and
-quality-weighting designs, are reported with the same detail as the successful ones. Finally, a local
+quality-weighting designs, are reported with the same detail as the successful ones. Finally, a
 web application with projects, durable jobs, a two-tier domain gate, measurement import and
-provenance-carrying export makes the predictions usable and is verified separately from the science
-(Chapter~\ref{chap:evaluation}, Part~B).
+provenance-carrying export makes the predictions usable and is verified separately from the science;
+its accounts, roles and access control for a public configuration are designed and tested, with
+every route checked against every actor (Chapter~\ref{chap:design} and Chapter~\ref{chap:evaluation},
+Part~B).
 
 These are contributions in data handling, evaluation methodology, empirical understanding and
 software. Four things are explicitly not claimed: a universally optimal architecture, independent
 external validation, an intact-protein or clinical statement, and a measured wet-lab benefit. The
-adapted model is installed as an optional serving model; its measured per-tile cost, not its
-provenance, is what keeps the calibrated ridge as the delivered default.
+author configured the local installation to serve the adapted model; the calibrated ridge remains the
+built-in default and serves the public configuration, because on a processor the adapted model's
+per-tile cost, not its provenance, rules it out for a small server.
 
 \section{Thesis Organisation}
 Chapter~\ref{chap:problem} specifies the problem and the required software behaviour.

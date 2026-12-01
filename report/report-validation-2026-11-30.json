@@ -1,0 +1,107 @@
+{
+  "date": "2026-11-30",
+  "scope": "plan-report section 6 (6.1-6.11) and P-8; thesis updated to the system frozen on 30 Nov 2026; public configuration described as tested locally, not deployed",
+  "pages": {
+    "content": 198,
+    "content_twoside": 198,
+    "before": 171
+  },
+  "figures": 46,
+  "tables": 73,
+  "figures_new": [
+    "app-deployment",
+    "app-access-control",
+    "app-account-states",
+    "guide-guest",
+    "guide-members"
+  ],
+  "figures_redrawn": [
+    "app-usecases",
+    "app-architecture",
+    "app-cdm"
+  ],
+  "checks": {
+    "make_all": "exit 0",
+    "make_check": "PASS",
+    "float_references": "PASS both variants",
+    "layout": {
+      "blocking": 0,
+      "warnings": 32
+    },
+    "submission_text_pdf": {
+      "blocking": 0,
+      "warnings": 49,
+      "allowed": 93,
+      "allowlist_added": 1
+    }
+  },
+  "pdf_sha256": {
+    "content": "aad22a563fa54b07b54dfb23cfc1714580a84f9b02352fa8c3cdc8d63b950a6e",
+    "content_twoside": "6d16c9ef39629fba0445d8e5a5fb0eb77efde848a54e69484ec959072ed7ae51"
+  },
+  "app_macros": {
+    "kept": 46,
+    "updated": {
+      "AppTables": [
+        "19",
+        "33"
+      ],
+      "AppMigrations": [
+        "4",
+        "12"
+      ],
+      "AppPaths": [
+        "27",
+        "64"
+      ],
+      "AppOperations": [
+        "37",
+        "78"
+      ],
+      "AppOpsNew": [
+        "24",
+        "65"
+      ]
+    },
+    "added": 35
+  },
+  "sources": [
+    "system/app/acceptance-system-2026-11-30b.json",
+    "system/app/acceptance-system-2026-11-30.json",
+    "system/app/tests/results/deploy-sizing-oracle-a1.json",
+    "system/app/tests/results/public-profile-local-2026-11-30.json",
+    "report/assets/ch4/app-schema.json",
+    "report/assets/ch4/contract-at-freeze.json"
+  ],
+  "open": [
+    "admin users screenshot",
+    "deeper R6 sections for seed spread and protein-level footprint"
+  ],
+  "scientific_status": "development_not_gate_closure",
+  "committed": false,
+  "addendum_c": {
+    "screenshots_recaptured_on_copy_db": [
+      "05-result-matrix",
+      "06-job-progress",
+      "12-model"
+    ],
+    "screenshots_new": [
+      "05c-seed-spread",
+      "06b-protein-footprint"
+    ],
+    "method": "pg_dump -Fc from the running degron-footprint db (read-only) -> pg_restore into project degron-shots on 127.0.0.1:8090; torn down with down -v; dump deleted",
+    "real_db_revision_seen": "0012",
+    "pages": 200,
+    "figures": 47,
+    "tables": 73,
+    "layout": {
+      "blocking": 0,
+      "warnings": 36
+    },
+    "submission_text_pdf_blocking": 0,
+    "pdf_sha256": {
+      "content": "7cada45dfc975875f2b3817fe14ffb517e1af508db5c325821eb6d9e2ad08001",
+      "content_twoside": "90474afa0d4d4dbbd4931edaa7b2f09a222738af7e66eeb13512ba76a8236297"
+    }
+  }
+}

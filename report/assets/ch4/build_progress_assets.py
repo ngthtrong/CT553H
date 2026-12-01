@@ -13,6 +13,12 @@ import matplotlib.pyplot as plt
 from matplotlib import font_manager
 import numpy as np
 
+
+def tex_minus(value):
+    """Typeset ASCII hyphen-minus signs of numbers as a true minus sign (works in text and math)."""
+    import re as _re
+    return _re.sub(r'(^|[\[(,\s])-(?=\d)', lambda m: m.group(1) + r'\ensuremath{-}', str(value))
+
 HERE = Path(__file__).resolve().parent
 TOPIC = next(p for p in HERE.parents if (p / 'data/README.md').exists())
 SOURCE = TOPIC / 'research/progress-review-2026-11-06/local-audit.json'
@@ -66,24 +72,24 @@ recipes = ['esm2_35m-frozen-B', 'esm2_35m-lora-B', 'esm2_35m-frozen-D', 'esm2_35
 classes = [('neutral', r'$-1<\Delta<1$'), ('positive_ge1', r'$\Delta\ge1$'),
            ('negative_le-1', r'$\Delta\le-1$')]
 rows = [r'{\small\setlength{\tabcolsep}{3.5pt}',
-        r'\begin{tabularx}{\textwidth}{Xrrrrrrr}', r'\toprule',
+        r'\begin{tabular}{lrrrrrrr}', r'\toprule',
         r'Effect & Cells & Pep./grp. & Fr.-B & LoRA-B & Fr.-D & LoRA-D & Zero \\', r'\midrule']
 for key, label in classes:
     values = [next(v for v in D['core_diagnostics'][r]['per_effect_class'] if v['effect_class'] == key) for r in recipes]
     a = values[0]
     assert all((v['cells'], v['peptides'], v['groups']) == (a['cells'], a['peptides'], a['groups']) for v in values)
-    rows.append(' & '.join([label, f"{a['cells']:,}", f"{a['peptides']}/{a['groups']}"] +
+    rows.append(' & '.join([label, f"{a['cells']:,}".replace(",", r"\,"), f"{a['peptides']}/{a['groups']}"] +
                            [f"{v['mae']:.4f}" for v in values] + [f"{a['zero_mae']:.4f}"]) + r' \\')
-rows.extend([r'\bottomrule', r'\end{tabularx}}'])
+rows.extend([r'\bottomrule', r'\end{tabular}}'])
 write('tab-progress-effect-errors.tex', '\n'.join(rows))
 
 worst = D['core_diagnostics']['esm2_35m-lora-B']['largest_cell_errors'][:3]
-rows = [r'{\small\setlength{\tabcolsep}{4pt}', r'\begin{tabularx}{\textwidth}{Xrrrrr}',
+rows = [r'{\small\setlength{\tabcolsep}{4pt}', r'\begin{tabular}{lrrrrr}',
         r'\toprule', r'Peptide & Fold & Position & Change & Measured & Predicted \\', r'\midrule']
 for r in worst:
     rows.append(' & '.join([tex(r['peptide_id']), str(r['outer_fold']), str(r['position_1based']),
-         f"{r['wt_aa']}$\\to${r['mut_aa']}", f"{r['dpsi_mean']:.4f}", f"{r['prediction']:.4f}"]) + r' \\')
-rows.extend([r'\bottomrule', r'\end{tabularx}}'])
+         f"{r['wt_aa']}$\\to${r['mut_aa']}", tex_minus(f"{r['dpsi_mean']:.4f}"), tex_minus(f"{r['prediction']:.4f}")]) + r' \\')
+rows.extend([r'\bottomrule', r'\end{tabular}}'])
 write('tab-progress-largest-errors.tex', '\n'.join(rows))
 
 numbers = []
@@ -93,6 +99,6 @@ for arm in ['B', 'D']:
                         ('groups_improved', 'GrpBetter'), ('groups_worsened', 'GrpWorse')]:
         numbers.append(r'\newcommand{\nProgress' + arm + suffix + '}{' + str(c[key]) + '}')
     lo, hi = c['leave_one_group_out_delta_range']
-    numbers.append(r'\newcommand{\nProgress' + arm + 'LeaveGroup}{' + f'[{lo:.4f}, {hi:.4f}]' + '}')
+    numbers.append(r'\newcommand{\nProgress' + arm + 'LeaveGroup}{' + tex_minus(f'[{lo:.4f}, {hi:.4f}]') + '}')
 write('progress-numbers.tex', '\n'.join(numbers))
 print('Generated descriptive residual figure, 2 tables and numeric macros from verified OOF audit.')

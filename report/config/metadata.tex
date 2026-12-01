@@ -2,25 +2,22 @@
 % Replace the text in square brackets; use \& for &, \% for %.
 \newcommand{\ThesisEmpty}{}
 % --- Thesis ----------------------------------------------------------------
-% Official English title supplied by the author on 7 November 2026; the author
-% narrowed "Degron Assays" to "Degron Reporter Assays" on 16 November 2026 so the
-% title matches the reporter-peptide labels the work is evaluated on. On
-% 17 November 2026 the author chose the final wording (decision D-1): drop
-% "Sequence-Based" and name the software a web application.
-% Preserve the author's capitalization.
-\newcommand{\ThesisTitle}{Predicting Single-Residue Mutation Effects on PSI in Degron Reporter Assays and Development of a Web Application}
-% Vietnamese title chosen by the author on 17 November 2026 (D-1/D-3); it differs
-% from the wording registered in the proposal (git 788851c) and needs advisor sign-off.
+% Official titles registered with the committee, supplied by the author on
+% 29 November 2026; they replace the 17 November wording (D-1/D-3, see
+% report/title-sync-validation-2026-11-29.md). Preserve the author's wording and
+% capitalization exactly, including "Degron" in the Vietnamese title.
+\newcommand{\ThesisTitle}{Predicting the Effects of Single-Residue Mutations on PSI in Degron Reporter Assays and Developing a Web Application}
 % This command is the tracked authority for the Vietnamese title; the slide deck
 % reads it from here. It is metadata only and is not typeset by the templates.
-\newcommand{\ThesisTitleVI}{Dự đoán ảnh hưởng của đột biến amino acid đơn lên chỉ số PSI trong assay reporter degron và xây dựng ứng dụng web}
+\newcommand{\ThesisTitleVI}{Dự đoán tác động của các đột biến đơn amino acid lên chỉ số PSI trong thử nghiệm báo cáo Degron và phát triển ứng dụng web}
 % Optional second title line (module/sub-system); leave empty if not used.
 \newcommand{\ThesisSubtitle}{}
 % Short title for the page header (one line); defaults to the full title.
-\newcommand{\ThesisRunningTitle}{SINGLE-RESIDUE MUTATION EFFECTS ON PSI}
+\newcommand{\ThesisRunningTitle}{EFFECTS OF SINGLE-RESIDUE MUTATIONS ON PSI}
 \newcommand{\ThesisLocation}{Can Tho}
-% Month and year of submission supplied by the author; the exact defence day,
-% the committee and the signing date are still to be filled (decision D-2).
+% Month and year of submission supplied by the author. The reporting (defence) day was fixed by the
+% author on 30 November 2026 as 15 December 2026; the committee and the signing date are still written
+% by hand (decision D-2).
 \newcommand{\ThesisDate}{12/2026}
 % --- Student and advisors ---------------------------------------------------
 \newcommand{\StudentName}{Nguyen Thanh Trong}
@@ -34,11 +31,17 @@
 % --- Signing and defence ----------------------------------------------------
 % Dotted date line used above signatures; replace once the date is known.
 \newcommand{\SigningDate}{\ThesisLocation, \ldots\ldots\ldots\ldots}
-% Defence date and committee: written by hand on the signed copy, like the
-% signing date above. If the names are known before printing, replace the dots
+% Defence (reporting) date fixed by the author: 15 December 2026. Committee: written by hand on the
+% signed copy, like the signing date above. If the names are known before printing, replace the dots
 % with them; the dotted form is the deliberate state, not an unfilled field.
 \newcommand{\DottedField}[1][3cm]{\makebox[#1]{\dotfill}}
-\newcommand{\DefenseDate}{\DottedField[5cm]}
+\newcommand{\DefenseDate}{December 15, 2026}
+% The revision-confirmation page is the faculty form signed AFTER the defence; printing it in a
+% copy submitted before the defence would assert a revision that has not happened. Switch it on
+% (\PostDefencetrue) for the copy handed in after the committee meets; the reporting date above is
+% printed on that page only.
+\newif\ifPostDefence
+\PostDefencefalse
 \newcommand{\CommitteeMemberOne}{\DottedField[7cm]}
 \newcommand{\CommitteeMemberTwo}{\DottedField[7cm]}
 \newcommand{\CommitteeMemberThree}{\DottedField[7cm]}

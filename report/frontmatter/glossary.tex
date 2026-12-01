@@ -31,10 +31,15 @@
 22 & Tile & A 28-residue peptide fused to the reporter and the unit scored by the application; called a window when a whole protein is cut into consecutive tiles. \\ \hline
 23 & ESM-2 & A family of transformer protein language models; the 35M-parameter version is used for LoRA\@. \\ \hline
 24 & CNN / mCNN & Convolutional neural network / multi-scale CNN with parallel kernel widths. \\ \hline
-25 & W / T & Development set (full-PSI saturation peptides) / held-source scanning set scored once after refit. \\ \hline
-26 & Arm B / D & Training restricted to WT PSI at most 4 / training on the full WT-PSI range. \\ \hline
+25 & W / T & Development set (full-PSI saturation peptides) / held-out source scanning set scored once after refit. \\ \hline
+26 & Training arm A--E & Training population selected by an upper bound on WT PSI: at most 3 (A), 4 (B) or 5 (C); the full range (D); the range balanced by resampling (E). \\ \hline
 27 & Brier score & Mean squared difference between predicted probabilities and observed events. \\ \hline
 28 & Platt scaling & Logistic mapping from a raw score to an event probability, fitted on held-out predictions. \\ \hline
-29 & R3 gate & Two-tier domain gate that labels a tile in, borderline or out of the training domain. \\ \hline
+29 & Domain gate & Two-tier rule that labels a tile in, borderline or out of the training domain, from measured PSI when available and predicted PSI otherwise. \\ \hline
+30 & Benchmark ridge & Ridge regression on 180 one-hot, composition and $\pm$3 context features, the reference model of the restricted 91-peptide benchmark. \\ \hline
+31 & W3 / W5 & An ordered context of $\pm$3 or $\pm$5 residues around the substituted position, used as a ridge feature block. \\ \hline
+32 & W5-D & Ridge regression with an ordered $\pm$5-residue context, trained on the full WT-PSI range (arm D); the locked reference of the later comparisons. \\ \hline
+33 & Micro / macro average & Average over all mutation cells / average over peptides of a per-peptide value. \\ \hline
+34 & Frozen-D / LoRA-D & ESM-2 35M with a 64-unit head, trained on the full WT-PSI range with the encoder frozen / adapted by LoRA; LoRA-B is the same LoRA recipe trained on arm B. \\ \hline
 \end{longtable}
 \endgroup

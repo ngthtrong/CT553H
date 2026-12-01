@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 
 from degron_footprint.errors import DomainError
 
-from .. import exports, jobs
+from .. import access, exports, jobs, quota
 from .. import workspace_store as ws
 from ..core import Core
 from ..requests import read_json_body
@@ -37,12 +37,17 @@ async def submit_job(request: Request, project_id: str):
     pid = ws.parse_id(project_id, 'project_id')
     body = await read_json_body(request, core.settings.max_workspace_body_bytes)
 
+    submitter = access.caller_id(request)
+
     def work():
         with core.factory() as s, s.begin():
             p = ws.get_project(s, pid)
             ws.require_active(p)
+            quota.check_jobs_today(s, core.settings, p.owner_id)
             job = jobs.submit(s, core.predictor, core.settings, pid, body, core.gate.gate_model_id,
                               core.gate.weights_sha256)
+            quota.check_items(s, core.settings, p.owner_id, job.total)    # rolls the job back when over
+            job.submitted_by = submitter                 # FR-83; None in the local mode
             return jobs.job_dict(s, job)
     out = await run_in_threadpool(work)
     request.state.model_id = out['configuration_snapshot']['model_id']

@@ -1,0 +1,48 @@
+{
+  "record": "title-sync-validation-2026-11-29",
+  "date": "2026-11-29",
+  "decision": {
+    "source": "author",
+    "items": [
+      "D-1",
+      "D-3"
+    ],
+    "registered_with_committee": true,
+    "title_en_new": "Predicting the Effects of Single-Residue Mutations on PSI in Degron Reporter Assays and Developing a Web Application",
+    "title_en_previous": "Predicting Single-Residue Mutation Effects on PSI in Degron Reporter Assays and Development of a Web Application",
+    "title_vi_new": "Dự đoán tác động của các đột biến đơn amino acid lên chỉ số PSI trong thử nghiệm báo cáo Degron và phát triển ứng dụng web",
+    "title_vi_previous": "Dự đoán ảnh hưởng của đột biến amino acid đơn lên chỉ số PSI trong assay reporter degron và xây dựng ứng dụng web",
+    "running_title_new": "EFFECTS OF SINGLE-RESIDUE MUTATIONS ON PSI",
+    "running_title_previous": "SINGLE-RESIDUE MUTATION EFFECTS ON PSI"
+  },
+  "checks": [
+    {
+      "name": "make -C report all",
+      "passed": true
+    },
+    {
+      "name": "make -C report check",
+      "passed": true,
+      "detail": "content 171, content-twoside 171, smoke 9 pages"
+    },
+    {
+      "name": "check_float_references.py",
+      "passed": true,
+      "detail": "41 figures, 64 tables"
+    },
+    {
+      "name": "pdfinfo Title",
+      "passed": true
+    },
+    {
+      "name": "slide sync",
+      "passed": false,
+      "detail": "deck not rebuilt"
+    }
+  ],
+  "sha256": {
+    "report/config/metadata.tex": "47203ad13b88f714da743843b751607f17e649b7f2c2dc3db8887f1fdce26785",
+    "report/build/content/content.pdf": "d6ae2d97d802d7f106207508db1516b2cd5cd4ee35d466bf6acb89be0a7d4ec0",
+    "report/build/content-twoside/content.pdf": "79dde2d306e65de282a7b8c951cb952b95c378d8aad60e96d3e17f159ac3f1dc"
+  }
+}

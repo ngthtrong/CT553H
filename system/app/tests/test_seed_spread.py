@@ -85,6 +85,7 @@ def test_unc02_npz_model_returns_null_spread(client):
     assert all(c['score_seed_sd'] is None and c['score_seed_min'] is None and c['score_seed_max'] is None for c in cells)
 
 
+@pytest.mark.local_only
 def test_unc03_ensemble_spread_in_api_snapshot_export_and_share(mini, dbcopy):
     c, app = mk_client(mini, dbcopy)
     _with_ensemble(app, dbcopy)

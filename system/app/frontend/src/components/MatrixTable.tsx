@@ -5,20 +5,21 @@ import { SPREAD_LABEL } from '../lib/spread';
 import type { ScaleMode } from './ScaleToggle';
 import { cellKey } from './Heatmap';
 import { prettyEvent } from '../lib/labels';
+import { tx } from '../i18n';
 
 /** The heatmap as a plain accessible table (ui-design §6 "table view"; default on narrow screens). */
 export function MatrixTable({ cells, tile, mode, eventDefinition: rawEvent }: { cells: Cell[]; tile: TileInfo; mode: ScaleMode; eventDefinition: string }) {
   const eventDefinition = prettyEvent(rawEvent);
   const by = new Map(cells.map((c) => [cellKey(c.position, c.mut_aa), c]));
   return (
-    <div className="table-wrap" tabIndex={0} role="region" aria-label="Effect matrix as a table, scrollable">
+    <div className="table-wrap" tabIndex={0} role="region" aria-label={tx('Effect matrix as a table, scrollable')}>
       <table className="data" data-testid="matrix-table">
         <caption className="visually-hidden">
-          {mode === 'prob' ? `Probability ${eventDefinition}` : mode === 'spread' ? `Seed spread. ${SPREAD_LABEL}` : 'Raw score'} for each substitution. Rows are positions, columns are the substituted amino acids.
+          {mode === 'prob' ? `${tx('Probability')} ${eventDefinition}` : mode === 'spread' ? `${tx('Seed spread')}. ${tx(SPREAD_LABEL)}` : tx('Raw score')}{' '}{tx('for each substitution. Rows are positions, columns are the substituted amino acids.')}
         </caption>
         <thead>
           <tr>
-            <th scope="col">Position</th>
+            <th scope="col">{tx('Position')}</th>
             {AMINO_ACIDS.split('').map((a) => (
               <th key={a} scope="col" className="num">{a}</th>
             ))}

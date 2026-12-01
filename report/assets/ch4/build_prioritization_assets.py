@@ -44,12 +44,13 @@ def write(name, content):
     OUTPUTS.append(name)
 
 
-def table(name, columns, header, rows, font=r'\small'):
+def table(name, columns, header, rows, font=r'\small', natural=False):
+    env = 'tabular' if natural else 'tabularx'
     content = ['{'+font+r'\setlength{\tabcolsep}{4pt}',
-               r'\begin{tabularx}{\textwidth}{'+columns+'}',r'\toprule',
+               r'\begin{'+env+'}'+('' if natural else r'{\textwidth}')+'{'+(columns.replace('X','l') if natural else columns)+'}',r'\toprule',
                ' & '.join(header)+r' \\',r'\midrule']
     content += [' & '.join(row)+r' \\' for row in rows]
-    content += [r'\bottomrule',r'\end{tabularx}}']
+    content += [r'\bottomrule',r'\end{'+env+'}}']
     write(name,'\n'.join(content))
 
 
@@ -71,7 +72,7 @@ NEGATIVE = {row['policy']:row for row in SUMMARY if row['direction']=='minus'
 table('tab-priority-main.tex','Xrrrr',
       ['Policy','P@10 (+)','Hits (+)','R@10 (+)','P@10 ($-$)'],[
       [NAMES[name],percent(PRIMARY[name]['precision']),
-       f"{PRIMARY[name]['hits_total']:.2f}" if name=='random' else f"{int(PRIMARY[name]['hits_total']):,}",
+       f"{PRIMARY[name]['hits_total']:.1f}" if name=='random' else f"{int(PRIMARY[name]['hits_total']):,}".replace(",", r"\,"),
        percent(PRIMARY[name]['recall']),percent(NEGATIVE[name]['precision'])] for name in ORDER])
 table('tab-priority-contrasts.tex','Xrrr',
       ['LoRA-D minus','Difference (pp)',r'95\% CI',r'97.5\% CI'],[
@@ -80,7 +81,7 @@ table('tab-priority-contrasts.tex','Xrrr',
 table('tab-priority-recall-budget.tex','Xrr',
       ['Policy',r'50\% hit recall',r'80\% hit recall'],[
       [NAMES[name],f"{PRIMARY[name]['btr50']:.2f}",f"{PRIMARY[name]['btr80']:.2f}"]
-      for name in ['lora-D','ridge-w5-D','random']])
+      for name in ['lora-D','ridge-w5-D','random']], natural=True)
 STRATA = read_csv('strata.csv')
 STRATA_LABELS = {'le3':r'$\le3$','gt3_le4':r'$(3,4]$',
                  'gt4_le5':r'$(4,5]$','gt5':r'$>5$'}
@@ -93,33 +94,33 @@ for value,label in STRATA_LABELS.items():
                         percent(selected['lora-D']['precision']),
                         percent(selected['ridge-w5-D']['precision'])])
 table('tab-priority-strata.tex','Xrrrr',
-      ['WT PSI','Peptides','No (+) hit','LoRA-D P@10','W5-D P@10'],strata_rows)
+      ['WT PSI','Peptides','No (+) hit','LoRA-D P@10','W5-D P@10'],strata_rows, natural=True)
 table('tab-priority-seeds.tex','Xrrrr',
       ['Policy','Seed 17','Seed 29','Seed 43','Ensemble'],[
       [NAMES[name],*[percent(next(row for row in D['per_seed_primary']
           if row['policy']==name and row['prediction_set']==f'seed{s}')['precision'])
           for s in [17,29,43]],percent(PRIMARY[name]['precision'])]
-      for name in ORDER if name!='random'])
+      for name in ORDER if name!='random'], natural=True)
 budget_rows=[]
 for budget,label in [('k5','$k=5$'),('k10','$k=10$'),('k20','$k=20$'),
                      ('q05',r'Top 5\%'),('q10',r'Top 10\%'),('q20',r'Top 20\%')]:
     selected={row['policy']:row for row in SUMMARY if row['budget']==budget
               and row['prediction_set']=='ensemble' and row['direction']=='plus'}
     assert len({row['budget_total'] for row in selected.values()})==1
-    budget_rows.append([label,f"{int(selected['lora-D']['budget_total']):,}",
+    budget_rows.append([label,f"{int(selected['lora-D']['budget_total']):,}".replace(",", r"\,"),
                         *[percent(selected[name]['precision']) for name in ORDER]])
 table('tab-priority-budgets.tex','Xrrrrrr',
       ['Budget','Total','LoRA-D','W5-D','Random','Frozen-D','LoRA-B'],budget_rows,
-      font=r'\footnotesize')
+      natural=True)
 
 contrast = {row['baseline']:row for row in D['primary_contrasts']}
 numbers = {
-    'Selections':'2,350','LoraPrecision':percent(PRIMARY['lora-D']['precision']),
+    'Selections':f"{int(PRIMARY['lora-D']['budget_total']):,}".replace(",", r"\,"),'LoraPrecision':percent(PRIMARY['lora-D']['precision']),
     'WfivePrecision':percent(PRIMARY['ridge-w5-D']['precision']),
     'RandomPrecision':percent(PRIMARY['random']['precision']),
-    'LoraHits':f"{int(PRIMARY['lora-D']['hits_total']):,}",
-    'WfiveHits':f"{int(PRIMARY['ridge-w5-D']['hits_total']):,}",
-    'RandomHits':f"{PRIMARY['random']['hits_total']:.2f}",
+    'LoraHits':f"{int(PRIMARY['lora-D']['hits_total']):,}".replace(",", r"\,"),
+    'WfiveHits':f"{int(PRIMARY['ridge-w5-D']['hits_total']):,}".replace(",", r"\,"),
+    'RandomHits':f"{PRIMARY['random']['hits_total']:.1f}",
     'DeltaWfive':percent(contrast['ridge-w5-D']['delta']),
     'DeltaRandom':percent(contrast['random']['delta']),
     'WfiveCI':'['+', '.join(f'{100*x:.2f}' for x in contrast['ridge-w5-D']['ci_adjusted'])+']',

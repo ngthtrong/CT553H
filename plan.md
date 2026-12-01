@@ -23,9 +23,9 @@ Mọi thay đổi phạm vi ghi vào mục [Nhật ký thay đổi](#9-nhật-k�
 
 | # | Nội dung | Trạng thái |
 | --- | --- | --- |
-| D-1 | **Tên đề tài chính thức** | ✅ 17/11 — Trọng chọn: *Predicting Single-Residue Mutation Effects on PSI in Degron Reporter Assays and Development of a Web Application* (bỏ `Sequence-Based`, không ghi `full PSI range`). Biên bản `report/title-sync-validation-2026-11-17.md` |
+| D-1 | **Tên đề tài chính thức** | ✅ 29/11 — tên đã đăng ký với hội đồng: *Predicting the Effects of Single-Residue Mutations on PSI in Degron Reporter Assays and Developing a Web Application*. Thay bản 17/11. Biên bản `report/title-sync-validation-2026-11-29.md` |
 | D-2 | Ngày bảo vệ / deadline nộp; tên 3 thành viên hội đồng cho `report/config/metadata.tex` | ⏳ chờ Trọng |
-| D-3 | Tên tiếng Việt có sửa theo phạm vi "reporter" không (`nghiên cứu degron` → `assay reporter degron`) | ✅ 17/11 — Trọng chọn sửa: *Dự đoán ảnh hưởng của đột biến amino acid đơn lên chỉ số PSI trong assay reporter degron và xây dựng ứng dụng web*. Khác bản đăng ký; GVHD chưa ghi nhận |
+| D-3 | Tên tiếng Việt chính thức | ✅ 29/11 — tên đã đăng ký với hội đồng: *Dự đoán tác động của các đột biến đơn amino acid lên chỉ số PSI trong thử nghiệm báo cáo Degron và phát triển ứng dụng web*. Thay bản 17/11 |
 | D-4 | Đóng/không đóng phạm vi G2 — cần quyết định của Trọng/GVHD, không suy ra từ thứ hạng | ✅ 17/11 — Trọng chọn **phương án A** (đóng G2 phạm vi development); Koren là **bằng chứng khảo sát**. Biên bản: [d4-decision-2026-11-17.md](research/g2-acceptance-2026-11-07/d4-decision-2026-11-17.md). Ghi nhận của GVHD chưa có |
 
 **Đã quyết (16/11/2026):** tên EN tạm thời dùng `Degron Reporter Assays` (đã áp dụng);
@@ -271,3 +271,4 @@ Nhánh 1 ‖ nhánh 2 chạy song song → cổng 🚦 (số liệu chốt **và
 | 18/11/2026 | plan-system đợt 1, lượt 1: đạt 1.1, 1.2, 1.3, 1.5, 1.7 trên Docker (`system/app/acceptance-system-2026-11-18.md`); migration `0005` áp cho PG Docker và `dev.db` sau khi sao lưu. 4.3: chính sách + nháp biên bản phục vụ LoRA-D chờ Trọng xác nhận | Trọng + Claude |
 | 18/11/2026 | plan-system đợt 1, lượt 2: đạt 2.1, 2.3, 3.5, 4.1 trên Docker (`system/app/acceptance-system-2026-11-18b.md`); vòng sao lưu Docker trên project tạm, không ghi đè CSDL thật. Còn 4.3 (chờ ký) và 4.6 (kiểm tay a11y) | Claude |
 | 18/11/2026 | plan-system: đóng đợt 1 (4.3 có biên bản phục vụ hiệu lực; 4.6 chờ kiểm tay), xong đợt 2 (9 mục; 1.4 p95 LoRA-D 28,1 s, không đạt mục tiêu 15 s), đầu đợt 3 (4.4, 5.2; 1.6 có đề xuất chờ quyết định). Migration 0006–0008. `system/app/acceptance-system-2026-11-18c.md` | Trọng + Claude |
+| 29/11/2026 | D-1/D-3: cập nhật tên EN/VI chính thức theo bản đã đăng ký với hội đồng; đầu trang đổi thành `EFFECTS OF SINGLE-RESIDUE MUTATIONS ON PSI`. Biên bản `report/title-sync-validation-2026-11-29.md` | Trọng + Claude |

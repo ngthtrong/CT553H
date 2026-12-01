@@ -175,10 +175,10 @@ Từ [tip-system.md](../tip-system.md). Mỗi mục là **đề xuất**, chưa 
 | H-1 | **Rà bảo mật trước khi công khai**: `/security-review` trên diff, cộng Semgrep/CodeQL. Bắt buộc theo tip §2.4 trước nhóm 8–9 (IDOR, CSRF, CORS, secrets, header) | Hiện chưa chạy lần nào; là điều kiện của 8.3/9.6 | 0,5 ngày |
 | H-2 | **Hook thay vì chỉ ghi trong CLAUDE.md** (tip A-4): chặn sửa `data/raw/`, chặn sửa `output/official/`, chặn đổi `DF_DEFAULT_MODEL_ID` trong mã/test (R-8), chạy `ruff`/`tsc` sau khi sửa tệp | CLAUDE.md là lời khuyên, hook chạy chắc chắn | 0,5 ngày |
 | H-3 | **Script đối chiếu truy vết** UC → FR/NFR → endpoint → test ID, báo yêu cầu nào không có test (tip §2.1) | Hiện đối chiếu bằng tay giữa `srs.md` và `test-plan.md` | 0,5 ngày |
-| H-4 | **Mục DOME** (Data, Optimization, Model, Evaluation) trong model card `/model/:id` và phụ lục luận văn (tip B-1) | Chuẩn báo cáo model của ELIXIR; model card hiện chưa có mục này | 0,5 ngày |
-| H-5 | **Test dựa trên tính chất** (Hypothesis) cho đầu vào chuỗi: ký tự lạ, độ dài sai, chữ thường, FASTA nhiều bản ghi (tip §2.4) | Bộ test hiện là ca cố định | 0,5 ngày |
+| H-4 | **Mục DOME** (Data, Optimization, Model, Evaluation) trong model card `/model/:id` và phụ lục luận văn (tip B-1) | Chuẩn báo cáo model của ELIXIR; model card hiện chưa có mục này | 0,5 ngày — **xong 29/11 phần giao diện/API**: `api/dome.py`, `ModelCard.dome`, DOME-01…04; phụ lục luận văn vẫn chờ plan-report §6 (P-7) |
+| H-5 | **Test dựa trên tính chất** (Hypothesis) cho đầu vào chuỗi: ký tự lạ, độ dài sai, chữ thường, FASTA nhiều bản ghi (tip §2.4) | Bộ test hiện là ca cố định | 0,5 ngày — **xong 29/11**: `tests/test_properties.py` PROP-01…06; tìm ra lỗi viết hoa ký tự không phải ASCII ở 3 đường nhập backend và 2 chỗ frontend, đã sửa (DEVIATIONS §31, §33) |
 | H-6 | **Golden sample khoa học** thành test tách riêng: WT trùng train → cảnh báo; ngoài miền → bị chặn; ô WT → không có điểm | Đang rải trong các test chức năng, khó dùng làm bằng chứng khoa học | 0,25 ngày |
-| H-7 | **Skill triển khai riêng** `.claude/skills/deploy/` (build → test → staging → smoke → production) sau khi chạy tay ổn định vài lần (tip §2.5) | Tránh bỏ bước ở lần triển khai sau | 0,25 ngày |
+| H-7 | **Skill triển khai riêng** `.claude/skills/deploy/` (build → test → staging → smoke → production) sau khi chạy tay ổn định vài lần (tip §2.5) — **30/11: chưa làm, đúng kế hoạch khối D §12**: quy trình tay đã viết ở `system/DEPLOY.md`; tạo skill sau khi Trọng triển khai tay ổn định ít nhất hai lần | Tránh bỏ bước ở lần triển khai sau | 0,25 ngày |
 | H-8 | **Hoàn thiện `tip-system.md`**: tệp hiện **bị cắt giữa bảng §3 ở dòng 97** (mục B-7 chỉ còn "**Th"); §4 (agent rà độc lập) và mục nguồn được nhắc trong phần mở đầu nhưng không tồn tại | Tệp đang được dẫn chiếu từ `plan-system.md` §6b | 0,25 ngày |
 | H-9 | **Prototype trước khi code** cho 2.4/2.5/3.1 (tip §2.2): dựng HTML fixture hoặc Artifact, cho một nhà nghiên cứu thử theo tác vụ thật | Workspace UI v2 là tiền lệ tốt; ba mục này đều đổi màn hình nhiều | 0,5 ngày/mục |
 
@@ -520,3 +520,7 @@ không mất gì đã làm.
 **Nếu hạn bảo vệ gần:** làm pha 0 → pha 1 → pha 2 rồi dừng (≈ 16 ngày), đưa 2.4, 2.5, 3.1, 5.3, triển khai và phân
 quyền vào phần "Hướng phát triển" của Kết luận. Đây là phương án an toàn nhất vì nó giữ đủ bằng chứng cho mọi claim
 đã viết và không để lại tính năng dở trong mã nguồn chính.
+
+**Cập nhật 29/11/2026.** H-4 (DOME, phần giao diện/API) và H-5 (Hypothesis) xong; 5.3 song ngữ làm xong phần mã
+(mọi màn trừ Styleguide), còn chờ Trọng duyệt 174 nhãn khoa học ở `app/i18n-review-2026-11-29.md`. Kế hoạch và
+bằng chứng: `plan-ui-blockB-C-2026-11-29.md`, biên bản `app/acceptance-system-2026-11-29b.md`.

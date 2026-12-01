@@ -14,7 +14,7 @@ from db.models import ModelVersion
 from degron_footprint.errors import DomainError
 from degron_footprint.validation import check_text
 
-from .. import exports, importer, package, snapshot
+from .. import access, exports, importer, package, quota, snapshot
 from .. import workspace_store as ws
 from ..core import Core
 from ..requests import parse_predict, read_json_body, read_raw_body
@@ -62,7 +62,7 @@ def list_projects(request: Request, offset: int = Query(0), limit: int = Query(5
     if q is not None and any(ch < ' ' or ch == '\x7f' for ch in q):
         raise DomainError('INVALID_REQUEST', 'The search text may not hold control characters.', 422, 'q')
     with _core(request).factory() as s:
-        return ws.list_projects(s, offset, limit, q=q, sort=sort)
+        return ws.list_projects(s, offset, limit, q=q, sort=sort, user_id=access.caller_id(request))
 
 
 @router.post('/v1/projects', status_code=201)
@@ -73,9 +73,13 @@ async def create_project(request: Request):
     name = _text(body, 'name', required=True, max_len=200)
     description = _text(body, 'description', required=False, max_len=2000, multiline=True) or ''
 
+    owner = access.caller_id(request)
+
     def work():
         with core.factory() as s, s.begin():
+            quota.check_project(s, core.settings, owner)
             p = ws.create_project(s, name or '', description)
+            p.owner_id = owner                           # None in the local mode
             return ws.project_dict(s, p)
     out = await run_in_threadpool(work)
     log.info('project created id=%s', out['project_id'])
@@ -118,6 +122,13 @@ def delete_project(request: Request, project_id: str, confirm: bool = Query(Fals
     only then remove owned rows. A file-cleanup failure leaves the project in `deleting` for a retry."""
     core = _core(request)
     pid = ws.parse_id(project_id, 'project_id')
+    delete_project_now(core, pid, confirm=confirm)
+    return Response(status_code=204)
+
+
+def delete_project_now(core: Core, pid: str, *, confirm: bool = True) -> dict[str, int]:
+    """FR-33 deletion of one project, shared by the route and by account deletion (FR-77). Without `confirm` it
+    raises CONFIRMATION_REQUIRED with the dependency counts and changes nothing."""
     started = time.perf_counter()
     with core.factory() as s, s.begin():
         p = ws.get_project(s, pid, for_update=True)
@@ -135,7 +146,7 @@ def delete_project(request: Request, project_id: str, confirm: bool = Query(Fals
         s.delete(ws.get_project(s, pid))
     log.info('project deleted id=%s analyses=%d jobs=%d datasets=%d cancelled=%d ms=%.0f', pid, deps['analyses'],
              deps['jobs'], deps['datasets'], cancelled, (time.perf_counter() - started) * 1000)
-    return Response(status_code=204)
+    return deps
 
 
 # --- analyses -----------------------------------------------------------------------------------------------------
@@ -283,6 +294,8 @@ async def import_project_package(request: Request):
         raise DomainError('PAYLOAD_TOO_LARGE', f'The package must not exceed {st.max_package_bytes} bytes.',
                           413, 'file')
 
+    owner = access.caller_id(request)
+
     def work() -> dict:
         with core.factory() as s:
             # The model id of an analysis is a foreign key, so what matters is the registered row, not whether the
@@ -290,7 +303,11 @@ async def import_project_package(request: Request):
             known = {m.model_id: m.weights_sha256 for m in s.scalars(select(ModelVersion))}
             revision = package.schema_revision(s)
         with core.factory() as s, s.begin():
+            quota.check_project(s, st, owner)
+            quota.check_storage(s, st, owner, len(blob))
             rep = package.restore(s, blob, st.workspace_dir, known_models=known, expected_schema=revision)
+            if owner is not None:                        # the package carries no owner: the importer owns it
+                ws.get_project(s, rep.project['project_id']).owner_id = owner
             return {'project': rep.project, 'package': rep.package, 'imported': rep.imported,
                     'skipped': rep.skipped}
 

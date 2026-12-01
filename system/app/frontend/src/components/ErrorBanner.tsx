@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ApiError, ERROR_HINTS } from '../api/errors';
 import { api } from '../api/client';
+import { useT } from '../i18n';
 
 function useCountdown(seconds: number | null): number {
   const [left, setLeft] = useState(seconds ?? 0);
@@ -16,6 +17,7 @@ function useCountdown(seconds: number | null): number {
 
 /** Maps an error to the message of ui-design §3.4. The server message is shown first, then a client hint. */
 export function ErrorBanner({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+  const t = useT();
   const err = error instanceof ApiError ? error : null;
   const left = useCountdown(err?.code === 'RATE_LIMITED' ? (err.retryAfter ?? 30) : null);
   const unavailable = err?.code === 'SERVICE_UNAVAILABLE' || err?.code === 'NETWORK';
@@ -33,7 +35,7 @@ export function ErrorBanner({ error, onRetry }: { error: unknown; onRetry?: () =
   if (!err) {
     return (
       <div className="banner danger" role="alert">
-        <span className="label">Error</span>{' '}Something went wrong. Try again.
+        <span className="label">{t('Error')}</span>{' '}{t('Something went wrong. Try again.')}
       </div>
     );
   }
@@ -43,12 +45,12 @@ export function ErrorBanner({ error, onRetry }: { error: unknown; onRetry?: () =
   if (err.code === 'RATE_LIMITED') {
     return (
       <div className="banner danger" role="alert">
-        <span className="label">Error</span>{' '}Too many requests. Try again in {left} second{left === 1 ? '' : 's'}.
+        <span className="label">{t('Error')}</span>{' '}{t(left === 1 ? 'Too many requests. Try again in {n} second.' : 'Too many requests. Try again in {n} seconds.', { n: left })}
         {onRetry && (
           <>
             {' '}
             <button type="button" onClick={onRetry} disabled={left > 0}>
-              Try again
+              {t('Try again')}
             </button>
           </>
         )}
@@ -59,7 +61,7 @@ export function ErrorBanner({ error, onRetry }: { error: unknown; onRetry?: () =
   if (err.code === 'RUN_EXPIRED') {
     return (
       <div className="banner" role="alert">
-        <span className="label">Expired</span>{' '}This shared result has expired.
+        <span className="label">{t('Expired')}</span>{' '}{t('This shared result has expired.')}
       </div>
     );
   }
@@ -68,16 +70,16 @@ export function ErrorBanner({ error, onRetry }: { error: unknown; onRetry?: () =
     const ready = health.data?.status === 'ok';
     return (
       <div className="banner danger" role="alert">
-        <span className="label">Error</span>{' '}The service is not ready (model or database unavailable).{' '}
+        <span className="label">{t('Error')}</span>{' '}{t('The service is not ready (model or database unavailable).')}{' '}
         {ready ? (
           <>
-            It seems to be back.{' '}
+            {t('It seems to be back.')}{' '}
             <button type="button" className="link" onClick={onRetry}>
-              Retry
+              {t('Retry')}
             </button>
           </>
         ) : (
-          <span className="muted">Checking every 10 seconds.</span>
+          <span className="muted">{t('Checking every 10 seconds.')}</span>
         )}
       </div>
     );
@@ -85,20 +87,20 @@ export function ErrorBanner({ error, onRetry }: { error: unknown; onRetry?: () =
 
   return (
     <div className="banner danger" role="alert">
-      <span className="label">Error</span>{' '}
-      {err.message}
-      {hint && <> {hint}</>}
+      <span className="label">{t('Error')}</span>{' '}
+      {t(err.message)}
+      {hint && <> {t(hint)}</>}
       {err.requestId && (
         <span className="muted">
           {' '}
-          (reference {err.requestId})
+          ({t('reference {id}', { id: err.requestId })})
         </span>
       )}
       {onRetry && err.code === 'NETWORK' && (
         <>
           {' '}
           <button type="button" className="link" onClick={onRetry}>
-            Retry
+            {t('Retry')}
           </button>
         </>
       )}

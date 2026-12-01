@@ -39,7 +39,7 @@
   % ---------------- locked transfer to T
   \node[db, fill=oiOrange!20] (t) at (6.1,0) {T: \nTPeptides{} peptides\\\nTGroups{} groups, held out};
   \node[st, text width=3.3cm, fill=oiOrange!12] (w5) at (6.1,-2.3) {W5-D, fixed in advance; refit on all W; scored once};
-  \node[st, text width=3.3cm, fill=oiOrange!12] (lora) at (6.1,-4.2) {LoRA-D and frozen-D refit on all W after the protocol was locked; scored once (17 Nov)};
+  \node[st, text width=3.3cm, fill=oiOrange!12] (lora) at (6.1,-4.2) {LoRA-D and frozen-D refit on all W after the protocol was locked; scored once};
   \draw[flow] (t) -- (w5);
   \draw[flow] (w5) -- (lora);
   \node[note, text width=3.3cm, align=left, anchor=north] at ($(lora.south)+(0,-0.1)$)

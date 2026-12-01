@@ -4,12 +4,12 @@
 
 This experiment asks whether the stored out-of-fold scores identify more measured stabilising
 substitutions than a reference policy does under the same selection budget. It reuses W without retraining,
-new inference or access to the held-source test T. The candidate pool contains every technically
+new inference or access to the held-out source test T. The candidate pool contains every technically
 valid nonsynonymous mutation cell of each peptide, including peptides with no positive event.
 Each policy receives exactly the same candidate IDs and number of selections within that peptide.
 This decision concerns substitutions in an already chosen peptide, not selection across a proteome.
 
-LoRA-D is the primary policy; full-range Ridge W5-D and uniform random selection without
+LoRA-D is the primary policy; full-range ridge W5-D and uniform random selection without
 replacement are the two primary references. Local Frozen-D and LoRA-B are secondary controls.
 The choice of D aligns the full-range training arms and was fixed before computing replay utility;
 it does not assert that D is preferable to B. The adapted model versus the ridge compares stored
@@ -51,7 +51,7 @@ stopping rule for a new experiment.
 
 \paragraph{Uncertainty and evidence boundary.}
 The primary endpoint is peptide-macro positive Precision@10. Both LoRA-D-minus-reference
-differences use 5,000 paired protein-group bootstrap draws, seed 1729. Every sampled group carries
+differences use 5\,000 paired protein-group bootstrap draws, seed 1729. Every sampled group carries
 all its peptides, retaining the peptide-macro estimand. The two primary contrasts have Bonferroni
 97.5\% intervals alongside descriptive 95\% intervals; other budgets, endpoints and controls are
 secondary. Support for both references requires both adjusted lower bounds to exceed zero.
@@ -59,12 +59,11 @@ No minimum practically useful gain was specified by a wet-lab partner.
 
 Input checks verify saved hashes, exact cohort/seed alignment, canonical mutation metadata and
 stored group roles. Local fold predictions and epoch selection are checked against saved evidence;
-this does not rerun training or independently reconstruct the unstored Ridge alpha search.
+this does not rerun training or independently reconstruct the unstored ridge alpha search.
 An implementation amendment extended tie checks and descriptive stratum intervals after a first
 run; retained primary contrasts and ranking tables remained identical. The design was locked
 before this replay, but the development data and model family had already been examined.
 OOF and multiplicity adjustment therefore do not remove historical model-selection bias or
 include new-split, retraining or assay uncertainty. The resulting selection counts are retrospective
-evidence, not measured laboratory time, money or prospective experimental yield.
-
-\textbf{Reported in} Section~\ref{sec:res-prioritization}.
+evidence, not measured laboratory time, money or prospective experimental yield; the results are in
+Section~\ref{sec:res-prioritization}.

@@ -131,7 +131,8 @@ probe measurement variation, while the latter probe variation in the computation
 For each technically eligible mutation, the label is the mutant PSI minus a compatible WT reference.
 % Source: residue-task-derisk-2026-10-15/residue_data.py, build_saturation().
 In the inspected saturation processing, each of the two measurement halves has its own WT baseline,
-obtained as the median of at least ten measured entries encoding the WT amino acid. The final label
+obtained as the median of at least ten measured entries encoding the WT amino acid (synonymous
+cells, as opposed to the nonsynonymous cells that carry a substitution). The final label
 averages the two within-half differences. Scanning uses the directly measured WT construct for its
 condition. An unrelated BAG6-WT condition is not substituted for these references.
 \begin{equation}
@@ -170,7 +171,12 @@ WT-PSI thresholds select different populations. Because both mutant and referenc
 $6-\mathrm{PSI}_{\mathrm{WT}}$. A high-PSI WT has less room for large positive changes; the event
 prevalence and regression target distribution can therefore differ between strata. Expanding the
 training range changes which examples the model learns from, not just the number of rows.
-In the full-PSI campaign, WT PSI defines training arms and reporting strata; counts support QC, and disagreement is used
+In the full-PSI campaign, WT PSI defines training arms and reporting strata. A \emph{training arm}
+is a training population selected by an upper bound on WT PSI: arms A, B and C admit peptides with
+WT PSI at most 3, 4 and 5, arm D uses the full range, and arm E balances the range by resampling.
+A \emph{reporting stratum} groups evaluated peptides by the same quantity into
+$\le3$, $(3,4]$, $(4,5]$ and $>5$; every arm is evaluated on the same population, so the strata are
+comparable across arms. Counts support QC, and disagreement is used
 only in a designated training-weight experiment. WT PSI, counts, groups and fold identifiers are not
 sequence-model inputs. Test predictions are not clipped using the measured WT PSI\@.
 
@@ -223,11 +229,22 @@ outer-test observations.
 
 \subsection{Protein Language Models and Embeddings}
 A pLM learns sequence regularities from protein corpora. ESM-2 uses a transformer to learn contextual
-residue representations \citep{lin2023esm,vaswani2017}. An \emph{embedding} is a vector representation,
+residue representations \citep{lin2023esm,vaswani2017}. Related families differ in corpus, training
+objective and size. Unsupervised learning on hundreds of millions of sequences was shown to yield
+representations that carry structural and functional information \citep{rives2021}; one variant of that
+family scores mutations directly from masked-language probabilities, without supervised training on
+assay labels \citep{meier2021}; ProtT5 is an encoder--decoder model trained with a span-corruption
+objective \citep{elnaggar2022}; and Ankh reports competitive accuracy with fewer parameters through a
+deliberate design search \citep{elnaggar2023ankh}. This thesis uses such checkpoints as interchangeable
+feature sources for one endpoint and does not repeat their original evaluations.
+An \emph{embedding} is a vector representation,
 not a directly measured biological property. A residue vector can depend on the rest of the input
 sequence. The current frozen-feature design combines the change in the substituted-site vector and
-the change in mean sequence vectors, optionally with ordered context. A trained head maps these
-features to $\Delta$PSI\@. Dimensionality reduction limits feature size; its parameters must be fitted on
+the change in mean sequence vectors, optionally with ordered context. An ordered context of $\pm w$
+residues around the substituted position is written W$w$, so W3 and W5 denote the two widths used
+here. A trained head maps these
+features to $\Delta$PSI\@. Dimensionality reduction by principal component analysis (PCA) limits
+feature size; its parameters must be fitted on
 training data within each selection split. Figure~\ref{fig:plm-embedding} shows how these features
 are derived from a tile.
 
@@ -319,11 +336,14 @@ data, then evaluates on held-out outer groups. An out-of-fold (OOF) prediction i
 model that excluded the corresponding outer group. Overfitting can still occur through repeated
 human selection on the same development OOF results. A locked recipe evaluated on an untouched
 source provides different evidence from selecting a winner on development data; a source previously
-explored in historical work must be described accordingly.
+explored in earlier studies must be described accordingly.
 
 \subsection{Losses and Regression Metrics}
 The inspected regressors use squared-error objectives or inner-validation MSE for selection. Selection
-loss and reporting metric need not coincide. For the main full-PSI endpoint, peptide-macro MAE is
+loss and reporting metric need not coincide. A \emph{micro} average weights every mutation cell
+equally, so peptides with more cells count more; a \emph{macro} average takes the mean over
+peptides of a per-peptide value, so every peptide counts once. For the main full-PSI endpoint,
+peptide-macro MAE is
 \begin{equation}
  \mathrm{MAE}_{\mathrm{macro}}=
  \frac{1}{P}\sum_{p=1}^{P}\frac{1}{n_p}\sum_{j=1}^{n_p}
@@ -338,16 +358,19 @@ eligibility rules must be stated before comparing values.
 \subsection{Event Ranking and Probability Calibration}
 The positive and negative events are $\Delta\mathrm{PSI}\geq1$ and
 $\Delta\mathrm{PSI}\leq-1$, respectively. AUROC measures ranking of event versus non-event scores;
-average precision and top-fraction precision depend additionally on event prevalence. Peptides
+average precision and top-fraction precision depend additionally on event prevalence. The notation
+Precision@$k$ and Recall@$k$ denotes these quantities when exactly $k$ substitutions are selected
+per peptide, and the sign in AUROC$+$ or Precision@$k$ $(+)$ names which of the two events is
+scored. Peptides
 without sufficient examples of both classes are excluded from the reported AUROC and average-precision
 summaries but remain eligible for regression. Fixed-budget precision remains defined for peptides
 without hits; recall and enrichment require at least one hit. These denominators are distinct
 (Section~\ref{sec:priority-methods}). The earlier restricted benchmark keeps its own macro-AUROC rules.
 
 A regression score is not a probability. Calibration learns event probabilities using permitted
-validation predictions. The Brier score measures squared probability error, whereas expected
-calibration error (ECE) summarises discrepancies between predicted and observed frequencies within
-chosen bins. Bin choice and population composition affect ECE\@. Improved ranking, Brier score and ECE
+validation predictions. The Brier score, a proper score for probabilistic forecasts, measures squared
+probability error \citep{brier1950}, whereas expected calibration error (ECE) summarises discrepancies
+between predicted and observed frequencies within chosen bins \citep{guo2017}. Bin choice and population composition affect ECE\@. Improved ranking, Brier score and ECE
 need not occur together, and development calibration does not guarantee calibration after a source
 shift. A calibrator must not see the outer-test outcomes it is later evaluated on.
 Figure~\ref{fig:calibration-concept} summarises these ideas.
@@ -378,7 +401,7 @@ unless those differences have been reconciled explicitly.
 
 \section{Research and Software Toolchains}
 Python, NumPy, pandas, scikit-learn and PyTorch implement the research pipeline. Pinned revisions,
-configuration, manifests and prediction artifacts support reconstruction. React/TypeScript, FastAPI,
+configuration, manifests and prediction artefacts support reconstruction. React/TypeScript, FastAPI,
 local persistence and an inference worker implement the application design. Software test success
 checks a stated behaviour; it does not supply biological validation, independent model generalisation
 or proof of wet-lab utility.

@@ -1,13 +1,13 @@
 # Luận văn degron-footprint
 
-**Tên đề tài — tác giả chốt 17/11/2026 (D-1/D-3),** xem
-[title-sync-validation-2026-11-17.md](title-sync-validation-2026-11-17.md):
+**Tên đề tài chính thức — đã đăng ký với hội đồng, tác giả cập nhật 29/11/2026,**
+xem [title-sync-validation-2026-11-29.md](title-sync-validation-2026-11-29.md):
 
-- **Tiếng Anh:** Predicting Single-Residue Mutation Effects on PSI in Degron Reporter Assays and Development of a Web Application
-- **Tiếng Việt:** Dự đoán ảnh hưởng của đột biến amino acid đơn lên chỉ số PSI trong assay reporter degron và xây dựng ứng dụng web
+- **Tiếng Anh:** Predicting the Effects of Single-Residue Mutations on PSI in Degron Reporter Assays and Developing a Web Application
+- **Tiếng Việt:** Dự đoán tác động của các đột biến đơn amino acid lên chỉ số PSI trong thử nghiệm báo cáo Degron và phát triển ứng dụng web
 
-Tên tiếng Việt khác bản đã đăng ký trong đề cương; cần GVHD ghi nhận. Slide chưa
-đồng bộ. Lịch sử tên: biên bản 08/11 và 16/11.
+Giữ đúng từng chữ và cách viết hoa của bản đăng ký. Slide chưa đồng bộ. Lịch sử
+tên: biên bản 08/11, 16/11 và 17/11.
 
 Tên tiếng Anh lấy từ `config/metadata.tex` (`\ThesisTitle`); tên tiếng Việt cũng
 lấy từ file này (`\ThesisTitleVI`) kể từ 16/11/2026, sau khi `proposal/` được tác
@@ -19,7 +19,33 @@ Bản luận văn đang viết của **Nguyễn Thanh Trọng** (B2305615), GVHD
 
 Bản làm việc được tạo từ [template sạch](../reportTemplate/README.md), đã điền metadata và nội dung đề tài; không dùng thư mục template gốc để viết luận văn.
 
-**Trạng thái 22/11/2026:** đã kết thúc giai đoạn rà soát bản nộp (`plan-report.md` §7b). Không còn thẻ `[PENDING]`
+**Trạng thái 01/12/2026c (mới nhất):** đã sửa hai mục Khoa xếp chặn nộp. Trang *Thesis Revision Confirmation*
+nay nằm sau công tắc `\ifPostDefence` (mặc định tắt: bản trước bảo vệ không in trang này, cũng không in dòng
+*Reporting date*); Tóm tắt và Abstract chuyển xuống sau bảng thuật ngữ theo mục lục của hướng dẫn gốc, Tóm tắt
+trước. **189 trang**, mọi kiểm tra 0 chặn. Còn 16 mục chờ Trọng. Biên bản:
+[report-validation-2026-12-01-p6.md](report-validation-2026-12-01-p6.md).
+
+*Trạng thái 01/12/2026b (lịch sử):* đã chạy bước rà độc lập theo vai (bốn agent: hội đồng, người ngoài
+ngành, biên tập, Khoa). 106 phát hiện, đã sửa 39, 11 không sửa có lý do, **18 mục chờ Trọng** (hai mục Khoa xếp
+chặn nộp: trang xác nhận chỉnh sửa in trước bảo vệ, vị trí Abstract/Tóm tắt so với mẫu Khoa). **190 trang**, mọi
+kiểm tra 0 chặn. Biên bản: [report-validation-2026-12-01-p6.md](report-validation-2026-12-01-p6.md).
+
+*Trạng thái 01/12/2026 (lịch sử):* đã thực hiện xong
+[revision-plan-2026-11-30.md](revision-plan-2026-11-30.md) trừ mục C-6 (Ch.3B còn 41 trang, mục tiêu 23) và bước rà
+độc lập theo vai. Kết luận §1.1/§1.2 viết lại theo RQ1–RQ6 và theo hai cấu hình ứng dụng; Mở đầu có tiểu mục
+Related Work; danh mục tài liệu tham khảo 24 → 37 mục. **191 trang**, 43 hình, 71 bảng; build/check/float/layout/RS-1
+0 chặn, 0 macro mất, 0 tiêu đề đơn độc. Biên bản:
+[report-validation-2026-12-01-c1c2.md](report-validation-2026-12-01-c1c2.md) và
+[report-validation-2026-11-30-revision.md](report-validation-2026-11-30-revision.md).
+
+*Trạng thái 30/11/2026 (lịch sử):* luận văn đã cập nhật theo hệ thống đóng băng 30/11 (plan-report §6, P-8):
+use case ba actor, UC-11…19, mô hình quyền, kiến trúc, triển khai hai cấu hình, CDM/LDM/PDM (33 bảng, 12 migration),
+mục tài khoản/kiểm quyền, kiểm thử bảo mật, Phụ lục A thêm màn tài khoản. Bản công khai mô tả là *đã cài đặt và kiểm
+thử trên máy local, chưa triển khai*. **200 trang**, 47 hình, 73 bảng; build/check/float/layout/RS-1 (kể cả PDF) 0 chặn.
+Ảnh kết quả/job/model card đã chụp lại trên bản sao CSDL. Còn mở: ảnh quản trị người dùng, đào sâu phân tán
+seed/footprint cấp protein. Biên bản: [report-validation-2026-11-30.md](report-validation-2026-11-30.md).
+
+*Trạng thái 22/11/2026 (lịch sử):* đã kết thúc giai đoạn rà soát bản nộp (`plan-report.md` §7b). Không còn thẻ `[PENDING]`
 hay ô ngoặc vuông nào: ngày bảo vệ và hội đồng là dòng chấm điền tay trên trang *Thesis Revision Confirmation*
 theo quyết định của tác giả. Biên bản mới nhất: [report-validation-2026-11-22d.md](report-validation-2026-11-22d.md).
 Phần hệ thống tổng thể (use case/actor, kiến trúc, CDM/LDM/PDM, số test) chưa cập nhật, đang chờ hoàn thành hệ thống.

@@ -8,31 +8,33 @@ the reasoning behind the questions of Section~\ref{sec:research-questions}, not 
 order in which the work happened. Coverage and stratification address RQ1; representation and head
 controls address RQ2; cross-endpoint pre-training addresses RQ3; matched adaptation addresses RQ4;
 grouped evaluation, error structure and the held-out source address RQ5; and calibration together
-with the fixed-budget replay addresses RQ6. Table~\ref{tab:design-decisions} summarises the
+with the equal-budget replay addresses RQ6. Table~\ref{tab:design-decisions} summarises the
 chain of decisions; Chapter~\ref{chap:evaluation} reports their numerical results.
 
 % This narrative table may span pages; do not defer it as a full-page float.
 \begingroup
 \small\setstretch{1.15}
-\begin{longtable}{|P{2.6cm}|P{5.4cm}|P{\dimexpr\textwidth-8.0cm-6\tabcolsep-4\arrayrulewidth\relax}|}
+\begin{longtable}{@{}P{2.6cm}P{5.4cm}P{\dimexpr\textwidth-8.0cm-4\tabcolsep\relax}@{}}
 \caption[Design decisions: the question resolved and the decision it motivated]{Design decisions: the question resolved and the decision it motivated}
 \label{tab:design-decisions}\\
-\hline
-\textbf{Design step} & \textbf{Question and recorded finding} & \textbf{Decision and boundary} \\ \hline
+\toprule
+\textbf{Design step} & \textbf{Question and recorded finding} & \textbf{Decision and boundary} \\ \midrule
 \endfirsthead
 \caption[]{Design decisions (continued)}\\
-\hline
-\textbf{Design step} & \textbf{Question and recorded finding} & \textbf{Decision and boundary} \\ \hline
+\toprule
+\textbf{Design step} & \textbf{Question and recorded finding} & \textbf{Decision and boundary} \\ \midrule
 \endhead
-Data audit & Reconstructed bin-based PSI and distinguished scanning from saturation mutation labels. & Use direct mutation $\Delta$PSI labels and assay-specific WT references; peptide activity is a separate endpoint. \\ \hline
-First saturation benchmark & Ridge was a strong saturation baseline; additional nonlinear candidates did not establish an architectural advantage. & Audit training exposure and label availability before adding capacity. The overlapping public checkpoint is unsuitable as clean generalisation evidence. \\ \hline
-Coverage extension and learning curve & Adding WT-PSI $(3,4]$ training peptides improved prediction on the original low-PSI test population. & Expand training coverage, while testing whether improvement persists outside the original population. Label scarcity remains an explanation to test. \\ \hline
-Cross-endpoint pre-training tests & Transfer depended on the source target and the learner; peptide-score pre-training did not reliably improve mutation prediction. & Keep source, replicate and training recipe explicit; do not pool endpoints merely because both concern degradation. \\ \hline
-Reproduction and parity checks & Reproduction and inference parity passed; the cleaned published transformer and frozen ESM--Ridge did not establish superiority; the domain gate required assay-scale mapping. & Preserve a reproducible baseline, add matched head controls, and distinguish domain confidence from effect accuracy. \\ \hline
-Representation and head comparison & Ordered W5 context improved Ridge; the primary ESM--mCNN contrast was inconclusive. A secondary one-hot mCNN scanning-pre-training contrast was positive. & Separate primary and secondary claims; test representation, head and training range on common full-range folds. \\ \hline
-Full-PSI campaign & Wide evaluation, pointwise and CNN controls, nine frozen pLM recipes and the matched frozen--LoRA evaluation were completed where inputs were available. & Interpret development evidence by stratum and metric; a final serving export and an evaluation on labels outside the design remain separate questions. \\ \hline
-Locked refit and held-source scoring & Two prespecified recipes refitted on the whole development population and scored once on a locked same-laboratory cohort. & Fix the analysis plan before the outcome is seen; report the result as post-hoc transfer, not independent validation. \\ \hline
-Equal-budget replay & With ten selections per peptide, the adapted model recovers more measured stabilising mutations than the locked ridge and than random expectation on the same cohort. & Retain a retrospective utility claim; test prospective yield and actual laboratory resources separately. \\ \hline
+\bottomrule
+\endlastfoot
+Data audit & Reconstructed bin-based PSI and distinguished scanning from saturation mutation labels. & Use direct mutation $\Delta$PSI labels and assay-specific WT references; peptide activity is a separate endpoint. \\ \addlinespace[2pt]
+First saturation benchmark & Ridge was a strong saturation baseline; additional nonlinear candidates did not establish an architectural advantage. & Audit training exposure and label availability before adding capacity. The overlapping public checkpoint is unsuitable as clean generalisation evidence. \\ \addlinespace[2pt]
+Coverage extension and learning curve & Adding WT-PSI $(3,4]$ training peptides improved prediction on the original low-PSI test population. & Expand training coverage, while testing whether improvement persists outside the original population. Label scarcity remains an explanation to test. \\ \addlinespace[2pt]
+Cross-endpoint pre-training tests & Transfer depended on the source target and the learner; peptide-score pre-training did not reliably improve mutation prediction. & Keep source, replicate and training recipe explicit; do not pool endpoints merely because both concern degradation. \\ \addlinespace[2pt]
+Reproduction and parity checks & Reproduction and inference parity passed; the cleaned published transformer and frozen ESM--ridge did not establish superiority; the domain gate required assay-scale mapping. & Preserve a reproducible baseline, add matched head controls, and distinguish domain confidence from effect accuracy. \\ \addlinespace[2pt]
+Representation and head comparison & Ordered W5 context improved ridge; the primary ESM--mCNN contrast was inconclusive. A secondary one-hot mCNN scanning-pre-training contrast was positive. & Separate primary and secondary claims; test representation, head and training range on common full-range folds. \\ \addlinespace[2pt]
+Full-PSI campaign & Wide evaluation, pointwise and CNN controls, nine frozen pLM recipes and the matched frozen--LoRA evaluation, wherever inputs were available. & Interpret development evidence by stratum and metric; a final serving export and an evaluation on labels outside the design remain separate questions. \\ \addlinespace[2pt]
+Locked refit and held-out source scoring & Two prespecified recipes refitted on the whole development population and scored once on a locked same-laboratory cohort. & Fix the analysis plan before the outcome is seen; report the result as post-hoc transfer, not independent validation. \\ \addlinespace[2pt]
+Equal-budget replay & With ten selections per peptide, the adapted model recovers more measured stabilising mutations than the locked ridge and than random expectation on the same cohort. & Retain a retrospective utility claim; test prospective yield and actual laboratory resources separately. \\
 \end{longtable}
 \endgroup
 
@@ -41,7 +43,7 @@ Equal-budget replay & With ten selections per peptide, the adapted model recover
 The distinction matters for how strongly each result can be read. Four analyses had their criteria,
 models and comparison rules recorded before the data were seen: the interaction-design comparison,
 the learning-curve and coverage-extension pair, the probability-calibration study and the final
-refit with its two held-source contrasts. Their verdicts are reported as the recorded rule
+refit with its two held-out source contrasts. Their verdicts are reported as the recorded rule
 returned them, including where the prediction written beforehand was contradicted. Everything else
 is exploratory in the strict sense: the full-PSI protocol was designed after earlier results were
 known, the stratum analyses and the family grid are descriptive, and the questions of
@@ -50,7 +52,7 @@ on exploratory comparisons are therefore descriptive, and only the prespecified 
 multiplicity adjustment.
 
 \subsection{From Peptide Activity to Direct Mutation Labels}
-The initial data audits established why peptide-level degron scores cannot substitute for mutation
+The data audits established why peptide-level degron scores cannot substitute for mutation
 effects. A peptide may receive one activity score, whereas \mbox{saturation} mutagenesis measures many
 substitutions at each position. Scanning provides more peptide contexts but only a restricted set of
 replacement amino acids. Its substitutions are drawn from R, A and S, rather than all 19 alternatives.
@@ -67,42 +69,37 @@ mutation labels. These distinctions prevent a change of measurement scale from b
 for biological transfer failure.
 
 \subsection{Why the Study Expanded Training Coverage}
-The first benchmark evaluated \nNPep{} peptides and 47,847 cells at WT PSI at most 3. The coverage
-extension retained those outer-test cells and added up to 85 peptides, or 44,490 cells, from WT PSI
-in $(3,4]$ to the permitted training groups. Ridge macro AUROC increased from 0.8082 to 0.8208, with
-a paired group-bootstrap 95\% interval for the difference of $[0.0061,0.0190]$. This supports that
-particular expansion on the original test population. It does not establish performance on the added
-peptides as test examples.
+The first benchmark admitted only peptides with WT PSI at most 3, so its training labels covered the
+degron-active part of the stability range alone. The coverage extension kept the outer-test cells of
+that benchmark unchanged and added the peptides with WT PSI in $(3,4]$ to the permitted training
+groups, which lets a gain on the restricted-benchmark test population be attributed to wider training coverage
+rather than to an easier test set; the result is reported in Section~\ref{sec:res-curve}. Because
+the added peptides enter only training, that design says nothing about performance on them as test
+examples.
 
-The accompanying learning-curve hypothesis was model-dependent. For Ridge, the 100\% versus
-50\% contrast had a 95\% interval containing zero and the curve was not monotone; the corresponding
-neural learner did support a label-quantity effect. Therefore, the earlier interpretation that label
-scarcity alone explained unsuccessful architectures is too strong. Training distribution, noise,
-regularisation and representation remain plausible contributors. The full-PSI design subsequently
-changed both validation and evaluation coverage to measure performance across the full range.
+The accompanying learning curve asked whether more labels of the same kind would help instead. Its
+answer depended on the learner (Section~\ref{sec:res-curve}), so label scarcity alone could not
+explain why larger architectures failed; training distribution, noise, regularisation and
+representation remained plausible contributors. The full-PSI design therefore widened both
+validation and evaluation coverage, to measure performance across the whole stability range.
 
-The wide dataset retains \nVthreeNPeptides{} technically valid saturation peptides and
-\nVthreeNCells{} cells. Its \nVthreeNGroups{} groups result from the full-proteome mapping and
-additional homology and sequence unions. Historical counts of 227 legacy groups or 222
-full-proteome groups preceded this union procedure; they do not describe extra mutation
-observations. Likewise, the full-range folds are not the folds of the first benchmark, so an AUROC
-change between the two populations cannot isolate architectural improvement.
+The full-PSI population is built from the full-proteome mapping with additional homology and
+sequence unions (Section~\ref{sec:res-fullpsi}). Earlier group counts preceded this union procedure
+and do not describe extra mutation observations. The full-range folds are not the folds of the first
+benchmark, so a change in a score between the two populations cannot isolate an architectural
+improvement.
 
 \subsection{Why Matched Representation and Head Controls Were Needed}
-An early test added PCA-reduced frozen ESM2-650M features to Ridge and obtained a small,
-inconclusive gain. The representation and head comparison then compared sequence representations and
-convolutional heads directly. Its primary ESM2-35M mCNN--Ridge difference was $+0.0097$, with a 95\%
-interval of $[-0.0025,0.0233]$; it did not meet its confirmation criterion. Ordered W5 context did
-improve Ridge within its adjusted comparison family. Separately, scanning pre-training improved the
-one-hot mCNN over its scratch control by $0.0147$ AUROC, with the adjusted interval
-$[0.0027,0.0276]$. That secondary transfer result neither rescues the primary contrast nor
-establishes an advantage over W5 Ridge.
-
-The ESM mCNN--single-window CNN difference was only $0.0041$, with a 95\% interval of
-$[-0.0005,0.0087]$. The evidence thus motivated a matched pointwise head and broader
-evaluation rather than a claim that multiple convolutional scales were necessary. Historical Ridge
-and neural fits also used different final refit policies; the current campaign explicitly refits outer
-models after inner selection. Recipe, runtime and final fitting policy must accompany any comparison.
+On the restricted benchmark, frozen protein-language-model features added to ridge and a
+multi-window CNN on frozen ESM-2 35M features both failed to establish an advantage over ridge, while
+ordered context did improve ridge, and the difference between multi-window and single-window heads
+was small (Section~\ref{sec:res-representation-restricted}). A positive scanning pre-training
+contrast on a one-hot model was a secondary result and could not rescue the primary contrast
+(Section~\ref{sec:res-scan-restricted}). These comparisons changed several factors at once, so the
+full-PSI study added a matched pointwise head and broader evaluation instead of claiming that
+multiple convolutional scales were necessary. Ridge and neural fits of the earlier studies also used
+different final refit policies; the full-PSI campaign refits outer models after inner selection, and
+recipe, runtime and final fitting policy accompany every comparison.
 
 \subsection{What This Design Can and Cannot Establish}
 The campaign addresses the full-range questions using fixed grouped folds, inner

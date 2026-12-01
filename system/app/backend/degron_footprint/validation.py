@@ -48,22 +48,33 @@ def check_text(value: str, field: str, *, label: str | None = None, code: str = 
     return value
 
 
+def ascii_upper(text: str) -> str | None:
+    """`text` upper-cased, or None when it holds anything but ASCII.
+
+    `str.upper()` maps some non-ASCII letters onto ASCII ones (`ı` -> `I`, `ſ` -> `S`) and others onto two letters
+    (`ß` -> `SS`, `ﬀ` -> `FF`). Upper-casing before checking therefore accepted a mistyped character as an amino acid
+    and, in a whole protein, silently shifted every later coordinate by one. Found by the property tests of
+    29 Nov 2026 (PROP-02); every path that upper-cases a sequence goes through this check first.
+    """
+    return text.upper() if text.isascii() else None
+
+
 def normalize_sequence(raw: object) -> str:
-    """Trim, upper-case, then require exactly 28 standard amino acids."""
+    """Trim, require ASCII, upper-case, then require exactly 28 standard amino acids."""
     if not isinstance(raw, str):
         raise DomainError('INVALID_REQUEST', 'The sequence must be a string.', 422, 'sequence')
-    seq = raw.strip().upper()
-    if len(seq) != TILE_LEN:
+    stripped = raw.strip()
+    if len(stripped) != TILE_LEN:
         raise DomainError('INVALID_LENGTH',
-                          f'The sequence must have exactly {TILE_LEN} amino acids; it has {len(seq)}.',
+                          f'The sequence must have exactly {TILE_LEN} amino acids; it has {len(stripped)}.',
                           422, 'sequence')
-    for i, ch in enumerate(seq, 1):
-        if ch not in AA_INDEX:
+    for i, ch in enumerate(stripped, 1):
+        if not ch.isascii() or ch.upper() not in AA_INDEX:
             raise DomainError(
                 'INVALID_CHARACTER',
                 f'Position {i} holds {_show(ch)}, which is not one of the 20 standard amino acids '
                 '(A C D E F G H I K L M N P Q R S T V W Y).', 422, 'sequence')
-    return seq
+    return stripped.upper()
 
 
 def check_accession(raw: object, field: str = 'uniprot_id') -> str:

@@ -66,6 +66,12 @@ RULES: list[tuple[str, str, str, re.Pattern[str]]] = [
     ("progress", "warn", "báo cáo (vi)", re.compile(r"\bbáo cáo\b", re.I)),
     ("progress", "warn", "as of / so far", re.compile(r"\b(?:as\s+of\b|so\s+far\b|to\s+date\b|at\s+present\b)", re.I)),
     ("progress", "warn", "currently", re.compile(r"\bcurrent(?:ly)?\b", re.I)),
+    # review 30/11 (A-10): narrative-of-progress wording that the earlier rules missed
+    ("progress", "warn", "now", re.compile(r"\bnow\b", re.I)),
+    ("progress", "warn", "earlier review", re.compile(r"\b(?:earlier|previous)\s+review\b", re.I)),
+    ("progress", "warn", "moved from", re.compile(r"\bmoved\s+from\b", re.I)),
+    ("progress", "warn", "historical", re.compile(r"\bhistorical\b", re.I)),
+    ("progress", "warn", "follow-up/initial", re.compile(r"\b(?:the\s+follow-up\s+adds|initial\s+measurements)\b", re.I)),
     # --- Q-12: code, sessions, internal records -----------------------------
     ("code", "block", "tên tệp", re.compile(r"[\w./-]+\.(?:py|json|cmd|ts|tsx|jsx|yml|yaml|csv|tsv|npz|pt|pkl|sh|ps1|ipynb|bib|tex)\b")),
     ("code", "block", "đường dẫn repo", re.compile(r"\b(?:research|system|data|topics|report|presentation|degron_v3)/[\w./*-]+")),

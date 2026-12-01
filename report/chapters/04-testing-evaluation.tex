@@ -6,25 +6,26 @@
 \section{Testing Objectives}
 To assess reproducibility and detectable overlap between training and test clusters, and to plan
 verification that the application validates input, keeps coordinates and score direction correct,
-and exports data consistently with the research implementation.
+exports data consistently with the research implementation and, in its public configuration, lets
+each actor do exactly what the access model allows.
 
 This chapter mirrors the two parts of Chapter~\ref{chap:design}. Part~A
-(Section~\ref{sec:experiments}) reports the experimental results of the research pipeline designed in
+(Sections~\ref{sec:experiments} to~\ref{sec:assessment-discussion}) reports the experimental results of the research pipeline designed in
 Part~A of that chapter. Part~B (Sections~\ref{sec:testplan} to~\ref{sec:app-evaluation}) follows the
-test-plan outline of the Faculty for the software and ends with the executed acceptance of its
-first release.
+test-plan outline of the Faculty for the software and ends with the executed acceptance of the
+application, including the security testing of its public configuration.
 
 \addsec{Part A: Experimental Results}
 
-\section{Experimental Evaluation}\label{sec:experiments}
-This section is organised by the research questions of
-Section~\ref{sec:research-questions}. After the setup, each of Sections~\ref{sec:rq1}
+\section{Experimental Setup}\label{sec:experiments}
+Part~A is organised by the research questions of
+Section~\ref{sec:research-questions}. After this setup, each of Sections~\ref{sec:rq1}
 to~\ref{sec:rq6} opens with a short answer and then gives the evidence for it, on the restricted
 benchmark first and on the full-PSI population second. Evidence produced at different times is
 therefore reported together; Section~\ref{sec:design-rationale} explains why each comparison was
 designed, and which of them were specified before their experiment.
 
-\subsection{Experimental Setup}
+\subsection{Data, Models and Protocol}
 
 \paragraph{Data and labels.}
 The labels come from the saturation-mutagenesis experiment of Zhang et al.\ \citep{zhang2023,zhang2023data}.
@@ -32,7 +33,7 @@ For each peptide, the effect of a substitution is $\Delta\mathrm{PSI}=\mathrm{PS
 (Chapter~\ref{chap:background}). The dataset contains two replicate halves of each peptide. The
 $\mathrm{PSI}_{\mathrm{WT}}$ reference of a half is the median PSI of the synonymous cells of that half,
 and at least ten such cells are required. The cell label is the mean $\Delta\mathrm{PSI}$ of the two halves;
-a cell is \emph{positive} when $\Delta\mathrm{PSI}\ge 1$. In the initial restricted benchmark, a peptide is accepted only if
+a cell is \emph{positive} when $\Delta\mathrm{PSI}\ge 1$. In the restricted benchmark, a peptide is accepted only if
 $\mathrm{PSI}_{\mathrm{WT}}\le 3.0$. Table~\ref{tab:funnel} shows how the \nNRaw{} raw saturation peptides reduce to
 the \nNKept{} peptides of the benchmark. The single largest cause of loss is the degron threshold, which
 removes \nNDropDegron{} peptides; the technical causes together remove only
@@ -58,7 +59,7 @@ scores; per-seed results are also kept.
 
 \paragraph{Models.}
 \begin{itemize}
-  \item \textbf{Ridge M3.} Ridge regression \citep{hoerl1970} on 180 features: one-hot reference and
+  \item \textbf{Benchmark ridge.} Ridge regression \citep{hoerl1970} on 180 features: one-hot reference and
         substituted amino acid (40), peptide composition (20) and the ordered $\pm 3$ residue context (120).
         The penalty is chosen from $\{1,10,100,1000\}$ on the inner validation set.
   \item \textbf{$\Delta$PAP.} The difference of the PAP degron score \citep{voutsinos2026} between mutant and
@@ -68,12 +69,13 @@ scores; per-seed results are also kept.
         composition-plus-context inputs projected separately to 32 dimensions; a sigmoid of the pair projection
         multiplies the context representation, followed by an MLP ($64\to32\to1$). Variants add the frozen
         $\Delta$PAP as a residual or remove the gate. Training uses AdamW (learning rate $2\times10^{-3}$,
-        weight decay $0.01$, batch of about 1,024, at most 60 epochs, patience 8).
+        weight decay $0.01$, batch of about 1\,024, at most 60 epochs, patience 8).
   \item \textbf{Degformer.} The published checkpoint (epoch 50) of the transformer \citep{degformer}, scored as
         $\mathrm{pred}(\mathrm{mutant})-\mathrm{pred}(\mathrm{WT})$; and the same architecture
         (d\_model 128, 4 layers, 8 heads) retrained from scratch on the training clusters of each fold.
 \end{itemize}
-Further interaction designs (FiLM, rank-8 bilinear, ridge with cross-product features) were added as
+Further interaction designs (feature-wise linear modulation, abbreviated FiLM, in which one feature
+block scales and shifts another; a rank-8 bilinear form; and ridge with cross-product features) were added as
 \emph{candidates fixed in advance} in Section~\ref{sec:res-interaction}.
 
 \paragraph{Recorded protocols.}
@@ -87,19 +89,19 @@ Observations made after seeing the numbers are labelled as descriptive. The firs
 (Table~\ref{tab:g2}) has a protocol file but is treated as exploratory.
 
 \paragraph{Environment.}
-The initial experiments described below ran on CPU with Python 3.12.3, NumPy 2.5.3 and PyTorch 2.14.0 (CPU build); each result file
+The restricted-benchmark experiments described below ran on CPU with Python 3.12.3, NumPy 2.5.3 and PyTorch 2.14.0 (CPU build); each result file
 records the checksum of its input and of the code that produced it. Large caches and encoder
 checkpoints are regenerated by the pipeline rather than stored. The notebook replications ran on a
 hosted graphics processor, and the main campaign on a local CUDA workstation
 (Section~\ref{sec:res-fullpsi}); feature arrays and encoder checkpoints need separate storage.
 
 \subsection{Evaluation Metrics}
-For the initial restricted benchmark, the main metric is the cell-level AUROC (positive: $\Delta\mathrm{PSI}\ge1$), computed per peptide that has both
+For the restricted benchmark, the main metric is the cell-level AUROC (positive: $\Delta\mathrm{PSI}\ge1$), computed per peptide that has both
 classes and then averaged over peptides (macro AUROC). Paired differences between two models are computed on
-the same peptides. The 95\% confidence intervals come from 5,000 bootstrap resamples of protein clusters
+the same peptides. The 95\% confidence intervals come from 5\,000 bootstrap resamples of protein clusters
 \citep{efron1979}; every peptide of a sampled cluster is kept, so cells and peptides are not treated as
 independent. These intervals are conditional on the stored out-of-fold predictions and do not include the
-variance of retraining. For these initial benchmark contrasts, no multiplicity correction is made, so a single
+variance of retraining. For these restricted-benchmark contrasts, no multiplicity correction is made, so a single
 interval is a development-stage indication. Later sections identify their own adjusted comparison
 families, including the representation and head comparison, the two full-PSI range contrasts and the four matched local LoRA contrasts.
 The full-PSI follow-up instead uses peptide-macro MAE as its primary metric.
@@ -128,11 +130,14 @@ that have both classes; a random ranking has enrichment 1.
 
 \input{chapters/sections/rq6-reliability}
 
+\needspace{6\baselineskip}\section{Assessment and Discussion}\label{sec:assessment-discussion}
+
 \subsection{Controls Reported in the Appendix}
 Three further studies belong to the record rather than to the argument, and are reported in
 Appendix~\ref{app:supplementary}: the sensitivity of the threshold benefit to the clustering
 granularity, which repeated the comparison under three genuinely different partitions; the
-pre-training of a gated network on tile-level abundance labels, which made the model worse; and a
+pre-training of a gated network on tile-level abundance labels, which did not improve it and left
+it below the ridge reference; and a
 scope comparison with a curated motif resource, which overlaps this benchmark in only a few
 peptides. They are kept because a result that did not help is still evidence, but none of them
 changes a claim made here.
@@ -144,7 +149,7 @@ changes a claim made here.
 Four boundaries of the evidence above follow from the design rather than from the measurements, and
 the future work of Part~3 addresses each. The evaluation uses no label source that took no part in
 any design decision: the one audited candidate did not pass its compatibility gate
-(Table~\ref{tab:koren}), and the held-source route is locked to one prespecified recipe, so it
+(Table~\ref{tab:koren}), and the held-out source route is locked to one prespecified recipe, so it
 cannot select among further encoders. Only the ridge, frozen and adapted recipes named in
 Section~\ref{sec:transfer-refit} have a final refit, a calibration lineage and an export; the other
 families are compared out of fold only. The ranking comparison uses one reference policy and random
@@ -153,54 +158,111 @@ prospective yield. Finally, separating the effect of the WT-PSI region from the 
 would need peptide pairs of the same protein on both sides of the threshold, which this population
 does not supply (Section~\ref{sec:res-partb}).
 
-\subsection{Discussion}
-\paragraph{What the initial measurements support.} (i) A ridge regression on 180 features is a strong baseline for the
-substitution effect: it is above the frozen $\Delta$PAP baseline with an interval that excludes zero, and none of the
-five larger designs tried (the sigmoid-gated networks, FiLM, the bilinear form, the cross-product ridge and the retrained
-transformer architecture) beat it under the fixed criteria. (ii) Training labels from peptides just above the
-degron threshold improve the out-of-fold AUROC on the original test cells, and this gain is not caused by an obvious
-collapse of the label. (iii) The gain is not simply proportional to the number of clusters, but the data do not
-yet separate wider coverage from more clusters. (iv) The gain from the relaxed threshold does not depend on how proteins
-are grouped: it is above zero under every informative partition tried, including grouping by accession. (v) The score of ridge M3 can be turned into a probability with a
-Platt transform that is better than the raw score and than the base rate, and the top 10\% of the substitutions of a peptide contains about four times
-more positive cells than a random choice.
+\subsection{Discussion}\label{sec:discussion}
+Table~\ref{tab:question-assessment} gives the short answer to each research question. This
+subsection discusses what those answers mean together, how they relate to earlier work and which
+threats qualify them.
 
-\paragraph{What the follow-up adds.} The subsequent studies establish a wider-context ridge improvement
-on the original test and useful frozen-ESM positional mixing on the new full-PSI task. They do not
-turn the earlier inconclusive architecture tests into positive confirmations. Full-range training,
-matched representation/head controls and negative transfer/weighting results are the main new
-contributions (Section~\ref{sec:res-fullpsi}).
+\paragraph{Coverage of the training labels (RQ1).} The most consistent gains in this thesis come from
+what the model is trained on rather than from how large it is. On the restricted benchmark, adding
+peptides just above the degron threshold raised the out-of-fold AUROC on unchanged test cells; the
+gain was not caused by an obvious collapse of the label, and it stayed above zero under every
+informative protein partition tried, including grouping by accession. On the full-PSI population,
+training the ridge reference on the whole stability range lowered its MAE from \nVthreeRidgeB{} to
+\nVthreeRidgeD{}. The gain is not proportional to the number of clusters, but the data cannot yet
+separate wider coverage from more clusters, and it is not uniform across WT-PSI strata.
 
-\paragraph{What remains unsupported.} The thesis does not claim a novel architecture or an independently
-validated architecture winner. The initial interaction gate changes sign between seeds. The published
-Degformer checkpoint is not held out; the later three-seed clean-cluster retraining is a distinct
-comparison and did not establish an advantage over ridge. The thesis does not claim that more labels make a larger model win; the gated network is
-still rising, but it is below ridge at every level that was run. It does not claim that pre-training on tile labels helps: the one design tried
-was not better than random initialisation and was below ridge. It does not claim that the external labels of Koren et al.\ can be merged: they did not pass the gate. It
-makes no claim of external validation of the probabilities or of the ranking.
+\paragraph{Representation and head (RQ2, RQ3).} A ridge regression on 180 one-hot and context
+features is a strong baseline: it is above the frozen $\Delta$PAP reference \citep{voutsinos2026}
+with an interval that excludes zero, and none of the five larger designs tried (the sigmoid-gated
+networks, FiLM, the bilinear form, the cross-product ridge and the retrained transformer
+architecture) beat it under the fixed criteria. Wider ordered context improves ridge on the original
+test, and on frozen ESM-2 features a convolutional head suggests a small advantage over its matched
+pointwise control (\nVthreeCnnDelta{} MAE, descriptive interval \nVthreeCnnCI{} without family-wide
+adjustment). These results do not turn the inconclusive
+architecture tests of the restricted benchmark into confirmations: larger frozen encoders do not
+rank consistently, and multiple kernel widths add little over one. Pre-training on labels from a
+different endpoint depends on the endpoint: scanning mutation labels help the convolutional model
+they were tested with, whereas peptide-level abundance labels made the tested network worse.
 
-\paragraph{Threats to validity.}
+\paragraph{Adaptation and its cost (RQ4).} Adapting the encoder with LoRA is the largest single
+improvement over a matched control: MAE falls from \nCampaignFrozenB{} to \nCampaignLoraB{} in arm~B
+and from \nCampaignFrozenD{} to \nCampaignLoraD{} in arm~D, and every seed improves on its own
+control. The improvement is measured against the same encoder with frozen weights, so it is
+attributable to adaptation rather than to the model family. It is also the most expensive result:
+on the recorded processor the adapted model needs \nTLatLora{}~s per tile against \nTLatRidge{}~ms for
+the calibrated ridge. Full fine-tuning was not evaluated and cannot be inferred from these results.
+
+\paragraph{Generalisation to a held-out source (RQ5).} Scored once on a previously examined
+same-laboratory set, the refitted adapted model lowers the error against both prespecified
+references (MAE \nTLoraMae{} against \nTFrozenMae{} and \nTWfiveMae{}), and a test fixed in advance
+found that sequence similarity to the training peptides does not explain the gain within the narrow
+identity range available. The same evaluation shows where the advantage ends: among the most stable
+peptides, predicting no effect is better than the adapted model by \nTGtFiveDelta{} with adjusted
+interval \nTGtFiveCI{}, and the mechanism of that reversal is not resolved. The fixed ridge recipe,
+evaluated on the same set, ranks well but does not beat predicting no effect on average. Ranking and
+regression therefore have to be reported separately, and a favourable ranking does not establish
+accurate effect sizes.
+
+\paragraph{Calibration and decision utility (RQ6).} On the restricted benchmark, the score of the
+benchmark ridge can be turned into a probability that is better than both the raw score and a constant forecast (Brier score
+\nCalBrierPlatt{} against \nCalBrierRaw{} and \nCalBrierConst{}), and the top 10\% of the
+substitutions of a peptide contains about four times more positive cells than a random choice.
+Calibration nevertheless remains locally biased, and the positive-event calibration error of the
+adapted model is worse than that of the ridge it beats on the Brier score. Under an equal selection
+budget the adapted model recovers more measured stabilising substitutions than the ridge reference
+(\nPriorityDeltaWfive{} percentage points, adjusted interval $\nPriorityWfiveCI{}$) and than random
+choice; this is the most direct evidence that the output can be acted on, but it is retrospective.
+
+\paragraph{Relation to earlier work.} The data and endpoint are those of Zhang et al.~\citep{zhang2023}, whose
+saturation study motivated the question; this thesis adds a group-aware comparison of training
+coverage, representation and adaptation on that endpoint rather than a new assay. MetaDegron
+\citep{zheng2024} and the DEGRONOPEDIA and DegronMD resources \citep{degronopedia,degronmd} predict or annotate
+degrons and, in part, mutation effects, but their outputs are not $\Delta$PSI on this reporter, so
+their numbers are not directly comparable with the MAE reported here. The published
+Degformer checkpoint \citep{degformer} was not held out from these peptides, and its clean-cluster
+retraining did not establish an advantage over ridge. None of these comparisons supports a claim
+that earlier work has not studied residue effects or sequence similarity.
+
+\paragraph{What is not claimed.} The thesis does not claim a novel architecture or an independently
+validated architecture winner. The gated-interaction design changes sign between seeds. It does not
+claim that more labels make a larger model win: the gated network is still rising with more labels,
+but it is below ridge at every level that was run. It does not claim that pre-training on tile
+labels helps, since the one design tried was not better than random initialisation and was below
+ridge. It does not claim that the external labels of Koren et al.~\citep{koren2018} can be merged, since they did
+not pass the compatibility gate. It makes no claim of external validation of the probabilities or of
+the ranking.
+
+\paragraph{Threats to validity.} The threats differ between the three populations of
+Section~\ref{sec:res-fullpsi}.
 \begin{itemize}
-  \item The benchmark is a development benchmark on a dataset that has been examined several times; the
-        out-of-fold numbers are not an external validation. The original AUROC and the full-PSI MAE
-        describe different populations and cannot be combined into a single improvement curve.
-  \item The three seeds share one outer partition, and the confidence intervals are conditional on the stored
-        predictions. Most comparisons are exploratory; adjusted families are identified explicitly.
-        There is no global correction covering the entire sequence of development studies.
-  \item The threshold of 4.0 was fixed before the sensitivity grid, but only after the benchmark and a first
-        look at the number of peptides it adds; the near coincidence with the maximum of the grid is not evidence that the way it was chosen was sound.
-  \item The principal saturation evaluation labels come from the Zhang reporter assay. Scanning and
-        saturation are distinct libraries from the same laboratory; tile-label pre-training uses a separate
-        source endpoint. Transfer to a new independent assay is not evaluated here.
-  \item The added peptides pass through the same label pipeline and so inherit its assumptions (the $\mathrm{PSI}_{\mathrm{WT}}$
-        reference from synonymous cells, the average of two halves).
-  \item The coarsest partition tested still has 71 groups for 91 peptides, so robustness to a split by protein family is untested; the
-        absolute scores change with the partition.
-  \item The Platt calibrator is fitted on a pool that includes the added peptides, and its probabilities are about 13\% too low for the
-        benchmark peptides; the criterion ``better than the raw score'' is a low bar, because the raw score is worse than the base rate.
-  \item The historical tile-label pre-training result concerns one design and one encoder.
-        The earlier restricted-domain utility analysis uses random alone; the later full-PSI replay
-        adds W5-D under the same budget but remains retrospective development evidence.
+  \item \emph{All populations.} The data have been examined several times; out-of-fold numbers are
+        development evidence, not external validation. The three populations answer different
+        questions, and the restricted-benchmark AUROC and the full-PSI MAE cannot be combined into one
+        improvement curve. Most comparisons are exploratory and adjusted families are identified
+        explicitly, but no global correction covers the whole sequence of development studies.
+        All principal labels come from the reporter assay of one laboratory: scanning and saturation
+        are distinct libraries of that laboratory, tile-label pre-training uses a separate source
+        endpoint, and transfer to a new independent assay is not evaluated.
+  \item \emph{Restricted benchmark.} The relaxed threshold of 4.0 was fixed before the sensitivity
+        grid, but only after the benchmark and after inspecting how many peptides it adds; its
+        near coincidence with the maximum of the grid is not evidence that the choice was sound. The
+        added peptides pass through the same label pipeline and inherit its assumptions (the
+        $\mathrm{PSI}_{\mathrm{WT}}$ reference from synonymous cells, the average of two halves). The
+        coarsest partition tested still has 71 groups for 91 peptides, so robustness to a split by
+        protein family is untested, and absolute scores change with the partition. The Platt
+        calibrator is fitted on a pool that includes the added peptides, its probabilities are about
+        13\% too low for the benchmark peptides, and ``better than the raw score'' is a low bar
+        because the raw score is worse than the base rate. The tile-label pre-training result
+        concerns one design and one encoder, and the utility analysis on this population compares
+        with random choice only.
+  \item \emph{Full-PSI development population.} The three seeds share one outer partition, and the
+        confidence intervals are conditional on the stored predictions; the seeds are repeated fits,
+        not three test cohorts. The equal-budget replay adds the ridge reference under the same
+        budget but remains retrospective development evidence.
+  \item \emph{Held-out source.} The set had been examined in earlier work, covers only R, A and S
+        substitutions with replicate-1 labels from the same laboratory, and is therefore post-hoc
+        transfer rather than independent validation.
 \end{itemize}
 
 \subsection{Reproducibility of the Reported Results}
@@ -225,16 +287,19 @@ presents the scientific methods, results and their interpretation.
 % Internal traceability (not printed): calibration-p6-2026-10-22/verify.json
 % Internal traceability (not printed): residue-task-derisk-2026-10-15/ceiling.json
 
-\addsec{Part B: Software Testing}
+\needspace{10\baselineskip}\addsec{Part B: Software Testing}
 
 \section{Software Testing Plan}\label{sec:testplan}
 \subsection{Functions Under Test}
-The target covers UC-01 to UC-10 of Chapter~\ref{chap:problem}. Functions include scoring, ranking
-and export; protein selection and ClinVar annotations; model and reference evidence; batch and
-protein jobs; experimental import and comparison; and persistent projects and history. The recorded CLI verification below
-covers numerical consistency for the original scoring and export path. The application suites,
-including the new workflows, were run for the first release and are reported in
-Section~\ref{sec:app-evaluation}; the expanded acceptance scenarios are listed later in this chapter.
+The target covers UC-01 to UC-19 of Chapter~\ref{chap:problem}. Functions include scoring, ranking
+and export; protein selection and annotations; model and reference evidence; batch and protein
+jobs; and experimental import and comparison. They also include persistent projects and history;
+model choice and comparison, reports and candidate lists; operation of the instance; and, in the
+public configuration, accounts, roles, sharing, quotas and the guest demonstration. The recorded CLI
+verification below covers numerical consistency for the original scoring and export path. The
+application suites were run for the first release and again, extended, for the application frozen
+for this thesis; both are reported in Section~\ref{sec:app-evaluation}, and the expanded acceptance
+scenarios are listed later in this chapter.
 \subsection{Approach}
 The application is a thin layer over a research model, so the main risk is that it computes something different from what was
 evaluated in Section~\ref{sec:experiments}. The approach is therefore \emph{back-to-back testing}: the serving path is compared with the
@@ -260,8 +325,11 @@ release adds the functional, recovery and resource-use reports of its acceptance
 \subsection{Test Activities}
 Executed: building the model and the caches, running the verification script (\nVerNChecks{}
 checks), and for the first release the backend, contract, interface and browser suites, resource
-measurements, a clean installation and a forced restart (Section~\ref{sec:app-evaluation}). Not
-executed: evaluation with users other than the author.
+measurements, a clean installation and a forced restart (Section~\ref{sec:app-evaluation}). For the frozen application the same suites were run in both configurations and on both databases.
+Added to them were the access matrix, a security review of the account code, the real-backend
+browser suite on a copy of the data and a scripted check of the public configuration on the local
+computer.
+Not executed: evaluation with users other than the author, and any test on a public host.
 \subsection{Test Environment}
 Linux under WSL2 on one development computer, CPU only; Python 3.12.3 and NumPy 2.5.3. The verification needs about 1.2~GB of memory. The model file and the caches are generated by
 the scripts and are not stored in the repository.
@@ -270,45 +338,38 @@ One tester, the author of the thesis, who is also the developer; there is no ind
 \subsection{Risks}
 \begin{itemize}
   \item Back-to-back tests show agreement with the research code, not that the science is right: an error shared by both paths (for example in the definition of the label) would not be found.
-  \item The probabilities are about 13\% too low for peptides of the original benchmark domain (Section~\ref{sec:res-calibration}); ranking is not affected.
-  \item The historical CLI has only a printed domain warning. The application integrates the R3 gate;
+  \item The probabilities are about 13\% too low for peptides of the restricted-benchmark domain (Section~\ref{sec:res-calibration}); ranking is not affected.
+  \item The command-line tool has only a printed domain warning. The application integrates the two-tier domain gate;
         whole-protein processing must still not hide unknown, borderline or out-of-domain tiles.
   \item User imports can mix endpoints or mis-map residues; validation and separate assay comparisons
         are required. Persistent jobs/history add crash recovery and file-cleanup risks.
   \item The model was evaluated only on a development benchmark; no result in this chapter supports a claim of external validity.
+  \item In the public configuration an access-control error would expose one account's work to
+        another. Every route is therefore classified and tested against every actor, rather than
+        tested by example.
 \end{itemize}
 
 \section{Test Scenarios and Test Cases}
 \subsection{Test Scenarios}
-S1: score a tile given as a sequence. S2: score a tile of a protein given by its UniProt accession. S3: export the scores as CSV and read them back.
-S4: reject invalid input; the retained CLI verification report does not cover this scenario, which is tested in the application suite instead.
-\subsection{Expanded Local Acceptance Scenarios}
-Table~\ref{tab:local-acceptance} lists the additional scenarios of the first release and the
-suites in which they were executed during the acceptance run of Section~\ref{sec:app-evaluation}.
-Test identifiers map to the requirements of Chapter~\ref{chap:problem} and to the plan above.
-No public-host deployment is required.
-\begin{table}[htbp]
-  \centering
-  \caption[First-release local acceptance scenarios]{First-release local acceptance scenarios and the suites that executed them on the
-  acceptance date. All listed suites passed (Table~\ref{tab:app-tests}).}
-  \label{tab:local-acceptance}
-  \small
-  \begin{tabularx}{\textwidth}{|P{2.6cm}|X|P{3.2cm}|}
-    \hline \textbf{Case group} & \textbf{Expected evidence} & \textbf{Executed in} \\ \hline
-    DOM-01, ANN-01 & Correct gate estimator/borderline handling; ClinVar and reference mapping, source states and attribution. & gate golden tests; API overlay tests \\ \hline
-    BATCH-01 to 06 & Bounds, single-tile equivalence, coverage/overlapping contexts, partial failures, cancellation, restart without duplicates and complete exports. & job tests; restart measurement \\ \hline
-    IMP-01 to 04 & CSV/TSV validation/commit, WT/replicate alignment, missing/conflicting data and hand-checked assay-compatible metrics. & import tests \\ \hline
-    HIST-01 to 03 & Explicit local persistence, immutable reopen/rerun after source changes, confirmed dependency/file deletion. & workspace API and browser tests \\ \hline
-    NF-07, DEP-01/02 & Recorded local resource use, clean local installation and restart of the same instance. & Table~\ref{tab:app-nonfunctional} \\ \hline
-  \end{tabularx}
-\end{table}
+Four scenarios anchor the numerical checks of the scoring path: S1, score a tile given as a
+sequence; S2, score a tile of a protein given by its UniProt accession; S3, export the scores and
+read them back; S4, reject invalid input. Every use case of Chapter~\ref{chap:problem} is traced to
+the functional requirements that serve it and to the test cases that verify them in
+Table~\ref{tab:app-trace}; the cases themselves run in the suites reported in
+Section~\ref{sec:app-evaluation}.
+
+\input{assets/ch4/tab-app-trace}
 
 \subsection{Test Cases}
-Table~\ref{tab:verify} lists the executed cases, which cover S1 to S3 through the comparison of the scores computed by the application with those of the research implementation. The cases of S4
-(length different from 28, a character outside the 20 amino acids, an unknown accession, a tile beyond the end of the protein, a tile with a non-standard residue, a missing model file) are specified
-by the CLI checks and are exercised in the application by the input-validation, contract and fuzz
-tests of Section~\ref{sec:app-evaluation}. Expanded first-release cases are listed in
-Table~\ref{tab:local-acceptance}.
+Table~\ref{tab:verify} lists the back-to-back cases of the calibrated ridge, which cover S1 to S3 by
+comparing the scores computed by the application with those of the research implementation. The
+adapted model LoRA-D has its own parity cases: all \nAppLoraParityTests{} pass in an environment
+with PyTorch, and its scores on the application host agree with the campaign runtime to within
+\nAppLoraParityCuda{} (Section~\ref{sec:transfer-refit}). The cases of S4 are exercised by the input-validation,
+contract and fuzz tests of Section~\ref{sec:app-evaluation}. They are a length different from 28, a
+character outside the 20 amino acids, an unknown accession, a tile beyond the end of the protein,
+a tile with a non-standard residue and a missing model file. The further case groups, with the
+dedicated suites that executed them, appear in Table~\ref{tab:app-trace}.
 
 \begin{table}[htbp]
   \centering
@@ -322,65 +383,70 @@ including the scores of the outer-test folds of all fifteen (seed, fold) pairs. 
 benchmark), and on its own it says nothing about input validation, the interface, response time or
 usability. Those properties were measured separately, in the acceptance run reported next.
 
-\section{Software Acceptance of the First Release}\label{sec:app-evaluation}
-The application described in Chapter~\ref{chap:design} was accepted in its first release against
-the criteria of Section~\ref{sec:testplan}. Two records are used: the acceptance run on the
-development host, and a later run of the same suite after the whole application had been moved into
-containers and the adapted model had been added as an optional serving model. Both ran on one machine: \nAppHost{}, with Python \nAppPython{}, Node
-\nAppNode{} and \nAppPostgres{} for the database suite. Figures measured on one
-developer machine are not a benchmark of the software on other hardware, and software acceptance
-does not alter any scientific status in this chapter.
+\section{Software Acceptance}\label{sec:app-evaluation}
+The application described in Chapter~\ref{chap:design} was accepted against the criteria of
+Section~\ref{sec:testplan} at two points. The acceptance of the first release, on the development
+host and again after the application had been moved into containers, supplies the response-time,
+resource, recovery and installation measurements of this section. The final acceptance gate
+of the application frozen for this thesis, after the account work, supplies the test counts. All
+runs used one machine: \nAppHost{}, with Python \nAppPython{}, Node \nAppNode{} and \nAppPostgres{}
+for the database suite. Figures measured on one developer machine are not a benchmark of the software
+on other hardware, and software acceptance does not alter any scientific status in this chapter.
 
 \subsection{Executed Test Suites}
-Table~\ref{tab:app-tests} lists what was run and what it reported. The backend suite has
-\nAppDockerTotal{} cases after the container changes. Inside the development container it passes
-\nAppDockerSqlitePassed{} cases on SQLite, with \nAppDockerSqliteSkipped{} skipped because the parity
-test of the adapted model needs PyTorch, and \nAppDockerPgPassed{} on PostgreSQL~16, where
-\nAppDockerPgSkipped{} SQLite-only cases are skipped; none fails. The earlier host run reported
-\nAppBackendTests{} cases with \nAppBackendCoverage\% line coverage. The parity tests of the adapted
-model pass \nAppLoraParityTests{} of \nAppLoraParityTests{} in an environment with PyTorch. The
-interface has \nAppDockerVitest{} unit cases, and the browser suite runs \nAppBrowserMock{}
-specifications against a mock interface, including automated WCAG~2.1~AA checks at four widths in
-both themes, plus \nAppDockerReal{} against the real backend in the production containers. The
-contract test constrains the interface surface: all \nAppOperations{} operations of the
-\nAppPaths{} documented paths are implemented (\nAppOpsBaseline{} from the baseline, \nAppOpsNew{}
-added in this release and \nAppOpsLegacy{} retained only for compatibility), none is left as merely
-planned, and property testing against the schema is part of that suite.
+Table~\ref{tab:app-tests} lists what was run and what it reported. In the local configuration the
+backend suite of the frozen application passes \nAppCurPgLocalPassed{} cases on PostgreSQL~16 and
+\nAppCurSqliteLocalPassed{} on SQLite inside the containers, and in the accounts mode it passes
+\nAppCurPgAccountsPassed{} on PostgreSQL~16; none fails. The skipped cases are of two kinds: cases that
+apply to one database only, and, in the accounts mode, the local-only cases of the legacy share links
+and of the command line, which cannot sign in. The interface has \nAppCurVitest{} unit cases, and the
+browser suite runs \nAppCurBrowserMock{} specifications against a mock interface in both
+configurations and both themes, including automated WCAG~2.1~AA checks. That suite was last run before the final changes, which touched only the web-server configuration that the mock does not use.
+The real-backend browser suite ran on a copy of the data, not on the author's database. With the
+adapted model as default it gave \nAppCurRealLoraPassed{} passes and \nAppCurRealLoraSkipped{} case
+skipped on purpose: the response-time case, so that its ridge measurement would not be overwritten by
+a much slower model. With the ridge model as default and the services restricted to the size of the
+intended public host, all \nAppCurRealRidgePassed{} cases passed. The contract test constrains the
+interface surface. All \nAppOperations{} operations of the \nAppPaths{} documented paths are
+implemented (\nAppOpsBaseline{} from the baseline, \nAppOpsNew{} added since and \nAppOpsLegacy{}
+retained only for compatibility) and none is left as merely planned; property testing against the
+schema is part of that suite. From the first release, the backend measured \nAppBackendCoverage\%
+line coverage on the host, and the parity tests of the adapted model pass \nAppLoraParityTests{} of
+\nAppLoraParityTests{} in an environment with PyTorch.
 
-One qualification belongs with that table. The real-backend browser run of \nAppDockerReal{} cases
-used the ridge model as default. When the adapted model was later made the default on the same
-installation, the run gave eleven passes and one case skipped on purpose: the response-time case was
-skipped so that its ridge measurement would not be overwritten by a much slower model. The skip was
-deliberate and is reported here rather than counted as a failure.
+\begin{table}[htbp]
+  \centering
+  \caption[Executed test suites]{Executed test suites. Counts are the numbers reported by the test tools in the
+  recorded runs, not historical figures. ``Accounts mode'' runs every earlier case again with the
+  access layer active; ``fast selection'' omits the slow cases on the host.}
+  \label{tab:app-tests}
+  \input{assets/ch4/tab-app-tests}
+\end{table}
 
 \subsection{Input Validation, Interface and Response Time}
 Input validation is tested at three levels: unit tests for normalisation and the 28-residue rule,
 contract tests that reject malformed requests with coded errors, and fuzz tests over fields, query
 strings and workspace paths. Two findings came from that last group and were fixed: a very large
 pagination offset produced a server error, and the contract did not declare some of the error codes
-the service actually returns. Formula-looking text in exported CSV is neutralised so that a
-spreadsheet cannot execute an imported string.
+the service actually returns. Property-based tests added later found one more: converting input to
+upper case before checking its characters let a few non-ASCII letters pass as amino acids, so the
+conversion was restricted to ASCII letters. Formula-looking text in exported CSV is neutralised so
+that a spreadsheet cannot execute an imported string, and control characters in client-supplied text
+are refused before they reach storage.
 
-\begin{table}[htbp]
-  \centering
-  \caption[Executed test suites of the first release]{Executed test suites of the first release. Counts are the numbers reported by the test
-  tools in the acceptance run, not historical figures. Rows marked container come from the later
-  record, after the move to containers; coverage was measured only in the host run.}
-  \label{tab:app-tests}
-  \input{assets/ch4/tab-app-tests}
-\end{table}
 
 
 Interface behaviour is checked in three browsers at four viewport widths, with automated
 accessibility checks in both colour themes. These found real defects rather than confirming the
 design: horizontal overflow on the model page at the narrowest width, overflow caused by a hidden
-table behind the footprint track, and a dialog that placed initial focus on its close button. In
-total \nAppDefects{} defects were found during acceptance and fixed, which is the main argument that
-the suite is doing work.
+table behind the footprint track, and a dialog that placed initial focus on its close button. Counting the whole acceptance run, not only these interface checks, \nAppDefects{} defects were
+found and fixed, which is the main argument that the suite is doing work. The account and access
+work of Section~\ref{sec:app-security-tests} is a separate activity and is counted separately
+there.
 
 Response times are in Table~\ref{tab:app-nonfunctional}. With the ridge model on the host, a single
 tile is served in \nAppTilePfive{}~ms at the 95th percentile against a proposed target of 300~ms
-(\nAppRidgeContainerPfive{}~ms in the container), and the complete
+(\nAppRidgeContainerPfive{}~ms in the container). The complete
 path from a click to a rendered heat map takes \nAppHeatmapPfive{}~ms against a proposed 1.5~s. The
 largest recorded workload, a protein of \nAppProteinLen{} residues giving \nAppProteinTiles{}
 windows, completes in \nAppProteinSeconds{}~s while the interface stays responsive, and peak memory
@@ -410,20 +476,62 @@ an empty directory, including the reference preparation step, took \nAppInstallS
 served the use cases over the local interface. In the container configuration, loading the reference
 data with the full ClinVar subset took \nAppEtlSeconds{}~s.
 
-Confinement was checked rather than assumed. The service binds to the loopback interface only, and
-in the container configuration only the web server publishes a port. It sends the expected security
+Confinement was checked rather than assumed. In the local configuration the service binds to the
+loopback interface only, and in the container configuration only the web server publishes a port. It sends the expected security
 headers, rejects cross-site write requests with status 403 and non-JSON bodies with 415, and the
 production page loads its fonts from its own origin, with no request to another host. Logging was checked with canary sequences: no biological sequence appears in the logs, URLs or
 error messages of a complete real-backend run, which is what the privacy requirement asks for.
 Dependency auditing reports no production findings.
 
+\subsection{Security and Access Testing}\label{sec:app-security-tests}
+The account and access work was tested in four layers. The first consists of \nAppAuthCases{} account
+cases. They cover the local configuration left unchanged, registration and verification, password storage,
+session cookies and their expiry, and lock-out after wrong passwords. They also cover password change and reset, account deletion with the transfer of projects, the inactivity rule with a moved clock, the content of every
+message and audit entry, cross-site writes and the account screens. The second consists of
+\nAppRbacCases{} access cases. The first of them generates a matrix from the routes of the running
+application: \nAppMatrixRoutes{} routes against \nAppMatrixActors{} actors (a guest, two unrelated
+researchers, a viewer, an editor, an owner and an administrator). It compares every cell with the
+access table, and a route absent from the expectation fails the suite. Another captures the database
+statements of a cross-account request and checks that one filtered query runs and nothing of the
+other account is loaded. The rest cover listings and searches, roles and invitations, a worker whose
+submitter lost the right to write, the guest limits, the administration routes, quotas and the
+switched-off legacy links. In the third layer every earlier backend case runs again in the accounts
+mode on both databases, and the interface suites run in both configurations, which is how the local
+configuration is shown to be unchanged. The fourth layer reads the public configuration itself to
+confirm that only the entry service publishes a port, only 80 and 443, and that the safe settings are
+written into it. It also checks that only redistributable sources are served and runs the scripted
+check of the public configuration on the local computer described in
+Section~\ref{sec:local-execution}.
+
+A security review of the new account code reported nothing at its own reporting threshold, but it
+surfaced \nAppSecFixedReview{} real defects below that threshold, and both were fixed with a test. The
+first allowed an account to be taken over by registering the victim's address in advance: the unconfirmed
+account kept the attacker's password, and the verification link later sent to the victim would have
+activated it. After the fix, each link carries the credentials of the registration that produced it. The second
+allowed a researcher who knew the identifier of an analysis in another project to read its
+probabilities through an identifier passed as a query parameter, which the rule of the route did not
+see. After the fix, such identifiers go through the same check as those in the path. A further
+\nAppSecFixedEtoE{} defect was found by the real-backend browser suite rather than by review. Once the
+account screens asked on every page load who the user was, all browser requests behind the web server
+shared one rate-limit bucket, and the fast ridge run failed one case at random with a
+too-many-requests answer. That question no longer counts against the shared bucket. The defect would
+have reached users of the public configuration first, which is why the real-backend suite is part of
+the acceptance and not only the unit tests.
+
 \subsection{What the Acceptance Does Not Cover}
-Three gaps are recorded. Automated accessibility checks are not a substitute for a manual keyboard
-and screen-reader pass, which a person still has to perform. All performance figures come from one
+Several gaps are recorded. The public configuration has not been deployed. A certificate from a real authority, delivery of real e-mail, the encryption step of the backup and a restore on a new machine
+have not been exercised, and the real-backend browser suite has not been run in the accounts mode.
+Its sizing figures come from an x86 processor restricted to the target's size, not from the ARM
+processor of the intended host. Automated accessibility checks are not a substitute for a person: the
+keyboard checks have been automated, but a screen-reader pass, in particular of the account screens,
+has not been performed. The command-line interface and the Python client cannot sign in to the public
+configuration, and the Vietnamese wording of some new limitation labels still awaits the author's
+review. The response-time, resource, recovery and installation figures of
+Table~\ref{tab:app-nonfunctional} were measured on the first release, which served the calibrated
+ridge; they were not repeated for the frozen application, whose default model, workers and score
+cache differ, so they do not describe its performance. All performance figures come from one
 developer machine, and the containers were run only under Docker Engine in WSL2, not under Docker
-Desktop on Windows or macOS or behind a public TLS proxy. Coverage was measured in the host run and
-not repeated in the containers. In addition, the delivered configuration keeps the calibrated ridge
-as default, for the reason given in Section~\ref{sec:transfer-refit}: the adapted model's serving
-latency is two orders of magnitude above the proposed target on this hardware. Making it the default
-on one installation is a local configuration, not a serving decision. Public deployment, Internet
-availability and hosted performance remain outside the required scope.
+Desktop on Windows or macOS\@. Coverage was measured in the first-release host run and not repeated. Finally, the adapted model's serving latency is two orders of
+magnitude above the proposed target on this hardware; the author nevertheless
+configured the local installation to serve it, a choice that changes neither any stored result nor
+the status of any claim in this chapter.

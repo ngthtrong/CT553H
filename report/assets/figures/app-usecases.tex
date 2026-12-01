@@ -1,33 +1,67 @@
-% Use cases of the local application (plan-report V-4, redrawn 18 Nov 2026 as a UML use-case
-% diagram; same use cases and the same three dependencies as the extracted original).
+% Use cases of the application (plan-report V-4, redrawn 18 Nov 2026; redrawn for the frozen system,
+% plan-report 6.1 and P-8). Source: system/srs.md v0.3 + D-S1, section 3: UC-01..10 (release 1),
+% UC-11..13 (v0.3), UC-14..19 (public profile only) and the access table at the end of section 3.
+% Actors: Guest, Researcher (role owner/editor/viewer per project), Administrator. An actor linked to a
+% group frame takes part in every use case of that group (stated in the caption). UC-16 and UC-17
+% share one ellipse, as they share one screen (administration view, users and quotas).
 \begin{tikzpicture}[fig]
-  \tikzset{uc/.style={draw, ellipse, align=center, inner sep=1pt, minimum width=3.5cm,
-                      minimum height=0.95cm, font=\scriptsize, fill=white},
+  \tikzset{uc/.style={draw, ellipse, align=center, inner sep=0.5pt, minimum width=3.15cm,
+                      minimum height=0.8cm, font=\scriptsize, fill=white},
+           grp/.style={draw=oiGrey, rounded corners=4pt, dashed, line width=0.6pt},
+           grptitle/.style={font=\scriptsize\itshape, anchor=south west, inner sep=1pt, fill=white},
+           assoc/.style={oiGrey!80!black, line width=0.6pt},
            dep/.style={->, dashed, line width=0.6pt, oiBlue},
-           deplbl/.style={font=\tiny, text=oiBlue, fill=white, inner sep=1pt}}
-  % actor above the system boundary
-  \begin{scope}[shift={(6.15,1.55)}]
-    \draw[line width=0.8pt] (0,0.42) circle (0.15);
-    \draw[line width=0.8pt] (0,0.27) -- (0,-0.18) (-0.24,0.1) -- (0.24,0.1) (0,-0.18) -- (-0.17,-0.5) (0,-0.18) -- (0.17,-0.5);
-    \node[font=\scriptsize, anchor=west] at (0.3,0.1) {Local researcher};
-    \coordinate (actor) at (0,-0.55);
-  \end{scope}
-  \draw[oiGrey, rounded corners=6pt] (-0.35,0.45) rectangle (12.65,-6.15);
-  \node[font=\scriptsize\itshape, anchor=north, text=oiGrey] at (6.15,-6.2) {system boundary: Degron Footprint, one local installation};
-  \node[font=\scriptsize\itshape] at (1.75,0.0) {Choose substitutions to measure};
-  \node[font=\scriptsize\itshape] at (10.55,0.0) {Interpret and keep the evidence};
-  \foreach \n/\t/\y in {u1/{UC-01 Effect matrix\\for one window}/-0.75, u2/{UC-02 Rank and\\shortlist}/-1.85,
-                        u4/{UC-04 Protein and\\its tiles}/-3.15, u8/{UC-08 Batch or\\whole-protein job}/-4.25,
-                        u10/{UC-10 Projects and\\history}/-5.35}
-    \node[uc] (\n) at (1.75,\y) {\t};
-  \foreach \n/\t/\y in {u3/{UC-03 Export with\\provenance}/-0.75, u5/{UC-05 Compare with\\measurements}/-1.85,
-                        u9/{UC-09 Import\\observations}/-3.15, u6/{UC-06 ClinVar\\annotations}/-4.25,
-                        u7/{UC-07 Model and\\sources}/-5.35}
-    \node[uc] (\n) at (10.55,\y) {\t};
-  \foreach \n in {u1,u2,u4,u8,u10} \draw[oiGrey!80!black] (actor) -- (\n.east);
-  \foreach \n in {u3,u5,u9,u6,u7} \draw[oiGrey!80!black] (actor) -- (\n.west);
+           deplbl/.style={font=\scriptsize, text=oiBlue, fill=white, inner sep=1pt}}
+  \newcommand{\actor}[3]{% position, name, label
+    \begin{scope}[shift={#1}]
+      \draw[line width=0.8pt] (0,0.42) circle (0.15);
+      \draw[line width=0.8pt] (0,0.27) -- (0,-0.18) (-0.24,0.1) -- (0.24,0.1) (0,-0.18) -- (-0.17,-0.5) (0,-0.18) -- (0.17,-0.5);
+      \node[font=\scriptsize, align=center, anchor=north] at (0,-0.55) {#3};
+      \coordinate (#2) at (0,0);
+    \end{scope}}
+  % system boundary
+  \draw[oiGrey, rounded corners=6pt] (1.75,0.55) rectangle (13.7,-11.25);
+  \node[font=\scriptsize\itshape, anchor=north, text=oiGrey] at (7.6,-11.3) {system boundary: Degron Footprint application};
+  % ---- group A: mutation analysis
+  \draw[grp] (2.55,0.05) rectangle (6.65,-5.05);
+  \node[grptitle] at (2.6,0.07) {Choose substitutions to measure};
+  \foreach \n/\t/\y in {u1/{UC-01 Effect matrix\\for one window}/-0.55, u2/{UC-02 Rank and\\shortlist}/-1.55,
+                        u4/{UC-04 Protein and\\its tiles}/-2.55, u8/{UC-08 Batch or\\whole-protein job}/-3.55,
+                        u11/{UC-11 Choose and\\compare models}/-4.55}
+    \node[uc] (\n) at (4.6,\y) {\t};
+  % ---- group B: evidence and workspace
+  \draw[grp] (8.55,0.05) rectangle (13.25,-7.05);
+  \node[grptitle] at (8.6,0.07) {Interpret and keep the evidence};
+  \foreach \n/\t/\y in {u3/{UC-03 Export with\\provenance}/-0.55, u5/{UC-05 Compare with\\measurements}/-1.55,
+                        u9/{UC-09 Import\\observations}/-2.55, u6/{UC-06 ClinVar and\\reference overlays}/-3.55,
+                        u7/{UC-07 Model and\\sources}/-4.55, u10/{UC-10 Projects and\\history}/-5.55,
+                        u12/{UC-12 Report and\\candidate list}/-6.55}
+    \node[uc] (\n) at (10.6,\y) {\t};
+  % ---- group C: accounts (public configuration only)
+  \draw[grp, draw=oiPurple!80!black] (2.55,-7.95) rectangle (9.15,-10.85);
+  \node[grptitle, text=oiPurple!70!black] at (2.6,-7.93) {Accounts and sharing (public configuration only)};
+  \node[uc, minimum width=3.0cm] (u14) at (4.15,-8.65) {UC-14 Register\\and sign in};
+  \node[uc, minimum width=3.0cm] (u19) at (4.15,-10.0) {UC-19 Try the\\guest demonstration};
+  \node[uc, minimum width=3.0cm] (u15) at (7.5,-8.65) {UC-15 Manage\\own account};
+  \node[uc, minimum width=3.0cm] (u18) at (7.5,-10.0) {UC-18 Share a\\project};
+  % ---- group D: operation and administration
+  \draw[grp] (9.55,-7.95) rectangle (13.25,-10.85);
+  \node[grptitle] at (9.6,-7.93) {Operate and administer};
+  \node[uc, minimum width=2.85cm] (u16) at (11.4,-8.65) {UC-16, UC-17 Users\\and quotas};
+  \node[uc, minimum width=2.85cm] (u13) at (11.4,-10.0) {UC-13 Operate\\the instance};
+  % ---- actors
+  \actor{(7.6,1.5)}{res}{}
+  \node[font=\scriptsize, align=left, anchor=west] at (7.95,1.55) {Researcher (owner, editor\\or viewer in a project)};
+  \actor{(0.65,-9.15)}{gst}{Guest}
+  \actor{(14.55,-9.15)}{adm}{Administrator}
+  \draw[assoc] (res) ++(-0.3,-0.55) -- (6.65,-0.35);
+  \draw[assoc] (res) ++(0.3,-0.55) -- (8.55,-0.35);
+  \draw[assoc] (res) ++(0,-0.55) -- (7.6,-7.95);
+  \draw[assoc] (gst) ++(0.3,0.1) -- (u14.west);
+  \draw[assoc] (gst) ++(0.3,0.0) -- (u19.west);
+  \draw[assoc] (adm) ++(-0.3,0.05) -- (13.25,-9.1);
   % dependencies (one use case supplies another)
-  \draw[dep] (u1.east) -- node[deplbl, pos=0.13, above=1pt] {\guillemotleft uses\guillemotright\ scores} (u3.west);
-  \draw[dep] (u2.east) -- node[deplbl, pos=0.83, below=1pt] {\guillemotleft uses\guillemotright\ analysis} (u5.west);
-  \draw[dep] (u9.north) -- node[deplbl, right=2pt] {\guillemotleft uses\guillemotright\ dataset} (u5.south);
+  \draw[dep] (u1.east) -- node[deplbl, pos=0.22, above=1pt] {\guillemotleft uses\guillemotright\ scores} (u3.west);
+  \draw[dep] (u2.east) -- node[deplbl, pos=0.78, below=1pt] {\guillemotleft uses\guillemotright\ analysis} (u5.west);
+  \draw[dep] (u9.east) to[out=10, in=-10, looseness=1.6] node[deplbl, right=0pt, align=left] {\guillemotleft uses\guillemotright\\dataset} (u5.east);
 \end{tikzpicture}

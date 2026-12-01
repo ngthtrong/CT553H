@@ -131,6 +131,28 @@ Job CSV adds `project_id,job_id,item_id,input_id,uniprot_id,reference_release,st
 
 Every result/export contains model and weight hash, event definition, development-evidence label, gate/domain, source versions/attribution, input/configuration/code identity, timestamps, and the disclaimer that the output is not a disease probability. Historical exports use their stored snapshots. Filenames never include input sequences. Paginated screens do not truncate exports.
 
+## 8b. Accounts mode (block D, 29–30 Nov 2026)
+
+Only with `DF_AUTH_MODE=accounts` (the public demo, `app/compose.public.yml`); the default `local` mode is unchanged and
+answers 404 for every route below except `GET /v1/auth/me` (the local operator) and `GET /v1/demo` (no tiles). The
+contract is `openapi.yaml`, tag `accounts`; the access table is SRS §3 "Access model"; the code is `api/access.py`.
+
+- **Session:** `POST /v1/auth/login` sets the `df_session` cookie (`HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure` in the
+  public profile); the browser sends it on the same origin. No bearer token, no API key; the command line and the
+  Python client have no sign-in yet (DEVIATIONS §36).
+- **Answers that would reveal an account are uniform:** registration and reset requests are always 202; every failed
+  sign-in is the same 401 `INVALID_CREDENTIALS`; an invitation is 202 whether or not the address exists.
+- **Errors:** 401 `AUTH_REQUIRED` without a session; 403 `FORBIDDEN` for a member whose role does not allow a write
+  and for a non-administrator on `/v1/admin/*`; **404 with the missing-id code and message** for any resource of a
+  project the caller does not belong to; 409 `QUOTA_EXCEEDED` with the limit and the usage; 429 `RATE_LIMITED` on the
+  sign-in, registration and reset buckets.
+- **E-mail links** (verification, reset) carry their token in the URL fragment (`/verify#token=…`,
+  `/reset-password#token=…`); the page posts it and removes it from the address bar.
+- **Guest:** `GET /v1/demo` lists the sample tiles; `POST /v1/predict` accepts only those, by accession and index, with
+  the serving model and no override; the reference overlays of those tiles are readable; nothing is stored.
+- **Not offered:** legacy share links (`/v1/runs*` answer 404), changing the serving model, reading another
+  account's project as an administrator.
+
 ## 9. Errors, limits and tests
 
 Baseline coded errors remain documented in `openapi.yaml`. Planned operations additionally use `PROJECT_NOT_FOUND`, `ANALYSIS_NOT_FOUND`, `JOB_NOT_FOUND`, `DATASET_NOT_FOUND`, `CONFIRMATION_REQUIRED`, `IMPORT_INVALID`, `DATASET_NOT_COMMITTED`, `INCOMPATIBLE_ENDPOINT`, `JOB_STATE_CONFLICT` and `SNAPSHOT_UNAVAILABLE`; `LOCAL_ONLY` (403) is the administration view's address check, and `INVALID_PACKAGE` (422) a project package whose manifest, format version or schema revision does not hold — added 22 Nov 2026 with plan-system 3.6; a MaveDB URN that is not prepared and cannot be fetched answers `IMPORT_INVALID` (422) naming the setting that would allow it, and an unreachable MaveDB answers `SERVICE_UNAVAILABLE` (503). Use 404 for missing resources, 409 for confirmation/state conflicts, 413 for configured size limits, 422 for schema/coordinate/compatibility problems and 503 for unavailable dependencies. Item errors remain in a successful job-status response; they do not make the whole HTTP response a 500.

@@ -66,8 +66,8 @@ make docker-up                                 # api, worker, web -> http://127.
 
 `make docker-dev` adds the bind-mounted development setup (Vite :5173, API --reload :8000); `make docker-test` runs this
 suite in the dev image on the compose PostgreSQL. `WITH_LORA=1` builds the image with PyTorch for the optional LoRA-D
-model (`LORA.md`). VPS: `docker compose --profile vps up -d` adds Caddy with automatic TLS for `SITE_ADDRESS` (not
-exercised). Free host without a hosted PostgreSQL: run the API image with `DF_DATABASE_URL=sqlite:////data/degron.db`
+model (`LORA.md`). Public demo (block D): `docker compose -f docker-compose.yml -f compose.public.yml up -d --build` adds
+Caddy with automatic TLS for `SITE_ADDRESS` and switches to `DF_AUTH_MODE=accounts`; see `system/DEPLOY.md`. Free host without a hosted PostgreSQL: run the API image with `DF_DATABASE_URL=sqlite:////data/degron.db`
 and a volume, loading it with `CLINVAR_SCOPE=degron-only`. Untested; see DEVIATIONS §5.
 
 ## ETL in one paragraph

@@ -1,6 +1,19 @@
 import { ApiError, type ClientErrorCode } from './errors';
 import type {
   AdminStatus,
+  AdminUser,
+  AdminUserPage,
+  AuditPage,
+  AuthAccepted,
+  AuthMe,
+  DemoTiles,
+  InstanceSettings,
+  Invitation,
+  Member,
+  MemberList,
+  QuotaLimits,
+  QuotaUsage,
+  ResetCode,
   AgreementSeries,
   ClinvarOverlay,
   ClinvarSnapshots,
@@ -253,4 +266,56 @@ export const api = {
         headers: { 'X-Share-Token': token },
       })
     ).blob(),
+};
+
+/**
+ * Accounts (block D; only with DF_AUTH_MODE=accounts on the server). In the local mode every route but `me` and
+ * `demo` answers 404, and `me` names the local operator. The session is an HttpOnly cookie the browser sends by
+ * itself (same origin); nothing here stores a token, a password or an address.
+ */
+export const account = {
+  me: (signal?: AbortSignal) => json<AuthMe>('/v1/auth/me', { signal }),
+  demo: (signal?: AbortSignal) => json<DemoTiles>('/v1/demo', { signal }),
+  register: (email: string, displayName: string, password: string) =>
+    json<AuthAccepted>('/v1/auth/register', post({ email, display_name: displayName, password })),
+  verify: async (token: string) => { await send('/v1/auth/verify', post({ token })); },
+  login: (email: string, password: string) => json<AuthMe>('/v1/auth/login', post({ email, password })),
+  logout: async () => { await send('/v1/auth/logout', { method: 'POST' }); },
+  changePassword: async (currentPassword: string, newPassword: string) => {
+    await send('/v1/auth/password', post({ current_password: currentPassword, new_password: newPassword }));
+  },
+  requestReset: (email: string) => json<AuthAccepted>('/v1/auth/password-reset', post({ email })),
+  confirmReset: async (token: string, newPassword: string) => {
+    await send('/v1/auth/password-reset/confirm', post({ token, new_password: newPassword }));
+  },
+  /** Without confirm the server answers 409 with what would be transferred or deleted, and deletes nothing. */
+  deleteMe: async (password: string, confirm: boolean) => {
+    await send(`/v1/auth/me?confirm=${confirm}`, jsonBody('DELETE', { password }));
+  },
+  usage: (signal?: AbortSignal) => json<QuotaUsage>('/v1/auth/usage', { signal }),
+  invitations: (signal?: AbortSignal) => json<{ items: Invitation[] }>('/v1/auth/invitations', { signal }),
+  answerInvitation: async (pid: string, decision: 'accept' | 'decline') => {
+    await send(`/v1/auth/invitations/${id(pid)}/${decision}`, { method: 'POST' });
+  },
+
+  members: (pid: string, signal?: AbortSignal) => json<MemberList>(`/v1/projects/${id(pid)}/members`, { signal }),
+  invite: (pid: string, email: string, role: 'editor' | 'viewer') =>
+    json<AuthAccepted>(`/v1/projects/${id(pid)}/members`, post({ email, role })),
+  changeRole: (pid: string, uid: string, role: 'editor' | 'viewer') =>
+    json<Member>(`/v1/projects/${id(pid)}/members/${id(uid)}`, jsonBody('PATCH', { role })),
+  removeMember: async (pid: string, uid: string) => {
+    await send(`/v1/projects/${id(pid)}/members/${id(uid)}`, { method: 'DELETE' });
+  },
+
+  adminUsers: (offset = 0, limit = 50, signal?: AbortSignal) =>
+    json<AdminUserPage>(`/v1/admin/users?${pageQuery(offset, limit)}`, { signal }),
+  adminUpdateUser: (uid: string, body: { state?: 'active' | 'locked'; role?: 'researcher' | 'admin' }) =>
+    json<AdminUser>(`/v1/admin/users/${id(uid)}`, jsonBody('PATCH', body)),
+  adminSetQuota: (uid: string, limits: QuotaLimits) =>
+    json<QuotaUsage>(`/v1/admin/users/${id(uid)}/quota`, jsonBody('PUT', limits)),
+  adminResetCode: (uid: string) => json<ResetCode>(`/v1/admin/users/${id(uid)}/reset-code`, { method: 'POST' }),
+  adminAudit: (offset = 0, limit = 50, signal?: AbortSignal) =>
+    json<AuditPage>(`/v1/admin/audit?${pageQuery(offset, limit)}`, { signal }),
+  adminSettings: (signal?: AbortSignal) => json<InstanceSettings>('/v1/admin/settings', { signal }),
+  adminSetSettings: (body: InstanceSettings) => json<InstanceSettings>('/v1/admin/settings', jsonBody('PUT', body)),
 };

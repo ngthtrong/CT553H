@@ -2,7 +2,7 @@
   "schema_version": 1,
   "generated_by": "report/assets/ch4/dump_app_schema.py",
   "orm_source": "system/app/backend/db/models.py",
-  "orm_sha256": "f638353287451a9a70e10b839c055be7c61244cce2f313558db8615a8410c347",
+  "orm_sha256": "518ac50f320bb75846437265df4dfddd33ceef7bc13325498afa62b4ba652daa",
   "migrations": [
     {
       "file": "0001_initial_schema.py",
@@ -67,10 +67,153 @@
       "indexes": [
         "clinvar_file_date_idx"
       ]
+    },
+    {
+      "file": "0005_seed_spread_item_duration.py",
+      "sha256": "c30257c33240a7f968aef9d1be882c0cfdcdfafed1f1e5ec90a032e66b70e421",
+      "creates": [],
+      "indexes": []
+    },
+    {
+      "file": "0006_model_comparison.py",
+      "sha256": "7b859e9051dc6fdeb9a8ca7416773927d4d5b89fc295a3104b25eda50eee042f",
+      "creates": [
+        "model_comparison"
+      ],
+      "indexes": [
+        "model_comparison_a_idx",
+        "model_comparison_b_idx",
+        "model_comparison_project_idx"
+      ]
+    },
+    {
+      "file": "0007_worker_heartbeat.py",
+      "sha256": "157b7e3c02e887568a525960e06b8419c5b748b84ec8aef92778c6bc30a7f8e3",
+      "creates": [
+        "worker_heartbeat"
+      ],
+      "indexes": []
+    },
+    {
+      "file": "0008_job_priority.py",
+      "sha256": "8a20656306c84d57baff7749583483e12eb19080d01ae2bacd82c99cfdf66047",
+      "creates": [],
+      "indexes": []
+    },
+    {
+      "file": "0009_clinvar_snapshots.py",
+      "sha256": "4a039bbecae695c74a2520ee33c2d52ccf5ff38109ed656f83c3b0d2838e0cd7",
+      "creates": [
+        "clinvar_snapshot"
+      ],
+      "indexes": [
+        "clinvar_snapshot_date_idx",
+        "clinvar_snapshot_one_active"
+      ]
+    },
+    {
+      "file": "0010_uniprot_features.py",
+      "sha256": "7900f359ac6bbf3222e12b7451ef386e6ca0d2de3bbbc19c4cf76aac550abf4d",
+      "creates": [
+        "feature_protein_excluded",
+        "feature_snapshot",
+        "uniprot_feature"
+      ],
+      "indexes": [
+        "feature_snapshot_one_active",
+        "feature_snapshot_release_idx",
+        "uniprot_feature_pos_idx"
+      ]
+    },
+    {
+      "file": "0011_insertion_order.py",
+      "sha256": "2708d82bad8d43ed7a6f7d844a0d5eef594c119a74e4923b2d017ccd9d13dd47",
+      "creates": [],
+      "indexes": []
+    },
+    {
+      "file": "0012_accounts.py",
+      "sha256": "b23ce8e5ebe81ca571b92b667a76ac80e0d4ead4135bedf826d7c41bb4e3e72a",
+      "creates": [
+        "app_setting",
+        "app_user",
+        "audit_log",
+        "email_outbox",
+        "email_token",
+        "project_member",
+        "user_quota",
+        "user_session"
+      ],
+      "indexes": [
+        "audit_log_actor_idx",
+        "audit_log_at_idx",
+        "email_outbox_pending_idx",
+        "email_token_user_idx",
+        "project_member_user_idx",
+        "project_owner_idx",
+        "user_session_expiry_idx",
+        "user_session_user_idx"
+      ]
     }
   ],
-  "table_count": 19,
+  "table_count": 33,
   "tables": [
+    {
+      "name": "app_setting",
+      "columns": 3,
+      "primary_key": [
+        "key"
+      ],
+      "foreign_keys": [],
+      "unique": [],
+      "checks": 1,
+      "indexes": [],
+      "created_in": "0012_accounts.py"
+    },
+    {
+      "name": "app_user",
+      "columns": 11,
+      "primary_key": [
+        "user_id"
+      ],
+      "foreign_keys": [],
+      "unique": [
+        [
+          "email"
+        ]
+      ],
+      "checks": 5,
+      "indexes": [],
+      "created_in": "0012_accounts.py"
+    },
+    {
+      "name": "audit_log",
+      "columns": 6,
+      "primary_key": [
+        "event_id"
+      ],
+      "foreign_keys": [],
+      "unique": [],
+      "checks": 1,
+      "indexes": [
+        {
+          "name": "audit_log_at_idx",
+          "columns": [
+            "at"
+          ],
+          "unique": false
+        },
+        {
+          "name": "audit_log_actor_idx",
+          "columns": [
+            "actor_id",
+            "at"
+          ],
+          "unique": false
+        }
+      ],
+      "created_in": "0012_accounts.py"
+    },
     {
       "name": "data_source",
       "columns": 12,
@@ -82,6 +225,27 @@
       "checks": 2,
       "indexes": [],
       "created_in": "0001_initial_schema.py"
+    },
+    {
+      "name": "email_outbox",
+      "columns": 8,
+      "primary_key": [
+        "message_id"
+      ],
+      "foreign_keys": [],
+      "unique": [],
+      "checks": 2,
+      "indexes": [
+        {
+          "name": "email_outbox_pending_idx",
+          "columns": [
+            "sent_at",
+            "created_at"
+          ],
+          "unique": false
+        }
+      ],
+      "created_in": "0012_accounts.py"
     },
     {
       "name": "etl_run",
@@ -116,27 +280,6 @@
       "created_in": "0001_initial_schema.py"
     },
     {
-      "name": "project",
-      "columns": 6,
-      "primary_key": [
-        "project_id"
-      ],
-      "foreign_keys": [],
-      "unique": [],
-      "checks": 2,
-      "indexes": [
-        {
-          "name": "project_updated_idx",
-          "columns": [
-            "updated_at",
-            "project_id"
-          ],
-          "unique": false
-        }
-      ],
-      "created_in": "0002_workspace.py"
-    },
-    {
       "name": "usage_daily",
       "columns": 5,
       "primary_key": [
@@ -151,61 +294,80 @@
       "created_in": "0001_initial_schema.py"
     },
     {
-      "name": "analysis_job",
-      "columns": 18,
+      "name": "worker_heartbeat",
+      "columns": 5,
       "primary_key": [
-        "job_id"
+        "owner"
+      ],
+      "foreign_keys": [],
+      "unique": [],
+      "checks": 1,
+      "indexes": [],
+      "created_in": "0007_worker_heartbeat.py"
+    },
+    {
+      "name": "clinvar_snapshot",
+      "columns": 8,
+      "primary_key": [
+        "snapshot_id"
       ],
       "foreign_keys": [
         {
           "column": [
-            "gate_model_id"
+            "source_id"
           ],
-          "target": "model_version.model_id",
-          "ondelete": null
-        },
-        {
-          "column": [
-            "project_id"
-          ],
-          "target": "project.project_id",
-          "ondelete": "CASCADE"
-        },
-        {
-          "column": [
-            "model_id"
-          ],
-          "target": "model_version.model_id",
+          "target": "data_source.source_id",
           "ondelete": null
         }
       ],
-      "unique": [
-        [
-          "job_id",
-          "project_id"
-        ]
-      ],
-      "checks": 3,
+      "unique": [],
+      "checks": 2,
       "indexes": [
         {
-          "name": "analysis_job_project_idx",
+          "name": "clinvar_snapshot_date_idx",
           "columns": [
-            "project_id",
-            "created_at",
-            "job_id"
+            "clinvar_file_date"
           ],
           "unique": false
         },
         {
-          "name": "analysis_job_state_idx",
+          "name": "clinvar_snapshot_one_active",
           "columns": [
-            "state",
-            "created_at"
+            "state"
+          ],
+          "unique": true
+        }
+      ],
+      "created_in": "0009_clinvar_snapshots.py"
+    },
+    {
+      "name": "email_token",
+      "columns": 8,
+      "primary_key": [
+        "token_hash"
+      ],
+      "foreign_keys": [
+        {
+          "column": [
+            "user_id"
+          ],
+          "target": "app_user.user_id",
+          "ondelete": "CASCADE"
+        }
+      ],
+      "unique": [],
+      "checks": 2,
+      "indexes": [
+        {
+          "name": "email_token_user_idx",
+          "columns": [
+            "user_id",
+            "purpose"
           ],
           "unique": false
         }
       ],
-      "created_in": "0002_workspace.py"
+      "created_in": "0012_accounts.py"
     },
     {
       "name": "etl_input",
@@ -218,11 +380,31 @@
       "foreign_keys": [
         {
           "column": [
+            "source_id"
+          ],
+          "target": "data_source.source_id",
+          "ondelete": null
+        },
+        {
+          "column": [
             "etl_run_id"
           ],
           "target": "etl_run.etl_run_id",
           "ondelete": "CASCADE"
-        },
+        }
+      ],
+      "unique": [],
+      "checks": 0,
+      "indexes": [],
+      "created_in": "0001_initial_schema.py"
+    },
+    {
+      "name": "feature_snapshot",
+      "columns": 11,
+      "primary_key": [
+        "snapshot_id"
+      ],
+      "foreign_keys": [
         {
           "column": [
             "source_id"
@@ -232,43 +414,56 @@
         }
       ],
       "unique": [],
-      "checks": 0,
-      "indexes": [],
-      "created_in": "0001_initial_schema.py"
+      "checks": 3,
+      "indexes": [
+        {
+          "name": "feature_snapshot_release_idx",
+          "columns": [
+            "feature_release"
+          ],
+          "unique": false
+        },
+        {
+          "name": "feature_snapshot_one_active",
+          "columns": [
+            "state"
+          ],
+          "unique": true
+        }
+      ],
+      "created_in": "0010_uniprot_features.py"
     },
     {
-      "name": "import_dataset",
-      "columns": 21,
+      "name": "project",
+      "columns": 7,
       "primary_key": [
-        "dataset_id"
+        "project_id"
       ],
       "foreign_keys": [
         {
           "column": [
-            "project_id"
+            "owner_id"
           ],
-          "target": "project.project_id",
-          "ondelete": "CASCADE"
+          "target": "app_user.user_id",
+          "ondelete": null
         }
       ],
-      "unique": [
-        [
-          "name",
-          "project_id",
-          "revision"
-        ],
-        [
-          "dataset_id",
-          "project_id"
-        ]
-      ],
-      "checks": 6,
+      "unique": [],
+      "checks": 2,
       "indexes": [
         {
-          "name": "import_dataset_project_idx",
+          "name": "project_owner_idx",
           "columns": [
-            "project_id",
-            "state"
+            "owner_id",
+            "updated_at"
+          ],
+          "unique": false
+        },
+        {
+          "name": "project_updated_idx",
+          "columns": [
+            "updated_at",
+            "project_id"
           ],
           "unique": false
         }
@@ -304,12 +499,300 @@
       "created_in": "0001_initial_schema.py"
     },
     {
-      "name": "clinvar_variant",
-      "columns": 10,
+      "name": "user_quota",
+      "columns": 6,
       "primary_key": [
+        "user_id"
+      ],
+      "foreign_keys": [
+        {
+          "column": [
+            "user_id"
+          ],
+          "target": "app_user.user_id",
+          "ondelete": "CASCADE"
+        }
+      ],
+      "unique": [],
+      "checks": 1,
+      "indexes": [],
+      "created_in": "0012_accounts.py"
+    },
+    {
+      "name": "user_session",
+      "columns": 6,
+      "primary_key": [
+        "session_id_hash"
+      ],
+      "foreign_keys": [
+        {
+          "column": [
+            "user_id"
+          ],
+          "target": "app_user.user_id",
+          "ondelete": "CASCADE"
+        }
+      ],
+      "unique": [],
+      "checks": 1,
+      "indexes": [
+        {
+          "name": "user_session_expiry_idx",
+          "columns": [
+            "expires_at"
+          ],
+          "unique": false
+        },
+        {
+          "name": "user_session_user_idx",
+          "columns": [
+            "user_id"
+          ],
+          "unique": false
+        }
+      ],
+      "created_in": "0012_accounts.py"
+    },
+    {
+      "name": "analysis_job",
+      "columns": 21,
+      "primary_key": [
+        "job_id"
+      ],
+      "foreign_keys": [
+        {
+          "column": [
+            "submitted_by"
+          ],
+          "target": "app_user.user_id",
+          "ondelete": "SET NULL"
+        },
+        {
+          "column": [
+            "model_id"
+          ],
+          "target": "model_version.model_id",
+          "ondelete": null
+        },
+        {
+          "column": [
+            "project_id"
+          ],
+          "target": "project.project_id",
+          "ondelete": "CASCADE"
+        },
+        {
+          "column": [
+            "gate_model_id"
+          ],
+          "target": "model_version.model_id",
+          "ondelete": null
+        }
+      ],
+      "unique": [
+        [
+          "job_id",
+          "project_id"
+        ]
+      ],
+      "checks": 3,
+      "indexes": [
+        {
+          "name": "analysis_job_state_idx",
+          "columns": [
+            "state",
+            "created_at"
+          ],
+          "unique": false
+        },
+        {
+          "name": "analysis_job_project_idx",
+          "columns": [
+            "project_id",
+            "seq",
+            "job_id"
+          ],
+          "unique": false
+        }
+      ],
+      "created_in": "0002_workspace.py"
+    },
+    {
+      "name": "clinvar_variant",
+      "columns": 11,
+      "primary_key": [
+        "snapshot_id",
         "variation_id"
       ],
       "foreign_keys": [
+        {
+          "column": [
+            "source_id"
+          ],
+          "target": "data_source.source_id",
+          "ondelete": null
+        },
+        {
+          "column": [
+            "uniprot_acc"
+          ],
+          "target": "protein.uniprot_acc",
+          "ondelete": "CASCADE"
+        },
+        {
+          "column": [
+            "snapshot_id"
+          ],
+          "target": "clinvar_snapshot.snapshot_id",
+          "ondelete": "CASCADE"
+        }
+      ],
+      "unique": [],
+      "checks": 3,
+      "indexes": [
+        {
+          "name": "clinvar_file_date_idx",
+          "columns": [
+            "clinvar_file_date"
+          ],
+          "unique": false
+        },
+        {
+          "name": "clinvar_pos_idx",
+          "columns": [
+            "uniprot_acc",
+            "protein_pos"
+          ],
+          "unique": false
+        }
+      ],
+      "created_in": "0001_initial_schema.py"
+    },
+    {
+      "name": "feature_protein_excluded",
+      "columns": 3,
+      "primary_key": [
+        "snapshot_id",
+        "uniprot_acc"
+      ],
+      "foreign_keys": [
+        {
+          "column": [
+            "snapshot_id"
+          ],
+          "target": "feature_snapshot.snapshot_id",
+          "ondelete": "CASCADE"
+        },
+        {
+          "column": [
+            "uniprot_acc"
+          ],
+          "target": "protein.uniprot_acc",
+          "ondelete": "CASCADE"
+        }
+      ],
+      "unique": [],
+      "checks": 1,
+      "indexes": [],
+      "created_in": "0010_uniprot_features.py"
+    },
+    {
+      "name": "import_dataset",
+      "columns": 21,
+      "primary_key": [
+        "dataset_id"
+      ],
+      "foreign_keys": [
+        {
+          "column": [
+            "project_id"
+          ],
+          "target": "project.project_id",
+          "ondelete": "CASCADE"
+        }
+      ],
+      "unique": [
+        [
+          "dataset_id",
+          "project_id"
+        ],
+        [
+          "name",
+          "project_id",
+          "revision"
+        ]
+      ],
+      "checks": 6,
+      "indexes": [
+        {
+          "name": "import_dataset_project_idx",
+          "columns": [
+            "project_id",
+            "state"
+          ],
+          "unique": false
+        }
+      ],
+      "created_in": "0002_workspace.py"
+    },
+    {
+      "name": "project_member",
+      "columns": 7,
+      "primary_key": [
+        "project_id",
+        "user_id"
+      ],
+      "foreign_keys": [
+        {
+          "column": [
+            "project_id"
+          ],
+          "target": "project.project_id",
+          "ondelete": "CASCADE"
+        },
+        {
+          "column": [
+            "user_id"
+          ],
+          "target": "app_user.user_id",
+          "ondelete": "CASCADE"
+        },
+        {
+          "column": [
+            "invited_by"
+          ],
+          "target": "app_user.user_id",
+          "ondelete": "SET NULL"
+        }
+      ],
+      "unique": [],
+      "checks": 3,
+      "indexes": [
+        {
+          "name": "project_member_user_idx",
+          "columns": [
+            "user_id",
+            "state"
+          ],
+          "unique": false
+        }
+      ],
+      "created_in": "0012_accounts.py"
+    },
+    {
+      "name": "tile",
+      "columns": 14,
+      "primary_key": [
+        "tile_id"
+      ],
+      "foreign_keys": [
+        {
+          "column": [
+            "psi_wt_predicted_by"
+          ],
+          "target": "model_version.model_id",
+          "ondelete": null
+        },
         {
           "column": [
             "uniprot_acc"
@@ -325,26 +808,76 @@
           "ondelete": null
         }
       ],
-      "unique": [],
-      "checks": 3,
+      "unique": [
+        [
+          "tile_index",
+          "uniprot_acc"
+        ]
+      ],
+      "checks": 9,
       "indexes": [
         {
-          "name": "clinvar_pos_idx",
+          "name": "tile_domain_idx",
           "columns": [
             "uniprot_acc",
-            "protein_pos"
+            "domain_status"
           ],
           "unique": false
         },
         {
-          "name": "clinvar_file_date_idx",
+          "name": "tile_screen_idx",
           "columns": [
-            "clinvar_file_date"
+            "screen_peptide_id"
           ],
           "unique": false
         }
       ],
       "created_in": "0001_initial_schema.py"
+    },
+    {
+      "name": "uniprot_feature",
+      "columns": 9,
+      "primary_key": [
+        "snapshot_id",
+        "uniprot_acc",
+        "feature_index"
+      ],
+      "foreign_keys": [
+        {
+          "column": [
+            "uniprot_acc"
+          ],
+          "target": "protein.uniprot_acc",
+          "ondelete": "CASCADE"
+        },
+        {
+          "column": [
+            "source_id"
+          ],
+          "target": "data_source.source_id",
+          "ondelete": null
+        },
+        {
+          "column": [
+            "snapshot_id"
+          ],
+          "target": "feature_snapshot.snapshot_id",
+          "ondelete": "CASCADE"
+        }
+      ],
+      "unique": [],
+      "checks": 4,
+      "indexes": [
+        {
+          "name": "uniprot_feature_pos_idx",
+          "columns": [
+            "uniprot_acc",
+            "start_pos"
+          ],
+          "unique": false
+        }
+      ],
+      "created_in": "0010_uniprot_features.py"
     },
     {
       "name": "import_observation",
@@ -376,7 +909,7 @@
     },
     {
       "name": "job_item",
-      "columns": 17,
+      "columns": 18,
       "primary_key": [
         "job_id",
         "item_id"
@@ -399,17 +932,17 @@
       "checks": 6,
       "indexes": [
         {
-          "name": "job_item_lease_idx",
-          "columns": [
-            "lease_expires_at"
-          ],
-          "unique": false
-        },
-        {
           "name": "job_item_state_idx",
           "columns": [
             "job_id",
             "state"
+          ],
+          "unique": false
+        },
+        {
+          "name": "job_item_lease_idx",
+          "columns": [
+            "lease_expires_at"
           ],
           "unique": false
         }
@@ -417,17 +950,19 @@
       "created_in": "0002_workspace.py"
     },
     {
-      "name": "tile",
-      "columns": 14,
+      "name": "measured_cell",
+      "columns": 6,
       "primary_key": [
-        "tile_id"
+        "tile_id",
+        "position",
+        "mut_aa"
       ],
       "foreign_keys": [
         {
           "column": [
-            "uniprot_acc"
+            "tile_id"
           ],
-          "target": "protein.uniprot_acc",
+          "target": "tile.tile_id",
           "ondelete": "CASCADE"
         },
         {
@@ -436,10 +971,37 @@
           ],
           "target": "data_source.source_id",
           "ondelete": null
+        }
+      ],
+      "unique": [],
+      "checks": 2,
+      "indexes": [],
+      "created_in": "0001_initial_schema.py"
+    },
+    {
+      "name": "prediction_run",
+      "columns": 11,
+      "primary_key": [
+        "run_id"
+      ],
+      "foreign_keys": [
+        {
+          "column": [
+            "gate_model_id"
+          ],
+          "target": "model_version.model_id",
+          "ondelete": null
         },
         {
           "column": [
-            "psi_wt_predicted_by"
+            "tile_id"
+          ],
+          "target": "tile.tile_id",
+          "ondelete": null
+        },
+        {
+          "column": [
+            "model_id"
           ],
           "target": "model_version.model_id",
           "ondelete": null
@@ -447,24 +1009,15 @@
       ],
       "unique": [
         [
-          "tile_index",
-          "uniprot_acc"
+          "share_token_hash"
         ]
       ],
-      "checks": 9,
+      "checks": 3,
       "indexes": [
         {
-          "name": "tile_domain_idx",
+          "name": "prediction_run_expiry_idx",
           "columns": [
-            "uniprot_acc",
-            "domain_status"
-          ],
-          "unique": false
-        },
-        {
-          "name": "tile_screen_idx",
-          "columns": [
-            "screen_peptide_id"
+            "expires_at"
           ],
           "unique": false
         }
@@ -473,7 +1026,7 @@
     },
     {
       "name": "analysis_run",
-      "columns": 16,
+      "columns": 17,
       "primary_key": [
         "analysis_id"
       ],
@@ -487,18 +1040,18 @@
         },
         {
           "column": [
-            "item_id",
-            "job_id"
-          ],
-          "target": "job_item.job_id",
-          "ondelete": "CASCADE"
-        },
-        {
-          "column": [
             "job_id",
             "project_id"
           ],
           "target": "analysis_job.project_id",
+          "ondelete": "CASCADE"
+        },
+        {
+          "column": [
+            "item_id",
+            "job_id"
+          ],
+          "target": "job_item.job_id",
           "ondelete": "CASCADE"
         },
         {
@@ -525,7 +1078,7 @@
           "name": "analysis_run_project_idx",
           "columns": [
             "project_id",
-            "created_at",
+            "seq",
             "analysis_id"
           ],
           "unique": false
@@ -534,83 +1087,30 @@
       "created_in": "0002_workspace.py"
     },
     {
-      "name": "measured_cell",
-      "columns": 6,
+      "name": "prediction_cell",
+      "columns": 9,
       "primary_key": [
-        "tile_id",
+        "run_id",
         "position",
         "mut_aa"
       ],
       "foreign_keys": [
         {
           "column": [
-            "source_id"
+            "run_id"
           ],
-          "target": "data_source.source_id",
-          "ondelete": null
-        },
-        {
-          "column": [
-            "tile_id"
-          ],
-          "target": "tile.tile_id",
+          "target": "prediction_run.run_id",
           "ondelete": "CASCADE"
         }
       ],
       "unique": [],
-      "checks": 2,
+      "checks": 3,
       "indexes": [],
       "created_in": "0001_initial_schema.py"
     },
     {
-      "name": "prediction_run",
-      "columns": 11,
-      "primary_key": [
-        "run_id"
-      ],
-      "foreign_keys": [
-        {
-          "column": [
-            "model_id"
-          ],
-          "target": "model_version.model_id",
-          "ondelete": null
-        },
-        {
-          "column": [
-            "gate_model_id"
-          ],
-          "target": "model_version.model_id",
-          "ondelete": null
-        },
-        {
-          "column": [
-            "tile_id"
-          ],
-          "target": "tile.tile_id",
-          "ondelete": null
-        }
-      ],
-      "unique": [
-        [
-          "share_token_hash"
-        ]
-      ],
-      "checks": 3,
-      "indexes": [
-        {
-          "name": "prediction_run_expiry_idx",
-          "columns": [
-            "expires_at"
-          ],
-          "unique": false
-        }
-      ],
-      "created_in": "0001_initial_schema.py"
-    },
-    {
       "name": "analysis_cell",
-      "columns": 8,
+      "columns": 11,
       "primary_key": [
         "analysis_id",
         "position",
@@ -684,26 +1184,64 @@
       "created_in": "0002_workspace.py"
     },
     {
-      "name": "prediction_cell",
-      "columns": 6,
+      "name": "model_comparison",
+      "columns": 9,
       "primary_key": [
-        "run_id",
-        "position",
-        "mut_aa"
+        "comparison_id"
       ],
       "foreign_keys": [
         {
           "column": [
-            "run_id"
+            "analysis_b",
+            "project_id"
           ],
-          "target": "prediction_run.run_id",
+          "target": "analysis_run.project_id",
+          "ondelete": "CASCADE"
+        },
+        {
+          "column": [
+            "analysis_a",
+            "project_id"
+          ],
+          "target": "analysis_run.project_id",
+          "ondelete": "CASCADE"
+        },
+        {
+          "column": [
+            "project_id"
+          ],
+          "target": "project.project_id",
           "ondelete": "CASCADE"
         }
       ],
       "unique": [],
-      "checks": 3,
-      "indexes": [],
-      "created_in": "0001_initial_schema.py"
+      "checks": 1,
+      "indexes": [
+        {
+          "name": "model_comparison_project_idx",
+          "columns": [
+            "project_id",
+            "created_at",
+            "comparison_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "model_comparison_b_idx",
+          "columns": [
+            "analysis_b"
+          ],
+          "unique": false
+        },
+        {
+          "name": "model_comparison_a_idx",
+          "columns": [
+            "analysis_a"
+          ],
+          "unique": false
+        }
+      ],
+      "created_in": "0006_model_comparison.py"
     }
   ]
 }

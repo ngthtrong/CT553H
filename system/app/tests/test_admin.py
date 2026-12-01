@@ -39,7 +39,7 @@ def test_ops04_worker_and_queue_states_and_ops05_no_biological_payload(mini, dbc
     st = c.get('/v1/admin/status', headers=LOCAL).json()
     check('AdminStatus', st)
     assert st['queue']['items_pending'] == 2 and st['workers']['alive'] == 0 and 'warning' in st['workers']
-    assert st['schema_revision'] == '0011' and st['models']['default_model_id'] == 'test-model-v1'
+    assert st['schema_revision'] == '0012' and st['models']['default_model_id'] == 'test-model-v1'
     w = worker(app, owner='host:1:abc')
     w.heartbeat(force=True)
     w.drain()

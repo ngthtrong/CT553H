@@ -1,286 +1,202 @@
-% APPENDIX B: bảng/hình bổ sung, mã nguồn và dữ liệu (liên kết kho lưu trữ, bản phát hành).
+% APPENDIX B: supplementary evidence that the main text cites. Thu gọn ngày 30/11/2026 (QĐ-8,
+% report/prompt-review-fixes-2026-11-30.md P5a): chỉ giữ bằng chứng mà thân bài dẫn tới; bảng số
+% dùng độ rộng tự nhiên, bảng hẹp đặt cạnh nhau. Bảng inventory và timing không còn \input nhưng
+% tệp sinh ra và generator được giữ để truy vết.
 \chapter{SUPPLEMENTARY MATERIALS}\label{app:supplementary}
 
 \section{Source Code and Data Availability}
 The research code, the application and this document are kept in one private version-controlled
 repository held by the author; access for examination is arranged through the supervisor. The
-repository contains the analysis scripts, the locked protocols, the generated result files and the
-asset generators that produce every number in this document, so each figure can be traced to the
-file it was read from.
-
-Large artefacts are deliberately not in version control: model checkpoints, cached representations,
-out-of-fold prediction files and the research data bundles. They are reproducible from the recorded
-protocols and recorded configurations, and each is pinned by size and checksum in the manifests that
-accompany the results. Primary data are not redistributed here; they are obtained from the original
-public sources cited in Chapter~\ref{chap:background}, under the terms those sources set. Sources
-whose terms do not permit redistribution are used only where those terms allow and are excluded from
-any packaged bundle.
-
-\section{Controls Moved from the Results Chapter}
-The three studies below were completed under criteria fixed in advance and are reported here in full.
-They are not part of the argument of Chapter~\ref{chap:evaluation}: two produced results that did not
-support the intervention they tested, and the third establishes only how little this benchmark
-overlaps a curated motif resource. Their numbers, denominators and intervals are unchanged from the
-original analysis.
+repository holds the analysis code, the locked protocols, the generated result files and the asset
+generators that produce every number in this document. Model checkpoints, cached representations,
+out-of-fold predictions and data bundles are kept outside version control, pinned by size and
+checksum. Primary data are not redistributed; they are obtained from the public sources cited in
+Chapter~\ref{chap:background}, under the terms those sources set.
 
 \section{Sensitivity to the Clustering Granularity}\label{sec:res-recluster}
-Because cov50 does not change the partition on this peptide set, a grid of seven partitions of the 176 peptides
-(the \nNPep{} benchmark peptides and the 85 added ones) was fixed before running: grouping by UniProt accession
-(no clustering), the reference MMseqs2 setting (30\% identity, 80\% coverage) and five looser MMseqs2 settings. The
-coverage-extension comparison (ridge M3, relaxed threshold 4.0 against the benchmark training set, same cluster bootstrap) was repeated with the
-folds rebuilt from each partition. The reference level reproduces the earlier scores (\nAucRidge{} and \nAucRidgeExt) and the five
-folds of the earlier experiment. The criterion fixed in advance: the gain is ``robust to granularity'' if every
-partition that differs from the reference and is still informative (fewer than half of the added cells are lost because they
-share a group with a test peptide) has a bootstrap interval of the gain above zero and a positive gain in all three seeds.
+Because cov50 does not change the partition on this peptide set, a grid of seven partitions of the
+176 peptides (the \nNPep{} benchmark peptides and the 85 added ones) was fixed before running:
+grouping by UniProt accession, the reference MMseqs2 setting (30\% identity, 80\% coverage) and five
+looser settings. The coverage-extension comparison (benchmark ridge, relaxed threshold 4.0 against
+the benchmark training set) was repeated with the folds rebuilt from each partition; the reference
+level reproduces the earlier scores (\nAucRidge{} and \nAucRidgeExt). The criterion fixed in
+advance: the gain is ``robust to granularity'' if every partition that differs from the reference
+and is still informative (fewer than half of the added cells lost because they share a group with a
+test peptide) has a bootstrap interval of the gain above zero and a positive gain in all three seeds.
 
 \begin{table}[htbp]
   \centering
-  \caption[Gain of the relaxed threshold 4.0 (ridge M3) under different protein partitions]{Gain of the relaxed threshold 4.0 (ridge M3) under different protein partitions. ``Groups'' are the groups of the
-  91 benchmark peptides and of all 176 peptides; ``Shared'' is the number of added peptides that fall in a group of a
-  benchmark peptide; ``Excl.'' is the mean percentage of the added cells that are removed from training because their
-  group contains a test peptide.}\label{tab:recluster}
+  \caption[Gain of the relaxed threshold 4.0 (benchmark ridge) under different protein partitions]{Gain of the relaxed threshold 4.0 (benchmark ridge) under different protein partitions.
+  ``Groups'' counts the groups of the 91 benchmark and of all 176 peptides; ``Shared'' is the number
+  of added peptides in a group of a benchmark peptide; ``Excl.'' is the mean percentage of added
+  cells removed from training because their group contains a test peptide.}\label{tab:recluster}
   \input{assets/ch4/tab-recluster}
 \end{table}
 
-The seven levels give only \nRcNDistinct{} distinct partitions (Table~\ref{tab:recluster}): lowering the identity from 0.2 to 0.1
-at coverage 0.5, and from 0.1 to 0.0 at coverage 0.3, changes no group, and 30\% identity with coverage 0.5 reproduces the
-reference grouping (only the group labels, and hence the fold assignment, differ; the gain there is
-\nRcFiftyD{} \nRcFiftyCI{}, the same value as the cov50 row of Table~\ref{tab:partcrobust}). Three partitions differ from the
-reference and are informative: grouping by accession (\nRcAccD{}, \nRcAccCI{}), 20\% identity with coverage 0.5 (\nRcMidD{}, \nRcMidCI{}) and
-10\% identity with coverage 0.3 (\nRcCoarseD{}, \nRcCoarseCI{}). All intervals are above zero and the gain is positive in all
-three seeds, so under the fixed rule the gain is \emph{robust to granularity}. The point estimates are not monotone in the
-coarseness (the largest is for grouping by accession), the intervals overlap, and no test of their differences was
-planned; the absolute benchmark score also moves with the partition (\nAucRidge{} for the reference and \nRcFiftyBase{} for the same grouping with
-other folds), so absolute values must not be compared across rows.
-
-The test is weaker than its name suggests. The coarsest partition still has \nRcCoarseGroups{} groups for the 91 benchmark peptides; in
-it, \nRcCoarseShared{} added peptides share a group with a benchmark peptide and on average \nRcCoarseExcl\% of the added cells are removed
-from training, and one of the five test folds consists of a single group. Whether the gain would survive a still coarser
-split, for example by protein family, is not known.
-
-
-\section{Pre-Training on Tile Labels}\label{sec:res-pretrain}
-The experiment of Voutsinos et al.\ \citep{voutsinos2026} provides a degradation score for \nPtNTiles{} tiles of 30 residues,
-without substitutions. The question was whether initialising the gated network (without $\Delta$PAP) from a model
-pre-trained to predict these scores lets it learn $\Delta$PSI better under the same label budget. The design was fixed in
-advance. Pre-training treats each tile as 30 wild-type rows (the substituted-residue input is zero), predicts the tile
-as the mean over positions and regresses the sign-reversed, standardised degron score. Two branches then share the same
-architecture, the learning-rate grid ($2\times10^{-3}$ or $5\times10^{-4}$, chosen on the inner validation set) and the
-inner validation split, and differ only in whether the network starts from the pre-trained state (\emph{pre}) or from
-random initialisation (\emph{rand}). To prevent leakage, in each outer fold every gene that has a tile similar to a protein of
-an outer-test cluster (MMseqs2 at 30\% identity with an alignment of at least 50 residues, a shared 12-mer, or the same gene
-name) is removed entirely from the pre-training data \emph{before} any learning; this removed \nPtGenesExcl{} genes in the five folds.
-The gate on the reproduction of earlier scores was passed (ridge \nAucRidge{} and \nAucRidgeExt; the gated network within \nPtGateGap{}
-of the earlier values). Two comparisons were fixed, both with the rule ``bootstrap interval above zero and a positive
-difference in every seed'': (A) \emph{pre} against \emph{rand}, and (B) \emph{pre} against ridge M3.
-
-The result is negative (Tables~\ref{tab:p3auroc} and~\ref{tab:p3verdict}). In the main configuration the pre-trained network reaches
-\nPtExtPre{}, against \nPtExtRand{} for random initialisation: difference A is \nPtExtA{} \nPtExtACI{}, an interval that contains zero,
-so pre-training cannot be distinguished from random initialisation; difference B is \nPtExtB{} \nPtExtBCI{}, so the pre-trained network
-is below ridge. At threshold 3.0 both differences are clearly negative (A: \nPtBaseA{} \nPtBaseACI{}; B: \nPtBaseB{} \nPtBaseBCI{}).
-The difference is negative in all three seeds in every comparison. By the mapping fixed in advance, the conclusion is
-``insufficient evidence for a benefit of pre-training''. The pre-training task itself was learned (Pearson correlation
-\nPtPearson{} between prediction and score on held-out genes, range \nPtPearsonLo{}--\nPtPearsonHi{} over the fifteen runs), so learning this source endpoint does not by itself
-establish useful transfer to $\Delta$PSI\@. This result rejects only this design, in which the
-pre-training sees wild-type sequences only and the whole network is then fine-tuned; designs that pre-train with
-substitutions, freeze part of this tile-label encoder or train both tasks jointly were not tried.
-The later frozen-ESM and LoRA experiments use different pre-trained representations and are reported separately.
+The seven levels give only \nRcNDistinct{} distinct partitions (Table~\ref{tab:recluster}); 30\%
+identity with coverage 0.5 reproduces the reference grouping with different fold labels (gain
+\nRcFiftyD{} \nRcFiftyCI{}, the cov50 row of Table~\ref{tab:partcrobust}). Three partitions differ
+from the reference and are informative: grouping by accession (\nRcAccD{}, \nRcAccCI{}), 20\%
+identity with coverage 0.5 (\nRcMidD{}, \nRcMidCI{}) and 10\% identity with coverage 0.3
+(\nRcCoarseD{}, \nRcCoarseCI{}). All intervals are above zero and the gain is positive in all three
+seeds, so under the fixed rule the gain is \emph{robust to granularity}. The point estimates are not
+monotone in coarseness, the intervals overlap, and absolute scores move with the partition
+(\nAucRidge{} for the reference and \nRcFiftyBase{} for the same grouping with other folds), so
+absolute values must not be compared across rows. The test is weaker than its name suggests: the
+coarsest partition still has \nRcCoarseGroups{} groups for the 91 benchmark peptides, in it
+\nRcCoarseShared{} added peptides share a group with a benchmark peptide and on average
+\nRcCoarseExcl\% of the added cells are removed, and one test fold consists of a single group.
+Whether the gain survives a split by protein family is not known. Table~\ref{tab:newgroup} gives
+the cell counts of the benchmark peptides and of the added ones.
 
 \begin{table}[htbp]
   \centering
-  \caption[Comparisons fixed in advance for pre-training]{Comparisons fixed in advance for pre-training. The main configuration is the relaxed threshold 4.0; the threshold 3.0 is
-  reported with the same criteria and was not used to choose the configuration.}\label{tab:p3verdict}
-  \input{assets/ch4/tab-p3-verdict}
-\end{table}
-
-
-\begin{table}[htbp]
-  \centering
-  \caption{Macro AUROC with and without pre-training on tile labels}\label{tab:p3auroc}
-  \input{assets/ch4/tab-p3-auroc}
-\end{table}
-
-
-
-\section{Scope Comparison with MetaDegron}
-MetaDegron \citep{zheng2024} was audited as a possible competitor and label source. Its
-labels are binary motif-level annotations of curated degrons, not $\Delta$PSI; the audit therefore compares scope
-and data, not predictive scores on the GPS matrix, because MetaDegron-D could not be run on GPS peptides
-(Table~\ref{tab:metadegron}). Among the main findings, the curated positive set has only \nMdHuman{} human rows, and
-almost no region of it coincides with the GPS peptides used here (\nMdOvScan{} scanning peptides, \nMdOvSat{} saturation peptide
-and \nMdOvCrispr{} from the CRISPR screens). Only \nMdEThreeStrict{} E3 motif group keeps at least five samples after the strictest filter, so ``21 E3
-ligases'' is a list of motif-compatible assignments, not 21 independently labelled classes. The reported
-MetaDegron-X AUC of \nMdAuc{} was recomputed from the stored trees, but only on the authors' prepared tables, and \nMdInProps{} of the \nMdTestPos{}
-positive test coordinates are in the property table of the fitting data; it is not an independent result and not a
-GPS result. A simple composition logistic baseline on the same positives, split by protein cluster at cov80,
-gives AUROC between \nCompLo{} and \nCompHi{} (core composition) and between \nCtxLo{} and \nCtxHi{} (29-residue
-context), on a reconstructed population and not on the authors' own training set. The audit therefore suggests positioning MetaDegron as a complementary tool for motif and E3 information rather than a
-head-to-head competitor on residue-level effect prediction; binary motif labels are not converted into $\Delta$PSI\@.
-
-\begin{table}[htbp]
-  \centering
-  \caption[Audit of the MetaDegron data and overlap with the data of this thesis]{Audit of the MetaDegron data and overlap with the data of this thesis}\label{tab:metadegron}
-  \input{assets/ch4/tab-metadegron}
-\end{table}
-
-\section{Additional Tables and Figures}
-The following tables preserve the complete campaign record, including controls that do not improve
-the selected metrics. All W rows share the same 235 peptides, 221 groups and 122,412 cells. Each
-three-seed row averages predictions per cell before calculating metrics. The two hosted-GPU
-frozen-head tuning controls have only seed 17; their scores are not directly equivalent to three-seed ensembles.
-
-Training arms A, B and C restrict WT PSI to at most 3, 4 and 5, respectively; D uses the full range
-and E balances the full range by stratum and peptide. Validation/test remain full-range. In the family
-grid, ``only'' means pLM features with the common auxiliary features, and ``context'' additionally
-includes ordered W5 features. Pointwise, CNN and multi-window CNN entries use frozen ESM2 features
-from the hosted-GPU campaign; the local ``frozen'' and ``LoRA'' entries use the matched neural head described in
-Section~\ref{sec:campaign-adaptation}. ``Rep1'' and ``mean12'' identify scanning-label pre-training
-targets. Nested-family rows evaluate inner selection, not a retrospective outer-score winner.
-
-For ridge controls, ``pair'' encodes WT/replacement identity in separate 20-category blocks;
-it is not an interaction model and has no positional context, despite the saved W5 suffix.
-``Composition'' adds whole-peptide amino acid frequencies, ``unordered'' adds local frequencies,
-and ``ordered'' adds position-specific context. ``Sat-quality'' changes training weights using
-replicate disagreement. ``Scan-rep1'' and ``scan-mean12'' add source-weighted scanning examples
-to ridge training with an explicit source indicator; the CNN-transfer rows instead use scanning
-pre-training. These are distinct interventions and should not be pooled into one transfer claim.
-
-\input{assets/ch4/tab-campaign-all}
-
-\Needspace{11\baselineskip}
-
-The following supporting tables were moved here from Chapter~\ref{chap:evaluation}; their numbers,
-denominators and intervals are unchanged: the newly added groups of the learning-curve study
-(Table~\ref{tab:newgroup}), the robustness of the threshold sensitivity (Table~\ref{tab:partcrobust}) and
-the residual breakdowns of Section~\ref{sec:residual-diagnostics} (Tables~\ref{tab:progress-effect-errors}
-and~\ref{tab:progress-largest-errors}).
-
-\begin{table}[htbp]
-  \centering
-  \caption[Cells of the benchmark peptides and of the 85 peptides added by relaxing the threshold]{Cells of the benchmark peptides and of the 85 peptides added by relaxing the threshold}\label{tab:newgroup}
+  \caption[Cells of the benchmark peptides and of the 85 added peptides]{Cells of the benchmark peptides and of the 85 added peptides.}\label{tab:newgroup}
   \input{assets/ch4/tab-newgroup}
-\end{table}
-
-\begin{table}[htbp]
-  \centering
-  \caption{Robustness of the gain at threshold 4.0 (ridge M3)}\label{tab:partcrobust}
+  \par\bigskip
+  \caption[Robustness of the gain at threshold 4.0 (benchmark ridge)]{Robustness of the gain at threshold 4.0 (benchmark ridge).}\label{tab:partcrobust}
   \input{assets/ch4/tab-partc-robust}
 \end{table}
 
-\begin{table}[htbp]
-  \centering
-  \caption[OOF MAE conditional on the measured effect class ($\Delta=\Delta$PSI)]{OOF MAE conditional on the measured effect class ($\Delta=\Delta$PSI).
-  Each metric averages errors within each eligible peptide, then over peptides in that class.
-  Support counts differ from AUROC/average-precision eligibility, which requires at least three
-  cells of each class; the fixed-budget precision replay retains all peptides.}
-  \label{tab:progress-effect-errors}
-  \input{assets/ch4/tab-progress-effect-errors}
-\end{table}
+\FloatBarrier
+
+\section{Pre-Training on Tile Labels}\label{sec:res-pretrain}
+The experiment of Voutsinos et al.\ \citep{voutsinos2026} provides a degradation score for
+\nPtNTiles{} tiles of 30 residues without substitutions. The question, fixed in advance, was whether
+initialising the gated network (without $\Delta$PAP) from a model pre-trained on these scores lets it
+learn $\Delta$PSI better under the same label budget. Pre-training treats each tile as 30 wild-type
+rows, predicts the tile as the mean over positions and regresses the sign-reversed, standardised
+score. Two branches share the architecture, the learning-rate grid and the inner validation split,
+and differ only in starting from the pre-trained state (\emph{pre}) or from random initialisation
+(\emph{rand}). In each outer fold every gene with a tile similar to a protein of an outer-test
+cluster (MMseqs2 at 30\% identity over at least 50 residues, a shared 12-mer, or the same gene name)
+is removed from the pre-training data before any learning (\nPtGenesExcl{} genes over the five
+folds). The reproduction gate was passed (ridge \nAucRidge{} and \nAucRidgeExt; the gated network
+within \nPtGateGap{} of the earlier values). The gate repeats the gated network at the single
+learning rate of the earlier run, which is the configuration of Table~\ref{tab:curve}; the
+random-initialisation column of Table~\ref{tab:p3auroc} selects the learning rate within each fold
+instead, so the two tables report different configurations of the same network and their values
+are not expected to agree. Two comparisons were fixed, each with the rule
+``bootstrap interval above zero and a positive difference in every seed'': (A) \emph{pre} against
+\emph{rand}, and (B) \emph{pre} against the benchmark ridge.
+
+The result is negative (Tables~\ref{tab:p3auroc} and~\ref{tab:p3verdict}). In the main
+configuration the pre-trained network reaches \nPtExtPre{}, against \nPtExtRand{} for random
+initialisation: difference A is \nPtExtA{} \nPtExtACI{}, an interval that contains zero, and
+difference B is \nPtExtB{} \nPtExtBCI{}, below ridge. At threshold 3.0 both differences are clearly
+negative (A\@: \nPtBaseA{} \nPtBaseACI{}; B\@: \nPtBaseB{} \nPtBaseBCI{}), and every difference is
+negative in all three seeds. The pre-training task itself was learned (Pearson correlation
+\nPtPearson{} on held-out genes, range \nPtPearsonLo{}--\nPtPearsonHi{}), so learning this source
+endpoint does not by itself give useful transfer to $\Delta$PSI\@. The result rejects only this
+design; pre-training with substitutions, freezing part of the encoder or joint training were not
+tried.
 
 \begin{table}[htbp]
   \centering
-  \caption[Three largest absolute cell errors for LoRA-B on W, selected after inspection]{Three largest absolute cell errors for LoRA-B on W, selected after inspection.
-  Positions are within the measured peptide; measured and predicted values are $\Delta$PSI\@.
-  These illustrate failures and are not clinical or mechanistic case validations.}
+  \caption[Macro AUROC with and without pre-training on tile labels]{Macro AUROC with and without pre-training on tile labels.}\label{tab:p3auroc}
+  \input{assets/ch4/tab-p3-auroc}
+  \par\bigskip
+  \caption[Comparisons fixed in advance for pre-training]{Comparisons fixed in advance for pre-training. The main configuration is the relaxed threshold 4.0; threshold 3.0 is reported with the same criteria and was not used to choose the configuration.}\label{tab:p3verdict}
+  \input{assets/ch4/tab-p3-verdict}
+\end{table}
+
+\section{Scope Comparison with MetaDegron}
+MetaDegron \citep{zheng2024} was audited as a possible competitor and label source
+(Table~\ref{tab:metadegron}). Its labels are binary motif-level annotations of curated degrons, not
+$\Delta$PSI, and MetaDegron-D could not be run on GPS peptides, so the audit compares scope and data
+rather than predictive scores. The curated positive set has \nMdHuman{} human rows and almost no
+region of it coincides with the GPS peptides used here (\nMdOvScan{} scanning, \nMdOvSat{} saturation
+and \nMdOvCrispr{} CRISPR-screen peptides). Only \nMdEThreeStrict{} E3 motif group keeps at least
+five samples after the strictest filter. The reported MetaDegron-X AUC of \nMdAuc{} was recomputed
+only on the authors' prepared tables, where \nMdInProps{} of the \nMdTestPos{} positive test
+coordinates are in the fitting data, so it is neither independent nor a GPS result. A composition
+logistic baseline on the same positives, split by protein cluster, gives AUROC \nCompLo{}--\nCompHi{}
+(core) and \nCtxLo{}--\nCtxHi{} (29-residue context) on a reconstructed population. MetaDegron is
+therefore a complementary tool for motif and E3 information, not a competitor on residue-level effect
+prediction.
+
+\begin{table}[htbp]
+  \centering
+  \caption[Audit of the MetaDegron data and overlap with the data of this thesis]{Audit of the MetaDegron data and overlap with the data of this thesis.}\label{tab:metadegron}
+  \input{assets/ch4/tab-metadegron}
+\end{table}
+
+\section{All Saved Out-of-Fold Configurations}
+Table~\ref{tab:campaign-all} lists every saved configuration, including controls that do not improve
+the selected metrics. All rows share the same 235 peptides, 221 groups and 122\,412 cells; a
+three-seed row averages predictions per cell before computing metrics, and the two single-seed
+frozen-head controls of the hosted-GPU campaign are not equivalent to three-seed ensembles. Training
+arms A, B and C restrict WT PSI to at most 3, 4 and 5; D uses the full range and E balances it by
+stratum and peptide; validation and test always use the full range. ``Only'' means pLM features with
+the common auxiliary features and ``context'' adds ordered W5 features; pointwise, CNN and
+multi-window CNN entries use frozen ESM-2 features, and the local ``frozen'' and ``LoRA'' entries use
+the matched head of Section~\ref{sec:campaign-adaptation}. Among the ridge controls, ``pair'' encodes
+WT and replacement identity as separate blocks without interaction or position, ``composition'' adds
+whole-peptide frequencies, ``unordered'' local frequencies and ``ordered'' position-specific context;
+``sat-quality'' reweights training by replicate disagreement; ``scan-rep1'' and ``scan-mean12'' add
+source-weighted scanning examples, whereas the CNN-transfer rows use scanning pre-training. These are
+distinct interventions and are not pooled into one transfer claim. Nested-family rows evaluate inner
+selection, not an outer-score winner.
+
+\input{assets/ch4/tab-campaign-all}
+
+\section{Residuals, Seeds and Inner Selection}
+Tables~\ref{tab:progress-effect-errors} and~\ref{tab:progress-largest-errors} break down the
+residuals of Section~\ref{sec:residual-diagnostics}; Tables~\ref{tab:campaign-seeds}
+to~\ref{tab:campaign-nested} give the per-seed errors, the inner-selected epochs and the recipes
+chosen by the nested selector for the matched experiment of Section~\ref{sec:rq4}.
+
+\begin{table}[htbp]
+  \centering
+  \caption[OOF MAE conditional on the measured effect class ($\Delta=\Delta$PSI)]{OOF MAE conditional on the measured effect class ($\Delta=\Delta$PSI). Errors are averaged
+  within each eligible peptide, then over peptides; support differs from AUROC eligibility.}
+  \label{tab:progress-effect-errors}
+  \input{assets/ch4/tab-progress-effect-errors}
+  \par\bigskip
+  \caption[Three largest absolute cell errors for LoRA-B on W, selected after inspection]{Three largest absolute cell errors for LoRA-B on W, selected after inspection. Measured
+  and predicted values are $\Delta$PSI\@; they illustrate failures, not mechanistic case validations.}
   \label{tab:progress-largest-errors}
   \input{assets/ch4/tab-progress-largest-errors}
 \end{table}
 
-\FloatBarrier
-\section{Seed Stability and Inner Selection}
 \begin{table}[htbp]
   \centering
-  \caption[Single-seed and ensemble peptide-macro MAE for the matched local core experiment]{Single-seed and ensemble peptide-macro MAE for the matched local core experiment.}
-  \label{tab:campaign-seeds}
+  \caption[Single-seed and ensemble MAE of the matched core experiment]{Single-seed and ensemble MAE of the matched core experiment.}\label{tab:campaign-seeds}
   \input{assets/ch4/tab-campaign-seeds}
-\end{table}
-\begin{table}[htbp]
-  \centering
-  \caption[Inner-selected epoch counts over 15 outer fits per local core recipe]{Inner-selected epoch counts over 15 outer fits per local core recipe.}
-  \label{tab:campaign-epochs}
+  \par\bigskip
+  \caption[Inner-selected epochs over 15 outer fits]{Inner-selected epochs over 15 outer fits.}\label{tab:campaign-epochs}
   \input{assets/ch4/tab-campaign-epochs}
 \end{table}
+
 \begin{table}[htbp]
   \centering
-  \caption[Local frozen-family recipes chosen by the saved inner-MSE selector]{Local frozen-family recipes chosen by the saved inner-MSE selector.
-  Frequencies across seed/fold pairs are not independent votes for a model family.}
-  \label{tab:campaign-nested}
+  \caption[Frozen-family recipes chosen by the inner-MSE selector]{Frozen-family recipes chosen by the inner-MSE selector. Frequencies across seed/fold
+  pairs are not independent votes for a model family.}\label{tab:campaign-nested}
   \input{assets/ch4/tab-campaign-nested}
 \end{table}
 
-\FloatBarrier
 \section{Retrospective Prioritisation Sensitivity}
-The following tables supplement Section~\ref{sec:res-prioritization}. Precision includes every
-W peptide, including those without a positive hit. Seeds share outer folds; the ensemble averages
-predictions before ranking. Neither a seed nor a budget is selected after inspecting utility.
-The 100 fixed tie seeds give unchanged results because no exact score tie crosses a tested
-budget threshold. Checks retain all no-hit cases and independently reconstruct all 14,100 ensemble
-peptide--policy--endpoint--budget rows. They verify arithmetic and saved evidence, not new
-biological data or the complete historical model-selection process.
+These tables supplement Section~\ref{sec:res-prioritization}. Precision includes every W peptide,
+including those without a positive hit; seeds share outer folds and the ensemble averages predictions
+before ranking. Neither a seed nor a budget is selected after inspecting utility, and the 100 fixed
+tie seeds give unchanged results.
 
 \begin{table}[htbp]
   \centering
-  \caption[Positive Precision@10 in percent for each seed and the three-seed ensemble]{Positive Precision@10 in percent for each seed and the three-seed ensemble.
-  Every row and column uses 2,350 selections on 235 peptides.}
-  \label{tab:priority-seeds}
+  \caption[Positive Precision@10 (\%) for each seed and the ensemble]{Positive Precision@10 (\%) for each seed and the ensemble; 2\,350 selections on 235 peptides.}\label{tab:priority-seeds}
   \input{assets/ch4/tab-priority-seeds}
-\end{table}
-\begin{table}[htbp]
-  \centering
-  \caption[Positive peptide-macro precision in percent across the six fixed analysis budgets]{Positive peptide-macro precision in percent across the six fixed analysis budgets.
-  Total selections are equal across policies within each row. Fractional budgets use ceiling
-  rounding within each peptide and differ from a fixed ten-mutation budget.}
-  \label{tab:priority-budgets}
-  \input{assets/ch4/tab-priority-budgets}
-\end{table}
-\FloatBarrier
-\Needspace{11\baselineskip}
-
-Tables~\ref{tab:priority-recall-budget} and~\ref{tab:priority-strata} were moved here from
-Section~\ref{sec:res-prioritization} to keep the results chapter readable; their numbers are unchanged.
-
-\begin{table}[htbp]
-  \centering
-  \caption[Mean selections to reach a known positive-hit recall, on 198 peptides with hits]{Mean selections to reach a known positive-hit recall, on 198 peptides with hits.
-  Each peptide target is rounded upward. Random values are expected order-statistic ranks.}
-  \label{tab:priority-recall-budget}
+  \par\bigskip
+  \caption[Mean selections to reach a known positive-hit recall]{Mean selections to reach a known positive-hit recall, on 198 peptides with hits.}\label{tab:priority-recall-budget}
   \input{assets/ch4/tab-priority-recall-budget}
 \end{table}
 
 \begin{table}[htbp]
   \centering
-  \caption[Positive Precision@10 by WT-PSI stratum, in percent]{Positive Precision@10 by WT-PSI stratum, in percent. Peptides without positive hits
-  remain in precision; zero-event strata do not supply recall or enrichment evidence.}
-  \label{tab:priority-strata}
+  \caption[Positive peptide-macro precision (\%) across the six fixed budgets]{Positive peptide-macro precision (\%) across the six fixed budgets. Total selections are
+  equal across policies within a row; fractional budgets round up within each peptide.}\label{tab:priority-budgets}
+  \input{assets/ch4/tab-priority-budgets}
+  \par\bigskip
+  \caption[Positive Precision@10 by WT-PSI stratum (\%)]{Positive Precision@10 by WT-PSI stratum (\%). Peptides without positive hits remain in
+  precision; zero-event strata supply no recall evidence.}\label{tab:priority-strata}
   \input{assets/ch4/tab-priority-strata}
-\end{table}
-
-\FloatBarrier
-\section{Execution Cost and Output Inventory}
-\begin{table}[htbp]
-  \centering
-  \caption[Recorded durations of completed local job attempts, counting inherited work once]{Recorded durations of completed local job attempts, counting inherited work once.
-  Earlier attempts of paused/resumed jobs may be absent; these are not GPU-active or full elapsed times.}
-  \label{tab:campaign-timing}
-  \input{assets/ch4/tab-campaign-timing}
-\end{table}
-The cache contains pinned weights and executable source snapshots as well as metrics, OOF arrays,
-features, fitted models and recovery checkpoints. Physical file counts in Table~\ref{tab:campaign-inventory}
-can include duplicate content, partial files and superseded attempts. They must not be added to
-the checksum-verified artifact totals as though they were separate scientific observations.
-The transport archive contains the same expanded namespace and file sizes as the output tree;
-it packages the hosted-GPU and local-GPU campaigns together with cached weights. It is an additional physical
-copy, not another experimental run. The archive review verifies small-member CRCs but does not
-recheck every large compressed payload.
-Zero-filled JSON metadata in the reviewed expanded copy were recovered from the transport backup,
-using saved artifact hashes or exact agreement with state records before a fresh integrity check.
-The historical timer-failure local run contributes no scientific OOF results. The interrupted local
-source remains required because the successor references its inherited artifacts.
-
-\begin{table}[htbp]
-  \centering
-  \caption[Physical output inventory at review time]{Physical output inventory at review time. Weight caches and code snapshots are supporting
-  assets, not evaluation datasets.}
-  \label{tab:campaign-inventory}
-  \input{assets/ch4/tab-campaign-inventory}
 \end{table}

@@ -13,6 +13,12 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import numpy as np
 
+
+def tex_minus(value):
+    """Typeset ASCII hyphen-minus signs of numbers as a true minus sign (works in text and math)."""
+    import re as _re
+    return _re.sub(r'(^|[\[(,\s])-(?=\d)', lambda m: m.group(1) + r'\ensuremath{-}', str(value))
+
 HERE = Path(__file__).resolve().parent
 REPORT = HERE.parents[1]
 TOPIC = next(p for p in HERE.parents if (p / 'data/README.md').exists())
@@ -28,7 +34,7 @@ plt.rcParams.update({'font.family': 'serif', 'font.serif': ['Times New Roman'],
 
 
 def f(v, digits=4):
-    return '--' if v is None else f'{v:.{digits}f}'
+    return '--' if v is None else tex_minus(f'{v:.{digits}f}')
 
 
 def ci(values):
@@ -36,9 +42,9 @@ def ci(values):
 
 
 def label(name):
-    names = {'esm2_8m': 'ESM2-8M', 'esm2_35m': 'ESM2-35M', 'esm2_150m': 'ESM2-150M',
-             'esm2_650m': 'ESM2-650M', 'esm1b_650m': 'ESM1b-650M',
-             'esm1v_650m_1': 'ESM1v-650M', 'esmc_300m': 'ESM-C-300M',
+    names = {'esm2_8m': 'ESM-2 8M', 'esm2_35m': 'ESM-2 35M', 'esm2_150m': 'ESM-2 150M',
+             'esm2_650m': 'ESM-2 650M', 'esm1b_650m': 'ESM-1b 650M',
+             'esm1v_650m_1': 'ESM-1v 650M', 'esmc_300m': 'ESM C 300M',
              'prott5_encoder': 'ProtT5', 'ankh_base': 'Ankh-base'}
     for old in sorted(names, key=len, reverse=True):
         name = name.replace(old, names[old])
@@ -49,13 +55,16 @@ def tex(s):
     return str(s).replace('&', r'\&').replace('%', r'\%').replace('_', r'\_').replace('-', r'-\allowbreak{}')
 
 
-def table(name, headers, rows, spec=None):
+def table(name, headers, rows, spec=None, natural=False):
+    # natural=True: appendix tables of numbers keep their natural width instead of the text width
     spec = spec or 'l'+'r'*(len(headers)-1)
+    env = 'tabular' if natural else 'tabularx'
+    width = '' if natural else r'{\textwidth}'
     lines = [PROVENANCE, r'{\small\setlength{\tabcolsep}{4pt}',
-             r'\begin{tabularx}{\textwidth}{'+spec+'}', r'\toprule',
+             r'\begin{'+env+'}'+width+'{'+(spec.replace('X', 'l') if natural else spec)+'}', r'\toprule',
              ' & '.join(headers)+r' \\', r'\midrule']
     lines += [' & '.join(map(str, row))+r' \\' for row in rows]
-    lines += [r'\bottomrule', r'\end{tabularx}}', '']
+    lines += [r'\bottomrule', r'\end{'+env+'}}', '']
     (HERE / (name+'.tex')).write_text('\n'.join(lines), encoding='utf-8')
 
 
@@ -71,7 +80,7 @@ table('tab-campaign-core', ['Recipe', 'MAE', 'AUROC$+$', 'AP$+$', 'AUROC$-$'],
        for n,k in zip(core_labels, core)], 'Xrrrr')
 matched = [v for v in D['contrasts'].values() if v['multiplicity'] == 4]
 table('tab-campaign-paired', ['Comparison / metric', '$\Delta$', '95\% CI', '98.75\% CI'],
-      [[('LoRA '+v['a'][-1]+' $-$ frozen / '+('MAE' if v['metric']=='mae' else 'AUROC$+$')),
+      [[('LoRA-'+v['a'][-1]+' $-$ frozen / '+('MAE' if v['metric']=='mae' else 'AUROC$+$')),
         f(v['delta']), ci(v['ci95']), ci(v['ci_adjusted'])] for v in matched], 'Xrrr')
 models = ['esm2_8m','esm2_35m','esm2_150m','esm2_650m','esm1b_650m','esm1v_650m_1','esmc_300m','prott5_encoder','ankh_base']
 table('tab-campaign-family', ['Checkpoint', 'B only', 'B + W5', 'D only', 'D + W5'],
@@ -96,21 +105,21 @@ table('tab-campaign-transfer', ['WT PSI', '$n$', 'W5-D MAE', 'Zero MAE', '$n_{+}
        for s,v in zip(stratum_labels,D['transfer_strata'])], 'Xrrrr')
 table('tab-campaign-seeds', ['Recipe', 'Seed 17', 'Seed 29', 'Seed 43', 'Ensemble'],
       [[name]+[f(recipes['Local',k]['per_seed'][str(seed)]['mae']) for seed in [17,29,43]]
-       +[f(metric(k)['mae'])] for name,k in zip(core_labels,core)], 'Xrrrr')
+       +[f(metric(k)['mae'])] for name,k in zip(core_labels,core)], 'Xrrrr', natural=True)
 table('tab-campaign-epochs', ['Recipe', 'Folds', 'Minimum', 'Median', 'Maximum'],
-      [[label(k),v['folds'],v['min'],f"{v['median']:g}",v['max']] for k,v in D['selected_epochs'].items()], 'Xrrrr')
+      [[label(k),v['folds'],v['min'],f"{v['median']:g}",v['max']] for k,v in D['selected_epochs'].items()], 'Xrrrr', natural=True)
 table('tab-campaign-timing', ['Job category', 'Jobs', 'Recorded h', 'Median min'],
       [[tex(k),v['jobs'],f(v['recorded_seconds_sum']/3600,2),f(v['median_recorded_seconds']/60,2)]
        for k,v in D['timing'].items()], 'Xrrr')
 table('tab-campaign-nested', ['Selected recipe', 'Outer fits (of 15)'],
-      [[tex(label(k)),v] for k,v in sorted(D['nested_selection']['counts'].items(),key=lambda x:(-x[1],x[0]))], 'Xr')
+      [[tex(label(k)),v] for k,v in sorted(D['nested_selection']['counts'].items(),key=lambda x:(-x[1],x[0]))], 'Xr', natural=True)
 roles = {'code/302988f37d839f2f': 'Pinned executable snapshot',
          'local/e18d80b06ac90585': 'Superseded timer-failure run',
          'local/e7097449883a51d8': 'Earlier local source campaign',
          'local/ef138c84579c842e': 'Completed local successor',
          'local/weights': 'Nine-encoder local weight cache',
          'official/369cb2fe6a1e31e0': 'Hosted-GPU reference campaign',
-         'weights/esm2_35m': 'Reference ESM2-35M weight cache',
+         'weights/esm2_35m': 'Reference ESM-2 35M weight cache',
          'support-metadata': 'Top-level cache metadata',
          'transport-archive': 'Duplicate transport archive'}
 table('tab-campaign-inventory', ['Output role', 'Physical files', 'GiB'],
@@ -119,15 +128,20 @@ table('tab-campaign-inventory', ['Output role', 'Physical files', 'GiB'],
 # Complete table, without turning a single-seed hosted-GPU control into a 3-seed result.
 # The result files keep their original origin keys; only the printed label is mapped.
 ORIGIN = {'Kaggle': 'Hosted GPU', 'Local': 'Local GPU'}
-lines = [PROVENANCE, r'\begingroup\small\setlength{\tabcolsep}{3pt}',
-         r'\begin{longtable}{@{}P{1.35cm}P{5.3cm}rrrrr@{}}',
-         r'\caption{All saved OOF configurations. $s$ is the number of seeds; MAE and event ranking are peptide-macro. Only rows with $s=3$ are three-seed ensembles.}\label{tab:campaign-all}\\',
-         r'\toprule Origin & Recipe & $s$ & MAE & AUC$+$ & AP$+$ & AUC$-$ \\ \midrule\endfirsthead',
-         r'\toprule Origin & Recipe & $s$ & MAE & AUC$+$ & AP$+$ & AUC$-$ \\ \midrule\endhead',
-         r'\midrule\multicolumn{7}{r}{Continued on next page}\endfoot',r'\bottomrule\endlastfoot']
+lines = [PROVENANCE, r'\begingroup\small\setlength{\tabcolsep}{4pt}',
+         r'\begin{longtable}{@{}lrrrrr@{}}',
+         r'\caption{All saved OOF configurations, grouped by the campaign that produced them. $s$ is the number of seeds; MAE and event ranking are peptide-macro. Only rows with $s=3$ are three-seed ensembles.}\label{tab:campaign-all}\\',
+         r'\toprule Recipe & $s$ & MAE & AUROC$+$ & AP$+$ & AUROC$-$ \\ \midrule\endfirsthead',
+         r'\caption[]{All saved OOF configurations, grouped by the campaign that produced them (continued)}\\',
+         r'\toprule Recipe & $s$ & MAE & AUROC$+$ & AP$+$ & AUROC$-$ \\ \midrule\endhead',
+         r'\midrule\multicolumn{6}{r}{Continued on next page}\endfoot',r'\bottomrule\endlastfoot']
+current = None
 for r in sorted(D['recipes'], key=lambda r:(r['origin'],r['recipe'])):
+    if r['origin'] != current:
+        current = r['origin']
+        lines.append(r'\multicolumn{6}{@{}l}{\textit{'+ORIGIN.get(current,current)+r' campaign}} \\*')
     m = r['ensemble']['all']
-    lines.append(' & '.join([ORIGIN.get(r['origin'],r['origin']),tex(label(r['recipe'])),str(len(r['seeds']))]+[f(m[k]) for k in ['mae','auroc_plus','auprc_plus','auroc_minus']])+r' \\')
+    lines.append(' & '.join([label(r['recipe']),str(len(r['seeds']))]+[f(m[k]) for k in ['mae','auroc_plus','auprc_plus','auroc_minus']])+r' \\')
 lines += [r'\end{longtable}\endgroup','']
 (HERE/'tab-campaign-all.tex').write_text('\n'.join(lines),encoding='utf-8')
 
@@ -147,7 +161,7 @@ numbers = {'CampaignComplete':str(D['integrity']['local_complete_jobs']),
 for a in ['B','D']:
     l,fr = metric('esm2_35m-lora-'+a)['mae'],metric('esm2_35m-frozen-'+a)['mae']
     numbers['CampaignGain'+a] = f(100*(fr-l)/fr,1)
-(HERE/'campaign-numbers.tex').write_text(PROVENANCE+'\n'.join(r'\newcommand{\n'+k+'}{'+v+'}' for k,v in numbers.items())+'\n',encoding='utf-8')
+(HERE/'campaign-numbers.tex').write_text(PROVENANCE+'\n'.join(r'\newcommand{\n'+k+'}{'+tex_minus(v)+'}' for k,v in numbers.items())+'\n',encoding='utf-8')
 
 
 def save(fig, name):

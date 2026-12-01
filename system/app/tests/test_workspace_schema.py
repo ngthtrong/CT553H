@@ -102,7 +102,7 @@ def dataset_row(pid, **kw) -> ImportDataset:
 def test_head_has_all_workspace_tables(mini_db):
     assert counts(mini_db['url'], WORKSPACE) == dict.fromkeys(WORKSPACE, 0)
     with make_engine(mini_db['url']).connect() as c:
-        assert c.execute(text('SELECT version_num FROM alembic_version')).scalar_one() == '0011'
+        assert c.execute(text('SELECT version_num FROM alembic_version')).scalar_one() == '0012'
 
 
 @pytest.mark.sqlite_only
@@ -475,3 +475,146 @@ def test_migration_0008_job_priority_up_and_down(dbcopy):
     assert 'priority' not in cols()
     command.upgrade(alembic_cfg(dbcopy), 'head')
     assert 'priority' in cols()
+
+
+# --- migration 0012: accounts and access (D-S1 `public` profile, plan-system 9.4) ----------------------------------
+
+ACCOUNT_TABLES = ('app_user', 'user_session', 'email_token', 'email_outbox', 'audit_log', 'user_quota',
+                  'app_setting', 'project_member')
+
+
+def _schema(url: str, tables) -> dict:
+    """Columns, indexes, foreign keys, unique and check constraints of `tables`, reflected, as comparable sets."""
+    from sqlalchemy import inspect
+    eng = make_engine(url)
+    try:
+        ins = inspect(eng)
+        out = {}
+        for t in tables:
+            out[t] = {
+                'columns': {(c['name'], str(c['type']), c['nullable']) for c in ins.get_columns(t)},
+                'indexes': {(i['name'], tuple(i['column_names']), bool(i['unique'])) for i in ins.get_indexes(t)},
+                'fks': {(f['name'], tuple(f['constrained_columns']), f['referred_table'],
+                         (f.get('options') or {}).get('ondelete')) for f in ins.get_foreign_keys(t)},
+                'uniques': {(u['name'], tuple(u['column_names'])) for u in ins.get_unique_constraints(t)},
+                'checks': {c['name'] for c in ins.get_check_constraints(t)},
+                'pk': tuple(ins.get_pk_constraint(t)['constrained_columns']),
+            }
+        return out
+    finally:
+        eng.dispose()
+
+
+def test_migration_0012_accounts_up_and_down(dbcopy):
+    """0012 adds the account tables, `project.owner_id` and `analysis_job.submitted_by` (db-design §10j). The
+    constraints hold; deleting an account cascades to its own rows, never to a project it owns; down removes every
+    account table and both columns and keeps every project, job and reference row (R-5, both backends)."""
+    from sqlalchemy import inspect
+
+    def tables() -> set[str]:
+        eng = make_engine(dbcopy)
+        try:
+            return set(inspect(eng).get_table_names())
+        finally:
+            eng.dispose()
+
+    def cols(table) -> set[str]:
+        eng = make_engine(dbcopy)
+        try:
+            return {c['name'] for c in inspect(eng).get_columns(table)}
+        finally:
+            eng.dispose()
+
+    assert set(ACCOUNT_TABLES) <= tables()
+    assert 'owner_id' in cols('project') and 'submitted_by' in cols('analysis_job')
+
+    eng = make_engine(dbcopy)                        # make_engine turns SQLite foreign keys on, as the app does
+    s = make_session_factory(eng)()
+    model_id = s.scalars(select(ModelVersion.model_id).where(ModelVersion.role == 'effect')).first()
+    from db.models import AppSetting, AppUser, AuditLog, EmailOutbox, EmailToken, ProjectMember, UserQuota, UserSession
+    owner, editor = uid(), uid()
+    for u, mail in ((owner, 'owner@example.org'), (editor, 'editor@example.org')):
+        s.add(AppUser(user_id=u, email=mail, display_name='x', password_hash='$argon2id$test', created_at=NOW))
+    s.flush()
+    local_pid = add_project(s, 'local')                              # owner_id stays null: the local profile
+    pid = add_project(s, 'owned')
+    s.get(Project, pid).owner_id = owner
+    jid = add_job(s, pid, model_id)
+    s.get(AnalysisJob, jid).submitted_by = editor
+    s.add_all([
+        ProjectMember(project_id=pid, user_id=editor, role='editor', state='active', invited_by=owner,
+                      created_at=NOW, accepted_at=NOW),
+        UserSession(session_id_hash='a' * 64, user_id=editor, created_at=NOW, expires_at=NOW + timedelta(days=30),
+                    last_seen_at=NOW),
+        EmailToken(token_hash='b' * 64, purpose='verify', user_id=editor, created_at=NOW,
+                   expires_at=NOW + timedelta(days=1)),
+        UserQuota(user_id=editor, max_projects=3, updated_at=NOW),
+        EmailOutbox(message_id=uid(), to_address='editor@example.org', template='verify', body='link',
+                    created_at=NOW),
+        AuditLog(at=NOW, actor_id=editor, action='login', target_id=editor, detail={}),
+        AppSetting(key='account_cap', value=50, updated_at=NOW),
+    ])
+    s.commit()
+
+    def refused(obj) -> None:
+        s.add(obj)
+        with pytest.raises(IntegrityError):
+            s.flush()
+        s.rollback()
+
+    refused(AppUser(user_id=uid(), email='owner@example.org', display_name='y', password_hash='h', created_at=NOW))
+    refused(AppUser(user_id=uid(), email='z@example.org', display_name='y', password_hash='h', created_at=NOW,
+                    role='root'))
+    refused(ProjectMember(project_id=local_pid, user_id=editor, role='owner', created_at=NOW))   # owner is owner_id
+    refused(ProjectMember(project_id=local_pid, user_id=editor, role='viewer', state='active', created_at=NOW))
+    refused(EmailToken(token_hash='c' * 64, purpose='project_invite', user_id=editor, created_at=NOW,
+                       expires_at=NOW + timedelta(days=1)))
+    refused(UserQuota(user_id=owner, max_projects=-1, updated_at=NOW))
+
+    # An account that still owns a project cannot be removed (no ON DELETE on owner_id, FR-77)...
+    s.delete(s.get(AppUser, owner))
+    with pytest.raises(IntegrityError):
+        s.flush()
+    s.rollback()
+    # ...while removing a member cascades to its own rows and leaves the job with no submitter.
+    s.delete(s.get(AppUser, editor))
+    s.commit()
+    assert s.scalar(select(ProjectMember).where(ProjectMember.user_id == editor)) is None
+    assert s.get(UserSession, 'a' * 64) is None and s.get(EmailToken, 'b' * 64) is None
+    assert s.get(UserQuota, editor) is None
+    assert s.get(AnalysisJob, jid).submitted_by is None and s.get(Project, pid) is not None
+    assert s.scalar(select(AuditLog.action).where(AuditLog.actor_id == editor)) == 'login'   # outlives the account
+    s.close()
+    eng.dispose()
+
+    workspace_before = counts(dbcopy, WORKSPACE)
+    before = counts(dbcopy, REFERENCE)
+    command.downgrade(alembic_cfg(dbcopy), '0011')
+    assert not set(ACCOUNT_TABLES) & tables()
+    assert 'owner_id' not in cols('project') and 'submitted_by' not in cols('analysis_job')
+    assert counts(dbcopy, WORKSPACE) == workspace_before and counts(dbcopy, REFERENCE) == before
+    if dbcopy.startswith('sqlite:///'):
+        with sqlite3.connect(dbcopy.removeprefix('sqlite:///')) as c:
+            assert c.execute('PRAGMA foreign_key_check').fetchall() == []
+    command.upgrade(alembic_cfg(dbcopy), 'head')
+    assert set(ACCOUNT_TABLES) <= tables() and 'owner_id' in cols('project')
+    assert counts(dbcopy, WORKSPACE) == workspace_before and counts(dbcopy, REFERENCE) == before
+
+
+def test_migration_0012_down_restores_the_0011_schema(tmp_path):
+    """On SQLite the downgrade rebuilds `project` and `analysis_job` (SQLite refuses DROP COLUMN on a foreign-key
+    column); the rebuilt tables must equal what 0011 created — every column, index, foreign key, unique and check
+    constraint — and every table that refers to them must keep its foreign keys. Same comparison on PostgreSQL."""
+    from tests.conftest import BACKEND, fresh_db_url, pg_drop
+    affected = ('project', 'analysis_job', 'job_item', 'analysis_run', 'import_dataset', 'comparison',
+                'model_comparison')
+    pristine, roundtrip = fresh_db_url(tmp_path, 'a.db'), fresh_db_url(tmp_path, 'b.db')
+    try:
+        command.upgrade(alembic_cfg(pristine), '0011')
+        command.upgrade(alembic_cfg(roundtrip), 'head')
+        command.downgrade(alembic_cfg(roundtrip), '0011')
+        assert _schema(roundtrip, affected) == _schema(pristine, affected)
+    finally:
+        if BACKEND == 'postgresql':
+            pg_drop(pristine)
+            pg_drop(roundtrip)

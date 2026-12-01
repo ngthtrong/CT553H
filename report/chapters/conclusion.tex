@@ -4,71 +4,85 @@
 
 \section{Findings}
 \subsection{Knowledge and Skills}
-The work has produced a traceable computational workflow from experimental read counts to mutation
-labels, protein-group splits and model comparisons. The initial restricted-PSI studies established
-ridge as a strong baseline and showed that extending training-label coverage can help even when a
-learning curve within the original distribution is nearly flat. Negative findings on interaction
-designs and tile-label pre-training were retained rather than replaced by unsupported architecture claims.
+The thesis answers six questions about one prediction task on one reporter endpoint. Each answer
+holds for the population and the training recipe named with it in Chapter~\ref{chap:evaluation}, and
+none of them ranks model families in general.
 
-The full-PSI extension evaluates \nVthreeNPeptides{} peptides in \nVthreeNGroups{} protein groups.
-Full-range W5 ridge training reduces macro MAE from \nVthreeRidgeB{} to \nVthreeRidgeD{} PSI\@.
-Matched frozen-ESM controls provide development evidence for positional mixing: the CNN reaches
-\nVthreeCnnD{}, compared with \nVthreePointwiseD{} for pointwise prediction. Scanning-label
-pre-training helps its one-hot CNN control, whereas quality weighting does not help ridge.
-These are conclusions about specified populations and training recipes, not a universal model ranking.
+Training-label coverage matters more than the number of protein clusters. Fitting a ridge regression
+with a $\pm5$-residue context on the full WT-PSI range rather than on the restricted range lowers
+macro MAE from \nVthreeRidgeB{} to \nVthreeRidgeD{} PSI on the shared evaluation population of
+\nVthreeNPeptides{} peptides in \nVthreeNGroups{} protein groups. The benefit is uneven across PSI
+strata, and the evidence does not separate the effect of the WT-PSI region from the effect of the
+protein that carries it.
 
-The full campaign covers all nine planned pLM checkpoints, 540 frozen-feature ridge fits
-and 60 matched ESM2-35M frozen/LoRA fits. LoRA reduces MAE from \nCampaignFrozenB{} to
-\nCampaignLoraB{} in arm B and from \nCampaignFrozenD{} to \nCampaignLoraD{} in arm D;
-the adjusted paired intervals support both improvements. Larger frozen encoders do not consistently
-improve performance, and the nested family selector reaches \nCampaignNested{} MAE\@. B and D
-remain close overall while differing across WT-PSI strata. These results support a specified adaptation
-recipe and a comparison procedure rather than a universal family ranking.
+Representation and head change the error less than coverage does. Ridge on ordered context remains a
+strong baseline that no frozen pLM pipeline displaces by a wide margin, and positional mixing adds a
+small amount: on matched frozen features the CNN reaches \nVthreeCnnD{} against \nVthreePointwiseD{}
+for pointwise prediction. Larger frozen encoders do not improve this endpoint consistently, and most
+comparisons within the encoder family are exploratory rather than prespecified.
 
-Out-of-fold three-class calibration is available for the four matched core recipes. LoRA improves
-Brier score, but positive-event ECE and high-probability reliability still expose errors. In the locked
-W5-D transfer evaluation, positive AUROC is \nCampaignTAuc{}, whereas the MAE
-difference from predicting zero is \nCampaignTDelta{} with interval \nCampaignTCI{}.
-The contrast between ranking and regression limits the transfer claim.
+Labels from a different degron endpoint help only the design they were tested on. Pre-training on
+scanning labels improves its own one-hot CNN control by \nScanCnnDelta{} with interval
+\nScanCnnCI{}, while the same source does not transfer to the other designs, and weighting labels by
+experimental quality does not help ridge. Cross-endpoint pre-training is therefore a design-specific
+instrument, not a general gain.
 
-A final refit then produced deployable models and scored the adapted recipe on the same held-out
-source (Section~\ref{sec:transfer-refit}). LoRA-D reaches MAE \nTLoraMae{} there, against
-\nTFrozenMae{} for its matched frozen control and \nTWfiveMae{} for the locked ridge; both
-prespecified contrasts, \nTDeltaFrozen{} with adjusted interval \nTDeltaFrozenCI{} and
-\nTDeltaWfive{} with \nTDeltaWfiveCI{}, favour adaptation throughout. Two results constrain that
-statement. In the most stable stratum the zero predictor is better than LoRA-D by \nTGtFiveDelta{}
-with adjusted interval \nTGtFiveCI{} entirely above zero, and the mechanism of that reversal is
-not resolved. A test fixed in advance also rejected the explanation that the gain comes from
-sequence similarity to the training peptides, within the narrow identity range the cohort offers.
-The cohort had been examined in earlier work, so this is post-hoc transfer rather than independent
-validation.
+Adapting the encoder helps at a measured computational cost. Under identical data, folds and seeds,
+LoRA on ESM-2 35M lowers MAE from \nCampaignFrozenD{} to \nCampaignLoraD{} on the full range, with
+the same direction and adjusted paired interval support on the restricted range. The gain costs
+\nTLatLora{}~s per tile against \nTLatRidge{}~ms for the calibrated ridge; the three seeds share one
+outer partition, so they are repeated fits, and full fine-tuning was not evaluated.
 
-The same-budget retrospective replay directly tests mutation prioritisation on W. Selecting ten
-mutations per peptide recovers \nPriorityLoraHits{} positive hits with LoRA-D, versus
-\nPriorityWfiveHits{} with W5-D and random expectation \nPriorityRandomHits{}, under the same
-\nPrioritySelections{} selections. LoRA-D positive Precision@10 is \nPriorityLoraPrecision\%;
-its gain over W5-D is \nPriorityDeltaWfive{} percentage points, with adjusted 97.5\% interval
-$\nPriorityWfiveCI{}$. Both primary reference contrasts are supported within this replay.
-This adds an empirical prioritisation result beyond the MAE/AUROC comparisons, while retaining
-the limitations of a repeatedly examined development cohort.
+A favourable development ranking does not establish robust transfer. Scored once on a locked
+same-laboratory source, the adapted recipe reaches MAE \nTLoraMae{} and wins both prespecified
+contrasts, \nTDeltaFrozen{} against its matched frozen control and \nTDeltaWfive{} against the locked
+ridge reference. Two results bound that statement: in the most stable WT-PSI stratum predicting no
+effect is better by \nTGtFiveDelta{}, with an adjusted interval \nTGtFiveCI{} entirely above zero and
+no resolved mechanism, and a test fixed in advance rejected sequence similarity to the training
+peptides as the explanation of the advantage, within the narrow identity range the cohort offers
+(\nTIdentityMin{}--\nTIdentityMax{}) and for local identity only. The source had been examined in earlier analyses, which
+makes this post-hoc transfer rather than independent validation.
+
+Calibrated probabilities and ranking are useful but incomplete. Out-of-fold calibration improves the
+Brier score of the matched recipes, yet positive-event ECE and high-probability reliability still
+expose errors, and ranking quality on the held-out source (positive AUROC \nCampaignTAuc{}) comes
+without a regression advantage over predicting zero (\nCampaignTDelta{}, interval \nCampaignTCI{}).
+Under one fixed budget of \nPrioritySelections{} selections, the adapted ranking recovers
+\nPriorityLoraHits{} measured stabilising mutations against \nPriorityWfiveHits{} for the ridge
+reference and \nPriorityRandomHits{} expected by chance. That is a retrospective result on a
+repeatedly examined cohort, not a measured laboratory saving.
+
+The work also required skills that outlast these numbers: turning published read counts into
+endpoint-specific labels whose provenance, quality control and transformations stay auditable;
+designing an evaluation in which protein groups define the splits and the bootstrap unit, so that
+sequence relatedness cannot inflate an estimate; constructing matched controls and fixing an analysis
+plan before the outcome is inspected, including the discipline of reporting a control that fails; and
+building, documenting and testing a web application, down to an access matrix over its routes and
+actors, as engineering that is verified separately from the science it presents.
 
 \subsection{Program and Practical Application Potential}
-The calibrated restricted-domain ridge baseline has an inference path numerically consistent with
-the research implementation. A local React/FastAPI application supplies single-peptide results, reference
-lookup, annotations and traceable exports. Its intended use is to shortlist substitutions for
-experimental follow-up, with visible model, source and domain evidence.
-The first release of that application passed its acceptance criteria. It delivers
-projects and history, durable peptide and protein jobs, experimental import and comparison, and the
-two-tier domain gate, over \nAppTables{} tables and \nAppOperations{} interface operations, and it runs
-either on the host or as four local containers. The backend suite passes \nAppDockerPgPassed{} cases
-on PostgreSQL and \nAppDockerSqlitePassed{} on SQLite, with \nAppDockerVitest{} interface cases and
-\nAppDockerReal{} browser cases against the real service, and a job survives both processes being
-killed. The adapted LoRA-D model is installed as a second serving model with exact parity to the
+Two configurations of one application carry these results into use, and both were tested on the local
+computer. The local configuration runs without sign-in and provides single-peptide and tiled-protein
+scoring, model choice and comparison, the seed spread of the ensemble, reference and clinical
+annotation, comparison against imported measurements, a protein-level footprint, a candidate list and
+report, persistent projects with durable jobs, a two-tier domain gate, administration, backup and
+restore, and provenance-carrying export over \nAppTables{} tables and \nAppOperations{} interface
+operations in English and Vietnamese. Its backend suite passes \nAppCurPgLocalPassed{} cases on
+PostgreSQL and \nAppCurSqliteLocalPassed{} on SQLite, with \nAppCurVitest{} interface cases and
+\nAppCurRealLoraPassed{} browser cases against the real service on a copy of the data, the latter
+without the response-time cases and outside the account mode, and a job survives both processes
+being killed. The public configuration adds accounts, project roles, quotas
+and a guest demonstration; its access rules were tested as a matrix of \nAppMatrixRoutes{} routes
+against \nAppMatrixActors{} actors, and the security review and the real-backend run together found
+and fixed \nAppSecFixedTotal{} defects. It has not been deployed.
+
+The intended use is to shortlist substitutions for experimental follow-up, with the model, the source
+of every annotation and the domain evidence visible beside each prediction, so that a researcher can
+judge whether a number applies to the case at hand. The adapted model serves with exact parity to the
 research code, but at \nAppLoraLatPfive{}~s per tile on a processor it misses the proposed latency
-target. Acceptance of the software is not acceptance of the science. The delivered default is
-therefore the calibrated ridge; selecting the adapted model is a configuration choice, not a
-statement that it is the model to serve, and the accessibility checks that need a human operator are
-part of the future work.
+target; the author configured the local installation to serve it, while the public configuration uses
+the calibrated ridge because of its run time on a small server. Acceptance of the software is not
+acceptance of the science, and neither serving choice ranks the two models.
 
 \section{Limitations and Challenges}
 The ten limitations of Table~\ref{tab:transfer-limits} qualify every claim made above; the
@@ -87,17 +101,18 @@ features. Neither has been evaluated here, and the thesis makes no claim about e
 The locked transfer set covers R/A/S substitutions with replicate-1 labels in the same laboratory.
 High-WT-PSI regression and positive-probability shift show that favourable development ranking does
 not establish robust transfer, and the adapted model is worse than predicting no effect in the most
-stable stratum. Runtime, precision and feature choices also differ across model families. The final
-refit, its calibrator lineage and inference parity are now recorded, so the remaining obstacle to
-serving that model is cost rather than provenance: on the recorded local host it needs
+stable stratum. Runtime, precision and feature choices also differ across model families. Because the final
+refit, its calibrator lineage and inference parity are recorded, the obstacle to serving that model
+on a small server is cost rather than provenance: on the recorded local host it needs
 \nTLatLora{}~s per tile against \nTLatRidge{}~ms for the calibrated ridge. Earlier baseline
 calibration and its domain gate cannot be assumed valid for a new serving model.
 No new wet-lab validation,
 E3-specific recognition, intact-protein prediction or clinical inference has been established.
 The prioritisation budget counts mutation selections, not laboratory spending. Its budget-to-recall
 scores use total hit counts known only retrospectively; they do not measure hours, money or
-prospective experimental savings. A matched local LoRA--Frozen contrast and a cross-runtime
-LoRA--Ridge comparison also answer different questions.
+prospective experimental savings. Comparing LoRA with its frozen control on the
+same runtime measures adaptation; comparing it with ridge also changes the model family and runtime,
+so the two contrasts answer different questions.
 
 \section{Future Work}
 The scientific priority is an evaluation on labels that take no part in any design decision. Such an
@@ -127,11 +142,14 @@ sides of the threshold. Any model promoted to inference needs a model-specific r
 calibration lineage, an export, a re-examined domain policy and a measured serving cost; the benefit
 of the three-seed ensemble has to be kept or re-measured when that configuration changes.
 
-On the software side the next steps are those that make the adapted model usable: choosing the model
-in the interface, showing the spread between the three seeds, reducing its per-tile cost without
-changing its numbers, and a protein-level footprint view. Two kinds of evaluation are also still
-owed: a study with researchers other than the author, and a manual keyboard and screen-reader pass.
-Several directions lie outside the agreed scope and would each need a scope decision and an
-evaluation of their own: accounts and public deployment, statements about disease or a specific E3
-ligase, automatic retraining on user data, multiple simultaneous substitutions, a quantised model,
-and sources whose licences do not permit redistribution.
+On the software side, the public configuration should be deployed on its intended host and
+measured there: response times and memory on its ARM processor, a certificate from a real authority,
+delivery of real e-mail, and a restore of the encrypted backup on a new machine. The command-line
+interface and the Python client need a way to sign in to that configuration. The per-tile cost of the
+adapted model should be reduced without changing its numbers. Two kinds of evaluation are also still
+owed: a study with researchers other than the author, and a screen-reader pass by a person, in
+particular of the account screens. Several directions lie outside the agreed scope and would each
+need a scope decision and an evaluation of their own: a service open to the public at scale,
+statements about disease or a specific E3 ligase, automatic retraining on user data, multiple
+simultaneous substitutions, a quantised model, and sources whose licences do not permit
+redistribution.

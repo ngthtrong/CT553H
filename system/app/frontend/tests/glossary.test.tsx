@@ -10,6 +10,11 @@ describe('UX-03 glossary', () => {
     const user = userEvent.setup();
     renderApp('/result/uniprot/A6NMZ7/28');
     const bar = await screen.findByTestId('glossary-bar');
+    // 29 Nov 2026: the row of terms sits behind one button
+    const toggle = within(bar).getByTestId('glossary-toggle');
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
     const btn = within(bar).getByRole('button', { name: 'What is ΔPSI?' });
     btn.focus();
     await user.keyboard('{Enter}');

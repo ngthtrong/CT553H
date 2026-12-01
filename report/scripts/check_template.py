@@ -69,7 +69,10 @@ for folder, job in targets.items():
             errors.append(f'{folder}: unembedded font: {line}')
     pdf_text = output(['pdftotext', '-layout', str(pdf), '-'])
     if folder in ['content', 'content-twoside']:
-        for heading in ['THESIS REVISION CONFIRMATION', 'COMMENTS OF THE ADVISOR', 'ACKNOWLEDGEMENTS',
+        # The revision-confirmation page is the faculty form signed after the defence; the
+        # pre-defence build leaves it out (\PostDefencefalse in config/metadata.tex), so it is
+        # checked only when it is present.
+        for heading in ['COMMENTS OF THE ADVISOR', 'ACKNOWLEDGEMENTS',
                         'COMMITMENT TO RESULTS', 'ABSTRACT', 'TÓM TẮT', 'TABLE OF CONTENTS',
                         'LIST OF FIGURES', 'LIST OF TABLES', 'GLOSSARY AND ABBREVIATIONS',
                         'PART 1. INTRODUCTION', 'PART 2. CONTENT', 'CHAPTER 1: PROBLEM DESCRIPTION',

@@ -1,0 +1,58 @@
+{
+  "record": "report-validation-2026-12-01-c1c2",
+  "scope": "formal check of C-1 (Conclusion 1.1/1.2 rewrite) and C-2 (13 new citations + Related Work) of revision-plan-2026-11-30; not research acceptance",
+  "scientific_status": "development_not_gate_closure",
+  "baseline": "report-validation-2026-11-30-revision (188 pages)",
+  "pages": {"before": 188, "after_one_sided": 191, "after_two_sided": 191},
+  "page_budget": {"introduction": "7 -> 9", "ch1": "19 -> 19", "ch2": "14 -> 14", "ch3": "41 -> 41", "ch4": "58 -> 58", "conclusion": "5 -> 5", "references": "3 -> 4", "appendix_a": 7, "appendix_b": 11},
+  "floats": {"figures": 43, "tables": 71},
+  "references": {"before": 24, "after": 37},
+  "sha256": {
+    "one_sided": "5a8c2f5c11009c99605c39273fb3c4da9baff91a932e761626d168443381a516",
+    "two_sided": "918bfc0b4576dffc534e67163b0e0600e3a9985f52e3001a9f4165c474bb9fbd",
+    "one_sided_before": "14e26f7ac8189c83ac09b30fdd6b15e454089161bb3e8b3fa425d8e1683d3f48",
+    "two_sided_before": "807ae9de092217ca0c6950d0da79f67f1f925c9f4c562b85eccfcb08e137e061"
+  },
+  "checks": {
+    "make_all": "exit 0, 0 overfull in both variants",
+    "make_check": "PASS",
+    "check_float_references": "PASS, 43 figures and 71 tables in both variants",
+    "check_layout": {"blocking": 0, "warnings": 22},
+    "check_submission_text_pdf": {"blocking": 0, "warnings": 59, "exceptions": 93},
+    "orphan_headings": "0 in both variants after four needspace guards; checked by scanning the last line of every page",
+    "unresolved_references": 0,
+    "snapshot_compare_vs_state_before_review_fixes": {
+      "macros_removed": 0,
+      "macros_added": 102,
+      "macro_values_changed": 32,
+      "macro_values_changed_note": "all from the 30/11 number-format work (thousands separator, 4-decimal MAE, $-$ sign); none from this turn",
+      "cite_keys_removed": 0,
+      "cite_keys_added": ["brier1950", "elnaggar2022", "elnaggar2023ankh", "esposito2019", "guo2017", "landrum2018", "meier2021", "notin2023", "paszke2019", "pedregosa2011", "rives2021", "uniprot2023", "varadi2022", "walsh2021"],
+      "labels_added_this_turn": ["sec:related-work"]
+    }
+  },
+  "items": {
+    "C-1": "done (Conclusion 1.1 rewritten by RQ1-RQ6 plus a skills paragraph; 1.2 opens with the two application configurations; chronology words removed; all negative results and limits kept)",
+    "C-2": "done (13 uncited bib entries now cited; new Introduction subsection 2.2 Variant Effects, Shared Data and Evaluation Practice, about one page)"
+  },
+  "citation_placement": {
+    "rives2021": "ch2 pLM subsection + related work",
+    "meier2021": "ch2 pLM subsection + related work",
+    "elnaggar2022": "ch2 pLM subsection + related work",
+    "elnaggar2023ankh": "ch2 pLM subsection + related work",
+    "brier1950": "ch2 calibration subsection + related work",
+    "guo2017": "ch2 calibration subsection + related work",
+    "pedregosa2011": "introduction, research process and technologies",
+    "paszke2019": "introduction, research process and technologies",
+    "uniprot2023": "ch3 table of data roles + related work",
+    "landrum2018": "ch3 table of data roles + related work",
+    "varadi2022": "ch3 table of data roles + related work",
+    "esposito2019": "ch3 table of data roles + related work",
+    "notin2023": "related work"
+  },
+  "layout_fixes": {
+    "needspace_added": ["introduction: Objectives", "ch3: Data Design", "ch4: Assessment and Discussion", "ch4: Part B Software Testing"],
+    "reason": "the two extra Introduction pages shifted pagination and left four section headings alone at the foot of a page"
+  },
+  "open": ["C-6 target of 23 pages for Ch.3B", "independent role review (P6)", "GVHD review of the new Conclusion and Related Work text"]
+}

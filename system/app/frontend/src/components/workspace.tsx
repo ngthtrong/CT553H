@@ -13,17 +13,18 @@ import { STATUS } from '../lib/domain';
 import { saveBlob } from '../lib/download';
 import { ErrorBanner } from './ErrorBanner';
 import { Banner, Button, Dialog, Field, Select } from './ui';
+import { msg, tx, useT } from '../i18n';
 
 const DEP_LABEL: Record<string, string> = {
-  analyses: 'saved analyses', jobs: 'jobs', job_items: 'job items', running_jobs: 'unfinished jobs (they are cancelled first)',
-  datasets: 'datasets', observations: 'imported observations', comparisons: 'comparisons',
+  analyses: msg('saved analyses'), jobs: msg('jobs'), job_items: msg('job items'), running_jobs: msg('unfinished jobs (they are cancelled first)'),
+  datasets: msg('datasets'), observations: msg('imported observations'), comparisons: msg('comparisons'),
 };
 
 /**
  * Two-step deletion (FR-33, HIST-03): the first request without confirmation returns the dependency summary (HTTP 409)
  * and deletes nothing; only the explicit second step deletes. A failed file cleanup is shown with a retry.
  */
-export function DeleteConfirmation({ what, remove, onDeleted, label = 'Delete…' }: {
+export function DeleteConfirmation({ what, remove, onDeleted, label = msg('Delete…') }: {
   what: string;
   remove: (confirm: boolean) => Promise<void>;
   onDeleted: () => void;
@@ -44,7 +45,7 @@ export function DeleteConfirmation({ what, remove, onDeleted, label = 'Delete…
       if (e instanceof ApiError && e.code === 'CONFIRMATION_REQUIRED') {
         setDeps(e.dependencies ?? {});
         setOpen(true);
-      } else setError(e instanceof Error ? e.message : 'The deletion failed.');
+      } else setError(e instanceof Error ? e.message : tx('The deletion failed.'));
     } finally {
       setBusy(false);
     }
@@ -59,8 +60,8 @@ export function DeleteConfirmation({ what, remove, onDeleted, label = 'Delete…
       onDeleted();
     } catch (e) {
       setError(e instanceof ApiError && e.status === 503
-        ? `${e.message} Nothing was reported as deleted; you can retry.`
-        : e instanceof Error ? e.message : 'The deletion failed.');
+        ? `${e.message} ${tx('Nothing was reported as deleted; you can retry.')}`
+        : e instanceof Error ? e.message : tx('The deletion failed.'));
     } finally {
       setBusy(false);
     }
@@ -70,38 +71,38 @@ export function DeleteConfirmation({ what, remove, onDeleted, label = 'Delete…
   return (
     <>
       <Button variant="danger" icon={Trash2} onClick={() => void start()} busy={busy && !open}>
-        {label}
+        {tx(label)}
       </Button>
-      {error && !open && <Banner tone="danger" live title="Not deleted">{error}</Banner>}
+      {error && !open && <Banner tone="danger" live title={tx('Not deleted')}>{error}</Banner>}
       <Dialog
         open={open}
-        title={`Delete ${what}?`}
+        title={tx('Delete {what}?', { what })}
         onClose={() => setOpen(false)}
         actions={
           <>
-            <Button onClick={() => setOpen(false)}>Keep it</Button>
+            <Button onClick={() => setOpen(false)}>{tx('Keep it')}</Button>
             <Button variant="danger" icon={Trash2} busy={busy} onClick={() => void confirm()}>
-              {error ? 'Retry deletion' : 'Delete permanently'}
+              {error ? tx('Retry deletion') : tx('Delete permanently')}
             </Button>
           </>
         }
       >
         {listed.length ? (
           <>
-            <p>This also removes:</p>
+            <p>{tx('This also removes:')}</p>
             <ul data-testid="delete-dependencies">
               {listed.map(([k, n]) => (
                 <li key={k}>
-                  <span className="num">{n}</span> {DEP_LABEL[k] ?? k}
+                  <span className="num">{n}</span> {tx(DEP_LABEL[k] ?? k)}
                 </li>
               ))}
             </ul>
           </>
         ) : (
-          <p>Nothing else depends on it.</p>
+          <p>{tx('Nothing else depends on it.')}</p>
         )}
-        <p className="muted">Reference data, model weights and other projects are not affected. Backups outside this application are not deleted.</p>
-        {error && <Banner tone="danger" live title="Deletion incomplete">{error}</Banner>}
+        <p className="muted">{tx('Reference data, model weights and other projects are not affected. Backups outside this application are not deleted.')}</p>
+        {error && <Banner tone="danger" live title={tx('Deletion incomplete')}>{error}</Banner>}
       </Dialog>
     </>
   );
@@ -114,8 +115,9 @@ export function DeleteConfirmation({ what, remove, onDeleted, label = 'Delete…
  * one and come back, losing the preview they were trying to keep. The new project is selected as soon as it
  * exists, so the save the reader came for is one click away.
  */
-export function ProjectPicker({ value, onChange, label = 'Project' }: { value: string; onChange: (id: string) => void; label?: string }) {
+export function ProjectPicker({ value, onChange, label }: { value: string; onChange: (id: string) => void; label?: string }) {
   const qc = useQueryClient();
+  const t = useT();
   const q = useQuery({ queryKey: ['projects'], queryFn: ({ signal }) => workspace.listProjects(0, 200, signal), retry: false });
   const items = q.data?.items ?? [];
   const [creating, setCreating] = useState(false);
@@ -124,7 +126,7 @@ export function ProjectPicker({ value, onChange, label = 'Project' }: { value: s
   // Focus the field the reader just asked for. Declarative `autoFocus` is refused by the a11y rule, and rightly:
   // this only moves focus after a click, never when the form is simply on screen.
   useEffect(() => { if (creating) nameRef.current?.focus(); }, [creating]);
-  const nameError = name.trim().length > 200 ? 'At most 200 characters.' : null;
+  const nameError = name.trim().length > 200 ? t('At most 200 characters.') : null;
   const create = useMutation({
     mutationFn: () => workspace.createProject(name.trim()),
     onSuccess: (p) => {
@@ -135,11 +137,11 @@ export function ProjectPicker({ value, onChange, label = 'Project' }: { value: s
     },
   });
 
-  if (q.isPending) return <p className="muted">Loading projects…</p>;
+  if (q.isPending) return <p className="muted">{t('Loading projects…')}</p>;
 
   const form = (
     <div className="stack" style={{ gap: 'var(--space-2)' }} data-testid="inline-project-create">
-      <Field label="Name of the new project" required error={nameError}>
+      <Field label={t('Name of the new project')} required error={nameError}>
         {({ id, describedBy, invalid }) => (
           <input
             id={id}
@@ -165,9 +167,9 @@ export function ProjectPicker({ value, onChange, label = 'Project' }: { value: s
           onClick={() => create.mutate()}
           data-testid="inline-project-create-submit"
         >
-          Create and use
+          {t('Create and use')}
         </Button>
-        {items.length > 0 && <Button onClick={() => { setCreating(false); create.reset(); }}>Cancel</Button>}
+        {items.length > 0 && <Button onClick={() => { setCreating(false); create.reset(); }}>{t('Cancel')}</Button>}
       </div>
       {create.isError && <ErrorBanner error={create.error} />}
     </div>
@@ -176,7 +178,7 @@ export function ProjectPicker({ value, onChange, label = 'Project' }: { value: s
   if (!items.length) {
     return (
       <>
-        <Banner tone="info" title="No project yet">Saved work is kept in a project on this computer.</Banner>
+        <Banner tone="info" title={t('No project yet')}>{t('Saved work is kept in a project on this computer.')}</Banner>
         {form}
       </>
     );
@@ -184,13 +186,13 @@ export function ProjectPicker({ value, onChange, label = 'Project' }: { value: s
   return (
     <>
       <Select
-        label={label}
+        label={label ?? t('Project')}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        options={[{ value: '', label: 'Choose a project…' }, ...items.map((p) => ({ value: p.project_id, label: p.name }))]}
+        options={[{ value: '', label: t('Choose a project…') }, ...items.map((p) => ({ value: p.project_id, label: p.name }))]}
       />
       {creating ? form : (
-        <Button onClick={() => setCreating(true)} data-testid="inline-project-new">New project…</Button>
+        <Button onClick={() => setCreating(true)} data-testid="inline-project-new">{t('New project…')}</Button>
       )}
     </>
   );
@@ -224,9 +226,9 @@ export function DownloadButton({ label, fileName, fetchBlob }: { label: string; 
           }
         }}
       >
-        {label}
+        {tx(label)}
       </Button>
-      {state === 'error' && <Banner tone="danger" live>The file could not be created. Nothing on this page was lost.</Banner>}
+      {state === 'error' && <Banner tone="danger" live>{tx('The file could not be created. Nothing on this page was lost.')}</Banner>}
     </>
   );
 }

@@ -1,0 +1,62 @@
+{
+ "date": "2026-11-29T19:25:34+00:00",
+ "site": "https://localhost",
+ "checks": {
+  "http_redirects_to_https": true,
+  "healthz": true,
+  "default_model": "m3-ext4.0-platt-v1",
+  "headers": {
+   "strict-transport-security": "max-age=31536000; includeSubDomains",
+   "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+   "server": null
+  },
+  "csp_on_page": true,
+  "admin_refused_at_edge": true,
+  "lora_not_serving": true,
+  "guest_me": 401,
+  "guest_demo_tiles": {
+   "tiles": [
+    {
+     "uniprot_id": "A6NMZ7",
+     "tile_index": 28
+    }
+   ]
+  },
+  "guest_sample_tile": 200,
+  "guest_typed_sequence": 401,
+  "guest_projects": 401,
+  "runs_off": 404,
+  "cross_site_write_refused": true,
+  "register": 202,
+  "verify_link_uses_public_origin_and_fragment": true,
+  "verify": 204,
+  "login": 200,
+  "cookie_flags": {
+   "HttpOnly": true,
+   "Secure": true,
+   "SameSite=lax": true,
+   "Path=/": true
+  },
+  "owner_set": true,
+  "old_projects_invisible": true,
+  "old_projects_without_owner": 119,
+  "mail_not_logged_with_address": true,
+  "token_not_in_logs": true,
+  "create_admin": true,
+  "admin_loopback_anonymous": 401,
+  "admin_login_loopback": 200,
+  "admin_users_via_loopback": 200,
+  "admin_users_via_internet_entry_with_session": 403,
+  "researcher_admin_via_loopback": 403
+ },
+ "notes": {
+  "admin_users_via_loopback": "the first scripted try sent no cookie: the session cookie is Secure and httpx does not send it over http://; browsers do send Secure cookies to http://localhost (the SSH tunnel). Rechecked with the cookie sent: 200 for /v1/admin/users and /v1/admin/status through 127.0.0.1:8080; the same admin session through https://localhost gets 403 at Caddy",
+  "ports": "ss -ltn: 127.0.0.1:80, 127.0.0.1:443 (bound to loopback for this local trial only), 127.0.0.1:8080; nothing on 5432 or 8000. nmap is not installed; on the server the published set is 80/443 (SEC-07 reads it from compose.public.yml)",
+  "data": "project degron-d6: copies of the real volumes; the real database is untouched (0011)",
+  "old_projects_without_owner": "local projects stay invisible in the accounts mode until api.admin_cli assign-owner gives them to an administrator (by design)"
+ },
+ "setup": "docker compose -p degron-d6 -f docker-compose.yml -f compose.public.yml (+ loopback ports) ; SITE_ADDRESS=localhost (Caddy internal CA), DF_SMTP_HOST=smtp.invalid, DF_DEMO_TILES=[\"A6NMZ7:28\"]; x86_64 image, WITH_LORA=0"
+}

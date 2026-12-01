@@ -21,3 +21,13 @@ export function prettyEvent(s: string): string {
 export function prettyEvidence(s: string): string {
   return s.replace(/\bOOF\b/g, 'out-of-fold');
 }
+
+/**
+ * The evidence label without its parenthetical detail, for the one line before the numbers (29 Nov 2026):
+ * `development benchmark (post-hoc transfer, previously examined held-out source), not external validation` ->
+ * `development benchmark, not external validation`. The claim and its limit ("not external validation") stay; the
+ * detail is folded behind "?" beside it, and snapshots/exports keep the stored string.
+ */
+export function shortEvidence(s: string): string {
+  return prettyEvidence(s).replace(/\s*\([^)]*\)/g, '').replace(/\s+,/g, ',').trim();
+}

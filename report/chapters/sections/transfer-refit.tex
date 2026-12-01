@@ -1,12 +1,12 @@
 % Numbers, tables and figures: assets/ch4/build_transfer_assets.py.
 % Sources: research/lora-refit-transfer-2026-11-16/{results,error-results,similarity-results,
 % koren-results,model-card}.json and the recorded scope decision. Hashes are in the generated files.
-\subsubsection{Final Refit and Held-Source Transfer}\label{sec:transfer-refit}
+\subsection{Final Refit and Held-Source Transfer}\label{sec:transfer-refit}
 The locked transfer above evaluates only the W5-D ridge, so it cannot say whether the adaptation
 gain survives a change of population. Answering that required final models rather than fold models:
 the matched comparison of Section~\ref{sec:lora-results} produces five outer-fold fits per seed,
 none of which is a deployable model. A separate campaign therefore refitted both recipes on all
-permitted W data and scored the held source once.
+permitted W data and scored the held-out source once.
 
 \paragraph{Protocol.}
 The locked protocol and the refit design are described with the methods in
@@ -28,7 +28,7 @@ AUROC \nTLoraAuc{}.
   \centering
   % 0.98 keeps the longest contrast label inside the text area (V-6).
   \includegraphics[width=0.98\textwidth]{assets/ch4/fig-transfer-contrasts.pdf}
-  \caption[Transfer error and prespecified contrasts]{Transfer error and prespecified contrasts. (a) Peptide-macro MAE on the held source for
+  \caption[Transfer error and prespecified contrasts]{Transfer error and prespecified contrasts. (a) Peptide-macro MAE on the held-out source for
   the adapted model, its matched control and the fixed baselines; (b) the two paired differences
   with multiplicity-adjusted protein-group bootstrap intervals. Panel (b) shows the same two
   comparisons as Table~\ref{tab:transfer-contrasts}, not a per-peptide spread.}
@@ -69,15 +69,16 @@ LoRA-D over predicting nothing falls monotonically as that stability rises and t
 in the highest stratum, \nTGtFiveN{} peptides in \nTGtFiveGroups{} groups, the zero predictor
 reaches MAE \nTGtFiveZero{} against \nTGtFiveLora{} for LoRA-D, a difference of \nTGtFiveDelta{}
 with adjusted interval \nTGtFiveCI{} lying entirely above zero. This unfavourable result is
-therefore not sampling noise, and it is recorded as limitation L3 rather than being left out of the
-comparison. The two weaker models fail in the same region by a wider margin, which makes the
-stratum a property of the task rather than of the adapter alone.
+therefore not sampling noise, and it is kept as the third limitation of
+Table~\ref{tab:transfer-limits} rather than being left out of the comparison. The two weaker models
+fail in the same region by a wider margin, which is consistent with the stratum being hard for all
+three recipes; the mechanism remains unidentified.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{assets/ch4/fig-transfer-strata.pdf}
   \caption[The transfer advantage reverses in stable peptides]{The transfer advantage reverses in stable peptides. (a) Peptide-macro MAE of each model by
-  measured wild-type PSI; (b) the paired difference against the zero predictor with adjusted
+  measured wild-type PSI\@; (b) the paired difference against the zero predictor with adjusted
   intervals, where the highest stratum lies entirely above zero. Panel (a) joins points of one
   model and the connectors are not intervals.}
   \label{fig:transfer-strata}
@@ -137,7 +138,8 @@ negative for some substrates (Appendix~\ref{app:supplementary}). The interpretat
 source was written down before any model was scored: because the data use a different degron class,
 a different construct length and a three-bin scale, a weak result there does not refute the model
 and only a strong positive result would have extended the claim. That asymmetry is kept here, so
-the survey neither supports generalisation nor withdraws the development result (L4, L8). The source
+the survey neither supports generalisation nor withdraws the development result (the fourth and
+eighth limitations of Table~\ref{tab:transfer-limits}). The source
 had also failed an earlier admission gate for use as a validation cohort, because it contributes too
 few new protein clusters.
 
@@ -153,7 +155,7 @@ probabilities are usable.
 Within the development setting, these results support one methodological and evaluation claim:
 adapting a protein language model with a low-rank adapter lowers the error of single-substitution
 effect prediction for degron reporter peptides, under matched controls and protein-group intervals,
-on the development out-of-fold data and on the post-hoc held-source cohort. The limitations of
+on the development out-of-fold data and on the post-hoc held-out source cohort. The limitations of
 Table~\ref{tab:transfer-limits} are part of that claim rather than qualifications added to it. The
 claim does not extend to deployment: the served model is unchanged, label sources beyond the audited
 ones and structural features are not evaluated, and the result stays a development result rather
@@ -163,7 +165,7 @@ and readiness for deployment are not supported by anything in this section.
 \input{assets/ch4/tab-transfer-limits}
 
 \paragraph{Why the better model is still not the served model.}
-The research pipeline now delivers what the earlier review found missing: identified checkpoints, a
+The final refit supplies the three conditions a served model needs: identified checkpoints, a
 calibrator with a recorded fit population, and inference parity. Parity was checked twice, first
 between two execution paths of the research implementation on the same runtime over \nTParityRows{}
 cells, and then between the recorded campaign runtime and the application host, where the maximum
@@ -171,12 +173,16 @@ absolute difference is $3.0\times10^{-6}$ against a tolerance of $10^{-5}$. A th
 the independent serving implementation with the research fixture over two complete tiles and finds
 no difference at all.
 
-Serving cost, however, is what keeps the adapted model from being promoted. On the recorded local host the ridge
-service answers a tile in \nTLatRidge{}~ms at the 95th percentile, whereas the adapted model needs
-\nTLatLora{}~s, about \nTLatRatio{} times longer, because each tile requires three seeds of forward
+Serving cost, however, is what keeps the adapted model from being promoted. In one measurement run
+against the running service, on the same computer, the same protein and the same ten tiles, the
+ridge service answers a tile in \nTLatRidge{}~ms at the 95th percentile, whereas the adapted model
+needs \nTLatLora{}~s, about \nTLatRatio{} times longer, because each tile requires three seeds of forward
 passes over all 532 substitutions on a processor without acceleration. That misses the proposed
 local target of \nTLatTarget{}~ms by two orders of magnitude and would make whole-protein jobs
-impractical. The adapted model is therefore registered as a selectable candidate while the
-calibrated ridge remains the default of the delivered configuration, which keeps the research result
-and the deployment decision separate. Selecting the adapted model in a local installation is a
-configuration choice; it does not change the status of any result in this section.
+impractical. The adapted model is therefore registered beside the calibrated ridge, which remains
+the built-in default of the application. Which model serves on a given installation is a separate
+configuration choice, made with this evidence and its limits in view: the adapted model
+serves on the author's local installation, where the interface states the expected time before a
+long job, and the ridge serves in the public configuration because of its run time on a small server.
+Keeping that decision apart from the research result means that neither choice changes the status of
+any result in this section.

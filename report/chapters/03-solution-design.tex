@@ -5,8 +5,8 @@
 This chapter has two parts. Part~A describes how the research was designed: how the data and labels
 evolved, how the models were built and compared, and how the final model was refitted and checked on
 a held-out source. Part~B describes the software as it is implemented, not as it was once planned:
-its scope was agreed before implementation and its first release has passed the acceptance
-described in Chapter~\ref{chap:evaluation}. Every structural figure and table in Part~B is derived from the source code: the
+its scope was agreed before implementation, and both its first release and the application frozen
+for this thesis have passed the acceptance described in Chapter~\ref{chap:evaluation}. Every structural figure and table in Part~B is derived from the source code: the
 data model is read from the object-relational mapping and cross-checked against the migrations, the
 interface surface is read from the contract the service is tested against, and the behaviour of jobs
 and imports is read from the worker and import modules. Where the implementation departs from the
@@ -24,7 +24,7 @@ the evidence boundaries of the model visible to its user.
 
 \section{Method and Model Design}\label{sec:method-design}
 Figure~\ref{fig:research-pipeline} gives the whole research pipeline in ten steps, from the public
-read counts to the model the application can serve. Steps 1--5 are the development work on the set W;
+read counts to the model the application can serve. Steps 1--5 are the development work on the set W\@;
 steps 6--10 fix a protocol, refit the final models and score the held-out source T once. The input of
 every model is the reference peptide, the position and the replacement; the target is $\Delta$PSI, and
 measured PSI is never a predictor. Figure~\ref{fig:experiment-design} maps each research question to
@@ -53,8 +53,8 @@ the comparison that answers it and to the section of Chapter~\ref{chap:evaluatio
 
 \subsection{The Adapted Model LoRA-D}\label{sec:lora-d-model}
 \textbf{Purpose.} Describe exactly the model that the matched comparison favours and that the application can serve.
-\textbf{Flow.} The model that the matched comparison favours, and that the application can serve, is LoRA-D:
-ESM2-35M with LoRA adapters, trained on the full PSI range (arm D). Figure~\ref{fig:lora-d-architecture}
+\textbf{Flow.} The model that the matched comparison favours, and that the application can serve, is LoRA-D\@:
+ESM-2 35M with LoRA adapters, trained on the full PSI range (arm D). Figure~\ref{fig:lora-d-architecture}
 shows it end to end. The WT and the mutant tile pass through the same adapted encoder; their
 difference is reduced to the row of the mutated site and the mean row and joined with the 60
 auxiliary values; a small head gives one raw score per seed. The three seeds are averaged before a
@@ -75,7 +75,7 @@ read from the training code and the model card.
 \textbf{Purpose.} Build deployable models and test, once and under a fixed protocol, whether the adaptation gain carries over to the held-out source T.
 \textbf{Flow.} The development evaluation produces five outer-fold fits per seed, none of which is a deployable
 model, and its locked transfer check covers only the W5-D ridge. A separate campaign therefore refitted
-both matched recipes on all permitted W data and scored the held source once
+both matched recipes on all permitted W data and scored the held-out source once
 (Section~\ref{sec:transfer-refit}).
 
 \paragraph{What was fixed before the outcome was seen.}
@@ -88,7 +88,7 @@ Table~\ref{tab:transfer-limits} and is repeated with every transfer claim in
 Section~\ref{sec:transfer-refit}.
 
 \paragraph{Refit design.}
-Both recipes start again from the ESM2-35M backbone at revision \nTBaseRevision{}
+Both recipes start again from the ESM-2 35M backbone at revision \nTBaseRevision{}
 \citep{lin2023esm} with the head initialisation of the corresponding seed. The adapter keeps rank
 \nTAdapterRank{} and scaling \nTAdapterAlpha{} on the attention query and value projections
 \citep{hu2022lora}. The number of epochs is not re-tuned: for each recipe and seed it is the median
@@ -105,70 +105,69 @@ applies the calibrator once. The resulting \nTModelCount{} LoRA-D checkpoints, t
 their lineage hashes are recorded in a model card, so the configuration that produced any
 prediction is fully identified.
 
-\textbf{Reported in} Section~\ref{sec:transfer-refit}. \textbf{Limits.} T was examined in earlier
-work, so it supports no independent-validation claim, and the refit predictions on W are in sample
-and therefore a diagnostic only.
+\textbf{Limits.} T was examined in earlier work, so it supports no independent-validation claim, and
+the refit predictions on W are in sample and therefore a diagnostic only; the results are in
+Section~\ref{sec:transfer-refit}.
 
 \input{chapters/sections/prioritization-methods}
 
 \subsection{From Research Model to Served Model}
-Two models are registered for serving. The calibrated ridge \nAppModelId{} from
-Section~\ref{sec:res-calibration} is the default of the delivered configuration. The adapted
-ESM2-35M model \nAppLoraId{} is the final refit of the LoRA-D recipe on the full development set,
+Two models are registered for serving. The calibrated ridge of
+Section~\ref{sec:res-calibration} is the built-in default of the registry. The adapted
+ESM-2 35M model is the final refit of the LoRA-D recipe on the full development set,
 with its calibrator fitted on out-of-fold predictions (Section~\ref{sec:transfer-refit}); it is
-served by the same interface and is selected by configuration. Raw effect and calibrated
-$P(\Delta\mathrm{PSI}\geq1)$ remain separate fields for both models.
+served by the same interface, can be chosen for any analysis, and is the default on the author's
+local installation, a documented choice of the author (Section~\ref{sec:local-execution}). Raw
+effect and calibrated $P(\Delta\mathrm{PSI}\geq1)$ remain separate fields for both models.
 
 
 \addsec{Part B: Software Design and Implementation}
-% Overall diagrams of Part B (use case overview, architecture, CDM/LDM/PDM, execution view) are
-% FROZEN until plan-system reaches its acceptance gate G-SYS (plan-report Q-6, item 5.6).
+% Overall diagrams of Part B (use case overview, architecture, CDM/LDM/PDM, deployment view) were
+% updated once for the system frozen at the end of plan-system and block D (plan-report section 6).
 
 \section{System Overview}
 \subsection{Product Context}
 The research pipeline prepares data, trains and evaluates models offline. One local web application
 loads a frozen model and reference snapshots; it supports researchers choosing substitutions for
-follow-up experiments. Runtime input and project observations stay on the local computer. The user
-of the running system is a single trusted operator: there are no accounts, no roles and no sharing
-between users, which is a deliberate scope decision rather than an unimplemented feature.
-
-\subsection{Functional Overview}
-The release covers UC-01 to UC-10 of Chapter~\ref{chap:problem}. Figure~\ref{fig:app-usecases}
-groups them by the question the user is asking, and Table~\ref{tab:app-functions} maps each delivered
-capability to its use cases and functional requirements (FR) of the software requirements
-specification. Implementation comprises \nAppTables{} database tables created by
-\nAppMigrations{} migrations, \nAppPaths{} API paths carrying \nAppOperations{} operations, and
-thirteen screens. There is one product configuration with local operation; public hosting and public
-sharing are excluded.
+follow-up experiments. In the standard local configuration, runtime input and project observations
+stay on the local computer and the user is a single trusted operator, with no accounts, no roles and
+no sharing between users. A separate public configuration adds accounts, roles in shared projects and a
+guest demonstration for a time-limited demonstration on a small server; it has been implemented and
+tested on the local computer but not deployed, and it leaves the local configuration unchanged.
 
 \begin{figure}[htbp]
   \centering
   \input{assets/figures/app-usecases}
-  \caption[Use cases of the local application]{Use cases of the local application, grouped by the user's question. A single actor
-  operates the workspace, so the diagram deliberately shows no roles or permissions. The three
-  black arrows mark where one use case supplies another: a prediction can be exported, a saved
-  analysis can be compared with measurements, and a comparison needs a committed imported dataset.}
+  \caption[Use cases of the application]{Use cases of the application, grouped by the user's question. An actor linked to a dashed
+  group takes part in every use case of that group. In the local configuration only the researcher
+  exists, operates the workspace without signing in and also performs UC-13; the guest, the roles and
+  the administrator exist only in the public configuration, whose access rules are given in
+  Table~\ref{tab:access-model}. The blue arrows mark where one use case supplies another: a prediction
+  can be exported, a saved analysis can be compared with measurements, and a comparison needs a
+  committed imported dataset.}
   \label{fig:app-usecases}
 \end{figure}
 
-The capabilities fall into three groups. \emph{Mutation analysis} is the scientific core: it turns
-one 28-residue window into an effect matrix, decides through the domain gate whether the system may
-answer at all, and orders the substitutions for follow-up. \emph{Reference data and context} lets the
-user find the window in a protein and read the evidence around a score: measured training labels,
-ClinVar variants, the model card and the data sources. The \emph{workspace} is the part added when the scope
-was widened: it keeps analyses in projects, runs work that does not fit one request as a durable job,
-admits the user's own measurements for comparison, and exports everything with its provenance.
-Section~\ref{sec:app-features} describes the five capabilities that carry the thesis in detail;
-engineering, deployment and quality properties are summarised in Section~\ref{sec:local-execution}
-and measured in Section~\ref{sec:app-evaluation}. Appendix~\ref{app:installation} shows a screen
-for each capability.
+\subsection{Functional Overview}
+The application covers UC-01 to UC-19 of Chapter~\ref{chap:problem}. Figure~\ref{fig:app-usecases}
+groups them by the question the user is asking and shows the three actors of the public
+configuration, and Table~\ref{tab:app-functions} maps each delivered capability to its use cases and
+functional requirements (FR) of the software requirements specification. Implementation comprises
+\nAppTables{} database tables created by \nAppMigrations{} migrations and \nAppPaths{} API paths
+carrying \nAppOperations{} operations, against \nAppFirstPaths{} paths and \nAppFirstOperations{}
+operations in the first release.
 
+
+The capabilities fall into four groups, which are the sections of Table~\ref{tab:app-functions}. \emph{Mutation analysis} is the scientific core: it turns one 28-residue window into an effect matrix, decides through the domain gate whether the system may answer at all, and orders the substitutions for follow-up. The other groups surround it: reference data and context for reading the evidence around a score, the workspace of projects, durable jobs, imports and exports, and operation and accounts, the last deciding who may do what in the public configuration only. Section~\ref{sec:app-features} describes the capabilities that carry the thesis in detail, Section~\ref{sec:app-access} designs accounts and access control, and Section~\ref{sec:local-execution} summarises deployment; Section~\ref{sec:app-evaluation} measures them, and Appendix~\ref{app:installation} walks through a typical session.
+
+% The use-case figure now settles before this table, so no \FloatBarrier is needed here; with one,
+% the table was pushed to a new page and its continuation head printed above the first head
+% (review fix B-11, 30/11/2026).
 {\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.05}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{0.95cm}>{\raggedright\arraybackslash}p{1.45cm}>{\raggedright\arraybackslash}p{9.35cm}@{}}
   \caption[Delivered capabilities by use case and requirement]{Delivered capabilities by use case and requirement. UC and FR numbers refer to the use
-  cases of Chapter~\ref{chap:problem} and the requirements specification of the application. The
-  retired public share-link requirement FR-20 is not listed: its legacy endpoints remain in the
-  contract but are not a feature of this release.}\label{tab:app-functions}\\
+  cases of Chapter~\ref{chap:problem} and the requirements specification; rows marked ``public''
+  exist only in the public configuration.}\label{tab:app-functions}\\
   \toprule
     Capability & UC & FR & What the user receives \\
     \midrule
@@ -190,6 +189,15 @@ for each capability.
       development'' ahead of its figures. \\
     Footprint track & 01 & 06 & The per-position mean probability beside the matrix, equal to a
       recomputation from the cells within $10^{-9}$. \\
+    Model choice & 01, 11 & 37--39, 54 & Any serving model can answer an analysis; a model that is
+      not serving shows why; a slow model states the expected time and asks first. \\
+    Seed spread & 01 & 40 & For the ensemble model, a separate view of the spread between its training
+      seeds for each cell, labelled as neither a confidence interval nor a prediction error. \\
+    Model comparison & 11 & 45 & Two analyses of the same tile compared by rank correlation, mean
+      absolute difference, top-$k$ overlap and the largest disagreements; descriptive only. \\
+    Candidate list and report & 12 & 48, 51 & Candidates ranked by stated criteria with the reason for
+      each, exportable as CSV, and a self-contained HTML report that loads nothing from the network,
+      both labelled retrospective and development-stage. \\
     \midrule
     \multicolumn{4}{@{}l}{\textit{B. Reference data and context}}\\*
     Protein search and tile map & 04 & 15--16 & Search by gene or accession; a tile map with the
@@ -197,8 +205,14 @@ for each capability.
     Measured and ClinVar layers & 05, 06 & 17, 18, 35 & Measured $\Delta$PSI overlaid and labelled
       as training data rather than validation; ClinVar missense variants with source attribution and
       the diagnostic disclaimer. \\
-    Model card and sources & 07 & 19, 21, 22 & Evidence, limitations and weight hashes of the
-      served model; sources with versions and licences, and the sources deliberately not used. \\
+    Model card and sources & 07 & 19, 21, 22, 69 & Evidence, limitations and weight hashes of each
+      registered model under the four DOME headings; sources with versions and licences, and the
+      sources deliberately not used. \\
+    ClinVar releases & 06 & 60--61 & A newer ClinVar release loaded beside the one in use and compared
+      before it is put in use; a saved analysis keeps its own overlay. \\
+    Sequence features and structure & 06 & 65--68 & Curated UniProt features as a second overlay and a
+      locally prepared AlphaFold structure coloured by the footprint, both offered only where the
+      sequences are identical, the structure always labelled a prediction. \\
     \midrule
     \multicolumn{4}{@{}l}{\textit{C. Workspace}}\\*
     Projects and history & 10 & 31--33 & Create, rename and delete projects, with a summary of
@@ -211,28 +225,62 @@ for each capability.
       Spearman with $n$. Imports never retrain the model. \\
     Export with provenance & 03 & 12--14, 34 & CSV, JSON and job manifests, each naming the model,
       hashes, sources, versions and the development-evidence label. \\
+    Protein-level footprint & 08 & 43, 44, 49 & For a finished protein job, the footprint along the
+      protein as one lane per tile without averaging overlaps; several proteins per job; an estimate
+      of the remaining time. \\
+    Charts and MaveDB & 05, 09 & 46, 47, 62--64 & Charts of matched pairs with $n$, the agreement of a
+      project's comparisons over time, and a MaveDB score set read by its identifier as a separate,
+      non-pooled endpoint. \\
+    Project package & 10 & 58--59 & A project exported as one package and read back as a new
+      project after its hashes and schema revision are checked; no model weights inside. \\
+    \midrule
+    \multicolumn{4}{@{}l}{\textit{D. Operation, interface and accounts}}\\*
+    Administration view & 13 & 53, 54 & Reference load, loaded models, worker liveness, queue, cache
+      counts, sizes and schema version; counts and states only. \\
+    Backup and restore & 13 & 52 & One command each; the manifest is checked first, a schema
+      mismatch is refused and nothing is overwritten without confirmation. \\
+    Workers, cache and command line & 08 & 43, 50 & Several workers share the queue by job priority;
+      repeated scores come from a cache; a command line and a Python client use the same scoring path. \\
+    Two languages & all & 70 & English and Vietnamese interface; limitation labels keep their meaning
+      and order; exports and provenance stay in English. \\
+    Accounts (public) & 14, 15 & 71--79 & Registration with e-mail verification, sign-in, password
+      change and reset, account deletion and the inactivity rule. \\
+    Sharing and roles (public) & 18 & 80--83, 88, 89 & Owner, editor and viewer roles by accepted
+      invitation, enforced by the access rules of every route and by membership filters in the
+      database. \\
+    Users and quotas (public) & 16, 17 & 85--87 & Account list with counts, lock and unlock, roles,
+      one-time reset codes, quotas and the audit log, through a tunnel only. \\
+    Guest demonstration (public) & 19 & 84 & A few bundled sample tiles scored with the serving model;
+      nothing typed, searched, exported or stored. \\
   \bottomrule
 \end{longtable}}
 
 Four limits apply to every capability in the table and are stated in the interface where the
 numbers appear. Every score is a development benchmark result: it is neither independent validation
 nor a probability of disease. A comparison with imported measurements is not independent validation
-either, because the user chooses what to import. The served model is selected by configuration, and
-which model is the default on a given installation is a deployment setting rather than a scientific
-decision (Section~\ref{sec:local-execution}). Finally, the retired share link is not presented as a
-feature.
+either, because the user chooses what to import, and a comparison of two models does not say which of
+them is right. The model that serves by default is a setting of each installation, chosen by its operator with
+the evidence stated, never by a development ranking (Section~\ref{sec:local-execution}). Finally, the retired share link is not
+presented as a feature.
 
 % FROZEN until plan-system G-SYS (plan-report 5.6): overall diagram/section, update once.
 \section{System Architecture}
 \subsection{Architectural Components}
 Figure~\ref{fig:app-architecture} shows the components that exist in the implementation and how
-they are deployed. All listeners bind to the loopback interface; reference preparation and model
-training are separate offline activities rather than runtime services.
+they are packaged. In the standard configuration all listeners bind to the loopback interface;
+reference preparation and model training are separate offline activities rather than runtime
+services. The public configuration adds one entry service in front of the same components and is
+described with the deployment view in Section~\ref{sec:local-execution}.
 
-The React client owns input handling, the matrix and ranking interaction, and the project, job and
-import screens. The API validates input, applies the domain rules, serves reference annotations and
-stores snapshots. The worker executes queued items using the same inference package, so a batch
-result and an interactive result come from one implementation. The database holds reference data,
+The React client owns input handling, the matrix and ranking interaction, and the project, job,
+import, account and administration screens. The API validates input, applies the domain rules, serves
+reference annotations and stores snapshots. Every request first passes an access layer that holds one
+rule per route; in the standard configuration that layer lets everything through, and in the public
+configuration it decides who may call the route (Section~\ref{sec:app-access}). A per-process cache
+keyed by sequence, model, weights, calibrator and code version sits in front of scoring, so reopening
+or exporting a tile scored a moment ago does not repeat the computation. One or more workers execute
+queued items using the same inference package, so a batch result and an interactive result come from
+one implementation. The database holds reference data,
 job state and all project-owned records; uploaded import files live outside it under generated
 names. The reference ETL never writes user observations into the research data, and project imports
 never write into the reference tables.
@@ -240,11 +288,10 @@ never write into the reference tables.
 \begin{figure}[htbp]
   \centering
   \input{assets/figures/app-architecture}
-  \caption[Implemented components and their deployment]{Implemented components and their deployment. Only the web container publishes a port,
-  on the loopback address; the API, the worker and the database are reachable only inside the
-  container network. The worker shares the API image and the inference package but never serves
-  requests, and the two communicate only through queue rows, which is what allows either to be
-  restarted independently. Both load model and gate weights from the models volume; PyTorch is
+  \caption[Implemented components and their packaging]{Implemented components and their packaging in the standard configuration. Only the web container publishes a port, on the loopback address, and it serves the built interface with content-security-policy headers and proxies the API and health-check routes; the API, the workers and the database are reachable only inside the container network. The access rules are applied to every request before
+  its handler. Workers share the API image and the inference package but never serve requests, and
+  they communicate with the API only through queue rows, which is what allows any of them to be
+  restarted independently and more of them to be added. Both load model and gate weights from the models volume; PyTorch is
   present only when the image is built for LoRA-D. The ETL is a one-off step and the only component
   that reads the research data. Drawn from the compose file and the code; technology logos are
   from Simple Icons (CC0) and remain trademarks of their owners.}
@@ -258,7 +305,10 @@ while the item is pending or its lease has expired, so two workers cannot own th
 abandoned lease is recoverable. Second, scoring happens outside any database transaction, and the
 commit step re-checks lease ownership, cancellation and project deletion before writing; a unique
 constraint on the item identity makes a duplicate result impossible even if those checks race.
-Both choices were made to satisfy the restart requirement rather than for throughput.
+Both choices were made to satisfy the restart requirement rather than for throughput, and they are
+also what lets several workers share one queue: workers claim items by job priority and then by age,
+never hold more than a fixed number of live items of one job, and report a heartbeat that the
+administration view uses to show which of them are alive.
 
 \subsection{Interaction Between Components}
 A single-tile preview is validated and scored without persistence, which keeps exploration cheap and
@@ -267,12 +317,7 @@ client submits a job, the API validates the input and pins the model, calibrator
 versions, and returns a job identifier immediately. From then on the client only polls, and the
 worker advances the job one item at a time.
 
-Figure~\ref{fig:app-job-states} shows the states this produces. The two levels are deliberately
-different: an item either succeeds, is refused by a rule such as the domain gate, fails, or is
-cancelled, whereas the job summarises its items. A job is complete only when every item succeeded;
-a mixture with at least one success is reported as partial rather than as success, and a job whose
-items all ended without a success is a failure. This is why a whole-protein scan over a protein with
-a few out-of-domain windows is correctly shown as partial instead of silently succeeding.
+Figure~\ref{fig:app-job-states} shows the states this produces. An item succeeds, is refused by a rule such as the domain gate, fails or is cancelled, whereas the job summarises its items: it is complete only when every item succeeded, partial when some but not all did, and a failure when none did. A whole-protein scan over a protein with a few out-of-domain windows is therefore shown as partial instead of silently succeeding.
 
 \begin{figure}[htbp]
   \centering
@@ -308,14 +353,7 @@ so reopening an old analysis shows what was computed then, not what the present 
 produce.
 
 \subsection{Technology Choices and Trade-offs}
-React supports the interactive matrix, filtered tables and long-running-task states. FastAPI keeps the
-model computation in Python and provides an explicit REST contract. A local worker separates job
-execution from interactive requests without introducing a cloud service. Persistent projects require
-a database and snapshot lifecycle beyond the baseline transient preview. The trade-offs are local
-resource limits, file/database consistency and additional recovery/deletion tests. SQLite remains
-useful for isolated tests, and the suite is run against both databases. The contract is part of the
-test suite rather than documentation: every operation it declares is implemented and exercised, so a
-schema entry cannot stand in for a feature.
+React supports the interactive matrix, filtered tables and long-running-task states. FastAPI keeps the model computation in Python and provides an explicit REST contract, which is part of the test suite rather than documentation: every operation it declares is implemented and exercised. A local worker separates job execution from interactive requests without a cloud service, and persistent projects need a database and a snapshot lifecycle. The trade-offs are local resource limits, file and database consistency, and the recovery and deletion tests that follow. SQLite remains useful for isolated tests, and the suite runs against both databases.
 
 \begin{figure}[htbp]
   \centering
@@ -329,34 +367,39 @@ schema entry cannot stand in for a feature.
 
 
 % FROZEN until plan-system G-SYS (plan-report 5.6): overall diagram/section, update once.
-\section{Data Design}
+\needspace{6\baselineskip}\section{Data Design}
 \subsection{Data Sources and Preprocessing}
 Reference snapshots have version/date, checksum and terms of use. Research-only sources and
 project-imported observations are kept distinct from served reference data (Table~\ref{tab:sources}).
+The public configuration applies one further gate: it serves only sources whose licence class permits
+redistribution, so a source flagged by mistake cannot reach visitors.
 
 \subsection{Conceptual Data Model}
-Figure~\ref{fig:app-cdm} states what the system has to remember, independently of any table. Three
-areas appear, and the separation between them is a requirement rather than a convenience. Reference
-data describe the world as a pinned snapshot: sources, proteins, their tiles, the measured cells of
-the published assay, and the annotated variants. Workspace data describe what this user did: a
-project, the jobs submitted in it, the analyses those jobs produced and the cells of each analysis.
-Imported data describe measurements the user brought along, together with the comparisons that
-confront them with predictions. A model version is referenced by every job and analysis, and by each tile whose domain label
-comes from the gate model, because every stored score must name the artefact that produced it.
+Figure~\ref{fig:app-cdm} states what the system has to remember, independently of any table. Three areas appear, and the separation between them is a requirement rather than a convenience. Reference data describe the world as a pinned snapshot: sources, proteins, their tiles, the measured cells of the published assay and the annotated variants. Workspace data describe what this user did: a project, its jobs, the analyses those jobs produced and their cells. Imported data are measurements the user brought along, with the comparisons that confront them with predictions. A model version is referenced by every job and analysis and by each tile whose domain label comes from the gate model, because every stored score must name the artefact that produced it. ClinVar variants and curated sequence features keep several releases side by side, so that a newer release can be inspected before it is put in use.
+
+The lower panel of the figure is a fourth area, used only by the public configuration. A user account
+owns projects and holds memberships in projects of others; sessions, one-time e-mail links and
+quota overrides belong to the account and disappear with it. The owner is a property of the project
+rather than a membership row, which makes ``exactly one owner'' true by construction. The audit log
+refers to accounts by identifier only, so it survives the deletion of the account it describes, and
+outgoing messages are addressed by e-mail address without any link to project content. In the
+local configuration this area stays empty and every project has no owner.
 
 \begin{table}[htbp]
   \centering
-  \caption{Data roles in research and the first local release}\label{tab:sources}
+  \caption{Data roles in research and in the application}\label{tab:sources}
   \small
-  \begin{tabularx}{\textwidth}{|P{4.0cm}|X|}
-    \hline \textbf{Source} & \textbf{Role and boundary} \\ \hline
-    Zhang Mendeley v2 \citep{zhang2023data} & Mutation labels and reference observations; training use labelled. \\ \hline
-    GEO GSE240610 \citep{geo240610} & GPS screen context; preserve estimator and source provenance. \\ \hline
-    UniProtKB/Swiss-Prot & Pinned human reference sequences, accessions and coordinate/WT checks. \\ \hline
-    ClinVar & First-release missense annotation; source/review/conflict state, attribution and diagnostic disclaimer. \\ \hline
-    Project CSV/TSV & User observations for assay-aware comparison only; preserve source, units and replicates. \\ \hline
-    Voutsinos/PAP \citep{voutsinos2026} & Research baselines and transfer-learning studies; not a replacement for mutation labels. \\ \hline
-    Larsen \citep{larsen2025} and other restricted sources & Research-only consideration subject to rights; not automatically imported into the service. \\ \hline
+  \begin{tabularx}{\textwidth}{@{}P{4.0cm}X@{}}
+    \toprule \textbf{Source} & \textbf{Role and boundary} \\ \midrule
+    Zhang Mendeley v2 \citep{zhang2023data} & Mutation labels and reference observations; training use labelled. \\ \addlinespace[2pt]
+    GEO GSE240610 \citep{geo240610} & GPS screen context; preserve estimator and source provenance. \\ \addlinespace[2pt]
+    UniProtKB/Swiss-Prot \citep{uniprot2023} & Pinned human reference sequences, accessions and coordinate/WT checks. \\ \addlinespace[2pt]
+    ClinVar \citep{landrum2018} & Missense annotation; source/review/conflict state, attribution and diagnostic disclaimer; a newer release is loaded beside the one in use and compared before it replaces it. \\ \addlinespace[2pt]
+    UniProtKB sequence features & Curated features of the tile as a second overlay, shown only where the curated and served sequences are identical. \\ \addlinespace[2pt]
+    AlphaFold DB \citep{varadi2022} & Predicted structures prepared on the local computer (CC~BY~4.0), always labelled as predictions. \\ \addlinespace[2pt]
+    Project CSV/TSV, MaveDB score set \citep{esposito2019} & User observations for assay-aware comparison only; preserve source, units and replicates; a score set is read by its identifier and committed like a file. \\ \addlinespace[2pt]
+    Voutsinos/PAP \citep{voutsinos2026} & Research baselines and transfer-learning studies; not a replacement for mutation labels. \\ \addlinespace[2pt]
+    Larsen \citep{larsen2025} and other restricted sources & Research-only consideration subject to rights; not automatically imported into the service. \\ \bottomrule
   \end{tabularx}
 \end{table}
 
@@ -365,52 +408,38 @@ The logical model fixes identity, ownership and the invariants that the implemen
 able to break. Table~\ref{tab:app-ldm} lists them per entity group. Two decisions deserve emphasis.
 An analysis is immutable: rerunning never overwrites history but creates a new entry, which is what
 makes a saved result citable. Ownership is expressed as a cascade from the project, so deletion has
-one definition in one place instead of being reimplemented in each screen.
+one definition in one place instead of being reimplemented in each screen. Accounts add a second
+owner of rows, the account itself, with one deliberate asymmetry: the database refuses to delete an
+account that still owns a project, so the application must first hand each such project to an editor
+or delete it with its files.
 
 \subsection{Physical Data Model}
-Table~\ref{tab:app-pdm} is the implemented schema, read from the object-relational mapping of the
-service and cross-checked against the migrations: \nAppTables{} tables, of which eleven come from the
-initial migration and eight from the workspace migration, with two later migrations adding a
-borderline domain state and an index. The check is mechanical, so the table cannot drift from the
-code: the generator fails if a mapped table is missing from the migrations or the reverse.
+Table~\ref{tab:app-pdm} is the implemented schema, read from the object-relational mapping of the service and cross-checked against the migrations: \nAppTables{} tables created by \nAppMigrations{} migrations. The initial migration creates \nAppTablesInitial{} of them, the workspace migration \nAppTablesWorkspace{} and the account migration \nAppTablesAccounts{}; the remaining \nAppTablesLater{} keep several reference releases, record sequence features, store model comparisons and track live workers. The check is mechanical, so the table cannot drift from the code: the generator fails if a mapped table is missing from the migrations or the reverse.
 
 Three properties of that table carry design intent. The check constraints are where the state
 machines of Figure~\ref{fig:app-job-states} actually live, which is why an invalid state cannot be
-written even by a direct database client. The cascade column shows that every project-owned table
-deletes with its project while reference tables do not, so the deletion rule of the logical model is
-enforced by the schema rather than by application code. The indexes are not decorative: the one on
-the variant file date was added after a measurement showed that computing the current annotation
-release scanned the whole variant table on every annotated tile, which cost about
-$290$~ms per tile until the index reduced the per-tile cost of a whole-protein job from $324$ to
-$54$~ms.
+written even by a direct database client; the states of an account and of a membership are fixed the
+same way. The cascade column shows that every project-owned table deletes with its project while
+reference tables do not, so the deletion rule of the logical model is enforced by the schema rather
+than by application code. The two release tables carry a partial unique index that admits at most
+one release in use, so activating a new release cannot leave two in use at once. An index on the variant file date was added after a measurement showed that computing the current annotation release scanned the whole variant table on every annotated tile, which cost about $290$~ms per tile; with the index, the per-tile cost of a whole-protein job fell from $324$ to $54$~ms.
 
 \begin{figure}[htbp]
   \centering
   \input{assets/figures/app-cdm}
   \caption[Conceptual data model]{Conceptual data model. Shaded entities are pinned reference data, which the application reads
   and never writes a measurement into; thick arrows are ownership, so deleting a project removes
-  what it owns and nothing else. The three areas correspond to three different kinds of trust:
-  published reference data, work this user performed, and measurements this user supplied. A
+  what it owns and nothing else. The upper three areas correspond to three different kinds of trust:
+  published reference data, work performed in a project, and measurements supplied by a user. A
   comparison is the only entity that deliberately joins a prediction with a measurement, and it
-  stores its own outcome so that the judgement is reproducible later.}
+  stores its own outcome so that the judgement is reproducible later. The lower panel holds the
+  account entities of the public configuration; Project and Job are repeated there with dashed
+  outlines to show where accounts attach. Drawn from the foreign keys of the implemented schema.}
   \label{fig:app-cdm}
 \end{figure}
 
 
-The implemented schema departs from the logical design in two ways, both recorded. Some surrogate
-keys and nullability choices differ, and the workspace tables carry additional operational columns:
-the worker lease fields that the durable queue needs and that a purely logical design did not
-anticipate. Both departures are stated here so that the design and the code can be compared rather
-than silently diverging. Legacy share-link tables from an earlier
-iteration remain in the schema but are not part of this release: the public-sharing requirement was
-retired, and those tables are not used as project history.
-
-\section{Implemented Features}\label{sec:app-features}
-This section describes the five capabilities that carry the thesis. Each is given with its purpose
-and user, the path an input takes through validation and processing, the tables and operations
-involved, the scientific constraint it has to respect, and the executed evidence that it works.
-Numbers quoted here are from the recorded acceptance run of the first release, on the host described
-in Section~\ref{sec:app-evaluation}.
+The implemented schema departs from the logical design in two recorded ways: some surrogate keys and nullability choices differ, and the workspace tables carry operational columns, such as the worker lease fields that the durable queue needs. Legacy share-link tables also remain in the schema but are not a feature: the public-sharing requirement was retired, the tables are not used as project history, and the public configuration switches their routes off entirely.
 
 \begin{table}[htbp]
   \centering
@@ -437,9 +466,35 @@ in Section~\ref{sec:app-evaluation}.
     unique per dataset, sequence, position, replacement and replicate. & from project \\
     Comparison & Identified on its own, references one analysis and one dataset of the same project,
     and stores the compatibility decision with the aligned counts. & from project \\
+    Model comparison & References two different analyses of the same project and stores the metrics
+    with both provenances; it is immutable. & from project \\
+    Reference release & A ClinVar or sequence-feature release; at most one per kind is in use, and a
+    saved analysis keeps the overlay it was stored with. & from source \\
+    Account & One per lowercased e-mail address, with a state from a fixed list; it cannot be
+    deleted while it owns a project. & none \\
+    Session, link, quota & A session and a one-time link are stored only as hashes and expire after
+    creation; a quota row overrides the instance defaults. & from account \\
+    Membership & Keyed by project and account; the role is editor or viewer, never owner, and the
+    membership is active exactly when it has been accepted. & from both \\
     \bottomrule
   \end{tabularx}}
 \end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption[Implemented physical data model]{Implemented physical data model, read from the service code. ``Casc.'' counts foreign keys
+  that delete with their parent, ``Uq.'' unique constraints, ``Ck.'' check constraints and ``Idx.''
+  explicit indexes; ``FK'' counts foreign-key constraints and ``Mig.'' is the migration that creates
+  the table.}
+  \label{tab:app-pdm}
+  \input{assets/ch4/tab-app-pdm}
+\end{table}
+
+\FloatBarrier
+
+\section{Implemented Features}\label{sec:app-features}
+This section describes the five capabilities that carry the thesis. Each is given with its purpose and user, the path an input takes through validation and processing, the tables and operations involved, the scientific constraint it has to respect, and the executed evidence that it works. Numbers quoted here come from the recorded acceptance run of the first release (Section~\ref{sec:app-evaluation}); later capabilities are listed in Table~\ref{tab:app-functions}.
+
 
 
 \subsection{The Effect Matrix and the Footprint Track}
@@ -459,15 +514,6 @@ the event they refer to.
 Figure~\ref{fig:app-predict-flow} shows the path of one request, including the two places where
 the system refuses to answer.
 
-\begin{table}[htbp]
-  \centering
-  \caption[Implemented physical data model]{Implemented physical data model, read from the service code. ``Casc.'' counts foreign keys
-  that delete with their parent, ``Uq.'' unique constraints, ``Ck.'' check constraints and ``Idx.''
-  explicit indexes; ``Mig.'' is the migration that creates the table. ``FK'' counts foreign-key
-  constraints and ``Casc.'' how many of them delete with their parent.}
-  \label{tab:app-pdm}
-  \input{assets/ch4/tab-app-pdm}
-\end{table}
 
 \textbf{Tables and operations.} \texttt{POST /v1/predict} for a preview;
 \texttt{GET /v1/\allowbreak{}proteins/\allowbreak{}\{id\}/\allowbreak{}tiles} for the stored alternative. A saved result becomes an
@@ -510,10 +556,11 @@ top five, ten and twenty substitutions of the tile.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.92\textwidth]{assets/screenshots/05-result-matrix.png}
-  \caption[The effect matrix as rendered by the application]{The effect matrix as rendered by the application. The domain banner and the warnings
-  appear above the numbers by design. Wild-type cells are masked, and the legend states the event
-  that the calibrated probability refers to. Captured from the running application with reference
-  data, not from a mock-up.}
+  \caption[The effect matrix as rendered by the application]{The effect matrix as rendered by the application. The domain banner, the warnings and
+  the evidence label appear above the numbers by design. Wild-type cells are masked, and the legend
+  states the event that the calibrated probability refers to. Captured from the application running
+  on a copy of the author's data with the adapted model serving; this tile is one of that model's
+  training peptides, which is why the warning says its scores are not an out-of-sample estimate.}
   \label{fig:app-matrix}
 \end{figure}
 
@@ -608,9 +655,10 @@ comparison against a saved analysis.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.92\textwidth]{assets/screenshots/06-job-progress.png}
-  \caption[A durable job in progress]{A durable job in progress. Counts are shown per outcome, so a refused window is visibly
-  distinct from a failure, and the job is reported as partial rather than successful when the gate
-  refuses part of the protein.}
+  \caption[A durable whole-protein job]{A durable whole-protein job. Counts are shown per outcome, so a refused window is
+  visibly distinct from a failure, and the job is reported as partial rather than successful when the
+  gate refuses part of the protein: here three of the eight windows of BAX (UniProt Q07812). Captured
+  on a copy of the author's data with the adapted model serving.}
   \label{fig:app-job}
 \end{figure}
 
@@ -632,53 +680,166 @@ the model registry rather than from prose, and Figure~\ref{fig:app-comparison} s
 with its row counts. Export of a \nAppProteinTiles{}-window job manifest produces a \nAppExportMb{}~MB file in
 \nAppExportSeconds{}~s, and a preview of \nAppImportRows{} imported rows completes in \nAppImportSeconds{}~s.
 
-% FROZEN until plan-system G-SYS (plan-report 5.6): overall diagram/section, update once.
-\section{Local Execution View}\label{sec:local-execution}
-One computer hosts the browser, API, worker, database and workspace files. The release runs in two
-equivalent ways. On the host, the API and the worker are started as two processes, or as one process
-with the worker embedded. In containers, four long-running services come up together: the database,
-the API, the worker and the web server, with a fifth one-off container that loads the prepared
-reference data read-only. A development profile adds hot reload. Only the web server
-publishes a port, and only on the loopback address; the API, worker and database are reachable only
-inside the container network. The same code supports PostgreSQL~16, the accepted local database,
-and SQLite for isolated development and tests.
-
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.86\textwidth]{assets/screenshots/12-model.png}
-  \caption[The model and evidence page]{The model and evidence page. The served model, its calibrator, the domain gate and the
-  reference sources are listed with their versions; the evidence boundary is stated on the page that
-  users consult when they want to know what a score means.}
+  \includegraphics[width=0.92\textwidth]{assets/screenshots/12-model-summary.png}
+  \caption[The model and evidence page]{The model and evidence page of the adapted model. What the model predicts, its domain,
+  its evidence label and its weights hash come first; below them the page summarises the model under
+  the four DOME headings of \citep{walsh2021} (data, optimisation, model, evaluation), each line copied
+  from the registry record. Only the top block is shown, and the freeze time and the weights hash are
+  masked in this print. Captured on a copy of the author's data.}
   \label{fig:app-model}
 \end{figure}
-
-\textbf{Two serving models.} The ridge model needs only numerical libraries; the adapted model needs
-PyTorch and the protein language model, which are installed only when the container image is built
-with that option, so the default image stays small. Switching between the models is a configuration
-change and does not alter any stored analysis, because every snapshot names the model that produced
-it. The adapted model reproduces the research implementation exactly, but it is slow on a processor
-without acceleration: about \nAppLoraLatPfive{}~s per tile at the 95th percentile against
-\nAppRidgeContainerPfive{}~ms for the ridge model in the same container, so it does not meet the proposed
-300~ms target. The delivered configuration therefore keeps the ridge model as default. Selecting
-the adapted model in a local installation is a deployment choice; it changes neither the result of
-any stored analysis nor the status of any claim in Chapter~\ref{chap:evaluation}.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.86\textwidth]{assets/screenshots/08-comparison.png}
   \caption[Comparing predictions with imported measurements]{Comparing predictions with imported measurements. Matched, unmatched and conflicting row
   counts are shown with the metrics, and the imported dataset keeps its own assay metadata so that an
-  incompatible endpoint cannot be pooled into a single score. The imported values in this
-  illustration were derived from the prediction itself, so the near-perfect agreement shown is an
-  artefact of the illustration and not a measurement.}
+  incompatible endpoint cannot be pooled into a single score; below them, the charts of matched pairs
+  state $n$. The imported values in this illustration were derived from the prediction itself, so the
+  near-perfect agreement and the constant residual are artefacts of the illustration, not a
+  measurement. Captured on a copy of the author's data with the adapted model serving.}
   \label{fig:app-comparison}
 \end{figure}
 
+% Keep the two evidence figures inside this section (they drifted into the Deployment View).
+\FloatBarrier
+
+\section{Accounts, Roles and Access Control}\label{sec:app-access}
+This section designs the part of the application that exists only in the public configuration:
+who may call which route, how an account lives and ends, and what the server keeps about its users.
+The local configuration contains the same code but never activates it; its behaviour, contract and
+tests are unchanged, which the test suite checks by running every earlier case in both
+configurations.
+
+\textbf{Purpose and users.} The public configuration serves the three actors of
+Table~\ref{tab:access-model}. A guest may look at a few bundled sample tiles. A researcher works in
+projects, either as their single owner or as an editor or viewer who has accepted an invitation. An
+administrator keeps the demonstration usable by managing accounts and quotas without reading anyone's
+work.
+
+\textbf{Flow of a request.} Figure~\ref{fig:app-access-control} follows one request through the access
+layer. Every route carries exactly one rule: public, guest demonstration, signed in, project role,
+administration, or switched off. The rule is looked up before the handler runs, so a check cannot be
+forgotten in one screen; a route without a rule stops the application at start-up instead of shipping
+unclassified. Public routes and the bundled sample tiles pass at once and the legacy share links
+answer as if they did not exist. Every other request needs a valid session, otherwise it is answered
+with a request to sign in. An administration route then requires the administrator role. A
+project-scoped route is decided by one database query that joins the requested resource to its
+project and to the caller's accepted membership; nothing of another account is loaded and filtered
+afterwards. No row means \emph{not found}, with the same code and message as an identifier that does
+not exist, so that a stranger cannot learn which identifiers are in use; a member whose role is too
+low for a write is told that it is forbidden, because a member already knows the project exists.
+Identifiers carried in a request body or in a query parameter are checked by the same function as
+those in the path.
+
+\begin{figure}[htbp]
+  \centering
+  \input{assets/figures/app-access-control}
+  \caption[Access control of one request in the public configuration]{Access control of one request in the public configuration. Each route has one rule,
+  looked up before its handler. Project-scoped access is decided by a single database query over the
+  caller's accepted membership, and a missing grant is answered exactly like a missing identifier.
+  Original diagram drawn from the access layer of the service.}
+  \label{fig:app-access-control}
+\end{figure}
+
+\textbf{Life of an account.} Figure~\ref{fig:app-account-states} shows the states an account goes
+through. Registration creates a pending account that cannot sign in until the one-time link sent to
+its address is followed. Five wrong passwords refuse sign-in for fifteen minutes without changing the
+state, and the administrator can lock and unlock an account. An account is deleted in two steps by its
+owner, or after thirty days without use, with a notice five days earlier to the account and to the
+members of its projects; administrators are exempt from that rule so that the operator cannot lose
+the instance. Deleting an account hands each project it owns to its longest-standing editor, or
+deletes the project with its files when there is none, and a worker stops writing results for a
+member who has lost the right to write.
+
+\begin{figure}[htbp]
+  \centering
+  \input{assets/figures/app-account-states}
+  \caption[Life cycle of an account in the public configuration]{Life cycle of an account in the public configuration. The temporary refusal after
+  wrong passwords is not a state of its own; a lock by the administrator is. Deleting an account
+  never deletes a project that another member can keep. Original diagram drawn from the account code
+  and its database constraints.}
+  \label{fig:app-account-states}
+\end{figure}
+
+\textbf{Protection rules.} Each rule below is enforced in code and covered by a test case of
+Section~\ref{sec:app-security-tests}.
+\begin{itemize}
+  \item Passwords are stored only as Argon2id hashes, must have at least twelve characters and are
+        checked against a bundled list of common passwords without contacting any outside service.
+  \item A session is a random token kept on the server only as a hash, sent in a cookie that scripts
+        cannot read, that is withheld from cross-site sub-requests and that travels only over HTTPS\@.
+  \item Registration, sign-in, password reset and invitation give the same answer whether or not the
+        address is registered, so the service cannot be used to discover who has an account.
+  \item Each one-time link carries the credentials of the registration that produced it, so that
+        registering someone else's address in advance cannot later take over that person's account.
+    \item An e-mail message carries only a one-time link or a notice, never a sequence, an observation,
+        a result or the name of a project; a daily encrypted backup is copied off the server.
+
+  \item The administrator sees counts and states only, never the contents of a project, and has no
+        control over which model serves; every administrative action is written to an audit log
+        that itself holds no sequence, password, token or e-mail address.
+  \item Per-user quotas on projects, daily jobs, items per job and storage are checked against the
+        owner of the project concerned, and a refusal states the limit and the current usage.
+  
+\end{itemize}
+
+\textbf{Evidence.} The access table is tested as a matrix generated from the routes of the running
+application, the account rules by their own cases, and the whole public configuration on the local
+computer; Section~\ref{sec:app-security-tests} reports the results. Two limits are recorded here
+because they belong to the design: the command-line interface and the Python client cannot yet sign
+in, so they work only against the local configuration, and storage use is computed by reading the
+project directory on each check, which suits a few dozen users rather than a large service.
+
+% Overall section updated for the frozen system (plan-report 6.2, 6.8).
+\section{Deployment View}\label{sec:local-execution}
+The application has two configurations, drawn side by side in Figure~\ref{fig:app-deployment}. The \emph{local configuration} is the standard one, and every result of this thesis was produced in it. One computer hosts the browser, API, workers, database and workspace files. On the host, the API and the worker run as two processes or as one process with the worker embedded; in containers, the database, API, worker and web server come up together, with a one-off container that loads the prepared reference data read-only. Only the web server publishes a port, on the loopback address. There is no sign-in: the person at the computer is the operator and owns every project. The same code supports PostgreSQL~16, the accepted local database, and SQLite for isolated development and tests.
+
+\begin{figure}[htbp]
+  \centering
+  \input{assets/figures/app-deployment}
+  \caption[Deployment of the local and the public configuration]{Deployment of the local and the public configuration. (a)~The standard local
+  configuration publishes one port on the loopback address and asks for no sign-in. (b)~The public
+  configuration adds a TLS entry service, switches the API to accounts and access rules, reaches the
+  administration view only through a tunnel to the server's loopback port, sends e-mail that carries
+  only links and notices, and backs up the database encrypted to a key held off the server. The
+  public configuration was installed and tested on the local computer with copies of the data; it
+  has not been deployed. Drawn from the container definitions and the entry-service configuration.}
+  \label{fig:app-deployment}
+\end{figure}
+
+The \emph{public configuration} is a separate overlay on the same containers, intended for a
+time-limited demonstration to the examiners and a small research group. Its entry service terminates
+TLS, sends security headers, publishes only ports 80 and 443 and refuses every administration route
+before the request reaches the application. The settings that make it safe are written into the overlay itself, so a forgotten variable cannot open the single-operator mode to the Internet: the accounts mode, secure cookies, outgoing mail and the absence of any outside lookup. The administrator reaches the administration view through an encrypted tunnel to the server's loopback port, which the entry service never forwards. A daily job dumps the database, encrypts the dump to a public key whose private half is kept off the server, and copies it away. On the local computer, with copies of the real volumes, the configuration redirected plain HTTP to HTTPS, sent the expected headers, refused the administration routes at the entry, limited a guest to the sample tiles, kept the legacy share routes switched off, took a new account through registration, verification and sign-in, and wrote neither a token nor an e-mail address to its logs. The encryption step of the backup and a restore on a new machine have not been exercised.
+
+\textbf{Choice of host and sizing.} The intended host is a free-tier cloud virtual machine with
+\nAppSizeCores{} processor cores and \nAppSizeMemGb{}~GB of memory, which is enough for the
+\nAppSizeDbVolume{} database of reference data and leaves the defence demonstration free of running
+costs. To size it before any account was created, the stack was run on the development computer with
+every service pinned to \nAppSizeCores{} cores and memory limits totalling less than
+\nAppSizeMemGb{}~GB\@. Under those limits the ridge model answers a tile in \nAppSizeRidgePfive{}~ms at
+the 95th percentile and the adapted model in \nAppSizeLoraPfive{}~s, slower than the
+\nAppLoraLatPfive{}~s of the unrestricted development computer; peak resident memory is
+\nAppSizeApiMemRidge{} to \nAppSizeApiMemLora{}~MiB for the API, \nAppSizeWorkerMem{}~MiB for a worker
+and \nAppSizeDbMem{}~MiB for the database, and the image without PyTorch is \nAppSizeImageNoTorch{}.
+These figures come from an x86 processor restricted to the target's size. The target uses ARM cores,
+whose per-core speed and numerical kernels differ, so they size the plan but are not a measurement
+of the target.
+
+\textbf{Two serving models.} The ridge model needs only numerical libraries; the adapted model needs
+PyTorch and the protein language model, which are installed only when the container image is built
+with that option. The model that answers a request naming none is a setting of the installation, chosen by its operator, never an automatic consequence of a development ranking, and the running service reports which model it uses together with its weights hash. On the author's local installation, which is also the one used for the defence, the author chose the adapted model and kept the ridge model selectable as the way back. The adapted model reproduces the research implementation exactly but is slow on a processor without acceleration: on the development computer it needs \nAppLoraLatPfive{}~s per tile at the 95th percentile against \nAppRidgeContainerPfive{}~ms for the ridge model in the same container, so it misses the proposed 300~ms target, and the interface states the expected time and asks before a long job starts. The public configuration chooses the other way for a reason of cost alone: its image is built without PyTorch, so the ridge model serves and the adapted model is listed as registered but not serving, with that reason shown. The choice reflects run time on a small server, not prediction quality. Switching the serving model alters no stored analysis, because every snapshot names the model that produced it, and it changes the status of no claim in Chapter~\ref{chap:evaluation}.
 
 \textbf{Security and privacy.} Cross-site write requests are refused, requests must declare a JSON
 body, and the web server sends a strict content security policy with self-hosted fonts, so the page
-loads nothing from another host. Biological sequences are never sent off the computer and never
-appear in logs or URLs. The interface offers light and dark themes, adapts to widths from 360 to
-1440~pixels, and uses fixed scientific colour scales: a reversed Viridis scale for probabilities and
-PuOr for raw effects. Appendix~\ref{app:installation} gives the executed installation and startup
-procedure for both the host installation and the container configuration.
+loads nothing from another host. Biological sequences are never sent to a third party and never
+appear in logs or URLs; the account-specific protections of the public configuration are described
+in Section~\ref{sec:app-access}. The interface is offered in English and Vietnamese, with every
+limitation label keeping its meaning and its place before the numbers in both languages, offers
+light and dark themes, adapts to widths from 360 to 1440~pixels, and uses fixed scientific colour
+scales: a reversed Viridis scale for probabilities and PuOr for raw effects.
+Appendix~\ref{app:installation} gives the executed installation and startup procedure for the host
+installation and the container configuration, and outlines the public configuration.

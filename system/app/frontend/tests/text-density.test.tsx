@@ -73,9 +73,14 @@ describe('UX-16 what must stay in the open is still in the open', () => {
     expect(screen.getByTestId('priority-label')).toHaveTextContent(/Not a validated prioritisation/i);
   });
 
-  it('the attribution duties and the provenance block stay visible', async () => {
+  it('the attribution duties show while their layer is on, and the provenance line stays visible', async () => {
+    const user = userEvent.setup();
     renderApp('/result/uniprot/A6NMZ7/28');
     await screen.findByTestId('heatmap');
+    // 29 Nov 2026: nothing from either source is drawn yet, so neither credit is printed yet
+    expect(screen.queryByTestId('layer-sources')).toBeNull();
+    await user.click(screen.getByRole('checkbox', { name: 'ClinVar variants' }));
+    await user.click(screen.getByRole('checkbox', { name: 'UniProt features' }));
     const sources = await waitFor(() => {
       const el = screen.getByTestId('layer-sources');
       expect(el).toHaveTextContent(/ClinVar/i);
@@ -85,6 +90,16 @@ describe('UX-16 what must stay in the open is still in the open', () => {
     expect(sources).toHaveTextContent(/not for diagnos(tic use|is)/i);   // the ClinVar duty, not merely the credit
     expect(sources).toHaveTextContent(/UniProt/i);
     expect(screen.getByTestId('provenance')).toBeVisible();
+    expect(screen.getByTestId('provenance-line')).toBeVisible();
+    expect(screen.getByTestId('provenance-line')).toHaveTextContent(/not probabilities of disease/);
+  });
+
+  it('the evidence label keeps its limit in the open and folds only its detail', async () => {
+    renderApp('/result/uniprot/A6NMZ7/28');
+    await screen.findByTestId('heatmap');
+    const label = screen.getByTestId('evidence-label');
+    expect(label).toHaveTextContent(/not external validation/);
+    expect(label).toBeVisible();
   });
 });
 
@@ -118,40 +133,53 @@ describe('UX-15 the cell card carries the three additions', () => {
     await screen.findByTestId('heatmap');
     act(() => screen.getByLabelText(/^position 10, G to R/).focus());
     // tile 28 starts at residue 622, so position 10 is residue 631
-    expect(screen.getByTestId('cell-details')).toHaveTextContent(/G10R at position 10 \(residue 631\)/);
+    const card = screen.getByTestId('cell-details');
+    expect(within(card).getByRole('heading')).toHaveTextContent('G10R');
+    expect(card).toHaveTextContent(/10 in the tile · residue 631/);
   });
 
-  it('reports the rank as a share of the tile and against the mean of the position', async () => {
+  it('reports the rank as a share of the tile, the mean of the position and the top-10 % flag', async () => {
     const { act } = await import('@testing-library/react');
     renderApp('/result/uniprot/A6NMZ7/28');
     await screen.findByTestId('heatmap');
     act(() => screen.getByLabelText(/^position 10, G to R/).focus());
-    expect(screen.getByTestId('cell-details')).toHaveTextContent(/the top \d+ % of this tile/);
-    expect(screen.getByTestId('cell-vs-position')).toHaveTextContent(/for the mean of this position/);
+    expect(screen.getByTestId('cell-details')).toHaveTextContent(/\d+ of 532 · top \d+ %/);
+    expect(screen.getByTestId('cell-vs-position')).toHaveTextContent(/^0\.\d+$/);
+    expect(screen.getByTestId('cell-top10')).toHaveTextContent(/^(yes|no)$/);
   });
 
-  it('says the layers are off rather than implying the residue carries nothing', async () => {
-    const { act } = await import('@testing-library/react');
-    renderApp('/result/uniprot/A6NMZ7/28');
-    await screen.findByTestId('heatmap');
-    act(() => screen.getByLabelText(/^position 10, G to R/).focus());
-    expect(screen.getByTestId('cell-layers-off')).toHaveTextContent(/Switch on the ClinVar and UniProt layers/);
-    expect(screen.queryByTestId('cell-no-variant')).toBeNull();
-  });
-
-  it('once a layer has been fetched the card reports it even after the layer is switched off again', async () => {
+  /**
+   * 29 Nov 2026 (author's request, replaces the 10.3 rule "no request while the layer is off"): selecting a cell
+   * looks up ClinVar, UniProt and the measured ΔPSI of the tile, without drawing any layer. Before a selection the
+   * card says so, rather than implying the residue carries nothing.
+   */
+  it('looks up ClinVar, UniProt and measured data when a cell is selected, without switching a layer on', async () => {
     const user = userEvent.setup();
     const { act } = await import('@testing-library/react');
     renderApp('/result/uniprot/A6NMZ7/28');
     await screen.findByTestId('heatmap');
-    const toggle = screen.getByRole('checkbox', { name: 'ClinVar variants' });
-    await user.click(toggle);
-    await waitFor(() => expect(screen.getByTestId('heatmap').querySelectorAll('.glyph').length).toBeGreaterThan(0));
-    await user.click(toggle);                                   // switched off again: the drawing goes …
+    const cell = screen.getByLabelText(/^position 10, G to R/);
+    act(() => cell.focus());
+    expect(screen.getByTestId('cell-clinvar')).toHaveTextContent('select the cell to look it up');
+    expect(screen.queryByTestId('cell-no-variant')).toBeNull();
 
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(screen.getByTestId('cell-clinvar')).toHaveTextContent('900002: G631R, pathogenic'));
+    await waitFor(() => expect(screen.getByTestId('feature-detail')).toHaveTextContent(/Modified residue/));
+    await waitFor(() => expect(screen.getByTestId('cell-measured')).not.toHaveTextContent(/loading/));
+    expect(screen.getByRole('checkbox', { name: 'ClinVar variants' })).not.toBeChecked();
+    expect(screen.getByTestId('heatmap').querySelectorAll('.glyph')).toHaveLength(0);   // nothing drawn
+  });
+
+  it('keeps the selected cell in the card while the pointer moves over another cell', async () => {
+    const user = userEvent.setup();
+    const { act, fireEvent } = await import('@testing-library/react');
+    renderApp('/result/uniprot/A6NMZ7/28');
+    await screen.findByTestId('heatmap');
     act(() => screen.getByLabelText(/^position 10, G to R/).focus());
-    const card = screen.getByTestId('cell-details');
-    expect(card).toHaveTextContent(/ClinVar 900002/);           // … but what is known is still reported
-    expect(screen.queryByTestId('cell-layers-off')).toHaveTextContent(/UniProt layer/);
+    await user.keyboard('{Enter}');
+    fireEvent.mouseEnter(screen.getByLabelText(/^position 12, [A-Z] to A/));
+    expect(within(screen.getByTestId('cell-details')).getByRole('heading')).toHaveTextContent('G10R');
+    expect(screen.getByTestId('cell-hover')).toHaveTextContent(/Pointer: [A-Z]12A/);
   });
 });

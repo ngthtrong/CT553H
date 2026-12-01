@@ -1,0 +1,86 @@
+{
+ "date": "2026-11-30",
+ "scope": "block D D2-D6 (software, not deployed)",
+ "migration_head": "0012",
+ "app_database_revision": "0011 (unchanged; tests on a copy)",
+ "default_model_local": "esm2-35m-lora-d-aa4fc2b7",
+ "scientific_status": "development_not_gate_closure",
+ "static": {
+  "ruff": "clean",
+  "mypy_files": 71,
+  "openapi": "valid",
+  "traceability": "5/5",
+  "tsc": "clean",
+  "eslint": "clean",
+  "check_api": "clean"
+ },
+ "backend": {
+  "host_fast_local": {
+   "passed": 557,
+   "skipped": 1
+  },
+  "host_fast_accounts": {
+   "passed": 537,
+   "skipped": 21
+  },
+  "docker_postgres_local": {
+   "passed": 554,
+   "skipped": 20
+  },
+  "docker_sqlite_local": {
+   "passed": 573,
+   "skipped": 1
+  },
+  "docker_postgres_accounts": {
+   "passed": 534,
+   "skipped": 40
+  }
+ },
+ "frontend": {
+  "vitest": {
+   "passed": 319,
+   "total": 319,
+   "run": "D5"
+  },
+  "playwright_mock": {
+   "passed": 50,
+   "total": 50,
+   "run": "D5"
+  }
+ },
+ "e2e_real": {
+  "lora_d_default_copy_db": {
+   "passed": 17,
+   "skipped": 1
+  },
+  "npz_default_copy_db_2core_12gb": {
+   "passed": 18,
+   "total": 18,
+   "note": "after the shared rate bucket fix; two earlier runs failed one case each on 429"
+  }
+ },
+ "migration_0012_on_real_data_copy": {
+  "projects": 103,
+  "accounts": 0,
+  "revision": "0012"
+ },
+ "security_review": {
+  "reported_at_threshold_8": 0,
+  "fixed_below_threshold": [
+   "pre-registration account hijack (auth.py register/verify)",
+   "IDOR via compare_with query parameter (routers/model_compare.py)"
+  ],
+  "fixed_from_e2e": [
+   "GET /v1/auth/me spent the shared rate bucket (middleware.py)"
+  ]
+ },
+ "not_checked": [
+  "deployment",
+  "manual screen-reader pass of account screens",
+  "23 Vietnamese limitation sentences awaiting review",
+  "AUTH-11 (D10)",
+  "SEC-07 (D8)",
+  "real e2e in accounts mode (D11)",
+  "ARM measurements"
+ ]
+}

@@ -9,6 +9,7 @@ import { useDocumentTitle } from '../lib/hooks';
 import { modelQuery, resolveModel, useModelParam, useModels } from '../lib/models';
 import { checkSequence } from '../lib/validate';
 import { requestStore } from '../state/requestStore';
+import { msg, useT } from '../i18n';
 
 type Tab = 'paste' | 'protein';
 const TAB_KEY = 'df-input-tab';
@@ -23,23 +24,24 @@ function lastTab(): Tab {
 
 type Mode = 'single' | 'batch' | 'protein';
 const MODES: { id: Mode; label: string; hint: string }[] = [
-  { id: 'single', label: 'Single peptide', hint: 'One 28-residue tile; a quick preview, saved only on request.' },
-  { id: 'batch', label: 'Peptide batch', hint: 'Up to 100 peptides as a durable job in a project.' },
-  { id: 'protein', label: 'Whole protein', hint: 'Every full 28-residue window of one protein, as a job.' },
+  { id: 'single', label: msg('Single peptide'), hint: msg('One 28-residue tile; a quick preview, saved only on request.') },
+  { id: 'batch', label: msg('Peptide batch'), hint: msg('Up to 100 peptides as a durable job in a project.') },
+  { id: 'protein', label: msg('Whole protein'), hint: msg('Every full 28-residue window of one protein, as a job.') },
 ];
 
 /** Screen 9.3, New analysis (UC-01, UC-08): single tile, peptide batch or whole protein. */
 export function InputPage() {
-  useDocumentTitle('New analysis');
+  const t = useT();
+  useDocumentTitle(t('New analysis'));
   const [params, setParams] = useSearchParams();
   const mode: Mode = params.get('mode') === 'batch' ? 'batch' : params.get('mode') === 'protein' ? 'protein' : 'single';
   const project = params.get('project') ?? '';
   const [modelId, setModelId] = useModelParam();
   return (
     <>
-      <h1>New analysis</h1>
+      <h1>{t('New analysis')}</h1>
       <fieldset className="mode-picker">
-        <legend className="visually-hidden">Analysis type</legend>
+        <legend className="visually-hidden">{t('Analysis type')}</legend>
         {MODES.map((m) => (
           <label key={m.id} className={`mode-option${mode === m.id ? ' is-active' : ''}`}>
             <input
@@ -53,8 +55,8 @@ export function InputPage() {
                 setParams(next, { replace: true });
               }}
             />
-            <strong>{m.label}</strong>
-            <span className="muted mode-option__hint">{m.hint}</span>
+            <strong>{t(m.label)}</strong>
+            <span className="muted mode-option__hint">{t(m.hint)}</span>
           </label>
         ))}
       </fieldset>
@@ -68,16 +70,17 @@ export function InputPage() {
 
 function SingleInput({ modelId }: { modelId: string | undefined }) {
   const navigate = useNavigate();
+  const t = useT();
   const [tab, setTabState] = useState<Tab>(lastTab);
   const [seq, setSeq] = useState('');
   const [blocked, setBlocked] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   // Only the name of the tab is remembered for the session, never the sequence (ui-design §3.1).
-  function setTab(t: Tab) {
-    setTabState(t);
+  function setTab(next: Tab) {
+    setTabState(next);
     try {
-      window.sessionStorage.setItem(TAB_KEY, t);
+      window.sessionStorage.setItem(TAB_KEY, next);
     } catch {
       // Storage may be blocked; the tab then resets on reload.
     }
@@ -103,20 +106,20 @@ function SingleInput({ modelId }: { modelId: string | undefined }) {
 
   return (
     <>
-      <h2>Predict the effect of every substitution in a 28-residue degron tile</h2>
+      <h2>{t('Predict the effect of every substitution in a 28-residue degron tile')}</h2>
       <p className="muted">
-        Assay: GPS (Zhang et al. 2023).{' '}
-        {model ? <>Model <code>{model.model_id}</code>. </> : null}
-        Development benchmark, not an external validation.
+        {t('Assay: GPS (Zhang et al. 2023).')}{' '}
+        {model ? <>{t('Model')} <code>{model.model_id}</code>. </> : null}
+        {t('Development benchmark, not an external validation.')}
       </p>
 
       <div className="card input-card">
-        <div className="tabs tabs--segmented" role="tablist" aria-label="How to choose a tile">
+        <div className="tabs tabs--segmented" role="tablist" aria-label={t('How to choose a tile')}>
           <button type="button" role="tab" id="tab-paste" aria-selected={tab === 'paste'} aria-controls="panel-paste" onClick={() => setTab('paste')}>
-            Paste a sequence
+            {t('Paste a sequence')}
           </button>
           <button type="button" role="tab" id="tab-protein" aria-selected={tab === 'protein'} aria-controls="panel-protein" onClick={() => setTab('protein')}>
-            Choose a protein
+            {t('Choose a protein')}
           </button>
         </div>
 
@@ -125,26 +128,25 @@ function SingleInput({ modelId }: { modelId: string | undefined }) {
             <form onSubmit={submit} noValidate>
               <SequenceInput value={seq} onChange={(v) => { setSeq(v); setBlocked(false); }} forceShow={blocked} inputRef={inputRef} />
               <p className="input-card__note" role="note">
-                <span className="label">Warning</span>{' '}
-                The domain of a typed sequence is predicted from its sequence by the <Term id="domain">domain gate</Term>, not
-                measured. The model was trained only on tiles that behave as degrons (intrinsic wild-type PSI ≤ 4.0).
+                <span className="label">{t('Warning')}</span>{' '}
+                {t('The domain of a typed sequence is predicted from its sequence by the')} <Term id="domain">{t('domain gate')}</Term>{t(', not measured.')}{' '}
+                {t('The model was trained only on tiles that behave as degrons (intrinsic wild-type PSI ≤ 4.0).')}
               </p>
               <div className="row">
                 <button type="submit" className="primary" disabled={seq.trim().length === 0}>
-                  Predict
+                  {t('Predict')}
                 </button>
-                {seq.trim().length === 0 && <span className="muted">Enter a sequence of exactly 28 amino acids.</span>}
+                {seq.trim().length === 0 && <span className="muted">{t('Enter a sequence of exactly 28 amino acids.')}</span>}
               </div>
               <p className="muted input-card__privacy">
-                Your sequence is sent only to get the prediction and is kept in this page&apos;s memory. It is not stored in the
-                address, in the browser storage or on the server, unless you save it to a project.
+                {t("Your sequence is sent only to get the prediction and is kept in this page's memory. It is not stored in the address, in the browser storage or on the server, unless you save it to a project.")}
               </p>
             </form>
           </section>
         ) : (
           <section role="tabpanel" id="panel-protein" aria-labelledby="tab-protein">
             <ProteinSearch onSelect={(p) => navigate(`/protein/${p.uniprot_id}${modelQuery(modelId)}`)} />
-            <p className="muted">Reviewed human proteins. You then choose one of the 28-residue tiles of the protein.</p>
+            <p className="muted">{t('Reviewed human proteins. You then choose one of the 28-residue tiles of the protein.')}</p>
           </section>
         )}
       </div>

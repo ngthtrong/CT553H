@@ -1,0 +1,89 @@
+{
+  "record": "report-validation-2026-12-01-p6",
+  "scope": "independent role review (P6 of prompt-review-fixes-2026-11-30) and the in-scope fixes it produced; formal review, not research acceptance",
+  "scientific_status": "development_not_gate_closure",
+  "baseline": "report-validation-2026-12-01-c1c2 (191 pages)",
+  "reviewers": {
+    "committee": {
+      "findings": 20,
+      "blocking": 0
+    },
+    "non_specialist": {
+      "findings": 24,
+      "blocking": 5
+    },
+    "editor": {
+      "findings": 35,
+      "blocking": 3
+    },
+    "faculty": {
+      "findings": 27,
+      "blocking": 2
+    }
+  },
+  "findings_total": 106,
+  "disposition": {
+    "fixed": 41,
+    "not_fixed_with_reason": 11,
+    "awaiting_the_author": 16
+  },
+  "pages": {
+    "before": 191,
+    "after_one_sided": 189,
+    "after_two_sided": 189
+  },
+  "floats": {
+    "figures": 43,
+    "tables": 71
+  },
+  "sha256": {
+    "one_sided": "f56af6c8ed5cbd5c80038d4ab3443050ac0a53ad2623d5013b487a255f6ae1a5",
+    "two_sided": "ebd2c3dc3c7178f5fba6131eabf58bfb6b5cb72cde79ca5cdade0a96229622df",
+    "one_sided_before": "5a8c2f5c11009c99605c39273fb3c4da9baff91a932e761626d168443381a516"
+  },
+  "checks": {
+    "make_all": "exit 0, 0 overfull in both variants",
+    "make_check": "PASS",
+    "check_float_references": "PASS",
+    "check_layout": {
+      "blocking": 0,
+      "warnings": 14,
+      "warnings_before": 22
+    },
+    "check_submission_text_pdf": {
+      "blocking": 0,
+      "warnings": 59,
+      "exceptions": 91
+    },
+    "orphan_headings": 0,
+    "snapshot_compare": {
+      "macros_removed": 0,
+      "cite_keys_removed": 0,
+      "macro_values_changed": 32,
+      "macro_values_changed_note": "all from the 30/11 number-format work; none new in this turn"
+    },
+    "chktex": "no new real warnings; remaining W12/W13 checked individually and are false positives",
+    "mandatory_limits_present": true
+  },
+  "generators_changed": [
+    "build_campaign_assets.py",
+    "build_app_assets.py"
+  ],
+  "generator_changes": [
+    "f() now renders a true minus sign, so the paired campaign tables match the other tables",
+    "paired table labels use LoRA-B / LoRA-D",
+    "the 88-configuration table uses AUROC+/AUROC- and repeats a (continued) caption",
+    "the traceability table repeats a (continued) caption"
+  ],
+  "open": [
+    "16 items awaiting the author (the two faculty blocking items are closed)",
+    "five numeric questions to settle before the wording is changed (Table B.4 vs Table 4.2, acceptance defect counts, the 20.2 ms basis and the 1938x ratio, the 221/235 group ratio, four-decimal rounding of MAE differences)",
+    "C-6 of the revision plan: chapter 3 part B is 41 pages against a 23-page target",
+    "a separate copy-editing pass for long and repeated sentences",
+    "re-capturing three interface screenshots (A.1, A.4, 3.12)"
+  ],
+  "blocking_items_closed": {
+    "revision_confirmation_page": "the faculty form is unchanged; a \\ifPostDefence switch in config/metadata.tex (default off) keeps it out of the pre-defence build, and check_template.py now checks it only when present. The reporting date printed only on that page is therefore absent from the pre-defence build.",
+    "abstract_placement": "main.tex now inputs the Vietnamese then the English abstract after the glossary, matching the contents list of the faculty guideline PDF; each is still exactly one page."
+  }
+}

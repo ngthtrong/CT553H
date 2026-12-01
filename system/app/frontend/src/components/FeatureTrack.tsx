@@ -1,5 +1,7 @@
 import type { UniprotFeature } from '../api/types';
 import { TILE_LENGTH } from '../api/types';
+import { useT } from '../i18n';
+import { Explain } from './Explain';
 
 const ROW = 28;       // the row height of the matrix, so a band lines up with its positions
 const HEAD = 28;
@@ -53,25 +55,28 @@ export function featuresAt(features: UniprotFeature[] | undefined, position: num
  * matrix and the bands stop lining up with the positions they describe.
  */
 export function FeatureLegend({ features, note, featureRelease, referenceRelease }: Props) {
+  const t = useT();
   const { local, spanning } = splitFeatures(features);
   const lanes = LANES.filter((k) => local.some((f) => f.kind === k));
   if (lanes.length === 0 && spanning.length === 0) return null;
   return (
     <div className="feature-legend" data-testid="feature-legend">
       {lanes.length > 0 && (
-        <ol className="feature-lane-legend" aria-label="UniProt feature lanes, left to right">
+        <ol className="feature-lane-legend" aria-label={t('UniProt feature lanes, left to right')}>
           {lanes.map((kind, i) => <li key={kind}>{i + 1} {kind}</li>)}
         </ol>
       )}
       {spanning.length > 0 && (
         <p className="muted" style={{ margin: '0.25rem 0' }} data-testid="feature-spanning">
-          Covering this whole tile, so not drawn as a band:{' '}
-          {spanning.map((f) => `${f.kind}${f.note ? ` (${f.note})` : ''}`).join('; ')}.
+          <Explain label={t('Whole tile:')}>{t('These features cover all 28 positions, so they are not drawn as bands.')}</Explain>{' '}
+          {spanning.map((f) => `${f.kind}${f.note ? ` (${f.note})` : ''}`).join('; ')}
         </p>
       )}
+      {/* 30 Nov 2026: the releases in one short line; the full statement and the attribution behind "?". */}
       <p className="muted" style={{ margin: '0.25rem 0' }}>
-        Curated UniProt features of release {featureRelease ?? 'unknown'}, on the reference sequence of release{' '}
-        {referenceRelease ?? 'unknown'}. Coordinates are UniProt's own; nothing is realigned. {note}
+        <Explain label={t('UniProt {rel} on sequence {ref}', { rel: featureRelease ?? t('unknown'), ref: referenceRelease ?? t('unknown') })}>
+          {t("Curated UniProt features of release {rel}, on the reference sequence of release {ref}. Coordinates are UniProt's own; nothing is realigned.", { rel: featureRelease ?? t('unknown'), ref: referenceRelease ?? t('unknown') })} {note}
+        </Explain>
       </p>
     </div>
   );
@@ -91,6 +96,7 @@ interface Props {
  * technology, as the footprint track does.
  */
 export function FeatureTrack({ features }: Pick<Props, 'features'>) {
+  const t = useT();
   const { local, spanning } = splitFeatures(features);
   const lanes = LANES.filter((k) => local.some((f) => f.kind === k));
   if (lanes.length === 0) return null;
@@ -103,7 +109,7 @@ export function FeatureTrack({ features }: Pick<Props, 'features'>) {
         width={width}
         height={HEAD + TILE_LENGTH * ROW}
         role="img"
-        aria-label={`UniProt features over the ${TILE_LENGTH} positions of this tile: ${lanes.join(', ')}`}
+        aria-label={t('UniProt features over the {n} positions of this tile: {lanes}', { n: TILE_LENGTH, lanes: lanes.join(', ') })}
       >
         {lanes.map((kind, lane) => {
           const x = lane * (BAND + GAP);
@@ -135,14 +141,14 @@ export function FeatureTrack({ features }: Pick<Props, 'features'>) {
       {/* a table ignores width/overflow, so the hiding wrapper must be a block */}
       <div className="visually-hidden">
         <table>
-          <caption>UniProt features overlapping this tile</caption>
+          <caption>{t('UniProt features overlapping this tile')}</caption>
           <thead>
             <tr>
-              <th scope="col">Kind</th>
-              <th scope="col">Positions in the tile</th>
-              <th scope="col">Positions in the protein</th>
-              <th scope="col">Note</th>
-              <th scope="col">Evidence</th>
+              <th scope="col">{t('Kind')}</th>
+              <th scope="col">{t('Positions in the tile')}</th>
+              <th scope="col">{t('Positions in the protein')}</th>
+              <th scope="col">{t('Note')}</th>
+              <th scope="col">{t('Evidence')}</th>
             </tr>
           </thead>
           <tbody>

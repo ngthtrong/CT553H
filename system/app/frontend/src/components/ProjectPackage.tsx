@@ -8,14 +8,15 @@ import { saveBlob } from '../lib/download';
 import { todayStamp } from '../lib/format';
 import { ErrorBanner } from './ErrorBanner';
 import { Banner, Button, Dialog } from './ui';
+import { msg, tx } from '../i18n';
 
 const REASON: Record<string, string> = {
-  model_not_registered: 'its model is not registered on this instance',
-  weights_hash_differs: 'the same model id here has different weights, so the numbers would not be reproducible',
-  parent_missing: 'the job or analysis it belongs to was not imported',
-  dataset_missing: 'its dataset was not imported',
-  analysis_missing: 'its analysis was not imported',
-  file_missing: 'the package does not carry its uploaded file',
+  model_not_registered: msg('its model is not registered on this instance'),
+  weights_hash_differs: msg('the same model id here has different weights, so the numbers would not be reproducible'),
+  parent_missing: msg('the job or analysis it belongs to was not imported'),
+  dataset_missing: msg('its dataset was not imported'),
+  analysis_missing: msg('its analysis was not imported'),
+  file_missing: msg('the package does not carry its uploaded file'),
 };
 
 /** plan-system 3.6: export one project as a package. The file holds no model weights. */
@@ -30,7 +31,7 @@ export function ExportProjectPackage({ projectId, projectName }: { projectId: st
     <>
       <Button icon={PackageIcon} busy={save.isPending} onClick={() => save.mutate()}
               title={`Export “${projectName}” as a package`}>
-        Export project
+        {tx('Export project')}
       </Button>
       {save.isError && <ErrorBanner error={save.error} onRetry={() => save.mutate()} />}
     </>
@@ -63,71 +64,67 @@ export function ImportProjectPackage() {
 
   return (
     <>
-      <Button icon={PackageOpen} onClick={() => setOpen(true)}>Import project</Button>
+      <Button icon={PackageOpen} onClick={() => setOpen(true)}>{tx('Import project')}</Button>
       <Dialog
         open={open}
-        title={report ? 'Project imported' : 'Import a project package'}
+        title={report ? tx('Project imported') : tx('Import a project package')}
         onClose={close}
         actions={report ? (
           <>
-            <Button onClick={close}>Close</Button>
+            <Button onClick={close}>{tx('Close')}</Button>
             <Button variant="primary" onClick={() => { const id = report.project.project_id; close(); navigate(`/projects/${id}`); }}>
-              Open the new project
+              {tx('Open the new project')}
             </Button>
           </>
         ) : (
           <>
-            <Button onClick={close}>Cancel</Button>
+            <Button onClick={close}>{tx('Cancel')}</Button>
             <Button variant="primary" busy={run.isPending} disabled={!file} onClick={() => run.mutate()}>
-              Import
+              {tx('Import')}
             </Button>
           </>
         )}
       >
         {report ? (
           <div data-testid="package-import-report">
-            <Banner tone="info" title="A new project was created">
+            <Banner tone="info" title={tx('A new project was created')}>
               Nothing existing was changed: the package was read into the new project
-              {' '}<strong>{report.project.name}</strong>, and every identifier was generated here.
+              {' '}<strong>{report.project.name}</strong>{tx(', and every identifier was generated here.')}
             </Banner>
             <dl className="kv">
-              <dt>Saved analyses</dt><dd className="num">{report.imported.analyses}</dd>
-              <dt>Jobs</dt><dd className="num">{report.imported.jobs} ({report.imported.job_items} items)</dd>
-              <dt>Datasets</dt><dd className="num">{report.imported.datasets} ({report.imported.observations} observations)</dd>
-              <dt>Comparisons</dt><dd className="num">{report.imported.comparisons + report.imported.model_comparisons}</dd>
-              <dt>Written on schema</dt><dd><code>{report.package.schema_revision}</code></dd>
-              <dt>Written by code</dt><dd><code>{report.package.code_version}</code></dd>
+              <dt>{tx('Saved analyses')}</dt><dd className="num">{report.imported.analyses}</dd>
+              <dt>{tx('Jobs')}</dt><dd className="num">{report.imported.jobs} ({report.imported.job_items} items)</dd>
+              <dt>{tx('Datasets')}</dt><dd className="num">{report.imported.datasets} ({report.imported.observations} observations)</dd>
+              <dt>{tx('Comparisons')}</dt><dd className="num">{report.imported.comparisons + report.imported.model_comparisons}</dd>
+              <dt>{tx('Written on schema')}</dt><dd><code>{report.package.schema_revision}</code></dd>
+              <dt>{tx('Written by code')}</dt><dd><code>{report.package.code_version}</code></dd>
             </dl>
             {report.skipped.length > 0 ? (
-              <Banner tone="warn" title={`${report.skipped.length} item(s) could not be imported`}>
+              <Banner tone="warn" title={tx('{n} item(s) could not be imported', { n: report.skipped.length })}>
                 <ul>
                   {report.skipped.map((sk, i) => (
                     <li key={i}>
-                      {sk.kind}{sk.label ? ` “${sk.label}”` : ''}: {REASON[sk.reason] ?? sk.reason}
+                      {sk.kind}{sk.label ? ` “${sk.label}”` : ''}: {tx(REASON[sk.reason] ?? sk.reason)}
                       {sk.detail ? ` — ${sk.detail}` : ''}
                     </li>
                   ))}
                 </ul>
               </Banner>
             ) : (
-              <p className="muted">Everything the package held was imported.</p>
+              <p className="muted">{tx('Everything the package held was imported.')}</p>
             )}
           </div>
         ) : (
           <>
             <p className="muted">
-              A package is the <code>.zip</code> another installation of this application exported. It carries the
-              project, its saved analyses with their numbers and provenance, its jobs, its committed datasets with the
-              original files, and its comparisons — but <strong>no model weights</strong>: this instance checks that it
-              holds the same model and rebuilds the weights with its own ETL.
+              {tx('A package is the')}{' '}<code>{tx('.zip')}</code>{' '}{tx('another installation of this application exported. It carries the project, its saved analyses with their numbers and provenance, its jobs, its committed datasets with the original files, and its comparisons — but')}{' '}<strong>{tx('no model weights')}</strong>{tx(': this instance checks that it holds the same model and rebuilds the weights with its own ETL.')}
             </p>
             <p className="muted">
-              Importing <strong>always creates a new project</strong>. Nothing here is merged or overwritten. A package
-              whose manifest does not match its contents, or that was written on another database schema, is refused.
+              {tx('Importing')}{' '}<strong>{tx('always creates a new project')}</strong>{tx('. Nothing here is merged or overwritten. A package whose manifest does not match its contents, or that was written on another database schema, is refused.')}
             </p>
             <label className="field">
-              <span className="field__label">Package file</span>
-              <input ref={input} type="file" accept=".zip,application/zip" aria-label="Package file"
+              <span className="field__label">{tx('Package file')}</span>
+              <input ref={input} type="file" accept=".zip,application/zip" aria-label={tx('Package file')}
                      onChange={(e) => { setFile(e.target.files?.[0] ?? null); run.reset(); }} />
             </label>
             {run.isError && <ErrorBanner error={run.error} onRetry={() => run.mutate()} />}

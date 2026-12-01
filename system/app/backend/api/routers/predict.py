@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse, Response
 from degron_footprint.errors import DomainError
 from degron_footprint.export import filename, to_csv, to_json_payload
 
+from .. import access
 from ..core import Core
 from ..requests import PredictRequest, parse_predict, read_json_body
 from ..service import Outcome
@@ -32,6 +33,8 @@ def _run(core: Core, req: PredictRequest) -> Outcome:
 async def predict(request: Request):
     core: Core = request.app.state.core
     req = parse_predict(await read_json_body(request, core.settings.max_body_bytes))
+    access.check_guest_predict(request, req.uniprot_id, req.tile_index, req.sequence, req.model_id,
+                               req.override_domain)                  # FR-84; nothing in the local mode
     outcome = await run_in_threadpool(_run, core, req)
     request.state.model_id = outcome.model_id
     return JSONResponse(outcome.result, headers=NO_STORE)

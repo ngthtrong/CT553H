@@ -13,7 +13,7 @@ const external = real ? process.env.E2E_BASE_URL : undefined;
 export default defineConfig({
   testDir: './e2e',
   // Against the real backend only e2e/real.spec.ts runs: the other specs rely on mock fixtures such as tile 5 of A6NMZ7.
-  testMatch: real ? /(real|screenshots)\.spec\.ts/ : /(flows|narrow|design|workspace|matrix|visual)\.spec\.ts/,
+  testMatch: real ? /(real|screenshots)\.spec\.ts/ : /(flows|narrow|design|workspace|matrix|visual|auth)\.spec\.ts/,
   // Against the real backend the default model may be LoRA-D (~40 s per tile on the CPU, plan 2.12): longer budgets there.
   timeout: real ? 900_000 : 60_000,
   expect: { timeout: real ? 180_000 : 5_000 },

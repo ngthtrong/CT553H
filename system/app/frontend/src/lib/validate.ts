@@ -1,4 +1,5 @@
 import { AMINO_ACIDS, TILE_LENGTH } from '../api/types';
+import { getLang, translate } from '../i18n';
 
 export interface SequenceIssue {
   kind: 'length' | 'character';
@@ -16,14 +17,24 @@ export interface SequenceCheck {
 }
 
 function describeChar(ch: string): string {
-  if (ch === ' ' || ch === '\t' || ch === '\n') return 'a space or line break';
-  if (ch === '*') return "'*' (a stop symbol)";
+  const t = (s: string) => translate(getLang(), s);
+  if (ch === ' ' || ch === '\t' || ch === '\n') return t('a space or line break');
+  if (ch === '*') return t("'*' (a stop symbol)");
   return `'${ch}'`;
+}
+
+/**
+ * Upper-case ASCII letters only. `toUpperCase()` turns `ı` into `I`, `ſ` into `S` and `ß` into `SS`, so a mistyped
+ * character would look like a valid amino acid here and then be refused by the server (PROP-02, 29 Nov 2026).
+ */
+export function asciiUpper(text: string): string {
+  return Array.from(text, (ch) => (ch.charCodeAt(0) < 128 ? ch.toUpperCase() : ch)).join('');
 }
 
 /** Client-side check of a typed tile. Mirrors the server rules of api-spec §3 step 4. */
 export function checkSequence(raw: string): SequenceCheck {
-  const value = raw.trim().toUpperCase();
+  const value = asciiUpper(raw.trim());
+  const t = (s: string, vars?: Record<string, string | number>) => translate(getLang(), s, vars);
   const badIndices: number[] = [];
   for (let i = 0; i < value.length; i += 1) {
     if (!AMINO_ACIDS.includes(value.charAt(i))) badIndices.push(i);
@@ -38,8 +49,9 @@ export function checkSequence(raw: string): SequenceCheck {
         position: first + 1,
         message:
           badIndices.length === 1
-            ? `Position ${first + 1}: ${describeChar(value.charAt(first))} is not a standard amino acid.`
-            : `Position ${first + 1}: ${describeChar(value.charAt(first))} is not a standard amino acid (${badIndices.length} characters are not standard).`,
+            ? t('Position {pos}: {char} is not a standard amino acid.', { pos: first + 1, char: describeChar(value.charAt(first)) })
+            : t('Position {pos}: {char} is not a standard amino acid ({n} characters are not standard).',
+              { pos: first + 1, char: describeChar(value.charAt(first)), n: badIndices.length }),
       },
     };
   }
@@ -49,7 +61,7 @@ export function checkSequence(raw: string): SequenceCheck {
       badIndices,
       issue: {
         kind: 'length',
-        message: `The sequence must have exactly ${TILE_LENGTH} amino acids; it has ${value.length}.`,
+        message: t('The sequence must have exactly {len} amino acids; it has {n}.', { len: TILE_LENGTH, n: value.length }),
       },
     };
   }

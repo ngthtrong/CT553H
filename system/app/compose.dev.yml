@@ -77,6 +77,8 @@ services:
     working_dir: /repo/system/app
     environment:
       DF_TEST_BACKEND: ${DF_TEST_BACKEND:-postgresql}
+      # block D (R-11): the whole suite runs in both modes; `make docker-test DF_AUTH_MODE=accounts`
+      DF_AUTH_MODE: ${DF_AUTH_MODE:-local}
       DF_TEST_PG_URL: postgresql+psycopg://degron:${POSTGRES_PASSWORD}@db:5432/postgres
     entrypoint: ["python", "-m", "pytest"]
     command: []

@@ -1,0 +1,14 @@
+{
+  "purpose": "Counts of the API contract of the system frozen on 30 November 2026 for the thesis update (plan-report section 6). The first-release counts stay in contract-at-acceptance.json.",
+  "contract": "system/openapi.yaml",
+  "sha256_at_generation": "1f681cffeb20e362e70f454762d3a9d73ef9696a943186d8418b5fe351c6b433",
+  "paths": 64,
+  "operations": 78,
+  "x_implementation_status": {
+    "baseline": 10,
+    "implemented": 65,
+    "legacy": 3,
+    "planned": 0
+  },
+  "update_rule": "Replace only together with a new acceptance record."
+}

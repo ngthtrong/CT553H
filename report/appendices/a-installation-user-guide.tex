@@ -1,12 +1,14 @@
-% Local-only guide; commands executed on the acceptance date unless stated otherwise.
+% Installation and user guide; local configuration executed, public configuration outlined only
+% (tested on the local computer, not deployed; plan-report 6.7).
 \chapter{INSTALLATION AND USER GUIDE}\label{app:installation}
 
 \section{Installation Requirements}
 \subsection{Hardware Requirements}
 The application runs on one local computer and needs no GPU\@. Every figure in this appendix was
 recorded on \nAppHost{}. With the ridge model, the API and the worker together peaked at
-\nAppPeakMemory{}~MB during the largest recorded job. The optional LoRA-D model raises the API to
-about \nAppApiMemLora{}~MiB and needs roughly 40~s of processor time per tile on this machine. Offline
+\nAppPeakMemory{}~MB during the largest recorded job. The LoRA-D model raises the API to about
+\nAppApiMemLora{}~MiB and needs \nAppLoraLatPfive{}~s per tile at the 95th percentile (median
+\nAppLoraLatMedian{}~s) on this machine without a GPU\@. Offline
 research training has separate requirements, given in Section~\ref{sec:research-local-guide}.
 
 \subsection{Software Requirements}
@@ -19,8 +21,9 @@ browser. The research pipeline additionally uses its own packages and MMseqs2; t
 for serving predictions.
 
 \section{Local System Execution}
-There is one local web application. Public hosting, VPS, domain and TLS deployment are outside the
-required workflow, and every listener binds to the loopback address.
+The local configuration below is the standard one: every listener binds to the loopback address and
+nobody signs in. The public configuration is outlined at the end of this section; it has been tested
+on the local computer but not deployed.
 
 \subsection{Container Installation}
 From \nolinkurl{system/app}, \texttt{make docker-env} writes a local configuration file with a
@@ -35,7 +38,8 @@ ClinVar subset, the reference load took \nAppEtlSeconds{}~s.
 
 Setting \texttt{WITH\_LORA=1} in the configuration builds the backend image with PyTorch, and the
 loader registers LoRA-D when its exported bundle is present. The ridge model stays the default unless
-the configuration names LoRA-D as the default model.
+the configuration names LoRA-D, as the author's installation does; the health endpoint reports the
+model in use and its weights hash.
 
 \subsection{Host Installation}
 From \nolinkurl{system/app}, \texttt{make venv} creates the backend environment; in
@@ -49,152 +53,130 @@ container and the loader and the API are pointed at it through the database URL\
 
 The health endpoint should report that the model is loaded and the database reachable; if the model
 weights do not match their registered hash, the service reports a degraded state and refuses to score
-rather than serving an unverified artefact. For backup, copy the database and the workspace file
-directory together, because an uploaded import is referenced from the database by a generated path.
-Reference data can always be rebuilt by running the loader again; saved analyses and imported
-datasets cannot.
+rather than serving an unverified artefact. \texttt{make backup} writes one archive with the database
+dump, the workspace files and a manifest of their hashes, and \texttt{make restore} checks that
+manifest and the schema version before it overwrites anything, and asks first. The database and the
+workspace files must travel together, because an uploaded import is referenced from the database by
+a generated path. Reference data can always be rebuilt by running the loader again; saved analyses
+and imported datasets cannot.
+
+\subsection{Public Configuration}
+The public configuration is an overlay on the same containers (Section~\ref{sec:local-execution}).
+It needs a domain name, an outgoing e-mail service and the database password, given as environment
+variables on the server and never stored in the repository or an image; the accounts mode, secure
+cookies and the absence of outside lookups are fixed in the overlay itself. After the reference data
+are loaded on the server, an administrator account is created by a command run on the server, and
+projects carried over from a local installation stay invisible until they are assigned to that
+administrator. The administrator then reaches the administration view through an SSH tunnel to the
+server's loopback port; the public address refuses it. A daily timer backs up the database encrypted
+to a public key whose private half stays on the operator's own computer. This configuration has been
+run only on the local computer with copies of the data; deploying it is future work.
 
 \section{User Guide}
-The screens below were captured from the running application with reference data and the ridge
-model; the four screens shown in Chapter~\ref{chap:design} are not repeated. A typical session runs
-as follows.
+The screens below show the main workflow; the screens of Chapter~\ref{chap:design} (effect matrix,
+job progress, comparison and model card) are not repeated. A typical session runs as follows.
 
-\textbf{1. Create or open a project.} The project list and a project's history are shown in
-Figure~\ref{fig:guide-projects}. Deleting a project first shows what depends on it.
+\textbf{1. Create or open a project.} The project list shows the number of analyses, jobs and
+datasets in each project; deleting a project first shows what depends on it.
 
 \textbf{2. Choose the input.} A single peptide gives a quick preview that is saved only on request;
 a peptide batch or a whole protein runs as a durable job. For a protein, search by gene symbol or
-accession, then review the summary before submitting: length, number of windows, uncovered residues
-and the domain outcome (Figure~\ref{fig:guide-input}, top). For a single tile, choose it on the tile
-map, where each window shows its domain status (Figure~\ref{fig:guide-input}, bottom).
+accession and review the summary before submitting: length, number of windows, uncovered residues
+and the domain outcome (Figure~\ref{fig:guide-input}). For a single tile, choose it on the tile map,
+where each window shows its domain status.
 
-\textbf{3. Read the result.} The effect matrix and its footprint track
-(Figure~\ref{fig:app-matrix}) open below the domain banner and warnings. Use the ranking, the
-shortlist and the top-$k$ panel to choose substitutions; scroll to the footprint track to see where in
-the window the signal lies (Figure~\ref{fig:guide-saved}, top). A whole-protein job reports progress
-per window (Figure~\ref{fig:app-job}) and keeps each window's result separate.
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.74\textwidth]{assets/screenshots/03-new-analysis-protein.png}
+  \caption[Choosing a whole protein as input]{Choosing a whole protein as input (UC-04, UC-08). The summary shown before
+  submission includes the uncovered terminal residues and the domain outcome. The time per tile shown for the
+  adapted model is the interface's own estimate on the computer used for the capture; the controlled
+  measurement is reported in Section~\ref{sec:app-evaluation}. Captured on a copy of the author's
+  data.}
+  \label{fig:guide-input}
+\end{figure}
 
-\textbf{4. Save and reopen.} A saved analysis is an immutable snapshot; reopening it shows the result
-with the model, gate and annotations of the day it was saved (Figure~\ref{fig:guide-saved}, bottom).
-Rerunning creates a new entry.
+\textbf{3. Read the result.} The effect matrix and its footprint track (Figure~\ref{fig:app-matrix})
+open below the domain banner and warnings; use the ranking, the shortlist and the top-$k$ panel to
+choose substitutions. With the ensemble model, the seed spread view shows how far its training seeds
+disagree on each cell (Figure~\ref{fig:guide-spread}). A whole-protein job reports progress per
+window (Figure~\ref{fig:app-job}) and, once finished, shows the footprint along the protein as one
+lane per window (Figure~\ref{fig:guide-protein}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.74\textwidth]{assets/screenshots/05c-seed-spread.png}
+  \caption[Seed spread of the adapted model]{Seed spread of the adapted model (UC-01). The spread between the three
+  training seeds for each cell of the tile of Figure~\ref{fig:app-matrix}; it is neither a confidence
+  interval nor a prediction error. Captured on a copy of the author's data with the adapted model
+  serving.}
+  \label{fig:guide-spread}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.74\textwidth]{assets/screenshots/06b-protein-footprint.png}
+  \caption[Footprint along a protein]{Footprint along a protein (UC-08). The finished job of
+  Figure~\ref{fig:app-job}, one lane per window and never averaged across overlaps; dashed boxes are
+  refused windows. Captured on a copy of the author's data with the adapted model serving.}
+  \label{fig:guide-protein}
+\end{figure}
+
+\textbf{4. Save and reopen.} A saved analysis is an immutable snapshot that reopens with the model,
+gate and annotations of the day it was saved; rerunning creates a new entry.
 
 \textbf{5. Read the context.} The ClinVar tab lists the missense variants of the tile with their
-classification and the diagnostic disclaimer (Figure~\ref{fig:guide-context}, top). The model page
-(Figure~\ref{fig:app-model}) and the sources page (Figure~\ref{fig:guide-context}, bottom) state
-what a score means, which data it rests on and under which licences.
+classification and the statement that the information is not for diagnostic use. The model page
+(Figure~\ref{fig:app-model}) and the sources page state what a score means, which data it rests on
+and under which licences.
 
 \textbf{6. Import and compare.} Import a CSV or TSV file with its assay, endpoint, units and source
-(Figure~\ref{fig:guide-import}, top), read the validation report, and commit it explicitly
-(Figure~\ref{fig:guide-import}, bottom). A committed dataset can then be compared with a saved
-analysis (Figure~\ref{fig:app-comparison}). Imported values never retrain the model, and a comparison
-is not independent validation.
+(Figure~\ref{fig:guide-import}), read the validation report and commit it explicitly. A committed
+dataset can then be compared with a saved analysis (Figure~\ref{fig:app-comparison}). Imported
+values never retrain the model, and a comparison is not independent validation.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.74\textwidth]{assets/screenshots/10-import.png}
+  \caption[Importing experimental data]{Importing experimental data (UC-09). The import form requires assay, endpoint,
+  units and source before a file is validated. Captured on a copy of the author's data.}
+  \label{fig:guide-import}
+\end{figure}
 
 \textbf{7. Export.} Each result, job and comparison exports as CSV or JSON with its model, hashes,
 sources, versions and the development-evidence label.
 
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.74\textwidth]{assets/screenshots/01-projects.png}\par\medskip
-  \includegraphics[width=0.74\textwidth]{assets/screenshots/02-project-history.png}
-  \caption[Projects and analysis history]{Projects and analysis history (UC-10). Top: the project list with the number of analyses, jobs
-  and datasets in each. Bottom: the history of one project, where every saved analysis keeps its
-  domain status, warnings and the model that produced it.}
-  \label{fig:guide-projects}
-\end{figure}
+\textbf{8. Accounts in the public configuration.} A visitor first sees the guest page with a few
+sample tiles, the model card and the sources, and is told that nothing a guest does is stored.
+Registering shows what the server keeps, and for how long, before the form; the account becomes
+usable after the link sent to the address is followed. In a project, the owner invites members as
+editor or viewer from the members panel. The account page changes the password, shows the quota,
+lists invitations and deletes the account in two steps. The access rules behind these screens are
+described in Section~\ref{sec:app-access}.
 
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.74\textwidth]{assets/screenshots/03-new-analysis-protein.png}\par\medskip
-  \includegraphics[width=0.74\textwidth]{assets/screenshots/04-tile-picker.png}
-  \caption[Choosing the input]{Choosing the input (UC-04, UC-08). Top: a whole-protein job with the summary shown before
-  submission, including the uncovered terminal residues and the domain outcome. Bottom: the tile map
-  of a protein with the domain status of every window; tiles that cannot be scored are disabled.}
-  \label{fig:guide-input}
-\end{figure}
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.74\textwidth]{assets/screenshots/05b-footprint-track.png}\par\medskip
-  \includegraphics[width=0.74\textwidth]{assets/screenshots/07-saved-analysis.png}
-  \caption[Footprint track and a saved snapshot]{Footprint track and a saved snapshot (UC-01, UC-10). Top: the mean probability over the
-  nineteen substitutions of each position. Bottom: a reopened analysis, which is shown as it was
-  saved and is never recomputed.}
-  \label{fig:guide-saved}
-\end{figure}
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.74\textwidth]{assets/screenshots/09-annotations.png}\par\medskip
-  \includegraphics[width=0.74\textwidth]{assets/screenshots/13-sources.png}
-  \caption[ClinVar annotations and data sources]{ClinVar annotations and data sources (UC-06, UC-07). Top: ClinVar missense variants of a
-  tile with attribution and the statement that the information is not for diagnostic use. Bottom: the
-  sources page with versions and licences. The privacy note on that page still mentions a share link
-  from the retired requirement FR-20; the share link is not a feature of this release.}
-  \label{fig:guide-context}
-\end{figure}
-
+% Keep the user-guide screenshots inside the user guide (CLAUDE.md layout rule: block floats at a
+% meaningful boundary).
+\FloatBarrier
 \section{Reproducing the Research Results}\label{sec:research-local-guide}
-The research pipeline is separate from the application's interface, service and job worker. It needs
-the pinned full-PSI data bundle, the cached pre-trained encoder weights and a machine with a CUDA
-graphics processor; it is driven from the command line and is not part of the delivered software.
-Its unit of work is a dependency-tracked job, and the stages run in a fixed order: the data and
-runtime identity is verified, tokeniser alignment is checked, frozen features are extracted for each
-cached encoder, the ridge family grid and the matched frozen and adapted tuning are fitted,
-out-of-fold predictions are collected, the cross-validated calibrators are fitted, the locked
-transfer recipe is evaluated and the result tables are written. Interrupted training resumes from
-committed recovery state, and completed jobs are skipped when the campaign is resumed under the same
-identity. Changing the code, the data, the protocol or a relevant runtime property defines a new
-campaign identity, which is deliberately not something a reader or an operator can override.
+The research pipeline is separate from the application. It needs the pinned full-PSI data bundle,
+the cached pre-trained encoder weights and a machine with a CUDA graphics processor, and it is driven
+from the command line. Its unit of work is a dependency-tracked job with pinned code, data, model
+revision, protocol and runtime identity; the stages verify the data and runtime identity, check
+tokeniser alignment, extract frozen features, fit the ridge grid and the matched frozen and adapted
+tuning, collect out-of-fold predictions, fit the calibrators, evaluate the locked transfer recipe and
+write the result tables. Interrupted training resumes from committed recovery state, and changing the
+code, the data, the protocol or a relevant runtime property defines a new campaign identity.
+Reproducing the reported analysis needs no further training: the saved out-of-fold artefacts are
+read, their provenance is verified and every metric is recomputed, after which the report generators
+rebuild the tables and figures, each recording the checksum of the result file it was read from.
 
-Reproducing the analysis reported in this thesis needs no further training. The saved out-of-fold
-artefacts are sufficient: the analysis step reads them, verifies the recorded provenance and
-recomputes every metric without loading a trained model object, and the report generators then
-rebuild the tables and the scientific figures from the exported results. Each generated asset
-records the checksum of the result file it was built from, so a number in the thesis can be traced
-to the artefact that produced it. Acquiring a data source that is not already cached, or an absent
-model file, is a preparation step that may need network access. Regenerating the evidence is an
-analysis task and does not promote any candidate model into the application.
-
-\subsection{Campaign Recovery and Execution Environment}\label{sec:campaign-methods}
-The execution unit is a dependency-tracked job with pinned code, data, model revision, protocol and
-runtime identity. An earlier campaign on a hosted graphics processor supplies the reference
-experiments; the later campaign on a local graphics processor expands the pLM family and completes
-the matched frozen and adapted comparison. The two use the same development population but different
-software and hardware environments, so they are retained as separate estimates.
-
-Figure~\ref{fig:campaign-lineage} shows how interrupted work is recovered. Completed outputs can be
-inherited only after compatibility and checksum checks. The tokenizer-repair successor reuses 456
-completed jobs from the earlier local campaign; it does not count those jobs twice. Paused training
-uses committed checkpoints, including optimiser and random-state information. A timer-failure run
-that produced no scientific OOF predictions is superseded. A final report job marks completion of the
-graph of jobs that the available inputs permit.
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.74\textwidth]{assets/screenshots/10-import.png}\par\medskip
-  \includegraphics[width=0.74\textwidth]{assets/screenshots/11-dataset.png}
-  \caption[Importing experimental data]{Importing experimental data (UC-09). Top: the import form, which requires assay,
-  endpoint, units and source. Bottom: a committed dataset with its validation counts. The values in
-  this illustration were derived from a prediction, not measured, and the dataset says so.}
-  \label{fig:guide-import}
-\end{figure}
-
-The local environment is Python 3.11.9, PyTorch 2.13.0 with CUDA 13.0, Transformers 5.17.0 and
-an RTX 5060 Laptop GPU with approximately 8~GiB memory. Model/tokenizer weights are cached and
-revision-pinned. ProtT5 initially reached a misleading tokenizer fallback requesting \texttt{tiktoken};
-installing the missing Protobuf dependency restored its intended tokenizer. Ankh uses the original
-fast tokenizer with residue-level input and an FP32 encoder because FP16 hidden states were
-non-finite. ProtT5 uses FP16 encoding; stored family features use FP16. These execution choices are
-recorded parts of the recipes, so this is not a controlled comparison of pre-training alone.
-
-\begin{figure}[htbp]
-  \centering
-  \input{assets/figures/campaign-lineage}
-  \caption[Campaign lineage and evidence roles]{Campaign lineage and evidence roles at the completion of the main campaign.
-  Original schematic drawn from the recorded inheritance and compatibility checks; it replaces an
-  earlier exported diagram. Inheritance preserves compatible work; the combined review does not
-  create independent datasets.}
-  \label{fig:campaign-lineage}
-\end{figure}
-
-
+\paragraph{Execution environment.}\label{sec:campaign-methods}
+An earlier campaign on a hosted graphics processor supplies the reference experiments and a later
+local campaign expands the pLM family and completes the matched frozen and adapted comparison; they
+use the same development population but different software and hardware, so they are kept as separate
+estimates. Completed outputs are inherited between campaigns only after compatibility and checksum
+checks and are never counted twice. The local environment uses Python~3.11, PyTorch~2.13 with CUDA~13.0
+and a laptop GPU with about 8~GiB of memory, with revision-pinned weights. Ankh uses its original
+tokenizer and an FP32 encoder because FP16 hidden states were non-finite; ProtT5 uses FP16 encoding,
+and stored family features use FP16. These choices are part of the recipes, so the family comparison
+is not a controlled comparison of pre-training alone.

@@ -5,6 +5,7 @@ import { fmtProb, fmtScore } from '../lib/format';
 import { ErrorBanner } from './ErrorBanner';
 import { Banner, EmptyState, Select, Skeleton } from './ui';
 import { DownloadButton } from './workspace';
+import { msg, tx } from '../i18n';
 
 /**
  * "Candidates to verify" (plan-system 2.6): the label first, then substitutions of this tile with their reasons. The
@@ -17,24 +18,24 @@ export function CandidatesPanel({ analysisId, projectId }: { analysisId: string;
   const q = useQuery({ queryKey: ['suggestions', analysisId, partner], queryFn: ({ signal }) => workspace.getSuggestions(analysisId, partner || undefined, signal), retry: false });
   return (
     <div className="stack" data-testid="candidates-panel">
-      <Banner tone="info" title="Retrospective priority list" testId="candidates-label">{q.data?.label ?? 'Retrospective priority list, development benchmark; not an experimentally validated design.'}</Banner>
-      <p className="muted">Reasons: high score but uncertain (top 10 % with a large spread between the 3 training seeds; ensembles only), the two models disagree (|ΔP| ≥ 0.2 against a compared analysis), a ClinVar variant at that residue. The list is never used to update the model.</p>
+      <Banner tone="info" title={tx('Retrospective priority list')} testId="candidates-label">{q.data?.label ?? 'Retrospective priority list, development benchmark; not an experimentally validated design.'}</Banner>
+      <p className="muted">{tx('Reasons: high score but uncertain (top 10 % with a large spread between the 3 training seeds; ensembles only), the two models disagree (|ΔP| ≥ 0.2 against a compared analysis), a ClinVar variant at that residue. The list is never used to update the model.')}</p>
       {partners.length > 0 && (
-        <Select label="Compare with" value={partner} onChange={(e) => setPartner(e.target.value)}
-          options={[{ value: '', label: 'No second analysis' }, ...partners.map((p) => ({ value: p.id, label: `${p.model} (analysis ${p.id.slice(0, 8)})` }))]} />
+        <Select label={tx('Compare with')} value={partner} onChange={(e) => setPartner(e.target.value)}
+          options={[{ value: '', label: msg('No second analysis') }, ...partners.map((p) => ({ value: p.id, label: `${p.model} (analysis ${p.id.slice(0, 8)})` }))]} />
       )}
       {q.isPending && <Skeleton />}
       {q.isError && <ErrorBanner error={q.error} onRetry={() => void q.refetch()} />}
-      {q.data && q.data.excluded_reason && <Banner tone="warn" title="No candidates">{q.data.excluded_reason}</Banner>}
+      {q.data && q.data.excluded_reason && <Banner tone="warn" title={tx('No candidates')}>{q.data.excluded_reason}</Banner>}
       {q.data && !q.data.excluded_reason && q.data.candidates.length === 0 && (
-        <EmptyState title="No candidate with a reason">No substitution of this tile meets a criterion{partners.length ? '' : '; compare with another model first (tab "Other model") to add the disagreement criterion'}.</EmptyState>
+        <EmptyState title={tx('No candidate with a reason')}>{tx('No substitution of this tile meets a criterion')}{partners.length ? '' : '; compare with another model first (tab "Other model") to add the disagreement criterion'}.</EmptyState>
       )}
       {q.data && q.data.candidates.length > 0 && (
         <>
           <div className="ui-table__scroll">
             <table className="data" data-testid="candidates-table">
-              <caption className="visually-hidden">Candidates to verify, in priority order</caption>
-              <thead><tr><th scope="col" className="num">#</th><th scope="col">Substitution</th><th scope="col" className="num">Rank</th><th scope="col" className="num">P</th><th scope="col" className="num">P other</th><th scope="col" className="num">Seed SD</th><th scope="col">Reasons</th></tr></thead>
+              <caption className="visually-hidden">{tx('Candidates to verify, in priority order')}</caption>
+              <thead><tr><th scope="col" className="num">#</th><th scope="col">{tx('Substitution')}</th><th scope="col" className="num">{tx('Rank')}</th><th scope="col" className="num">P</th><th scope="col" className="num">{tx('P other')}</th><th scope="col" className="num">{tx('Seed SD')}</th><th scope="col">{tx('Reasons')}</th></tr></thead>
               <tbody>
                 {q.data.candidates.map((c, i) => (
                   <tr key={`${c.position}${c.mut_aa}`}>
@@ -50,7 +51,7 @@ export function CandidatesPanel({ analysisId, projectId }: { analysisId: string;
               </tbody>
             </table>
           </div>
-          <DownloadButton label="Export candidates CSV" fileName={`degron-footprint_candidates-${analysisId.slice(0, 8)}.csv`} fetchBlob={() => workspace.exportSuggestions(analysisId, partner || undefined)} />
+          <DownloadButton label={tx('Export candidates CSV')} fileName={`degron-footprint_candidates-${analysisId.slice(0, 8)}.csv`} fetchBlob={() => workspace.exportSuggestions(analysisId, partner || undefined)} />
         </>
       )}
     </div>

@@ -11,21 +11,20 @@
 \input{assets/ch4/priority-numbers}
 \input{assets/ch4/transfer-numbers}
 \input{assets/ch4/app-numbers}
+\input{assets/ch4/prose-numbers}
 \hypersetup{pdftitle={\ThesisTitle},pdfauthor={\StudentName}}
 \begin{document}
 % Covers: no page number and not counted.
 \pagestyle{empty}\hypersetup{pageanchor=false}
 \input{frontmatter/cover}
 \input{frontmatter/title-page}
-% Front matter: roman numerals, starting at the revision confirmation.
+% Front matter: roman numerals, starting at the first page after the title page.
 \clearpage\pagenumbering{roman}\pagestyle{thesisplain}
 \hypersetup{pageanchor=true}
-\input{frontmatter/revision-confirmation}
+\ifPostDefence\input{frontmatter/revision-confirmation}\fi
 \input{frontmatter/advisor-comments}
 \input{frontmatter/acknowledgements}
 \input{frontmatter/commitment}
-\input{frontmatter/abstract}
-\input{frontmatter/abstract-vi}
 % frontmatter/research-status.tex belonged to the progress-report stage (P-2).
 % Its evidence boundaries are kept in Chapter 4 (Discussion) and in the
 % Limitations section of Part 3; the page itself is not part of the submission.
@@ -35,6 +34,9 @@
 \listoffigures
 \listoftables
 \input{frontmatter/glossary}
+% Faculty order (guideline contents list): glossary, then TÓM TẮT, then ABSTRACT.
+\input{frontmatter/abstract-vi}
+\input{frontmatter/abstract}
 % Body: Arabic numerals from 1.
 \clearpage\pagenumbering{arabic}
 \include{chapters/introduction}

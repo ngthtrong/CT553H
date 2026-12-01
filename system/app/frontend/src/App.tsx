@@ -1,6 +1,11 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
+import { AuthGate, GuestHome } from './components/AuthGate';
+import { isGuest, useMe } from './lib/auth';
+import { AccountPage, ForgotPasswordPage, RegisterPage, ResetPasswordPage, SignInPage, VerifyPage } from './pages/AccountPages';
+import { PrivacyPage, TermsPage } from './pages/PolicyPages';
+import { useLang } from './i18n';
 import { AboutPage } from './pages/AboutPage';
 import { AdminPage } from './pages/AdminPage';
 import { AnalysisPage } from './pages/AnalysisPage';
@@ -19,11 +24,21 @@ import { TilePickerPage } from './pages/TilePickerPage';
 // Development-only review page (WP1.8); the import is dropped from production builds.
 const StyleguidePage = import.meta.env.DEV ? lazy(() => import('./pages/StyleguidePage').then((m) => ({ default: m.StyleguidePage }))) : null;
 
+/** "/" is the analysis input; for a guest of the accounts mode it is the demo page (UC-19). */
+function Home() {
+  const me = useMe();
+  return isGuest(me.data) ? <GuestHome /> : <InputPage />;
+}
+
 export function App() {
+  // plan-system 5.3: the whole tree renders again when the language changes, so texts translated with `tx()`
+  // during render (outside a hook) follow the choice too.
+  useLang();
   return (
     <AppShell>
+      <AuthGate>
       <Routes>
-        <Route path="/" element={<InputPage />} />
+        <Route path="/" element={<Home />} />
         <Route path="/new" element={<InputPage />} />
         <Route path="/projects" element={<ProjectsPage />} />
         <Route path="/projects/:id" element={<ProjectPage />} />
@@ -41,12 +56,21 @@ export function App() {
         <Route path="/about" element={<AboutPage />} />
         <Route path="/admin" element={<AdminPage />} />
         <Route path="/sources" element={<AboutPage />} />
+        <Route path="/sign-in" element={<SignInPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/verify" element={<VerifyPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/account" element={<AccountPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
+        <Route path="/terms" element={<TermsPage />} />
         {StyleguidePage && (
           <Route path="/__styleguide" element={<Suspense fallback={null}><StyleguidePage /></Suspense>} />
         )}
         <Route path="/index.html" element={<Navigate to="/" replace />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
+      </AuthGate>
     </AppShell>
   );
 }

@@ -1,5 +1,5 @@
 % Numbers: assets/ch4/build_progress_assets.py from the independent saved-OOF audit.
-\subsubsection{Residual Diagnostics and Difficult Cases}\label{sec:residual-diagnostics}
+\subsection{Residual Diagnostics and Difficult Cases}\label{sec:residual-diagnostics}
 A new calculation directly from the saved OOF predictions examines where the matched adaptation
 helps and fails. These are post-hoc descriptive diagnostics on W, not new independent tests or
 subgroup significance claims. Figure~\ref{fig:progress-residuals} retains every peptide, including
@@ -22,15 +22,13 @@ Removing each protein group in turn leaves the peptide-macro LoRA-minus-frozen M
 negative: ranges are \nProgressBLeaveGroup{} for B and \nProgressDLeaveGroup{} for D.
 This rules out a reversal driven by removal of any one recorded group; it does not establish
 robustness to simultaneous removal of several related groups or to unobserved biological dependence.
-LoRA-B fold MAEs range from 0.3384 to 0.3862 and LoRA-D from 0.3431 to 0.3882, so a global
+LoRA-B fold MAEs range from \nLoraBFoldLow{} to \nLoraBFoldHigh{} and LoRA-D from \nLoraDFoldLow{} to \nLoraDFoldHigh{}, so a global
 average should not be interpreted as uniform performance. The worst LoRA-B peptide, CCDC17 tile~9,
-has MAE 0.9035 versus 0.8486 for frozen-B. It remains a failure case despite the average gain.
+has MAE \nWorstLoraMae{} versus \nWorstFrozenMae{} for frozen-B. It remains a failure case despite the average gain.
 
 Table~\ref{tab:progress-effect-errors} shows substantially greater errors for large effects than
-for neutral cells. For $|\Delta\mathrm{PSI}|\ge1$, LoRA-B and D have MAE 0.8970 and 0.9084,
-respectively, versus 1.4127 for zero, over 13,630 cells, 232 peptides and 218 groups. The positive
-class has 12,053 cells; the negative class has only 1,577. LoRA-B's cell-micro signed residual
-($\widehat{\Delta}-\Delta$) is $-0.9504$ for positive cells and $+1.0449$ for negative cells.
+for neutral cells. For $|\Delta\mathrm{PSI}|\ge1$, LoRA-B and D have MAE \nLargeMaeB{} and \nLargeMaeD{}, respectively, versus \nLargeMaeZero{} for zero, over \nLargeCells{} cells, \nLargePeptides{} peptides and \nLargeGroups{} groups. The positive class has \nPositiveClassCells{} cells; the negative class has only \nNegativeClassCells{}. LoRA-B's cell-micro signed residual
+($\widehat{\Delta}-\Delta$) is \nSignedPositive{} for positive cells and \nSignedNegative{} for negative cells.
 The direction is consistent with underestimating effect magnitude, but does not isolate a biological
 mechanism or distinguish model shrinkage from measurement noise. These signed residuals have
 different weighting from the peptide-macro absolute errors in the table.

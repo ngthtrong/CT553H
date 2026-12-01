@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router-dom';
+import { getLang, translate } from '../i18n';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api/client';
 import type { ModelSummary } from '../api/types';
@@ -67,5 +68,6 @@ export function fmtPerTile(seconds: number): string {
 
 export function describeEstimate(e: Estimate): string {
   const per = fmtPerTile(e.secondsPerTile);
-  return `≈ ${e.tiles} tile${e.tiles === 1 ? '' : 's'} × ${per} ≈ ${fmtDuration(e.totalSeconds)}`;
+  const tiles = translate(getLang(), e.tiles === 1 ? '{n} tile' : '{n} tiles', { n: e.tiles });
+  return `≈ ${tiles} × ${per} ≈ ${fmtDuration(e.totalSeconds)}`;
 }

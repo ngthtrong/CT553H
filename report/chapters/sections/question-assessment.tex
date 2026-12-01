@@ -14,12 +14,12 @@ stronger claim would need.
   \midrule\endhead
   RQ1 & Expanding training coverage helps ridge under both the restricted-test follow-up and the
   full-PSI protocol. Full-PSI gains concentrate at high WT PSI\@. & Added protein groups and wider
-  label coverage change together. Full-range training is not uniformly preferable for LoRA;
+  label coverage change together. Full-range training is not uniformly preferable for LoRA\@;
   an independent population is needed to assess this trade-off. \\[4pt]
   RQ2 & Ordered W5 improves restricted-benchmark ranking. Matched frozen-ESM CNN improves
   full-PSI MAE over its pointwise control. & CNN/mCNN point ranks do not establish a universal
   architecture winner. Feature recipes, model sizes and runtimes are not fully matched across families. \\[4pt]
-  RQ3 & Scanning mutation-label pre-training helps its tested one-hot CNN\@. Historical tile-score
+  RQ3 & Scanning mutation-label pre-training helps its tested one-hot CNN\@. Tile-score
   pre-training does not improve the tested gated model. & These interventions change source labels,
   representation and architecture. Their results cannot identify one universal transfer mechanism
   or establish transfer to an independent assay. \\[4pt]
@@ -32,7 +32,8 @@ stronger claim would need.
   RQ5 & Group-aware OOF evaluation and seed, fold and residual diagnostics quantify development
   behaviour. Locked W5-D transfer has useful positive ranking but an unresolved mean MAE gain. The
   refit extends both prespecified contrasts to the held-out source, and a test fixed in advance
-  rejects sequence similarity as the explanation. & High-PSI transfer error persists, and in the
+  rejects sequence similarity as the explanation, within the narrow identity range the cohort offers
+  (\nTIdentityMin{}--\nTIdentityMax{}) and for local identity only. & High-PSI transfer error persists, and in the
   most stable stratum the adapted model is worse than predicting no effect, with the mechanism
   unidentified. The transfer cohort was examined earlier, and the one audited external source failed
   its compatibility gate, so intact-protein validation and confirmation on an independent assay are

@@ -4,6 +4,7 @@ import { ApiError } from '../api/errors';
 import type { ExportFormat, Provenance, TileRequest } from '../api/types';
 import { exportFileName, saveBlob } from '../lib/download';
 import { Explain } from './Explain';
+import { useT } from '../i18n';
 
 interface Props {
   /** The request that produced the result. Null on a shared page, which exports by run id. */
@@ -22,6 +23,7 @@ interface Props {
  */
 export function ExportMenu({ request, shared, saved, provenance, onError }: Props) {
   const id = useId();
+  const t = useT();
   const [busy, setBusy] = useState<ExportFormat | null>(null);
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
 
@@ -33,13 +35,13 @@ export function ExportMenu({ request, shared, saved, provenance, onError }: Prop
       if (saved) blob = await workspace.exportAnalysis(saved.analysisId, format);
       else if (shared) blob = await api.exportRun(shared.runId, shared.token, format);
       else if (request) blob = await api.exportStateless(request, format);
-      else throw new ApiError({ status: 0, code: 'BAD_RESPONSE', message: 'There is nothing to export.' });
+      else throw new ApiError({ status: 0, code: 'BAD_RESPONSE', message: t('There is nothing to export.') });
       const name = exportFileName(provenance.model_id, request, null, format);
       saveBlob(blob, name);
-      setMessage({ kind: 'ok', text: `Downloaded ${name}.` });
+      setMessage({ kind: 'ok', text: t('Downloaded {name}.', { name }) });
     } catch (e) {
       onError?.(e);
-      setMessage({ kind: 'error', text: 'The file could not be created. Your result is still here.' });
+      setMessage({ kind: 'error', text: t('The file could not be created. Your result is still here.') });
     } finally {
       setBusy(null);
     }
@@ -47,20 +49,20 @@ export function ExportMenu({ request, shared, saved, provenance, onError }: Prop
 
   return (
     <section aria-labelledby={`${id}-h`} className="card">
-      <h2 id={`${id}-h`} style={{ marginTop: 0 }}>Export</h2>
+      <h2 id={`${id}-h`} style={{ marginTop: 0 }}>{t('Export')}</h2>
       <div className="row">
-        <button type="button" onClick={() => void download('csv')} disabled={busy !== null}>Export CSV</button>
-        <button type="button" onClick={() => void download('json')} disabled={busy !== null}>Export JSON</button>
+        <button type="button" onClick={() => void download('csv')} disabled={busy !== null}>{t('Export CSV')}</button>
+        <button type="button" onClick={() => void download('json')} disabled={busy !== null}>{t('Export JSON')}</button>
         {saved && (
           <a className="button-link" href={workspace.reportUrl(saved.analysisId)} target="_blank" rel="noopener noreferrer" data-testid="report-link">
-            Report (HTML, print to PDF)<span className="visually-hidden"> (opens in a new tab)</span>
+            {t('Report (HTML, print to PDF)')}<span className="visually-hidden"> ({t('opens in a new tab')})</span>
           </a>
         )}
       </div>
       <p className="muted" style={{ margin: '0.25rem 0' }}>
-        <Explain testId="export-explain" label="What a file contains">
-          Files contain the model version, data sources, domain status and the disclaimer.{' '}
-          {saved ? 'They are written from the saved snapshot, not recomputed.' : 'Nothing is stored on the server for an export.'}
+        <Explain testId="export-explain" label={t('What a file contains')}>
+          {t('Files contain the model version, data sources, domain status and the disclaimer.')}{' '}
+          {saved ? t('They are written from the saved snapshot, not recomputed.') : t('Nothing is stored on the server for an export.')}
         </Explain>
       </p>
       {message && (

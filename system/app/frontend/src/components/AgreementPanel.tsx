@@ -6,6 +6,7 @@ import type { AgreementSeries } from '../api/types';
 import { fmtDateTime } from '../lib/format';
 import { ErrorBanner } from './ErrorBanner';
 import { Banner, EmptyState, Skeleton } from './ui';
+import { tx } from '../i18n';
 
 type Point = AgreementSeries['points'][number];
 const W = 520, H = 180, M = { l: 52, r: 12, t: 12, b: 30 };
@@ -48,20 +49,20 @@ export function AgreementPanel({ projectId }: { projectId: string }) {
   const shown = s.points.filter((p) => p.compatible);
   return (
     <div className="stack" data-testid="agreement-panel">
-      <Banner tone="info" title="Comparison only, not an independent validation">Each point is a saved comparison of an analysis with imported measurements. {s.caveat}</Banner>
+      <Banner tone="info" title={tx('Comparison only, not an independent validation')}>{tx('Each point is a saved comparison of an analysis with imported measurements.')}{' '}{s.caveat}</Banner>
       {shown.length === 0 ? (
-        <EmptyState title="No comparable comparison yet">Compare a saved analysis with a committed dataset whose endpoint is GPS ΔPSI (Comparison tab of an analysis).</EmptyState>
+        <EmptyState title={tx('No comparable comparison yet')}>{tx('Compare a saved analysis with a committed dataset whose endpoint is GPS ΔPSI (Comparison tab of an analysis).')}</EmptyState>
       ) : (
         <>
-          {s.flagged > 0 && <Banner tone="warn" title={`${s.flagged} comparison${s.flagged > 1 ? 's' : ''} clearly worse than earlier ones`} testId="agreement-flags">{s.caveat}</Banner>}
+          {s.flagged > 0 && <Banner tone="warn" title={tx(s.flagged > 1 ? '{n} comparisons clearly worse than earlier ones' : '{n} comparison clearly worse than earlier ones', { n: s.flagged })} testId="agreement-flags">{s.caveat}</Banner>}
           <div className="figs-row">
-            <Trend points={shown} metric="mae" label="MAE" />
-            <Trend points={shown} metric="spearman" label="Spearman ρ" />
+            <Trend points={shown} metric="mae" label={tx('MAE')} />
+            <Trend points={shown} metric="spearman" label={tx('Spearman ρ')} />
           </div>
           <div className="ui-table__scroll">
             <table className="data" data-testid="agreement-table">
-              <caption className="visually-hidden">Saved comparisons in time order</caption>
-              <thead><tr><th scope="col" className="num">#</th><th scope="col">Date</th><th scope="col">Dataset</th><th scope="col">Model · tile</th><th scope="col" className="num">n</th><th scope="col" className="num">MAE</th><th scope="col" className="num">Spearman</th><th scope="col">Flag</th></tr></thead>
+              <caption className="visually-hidden">{tx('Saved comparisons in time order')}</caption>
+              <thead><tr><th scope="col" className="num">#</th><th scope="col">{tx('Date')}</th><th scope="col">{tx('Dataset')}</th><th scope="col">{tx('Model · tile')}</th><th scope="col" className="num">n</th><th scope="col" className="num">{tx('MAE')}</th><th scope="col" className="num">{tx('Spearman')}</th><th scope="col">{tx('Flag')}</th></tr></thead>
               <tbody>
                 {shown.map((p, i) => (
                   <tr key={p.comparison_id}>
@@ -76,7 +77,7 @@ export function AgreementPanel({ projectId }: { projectId: string }) {
               </tbody>
             </table>
           </div>
-          <p className="muted">Flag rule: n ≥ {String(s.rules.min_n)} and at least {String(s.rules.min_earlier)} earlier points; MAE above {String(s.rules.mae_ratio)} × their mean, or Spearman more than {String(s.rules.spearman_drop)} below their mean. Nothing changes the model.</p>
+          <p className="muted">{tx('Flag rule: n ≥')}{' '}{String(s.rules.min_n)}{' '}{tx('and at least')}{' '}{String(s.rules.min_earlier)}{' '}{tx('earlier points; MAE above')}{' '}{String(s.rules.mae_ratio)}{' '}{tx('× their mean, or Spearman more than')}{' '}{String(s.rules.spearman_drop)}{' '}{tx('below their mean. Nothing changes the model.')}</p>
         </>
       )}
     </div>

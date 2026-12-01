@@ -20,6 +20,7 @@ from db.models import AnalysisCell, AnalysisJob, AnalysisRun, DataSource, JobIte
 from degron_footprint.constants import CODE_VERSION
 from degron_footprint.errors import DomainError
 from degron_footprint.validation import (
+    ascii_upper,
     check_accession,
     check_text,
     is_scorable,
@@ -117,7 +118,8 @@ def _protein_items(s: Session, protein: Any, settings: Settings, prefix: str = '
         if not isinstance(raw, str):
             raise DomainError('INVALID_REQUEST', 'protein.sequence must be text.', 422, 'protein.sequence')
         input_id = check_text(typed_id, 'protein.input_id')
-        seq = re.sub(r'\s+', '', raw).upper()
+        # ASCII before upper-casing: 'ß'.upper() is 'SS', which would shift every later tile (see ascii_upper)
+        seq = ascii_upper(re.sub(r'\s+', '', raw)) or '?'
         if not LETTERS.fullmatch(seq or 'A'):
             raise DomainError('INVALID_CHARACTER', 'protein.sequence may contain only letters (one-letter codes).',
                               422, 'protein.sequence')

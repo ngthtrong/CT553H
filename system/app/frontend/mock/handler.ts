@@ -6,6 +6,7 @@
  * The real service is the FastAPI backend; this file only lets the interface run and be tested without it.
  * The workspace operations (projects, analyses, jobs, datasets, comparisons) live in ./workspace.ts.
  */
+import { handleAccounts, resetAccounts } from './accounts';
 import { handleWorkspace, resetWorkspace } from './workspace';
 
 export interface MockResponse {
@@ -348,6 +349,7 @@ const runs = new Map<string, StoredRun>();
 export function resetMock(): void {
   runs.clear();
   resetWorkspace();
+  resetAccounts();
 }
 
 function randomToken(): string {
@@ -361,6 +363,10 @@ export function handle(method: string, rawUrl: string, headers: Record<string, s
   const path = url.pathname;
   const m = method.toUpperCase();
   const get = (name: string) => headers[name.toLowerCase()] ?? headers[name];
+
+  // block D: accounts, sharing and user administration; in the accounts mode also the guest restrictions
+  const acc = handleAccounts(m, url, bodyText, { ok, err });
+  if (acc) return acc;
 
   if ((path === '/v1/admin/status' && m === 'GET') || (path === '/v1/admin/registry/reload' && m === 'POST')) {
     // plan-system 4.2, synthetic
@@ -553,9 +559,30 @@ export function handle(method: string, rawUrl: string, headers: Record<string, s
       event_definition: 'P(DeltaPSI >= 1.0)',
       domain_description: '28-mer internal tiles, GPS assay (Zhang 2023), intrinsic PSI(WT) <= 4.0',
       evidence_label: 'development OOF benchmark, not external validation (MOCK FIXTURE: synthetic numbers, not model output)',
-      metrics: { oof_auroc: { estimate: 0.8208 }, brier: { platt: 0.0925, raw: 0.1272 }, top10_enrichment: { estimate: 4.02, ci95: [3.7, 4.35] } },
+      metrics: { oof_auroc: { estimate: 0.8208 }, brier: { platt: 0.0925, raw: 0.1272 }, top10_enrichment: { estimate: 4.02, ci95: [3.7, 4.35] }, source_file: 'research/calibration-p6-2026-10-22/results.json', curve_source_file: 'research/learning-curve-2026-10-22/results.json' },
       metrics_source_file: 'calibration-p6-2026-10-22/results.json (values copied for interface development)',
       calibration: { method: 'platt', event: 'P(DeltaPSI >= 1.0)' },
+      dome: {
+        data: [
+          { label: 'Sources', value: 'Zhang et al. 2023 (MOCK FIXTURE)' },
+          { label: 'Domain of the training data', value: '28-mer internal tiles, GPS assay (Zhang 2023), intrinsic PSI(WT) <= 4.0' },
+          { label: 'Evaluation population', value: 'not recorded' },
+          { label: 'Evaluation size', value: 'not recorded' },
+        ],
+        optimization: [
+          { label: 'Model kind', value: MODEL_KIND[id] ?? 'not recorded' },
+          { label: 'Calibration method', value: 'platt' },
+          { label: 'Calibration fitted on', value: 'not recorded' },
+        ],
+        model: [
+          { label: 'Output', value: 'P(DeltaPSI >= 1.0)' },
+          { label: 'Weights SHA-256', value: 'deadbeef'.repeat(8) },
+        ],
+        evaluation: [
+          { label: 'Evidence', value: 'development OOF benchmark, not external validation (MOCK FIXTURE)' },
+          { label: 'Recorded limitations', value: 'not recorded' },
+        ],
+      },
       trained_on_sources: [SOURCE_ZHANG],
       card_markdown: [
         '# Mock model card',

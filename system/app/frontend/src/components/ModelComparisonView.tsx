@@ -8,13 +8,14 @@ import { fmtProb, fmtScore } from '../lib/format';
 import { Banner } from './ui';
 import { DownloadButton } from './workspace';
 import { prettyEvidence } from '../lib/labels';
+import { tx } from '../i18n';
 
 const CELL = 18;
 const LEFT = 44;
 const HEAD = 20;
 
 function fmtMetric(v: number | null | undefined, digits = 3): string {
-  return v === null || v === undefined ? 'not defined' : v.toFixed(digits);
+  return v === null || v === undefined ? tx('not defined') : v.toFixed(digits);
 }
 
 /** 28 × 20 grid of P_B − P_A on the BrBG scale; wild-type cells hatched; values in the cell titles and the table below. */
@@ -28,13 +29,13 @@ function DiffHeatmap({ c }: { c: ModelComparison }) {
   return (
     <figure style={{ margin: 0 }} data-testid="model-diff-heatmap">
       <div className="colorbar" style={{ background: `linear-gradient(90deg, ${stops.join(', ')})` }} role="img"
-        aria-label={`Colour bar from ${(-limit).toFixed(2)} (model A higher, brown) through 0 to ${limit.toFixed(2)} (model B higher, teal)`} />
+        aria-label={tx('Colour bar from {lo} (model A higher, brown) through 0 to {hi} (model B higher, teal)', { lo: (-limit).toFixed(2), hi: limit.toFixed(2) })} />
       <div className="row muted" style={{ justifyContent: 'space-between', width: 260, gap: 0 }}>
-        <span>{(-limit).toFixed(2)} A higher</span><span>0</span><span>{limit.toFixed(2)} B higher</span>
+        <span>{(-limit).toFixed(2)}{' '}{tx('A higher')}</span><span>0</span><span>{limit.toFixed(2)}{' '}{tx('B higher')}</span>
       </div>
       <div className="heatmap-scroll">
         <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" className="heatmap"
-          aria-label="Difference of calibrated probability, model B minus model A, for each substitution; the table of largest disagreements lists the values.">
+          aria-label={tx('Difference of calibrated probability, model B minus model A, for each substitution; the table of largest disagreements lists the values.')}>
           <defs>
             <pattern id="mc-wt" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
               <rect width="6" height="6" style={{ fill: 'var(--bg)' }} />
@@ -50,7 +51,7 @@ function DiffHeatmap({ c }: { c: ModelComparison }) {
                 return (
                   <rect key={aa} x={LEFT + j * CELL} y={HEAD + i * CELL} width={CELL} height={CELL} className="cell"
                     style={{ fill: aa === wt || !x ? 'url(#mc-wt)' : diffColor(x.prob_b - x.prob_a, limit) }}>
-                    <title>{x ? `${i + 1} ${wt}→${aa}: A ${fmtProb(x.prob_a)}, B ${fmtProb(x.prob_b)}, B − A ${(x.prob_b - x.prob_a).toFixed(3)}` : `${i + 1} ${wt}: wild type`}</title>
+                    <title>{x ? `${i + 1} ${wt}→${aa}: A ${fmtProb(x.prob_a)}, B ${fmtProb(x.prob_b)}, B − A ${(x.prob_b - x.prob_a).toFixed(3)}` : `${i + 1} ${wt}: ${tx('wild type')}`}</title>
                   </rect>
                 );
               })}
@@ -81,10 +82,10 @@ function Scatter({ c, mode }: { c: ModelComparison; mode: 'prob' | 'raw' }) {
         {sx.ticks(5).map((t) => <text key={`y${t}`} x={M.l - 6} y={sy(t) + 4} textAnchor="end" className="chart-tick">{fx(t)}</text>)}
         <line x1={sx(d0)} y1={sy(d0)} x2={sx(d1)} y2={sy(d1)} className="chart-ref" />
         {c.cells.map((x, i) => <circle key={`${x.position}${x.mut_aa}`} cx={sx(xs[i]!)} cy={sy(ys[i]!)} r={2.2} className="chart-point" />)}
-        <text x={(M.l + W - M.r) / 2} y={H - 6} textAnchor="middle" className="chart-label">model A</text>
-        <text x={12} y={(M.t + H - M.b) / 2} textAnchor="middle" transform={`rotate(-90 12 ${(M.t + H - M.b) / 2})`} className="chart-label">model B</text>
+        <text x={(M.l + W - M.r) / 2} y={H - 6} textAnchor="middle" className="chart-label">{tx('model A')}</text>
+        <text x={12} y={(M.t + H - M.b) / 2} textAnchor="middle" transform={`rotate(-90 12 ${(M.t + H - M.b) / 2})`} className="chart-label">{tx('model B')}</text>
       </svg>
-      <figcaption><strong>A against B.</strong> n = {c.cells.length}; {mode === 'prob' ? 'calibrated probability' : 'raw score'}; dashed line y = x.</figcaption>
+      <figcaption><strong>{tx('A against B.')}</strong> n = {c.cells.length}; {mode === 'prob' ? 'calibrated probability' : 'raw score'}; dashed line y = x.</figcaption>
     </figure>
   );
 }
@@ -92,13 +93,13 @@ function Scatter({ c, mode }: { c: ModelComparison; mode: 'prob' | 'raw' }) {
 function Side({ tag, s }: { tag: string; s: ModelComparison['provenance']['a'] }): ReactNode {
   return (
     <div className="panel" data-testid={`model-side-${tag}`}>
-      <h3 style={{ marginTop: 0 }}>Model {tag.toUpperCase()}: <code>{s.model_id}</code></h3>
+      <h3 style={{ marginTop: 0 }}>{tx('Model')}{' '}{tag.toUpperCase()}: <code>{s.model_id}</code></h3>
       <dl className="kv">
-        <dt>Analysis</dt><dd><Link to={`/analyses/${s.analysis_id}`}>{s.analysis_id.slice(0, 8)}</Link></dd>
-        <dt>Evidence</dt><dd>{prettyEvidence(s.evidence_label)}</dd>
-        <dt>Domain</dt><dd><code>{s.domain_status}</code></dd>
-        <dt>Warnings</dt><dd>{s.warning_codes.length ? s.warning_codes.join(', ') : 'none'}</dd>
-        <dt>Weights SHA-256</dt><dd className="mono">{s.weights_sha256.slice(0, 16)}…</dd>
+        <dt>{tx('Analysis')}</dt><dd><Link to={`/analyses/${s.analysis_id}`}>{s.analysis_id.slice(0, 8)}</Link></dd>
+        <dt>{tx('Evidence')}</dt><dd>{prettyEvidence(s.evidence_label)}</dd>
+        <dt>{tx('Domain')}</dt><dd><code>{s.domain_status}</code></dd>
+        <dt>{tx('Warnings')}</dt><dd>{s.warning_codes.length ? s.warning_codes.join(', ') : 'none'}</dd>
+        <dt>{tx('Weights SHA-256')}</dt><dd className="mono">{s.weights_sha256.slice(0, 16)}…</dd>
       </dl>
     </div>
   );
@@ -110,30 +111,30 @@ export function ModelComparisonView({ c }: { c: ModelComparison }) {
   const m = c.metrics;
   return (
     <div className="stack" data-testid="model-comparison">
-      <Banner tone="info" title="Descriptive comparison" testId="model-comparison-label">{c.label}</Banner>
+      <Banner tone="info" title={tx('Descriptive comparison')} testId="model-comparison-label">{c.label}</Banner>
       <div className="chart-grid">
         <Side tag="a" s={c.provenance.a} />
         <Side tag="b" s={c.provenance.b} />
       </div>
       <section aria-labelledby="mc-metrics-h">
-        <h2 id="mc-metrics-h">Agreement</h2>
+        <h2 id="mc-metrics-h">{tx('Agreement')}</h2>
         <dl className="kv panel" data-testid="model-comparison-metrics">
-          <dt>Substitutions compared</dt><dd className="num">{m.n_cells}</dd>
-          <dt>Spearman ρ, raw scores</dt><dd className="num">{fmtMetric(m.spearman_raw)}</dd>
-          <dt>Pearson r, raw scores</dt><dd className="num">{fmtMetric(m.pearson_raw)}</dd>
-          <dt>Spearman ρ, probabilities</dt><dd className="num">{fmtMetric(m.spearman_prob)}</dd>
-          <dt>Mean |B − A|, raw score</dt><dd className="num">{fmtMetric(m.mean_abs_diff_raw)}</dd>
-          <dt>Mean |B − A|, probability</dt><dd className="num">{fmtMetric(m.mean_abs_diff_prob)}</dd>
-          <dt>Top 10 % shared (k = {m.top_k})</dt><dd className="num">{m.top_k_overlap} · Jaccard {fmtMetric(m.top_k_jaccard)}</dd>
+          <dt>{tx('Substitutions compared')}</dt><dd className="num">{m.n_cells}</dd>
+          <dt>{tx('Spearman ρ, raw scores')}</dt><dd className="num">{fmtMetric(m.spearman_raw)}</dd>
+          <dt>{tx('Pearson r, raw scores')}</dt><dd className="num">{fmtMetric(m.pearson_raw)}</dd>
+          <dt>{tx('Spearman ρ, probabilities')}</dt><dd className="num">{fmtMetric(m.spearman_prob)}</dd>
+          <dt>{tx('Mean |B − A|, raw score')}</dt><dd className="num">{fmtMetric(m.mean_abs_diff_raw)}</dd>
+          <dt>{tx('Mean |B − A|, probability')}</dt><dd className="num">{fmtMetric(m.mean_abs_diff_prob)}</dd>
+          <dt>Top 10 % shared (k = {m.top_k})</dt><dd className="num">{m.top_k_overlap}{' '}{tx('· Jaccard')}{' '}{fmtMetric(m.top_k_jaccard)}</dd>
         </dl>
-        <p className="muted">Raw scores of different models need not share a scale, so their agreement is read by rank; the probability is on a common scale (same event, same assay).</p>
+        <p className="muted">{tx('Raw scores of different models need not share a scale, so their agreement is read by rank; the probability is on a common scale (same event, same assay).')}</p>
       </section>
       <section aria-labelledby="mc-figs-h">
-        <h2 id="mc-figs-h">Where they differ</h2>
+        <h2 id="mc-figs-h">{tx('Where they differ')}</h2>
         <fieldset className="row" style={{ border: 0, padding: 0, margin: 0 }}>
-          <legend className="visually-hidden">Quantity in the scatter</legend>
-          <label><input type="radio" name="mc-mode" checked={mode === 'prob'} onChange={() => setMode('prob')} /> Probability</label>
-          <label><input type="radio" name="mc-mode" checked={mode === 'raw'} onChange={() => setMode('raw')} /> Raw score</label>
+          <legend className="visually-hidden">{tx('Quantity in the scatter')}</legend>
+          <label><input type="radio" name="mc-mode" checked={mode === 'prob'} onChange={() => setMode('prob')} />{' '}{tx('Probability')}</label>
+          <label><input type="radio" name="mc-mode" checked={mode === 'raw'} onChange={() => setMode('raw')} />{' '}{tx('Raw score')}</label>
         </fieldset>
         <div className="figs-row">
           <Scatter c={c} mode={mode} />
@@ -141,11 +142,11 @@ export function ModelComparisonView({ c }: { c: ModelComparison }) {
         </div>
       </section>
       <section aria-labelledby="mc-dis-h">
-        <h2 id="mc-dis-h">Largest disagreements</h2>
+        <h2 id="mc-dis-h">{tx('Largest disagreements')}</h2>
         <div className="ui-table__scroll">
           <table className="data" data-testid="model-disagreements">
-            <caption className="visually-hidden">Substitutions with the largest difference of probability between the two models</caption>
-            <thead><tr><th scope="col">Substitution</th><th scope="col" className="num">P model A</th><th scope="col" className="num">P model B</th><th scope="col" className="num">B − A</th><th scope="col" className="num">Raw A</th><th scope="col" className="num">Raw B</th><th scope="col" className="num">Rank A</th><th scope="col" className="num">Rank B</th></tr></thead>
+            <caption className="visually-hidden">{tx('Substitutions with the largest difference of probability between the two models')}</caption>
+            <thead><tr><th scope="col">{tx('Substitution')}</th><th scope="col" className="num">{tx('P model A')}</th><th scope="col" className="num">{tx('P model B')}</th><th scope="col" className="num">B − A</th><th scope="col" className="num">{tx('Raw A')}</th><th scope="col" className="num">{tx('Raw B')}</th><th scope="col" className="num">{tx('Rank A')}</th><th scope="col" className="num">{tx('Rank B')}</th></tr></thead>
             <tbody>
               {c.disagreements.map((x) => (
                 <Fragment key={`${x.position}${x.mut_aa}`}>
@@ -164,8 +165,8 @@ export function ModelComparisonView({ c }: { c: ModelComparison }) {
       </section>
       {c.comparison_id && (
         <div className="row">
-          <DownloadButton label="Export comparison CSV" fileName={`degron-footprint_model-comparison-${c.comparison_id.slice(0, 8)}.csv`} fetchBlob={() => workspace.exportModelComparison(c.comparison_id!, 'csv')} />
-          <DownloadButton label="Export JSON" fileName={`degron-footprint_model-comparison-${c.comparison_id.slice(0, 8)}.json`} fetchBlob={() => workspace.exportModelComparison(c.comparison_id!, 'json')} />
+          <DownloadButton label={tx('Export comparison CSV')} fileName={`degron-footprint_model-comparison-${c.comparison_id.slice(0, 8)}.csv`} fetchBlob={() => workspace.exportModelComparison(c.comparison_id!, 'csv')} />
+          <DownloadButton label={tx('Export JSON')} fileName={`degron-footprint_model-comparison-${c.comparison_id.slice(0, 8)}.json`} fetchBlob={() => workspace.exportModelComparison(c.comparison_id!, 'json')} />
         </div>
       )}
     </div>

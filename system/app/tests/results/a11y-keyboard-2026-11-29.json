@@ -1,0 +1,97 @@
+{
+  "date": "2026-11-29T06:34:57.595Z",
+  "base": "http://localhost:5173",
+  "api": "mock (VITE_MOCK=1)",
+  "results": [
+    {
+      "id": "K1-light",
+      "result": "pass",
+      "detail": "28 tab stops on New analysis; without a visible focus ring: none"
+    },
+    {
+      "id": "K2",
+      "result": "pass",
+      "detail": "tabindex > 0: 0; steps that go back in document order (wraps to the top excluded): 0"
+    },
+    {
+      "id": "K3",
+      "result": "pass",
+      "detail": "250 Tabs on the result page, 249 distinct stops, repeated-in-place stops: 0"
+    },
+    {
+      "id": "K1-result-light",
+      "result": "pass",
+      "detail": "result page focus ring missing on: none"
+    },
+    {
+      "id": "K4",
+      "result": "pass",
+      "detail": "Predict reached by Tab: true; result shown: true"
+    },
+    {
+      "id": "K5",
+      "result": "pass",
+      "detail": "arrows moved to \"position 2, I to D, probability P(ΔPSI ≥\"; card filled: true; selected cells: 1; ranking rows marked current: 1; Esc left the grid: true"
+    },
+    {
+      "id": "K5b",
+      "result": "pass",
+      "detail": "Enter on a top-k substitution puts the focus on its selected matrix cell: true"
+    },
+    {
+      "id": "K6",
+      "result": "pass",
+      "detail": "focus never on the page behind the dialog over 12 Tabs: 12/12; Esc closed: true; focus back on the opener: true"
+    },
+    {
+      "id": "K7",
+      "result": "pass",
+      "detail": "view radio Probability P(ΔPSI ≥ 1) -> Raw score with an arrow key; ClinVar toggled with Space: true"
+    },
+    {
+      "id": "K11",
+      "result": "pass",
+      "detail": "Export CSV with Enter downloaded: degron-footprint_mock-m3-ext4.0-platt-v1_A6NMZ7-t28_2026-11-29.csv"
+    },
+    {
+      "id": "C2",
+      "result": "pass",
+      "detail": "wild-type cells drawn with the hatch pattern: 28/28; warning banners carry a word label (checked in UX-16)"
+    },
+    {
+      "id": "C3",
+      "result": "pass",
+      "detail": "ClinVar markers use 4 distinct shapes: path, path-filled, circle, rect (legend names each class)"
+    },
+    {
+      "id": "C1-text",
+      "result": "pass",
+      "detail": "domain banner reads \"● Domain: In domain (measured) — measured tile PSI 1.88\" (glyph + words)"
+    },
+    {
+      "id": "AXE-light",
+      "result": "pass",
+      "detail": "7 screens; violations: none"
+    },
+    {
+      "id": "K1-dark",
+      "result": "pass",
+      "detail": "28 tab stops on New analysis; without a visible focus ring: none"
+    },
+    {
+      "id": "K1-result-dark",
+      "result": "pass",
+      "detail": "result page focus ring missing on: none"
+    },
+    {
+      "id": "AXE-dark",
+      "result": "pass",
+      "detail": "7 screens; violations: none"
+    },
+    {
+      "id": "C4",
+      "result": "pass",
+      "detail": "640 CSS px (200 % of 1280): horizontal page scroll on no screen"
+    }
+  ]
+}

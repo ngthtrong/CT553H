@@ -1,23 +1,26 @@
 import { useRef, useState } from 'react';
 import type { TileSummary } from '../api/types';
 import { STATUS } from '../lib/domain';
+import { getLang, translate, useT } from '../i18n';
 
 const GLYPH = { solid: '●', hatched: '▨', dotted: '◌', empty: '○' } as const;
 
 export function tileDescription(t: TileSummary): string {
+  const tr = (s: string, vars?: Record<string, string | number>) => translate(getLang(), s, vars);
   const s = STATUS[t.domain_status];
-  const psi = t.psi_wt_measured !== null && t.psi_wt_measured !== undefined ? `, tile PSI ${t.psi_wt_measured.toFixed(2)}` : '';
-  return `tile ${t.tile_index}, residues ${t.start_pos}–${t.end_pos}, ${s.label.toLowerCase()}${psi}${t.scorable ? '' : ', cannot be scored'}`;
+  const psi = t.psi_wt_measured !== null && t.psi_wt_measured !== undefined ? `, ${tr('tile PSI {psi}', { psi: t.psi_wt_measured.toFixed(2) })}` : '';
+  return `${tr('tile {n}, residues {start}–{end}', { n: t.tile_index, start: t.start_pos, end: t.end_pos })}, ${tr(s.label).toLowerCase()}${psi}${t.scorable ? '' : `, ${tr('cannot be scored')}`}`;
 }
 
 export function DomainLegend() {
+  const t = useT();
   return (
-    <ul className="legend" aria-label="Legend of the tile map" style={{ listStyle: 'none', padding: 0 }}>
-      <li><span className="swatch solid" aria-hidden="true" /> ● in domain</li>
-      <li><span className="swatch hatched" aria-hidden="true" /> ▨ outside the domain</li>
-      <li><span className="swatch dotted" aria-hidden="true" /> ◌ unreliable measurement</li>
-      <li><span className="swatch empty" aria-hidden="true" /> ○ unknown (no marker)</li>
-      <li>p = predicted, not measured</li>
+    <ul className="legend" aria-label={t('Legend of the tile map')} style={{ listStyle: 'none', padding: 0 }}>
+      <li><span className="swatch solid" aria-hidden="true" /> ● {t('in domain')}</li>
+      <li><span className="swatch hatched" aria-hidden="true" /> ▨ {t('outside the domain')}</li>
+      <li><span className="swatch dotted" aria-hidden="true" /> ◌ {t('unreliable measurement')}</li>
+      <li><span className="swatch empty" aria-hidden="true" /> ○ {t('unknown (no marker)')}</li>
+      <li>{t('p = predicted, not measured')}</li>
     </ul>
   );
 }

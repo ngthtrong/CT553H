@@ -278,6 +278,9 @@ test.describe('UX-04 first visit', () => {
     await page.reload();
     await expect(page.getByTestId('onboarding')).toHaveCount(0);
     await page.goto('/result/uniprot/A6NMZ7/28');
+    // 29 Nov 2026: the row of terms sits behind one button, itself operable with Enter
+    await page.getByTestId('glossary-toggle').focus();
+    await page.keyboard.press('Enter');
     await page.getByRole('button', { name: 'What is Tile?' }).focus();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('note').filter({ hasText: 'A full 28-residue window' })).toBeVisible();

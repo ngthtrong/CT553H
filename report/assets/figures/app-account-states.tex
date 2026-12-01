@@ -1,0 +1,36 @@
+% Life cycle of an account in the public configuration (plan-report 6.9). Drawn from
+% system/app/backend/db/models.py (app_user.state IN pending, active, locked, deleting; locked_until),
+% api/auth.py (register -> pending; verify_email -> active; login: login_lock_failures = 5 wrong
+% passwords set locked_until = now + login_lock_minutes (15) without changing the state; delete_account:
+% state deleting, owned projects to the longest-standing active editor (_successor) or deleted with
+% their files, then the row is removed; sweep_inactive: notice at inactive_days - inactive_notice_days
+% = 25 days, deletion at 30 days, unconfirmed addresses removed at 30 days, administrators exempt),
+% api/routers/admin.py (administrator sets state locked / active) and api/config.py defaults.
+\begin{tikzpicture}[fig]
+  \tikzset{st/.style={draw, rounded corners=7pt, minimum width=1.7cm, minimum height=0.75cm, align=center,
+                      font=\scriptsize, fill=white, line width=0.8pt},
+           tr/.style={->, line width=0.7pt},
+           lbl/.style={font=\scriptsize, fill=white, inner sep=1pt, align=center}}
+  \fill (-0.6,0) circle (0.12);
+  \node[st] (pend) at (1.2,0) {\textbf{pending}\\cannot sign in};
+  \node[st, fill=oiGreen!15] (act) at (5.6,0) {\textbf{active}};
+  \node[st, fill=oiVermillion!12] (lock) at (5.6,-2.9) {\textbf{locked}\\by the administrator};
+  \node[st, fill=oiGrey!15] (del) at (11.0,0) {\textbf{deleting}};
+  \draw (14.2,0) circle (0.17); \fill (14.2,0) circle (0.1);
+  \draw[tr] (-0.48,0) -- node[lbl, above=2pt] {register} (pend);
+  \draw[tr] (pend) -- node[lbl, above=4pt, pos=0.48] {follow the one-time\\e-mail link} (act);
+  \draw[tr] ($(act.south)+(-0.3,0)$) -- node[lbl, left=1pt] {administrator\\locks} ($(lock.north)+(-0.3,0)$);
+  \draw[tr] ($(lock.north)+(0.3,0)$) -- node[lbl, right=1pt] {administrator\\unlocks} ($(act.south)+(0.3,0)$);
+  \draw[tr] (act.north east) .. controls +(0.6,1.3) and +(-0.6,1.3) .. node[lbl, above=1pt]
+       {five wrong passwords: sign-in refused for 15 minutes, state unchanged} (act.north west);
+  \draw[tr] (act) -- node[lbl, above=4pt] {owner deletes it in two steps,\\or 30 days unused} (del);
+  \draw[tr] (lock.east) -| node[lbl, pos=0.25, below=2pt] {30 days unused} ($(del.south)+(-0.3,0)$);
+  \draw[tr] (del) -- node[lbl, above=2pt] {account\\removed} (14.03,0);
+  \draw[tr] (pend.south) -- ++(0,-3.55) -| node[lbl, pos=0.25, below=2pt]
+       {not confirmed within 30 days: removed} (14.2,-0.17);
+  \node[note, text width=3.15cm, anchor=north west, align=left] at (7.35,-0.65)
+       {Notice at 25 days to the account and to its project members; signing in cancels it.
+        Administrators are exempt.};
+  \node[note, text width=2.45cm, anchor=north west, align=left] at (11.5,-0.5)
+       {Each owned project passes to its longest-standing editor, or is deleted with its files.};
+\end{tikzpicture}

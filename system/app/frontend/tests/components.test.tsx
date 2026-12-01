@@ -75,7 +75,11 @@ describe('Heatmap (FR-06, ui-design §3.3, §6, §7)', () => {
     await user.keyboard('{Enter}');
     expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ position: 14, mut_aa: 'W' }));
     // 10.3: the card leads with the substitution, then the position and the probability
-    expect(screen.getByTestId('cell-details')).toHaveTextContent(/P14W at position 14\. Probability P\(ΔPSI ≥ 1\)/);
+    // 29 Nov 2026: a key-value card that leads with the substitution, then the position and the probability
+    const card = screen.getByTestId('cell-details');
+    expect(within(card).getByRole('heading')).toHaveTextContent('P14W');
+    expect(card).toHaveTextContent(/Position\s*14 in the tile/);
+    expect(card).toHaveTextContent(/P\(ΔPSI ≥ 1\)\s*0\.\d+/);
   });
 
   it('does not select a wild-type cell', async () => {
@@ -107,8 +111,8 @@ describe('Heatmap (FR-06, ui-design §3.3, §6, §7)', () => {
     expect(screen.getByRole('list', { name: 'ClinVar marker shapes' })).toHaveTextContent(/pathogenic/);
     act(() => screen.getByLabelText(/^position 3, M to W/).focus());
     const card = screen.getByTestId('cell-details');
-    expect(card).toHaveTextContent('Measured ΔPSI: 1.20');
-    expect(card).toHaveTextContent('ClinVar 1: M624W, pathogenic');
+    expect(screen.getByTestId('cell-measured')).toHaveTextContent('1.20');
+    expect(screen.getByTestId('cell-clinvar')).toHaveTextContent('1: M624W, pathogenic');
     expect(card).toHaveTextContent('NOTE-ATTRIBUTION NOTE-DISCLAIMER');
   });
 

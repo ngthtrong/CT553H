@@ -4,9 +4,11 @@ import { api } from '../api/client';
 import type { ProteinSummary } from '../api/types';
 import { useDebounced } from '../lib/hooks';
 import { ErrorBanner } from './ErrorBanner';
+import { useT } from '../i18n';
 
 /** Debounced autocomplete (ARIA 1.2 combobox with a listbox popup). */
 export function ProteinSearch({ onSelect }: { onSelect: (p: ProteinSummary) => void }) {
+  const t = useT();
   const id = useId();
   const [text, setText] = useState('');
   const [open, setOpen] = useState(false);
@@ -51,19 +53,19 @@ export function ProteinSearch({ onSelect }: { onSelect: (p: ProteinSummary) => v
 
   const status = !enabled
     ? text.trim().length > 0
-      ? 'Type at least 2 characters.'
+      ? t('Type at least 2 characters.')
       : ''
     : res.isFetching
-      ? 'Searching…'
+      ? t('Searching…')
       : res.isError
         ? ''
         : items.length === 0
-          ? 'No protein matches this search.'
-          : `${items.length} match${items.length === 1 ? '' : 'es'}. Use the arrow keys and Enter to choose.`;
+          ? t('No protein matches this search.')
+          : t(items.length === 1 ? '{n} match. Use the arrow keys and Enter to choose.' : '{n} matches. Use the arrow keys and Enter to choose.', { n: items.length });
 
   return (
     <div className="field combo">
-      <label htmlFor={id}>Gene symbol or UniProt accession</label>
+      <label htmlFor={id}>{t('Gene symbol or UniProt accession')}</label>
       <input
         id={id}
         type="text"
@@ -76,7 +78,7 @@ export function ProteinSearch({ onSelect }: { onSelect: (p: ProteinSummary) => v
         value={text}
         autoComplete="off"
         spellCheck={false}
-        placeholder="For example COL6A6 or P60484"
+        placeholder={t('For example COL6A6 or P60484')}
         onChange={(e) => {
           setText(e.target.value);
           setOpen(true);
@@ -89,7 +91,7 @@ export function ProteinSearch({ onSelect }: { onSelect: (p: ProteinSummary) => v
       <div id={`${id}-status`} className="muted" aria-live="polite">
         {status}
       </div>
-      <ul id={listId} role="listbox" aria-label="Matching proteins" hidden={!(open && items.length > 0)}>
+      <ul id={listId} role="listbox" aria-label={t('Matching proteins')} hidden={!(open && items.length > 0)}>
         {items.map((p, i) => (
           <li
             key={p.uniprot_id}
@@ -101,7 +103,7 @@ export function ProteinSearch({ onSelect }: { onSelect: (p: ProteinSummary) => v
               choose(p);
             }}
           >
-            <strong>{p.gene_symbol ?? '—'}</strong> — {p.protein_name ?? 'unnamed protein'} — {p.uniprot_id} — {p.n_tiles} tiles
+            <strong>{p.gene_symbol ?? '—'}</strong> — {p.protein_name ?? t('unnamed protein')} — {p.uniprot_id} — {t('{n} tiles', { n: p.n_tiles })}
           </li>
         ))}
       </ul>

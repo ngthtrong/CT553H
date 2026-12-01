@@ -100,10 +100,12 @@ test('a tile measured outside the domain is refused, and scored with a red banne
 test('measured and ClinVar layers show real data with the attribution beside the toggle', async ({ page }) => {
   await page.goto('/result/uniprot/A6NMZ7/28');
   await expect(page.getByTestId('heatmap')).toBeVisible();
-  await expect(page.getByTestId('clinvar-notice')).toContainText(/ClinVar/i);
+  // 29 Nov 2026: the attribution sits beside the toggles while its layer is on (W-6), not before
+  await expect(page.getByTestId('clinvar-notice')).toHaveCount(0);
   await page.getByRole('checkbox', { name: 'Measured ΔPSI' }).check();
   await expect.poll(() => page.locator('.measured-ring').count()).toBeGreaterThan(0);
   await page.getByRole('checkbox', { name: 'ClinVar variants' }).check();
+  await expect(page.getByTestId('clinvar-notice')).toContainText(/ClinVar/i);
   await expect.poll(() => page.locator('[data-testid="heatmap"] .glyph').count()).toBeGreaterThan(0);
 });
 
@@ -112,8 +114,8 @@ test('ANN-03/ANN-04 the UniProt feature layer shows real features, and says when
     // plan-system 2.4 on the loaded reference: features are release 2026_04, the sequences served are 2026_03.
     await page.goto('/result/uniprot/A6NMZ7/28');
     await expect(page.getByTestId('heatmap')).toBeVisible();
-    await expect(page.getByTestId('feature-notice')).toContainText(/UniProt/i);
     await page.getByRole('checkbox', { name: 'UniProt features' }).check();
+    await expect(page.getByTestId('feature-notice')).toContainText(/UniProt/i);
     const legend = page.getByTestId('feature-legend');
     await expect(legend).toContainText('release 2026_04');
     await expect(legend).toContainText('release 2026_03');
@@ -210,6 +212,12 @@ test('model card and sources come from the API', async ({ page }) => {
   await page.goto('/model');
   await expect(page.getByRole('heading', { name: `Model ${DEFAULT_MODEL}` })).toBeVisible();
   await expect(page.getByTestId('metrics-table').locator('tbody tr').first()).toBeVisible();
+  // 29 Nov 2026: where the numbers came from is folded, not a row of the metrics table (U-1)
+  await expect(page.getByTestId('metrics-table')).not.toContainText('source_file');
+  // DOME-04 on the real registry: four groups, every line copied or "not recorded"
+  const dome = page.getByTestId('dome-summary');
+  for (const g of ['data', 'optimization', 'model', 'evaluation']) await expect(dome.getByTestId(`dome-${g}`)).toBeVisible();
+  await expect(dome.getByTestId('dome-model')).toContainText(/Weights SHA-256\s*[0-9a-f]{64}/);
   // E2E-07: the list of sources that are deliberately not used comes from the API
   const notUsed = page.getByTestId('not-used-sources');
   await expect(notUsed).toContainText('Koren');
@@ -386,4 +394,19 @@ test('CMP real backend: two models on one tile, saved comparison opens with its 
   const csv = await (await request.get(`/v1/model-comparisons/${cmp.comparison_id}/export?format=csv`)).text();
   expect(csv).toContain(`# a_model_id=${serving[0]!.model_id}`);
   expect(csv).toContain(`# b_model_id=${serving[1]!.model_id}`);
+});
+
+test('UX-15 real backend: selecting a cell looks up ClinVar, UniProt and measured data without drawing a layer', async ({ page }) => {
+  await page.goto('/result/uniprot/A6NMZ7/28');
+  await expect(page.getByTestId('heatmap')).toBeVisible();
+  const cell = page.getByLabel(/^position 10, G to R/);
+  await cell.focus();
+  await expect(page.getByTestId('cell-clinvar')).toContainText('select the cell to look it up');
+  await page.keyboard.press('Enter');
+  // answered from the local reference tables: a variant, or "none at this substitution" — never an empty cell
+  await expect(page.getByTestId('cell-clinvar')).not.toContainText(/select the cell|loading/, { timeout: 30_000 });
+  await expect(page.getByTestId('feature-detail')).not.toContainText(/select the cell|loading/);
+  await expect(page.getByTestId('cell-measured')).not.toContainText(/select the cell|loading/);
+  await expect(page.getByRole('checkbox', { name: 'ClinVar variants' })).not.toBeChecked();
+  await expect(page.locator('[data-testid="heatmap"] .glyph')).toHaveCount(0);
 });

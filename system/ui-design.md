@@ -146,7 +146,7 @@ Choose a project and explicitly save the current analysis. Show that input, outp
 | W-3 | For an overridden out-of-domain result: a red banner on the page and the warning in every export. |
 | W-4 | Every probability is accompanied by the event `P(ΔPSI ≥ 1.0)` in the column header, legend or tooltip. |
 | W-5 | The evidence label appears on the result page and in exports. |
-| W-6 | ClinVar layer: attribution and diagnostic disclaimer directly beside the toggle and in the hover card. |
+| W-6 | ClinVar layer: attribution and diagnostic disclaimer directly beside the toggle while the layer is on, and in the cell details when a variant is named (29 Nov 2026; before, also while the layer was off). |
 | W-7 | Training peptide: warning "scores are not an out-of-sample estimate". |
 | W-8 | No text in the interface may describe a score as risk of disease, pathogenicity, or diagnosis. |
 
@@ -197,7 +197,7 @@ Render 532 cells + 28 wild-type cells in one SVG or canvas; cell size ≥ 24 × 
 | `ClinvarNotice` | `disclaimer: string; attribution: string` | Rule W-6 |
 | `RankTable` | `cells: Cell[]; filter; onFilter; selected?; onSelect` | Sort/filter tile rows; job tables paginate |
 | `ExportMenu` | `request: PredictRequest; onError(e)` | CSV/JSON download; explicit Save to project action |
-| `ProvenanceFooter` | `provenance: Provenance` | Always visible provenance line |
+| `ProvenanceFooter` | `provenance: Provenance` | Always visible provenance line (model, time, disclaimers); full record in `<details>` (29 Nov 2026) |
 | `RefusalNotice` | `error: ApiError; onOverride(); onBack()` | Out-of-domain flow |
 | `ModelCardPage` | — | Reads `/v1/models/{id}` |
 | `AboutPage` | — | Reads `/v1/sources` |
@@ -382,6 +382,71 @@ the DOM (R-1).
 
 Not applied, and why: nothing in the review that would change a colour scale, drop a limitation label or move a
 number before its label was adopted (R-1, R-2).
+
+### 12.4i Result page, model card and language — 29 Nov 2026 (author's review; plan-system H-4, 5.3)
+
+Source: the author's remarks of 29 Nov after using the application; the four choices were made in the session
+(`system/plan-ui-blockB-C-2026-11-29.md`, DEVIATIONS §29–§33). Supersedes the points of §12.4h they name.
+
+- **Lower part of the result page.** A two-column grid of the existing panels, not one merged table: the shortlist
+  (`PinnedPanel`, always shown, an empty state when nothing is pinned) above the top-k list in the left column, the
+  full ranking in the right column; one column below 1024 px in the order shortlist → top k → ranking. The top-k
+  list is a small table with one column header instead of repeating `P(ΔPSI ≥ 1) =` on every line; its limitation
+  label still precedes it (R-1).
+- **From a list back to the matrix** (replaces "selection no longer moves the page" of §12.4h). A substitution
+  picked in the ranking, the top-k list or the shortlist selects its cell, switches the table view back to the
+  matrix, brings the cell into view (centred; no smooth scroll under `prefers-reduced-motion`) and moves the keyboard
+  focus onto it, so the arrow keys continue from there. A cell picked on the matrix still does not move the page.
+- **Cell details.** A key–value list: substitution, position in the tile and residue in the protein, probability,
+  raw score, rank (percentile), mean at this position, top 10 % of tile, seed spread (label before the number),
+  measured ΔPSI, ClinVar, UniProt; Pin/Unpin. The **selected** cell stays in the card while the pointer moves; the
+  hovered cell gets one `aria-hidden` line. **Selecting** a cell looks up ClinVar, UniProt features and the measured
+  ΔPSI of the tile even when their layers are off (local reference tables, no outbound call); the overlays are still
+  drawn only when their toggle is on. A lookup without an answer says why ("select the cell to look it up",
+  "loading…", "not available for a typed sequence", "not recorded with this analysis", "could not be loaded").
+  This reverses the 10.3 rule "no request while the layer is off".
+- **Less text by default.** The ClinVar and UniProt attributions show beside the toggles while their layer is on
+  (W-6 now reads: beside the toggle while the layer is on, and in the cell details when a variant or feature is
+  named); the provenance block keeps **one always-visible line** — model, time and the disclaimers — and folds the
+  full record into a native `<details>`; the evidence label shows without its parenthetical detail, which folds
+  behind "?" (display only; stored strings unchanged); the domain message folds behind "?" only when the tile is in
+  domain; the glossary row opens from one "Terms used on this page" button. Measured on the mock result page at
+  1440 px: 2428 → 1347 visible characters.
+- **Model card.** `source_file`, `*_source_file` and `source_sha256` are not rows of the metrics table; they fold
+  behind "Where these numbers come from". A **DOME summary** (Data, Optimization, Model, Evaluation) sits above the
+  performance table, every line copied from the registry or "not recorded" (FR-69).
+- **Language.** A language selector in the sidebar (English / Tiếng Việt) switches every screen except the
+  development style guide; `lang` follows; only the language code is stored. Exports, snapshots, provenance records,
+  stored API labels and the data providers' attributions stay in English (FR-70). The Vietnamese limitation texts
+  await the author's review (`system/app/i18n-review-2026-11-29.md`).
+
+### 12.4j Accounts mode screens — 30 Nov 2026 (block D, D5; plan-system 9.5)
+
+Only with `DF_AUTH_MODE=accounts`; in the local mode nothing below appears and the 24 UX-01 baselines are unchanged.
+
+- **Who is using it** comes from `GET /v1/auth/me` (`useMe()`): local operator, signed-in account or guest. While the
+  answer is pending a page renders as before; a guest on a page that needs an account is sent to `/sign-in?next=…`,
+  and the return path is accepted only when it is a plain internal path (`safeReturnPath`, no open redirect).
+- **Sign in, register, verify, forgot/reset password, account** use the existing `Field` (label, hint, error wired
+  with `aria-describedby`, `aria-invalid`); after a refused submit the focus moves to the first field in error. A
+  server error naming a field lands at that field, others in an `ErrorBanner`. E-mail links carry the token in the URL
+  fragment, which the page removes from the address bar once read. The account column is 32 rem wide.
+- **Registration shows the privacy summary before the form** (retention 30 days with a notice 5 days before, the
+  administrator sees counts only, not a diagnostic tool) with links to `/privacy` and `/terms`, and requires the
+  agreement box.
+- **Sidebar:** the signed-in name, Your account, Sign out; for a guest Sign in and Register. Entries a role cannot use
+  are hidden (Projects/New analysis for a guest, Admin for a researcher) — a convenience on top of the API checks. The
+  line "Runs on this computer; nothing is sent elsewhere." becomes "Demo instance: what you save is kept on this
+  server." with a link to the privacy notice, because the former is no longer true.
+- **Guest home** (UC-19): the research-prototype label first, then the sample tiles from `GET /v1/demo`, the model card,
+  the sources. A guest's result page keeps every label before the numbers (R-1) and replaces Save, Run with another
+  model and Export by one line offering to sign in.
+- **Project page:** the Members panel (owner first; only the owner sees addresses, changes roles, invites and
+  removes; a member may leave); buttons a role cannot use are hidden (New analysis/Import for a viewer; Rename,
+  Export package, Delete for anyone but the owner).
+- **Admin page** gains Accounts (state, role, counts, stored size, last seen; lock/unlock, make administrator or
+  researcher, limits dialog, one-time reset code shown once), Registration and default limits, and the Audit log.
+  No control changes the serving model (CON-9).
 
 ### 12.5 Component/state additions
 

@@ -4,7 +4,7 @@
 \textbf{Purpose.} Obtain an out-of-fold prediction for every development cell, with all model choices made away from the cells being scored.
 \textbf{Flow.}
 The evaluation unit is a mutation cell, while splitting and uncertainty respect protein groups.
-The full-PSI development set W contains 235 peptides, 221 groups and 122,412 cells. Five fixed outer
+The full-PSI development set W contains \nVthreeNPeptides{} peptides, \nVthreeNGroups{} groups and \nVthreeNCells{} cells. Five fixed outer
 folds are shared across recipes. Seeds 17, 29 and 43 vary the inner group split and stochastic fitting;
 they do not provide three independent outer test partitions. Arm B permits training examples with
 WT PSI at most 4; arm D permits the full training range. Inner validation and outer test remain
@@ -23,19 +23,19 @@ Figure~\ref{fig:campaign-nested} distinguishes this selection from the locked tr
   training groups; the three seed predictions are averaged per cell before ensemble metrics. The
   held-out source T is scored only by recipes fixed beforehand: the W5-D ridge, and the LoRA-D and
   frozen-D refits after the transfer protocol was locked. Original schematic drawn from the
-  execution and refit protocols; it replaces an earlier diagram that predated the refit.}
+  execution and refit protocols.}
   \label{fig:campaign-nested}
 \end{figure}
 
-\textbf{Reported in} Sections~\ref{sec:res-fullpsi} and~\ref{sec:family-results}. \textbf{Limits.} The
-seeds share one outer partition, and repeated human inspection of the same OOF results can still bias
-later choices.
+\textbf{Limits.} The seeds share one outer partition, and repeated human inspection of the same OOF
+results can still bias later choices; the results are in Sections~\ref{sec:res-fullpsi}
+and~\ref{sec:family-results}.
 
 \subsection{Frozen Features and Matched Adaptation}\label{sec:campaign-adaptation}
 \textbf{Purpose.} Answer RQ2 and RQ4: whether pLM representations help, and whether adapting the encoder beats a frozen encoder when everything else is held equal.
 \textbf{Flow.}
-The family experiment includes ESM2 at 8M, 35M, 150M and 650M parameters, ESM1b-650M,
-one ESM1v-650M checkpoint, ESM-C-300M, the ProtT5 encoder and Ankh-base. For each substitution,
+The family experiment includes ESM-2 at 8M, 35M, 150M and 650M parameters, ESM-1b 650M,
+one ESM-1v 650M checkpoint, ESM C 300M, the ProtT5 encoder and Ankh-base. For each substitution,
 the mutant-minus-WT residue embedding at the mutation site is concatenated with its sequence mean.
 Frozen features are reduced to 64 principal components using training-only transforms and combined
 with either the common auxiliary features alone or additional ordered W5 context. Ridge regularisation
@@ -48,12 +48,12 @@ replacement residue and a 20-dimensional peptide-composition vector. Thus a reci
 balancing and diagnostic strata; it is not supplied as a predictor feature. Read counts, group IDs
 and fold IDs are likewise excluded from the effect model's feature matrix.
 
-The second experiment holds ESM2-35M, the group folds, auxiliary inputs, head initialisation and
+The second experiment holds ESM-2 35M, the group folds, auxiliary inputs, head initialisation and
 training schedule common between frozen and LoRA branches. Both use a 64-unit ReLU head with
 dropout 0.2. LoRA~\citep{hu2022lora} adds rank-8 adapters with scale $16/8$ to attention query and
 value projections while retaining frozen pre-trained weights. The frozen branch trains the head only.
 This mutation regressor uses a pointwise/pooled embedding MLP, not a CNN or mCNN\@. The code also
-supports full fine-tuning, but the completed campaign schedules only frozen and LoRA branches;
+supports full fine-tuning, but the campaign reported here schedules only frozen and LoRA branches;
 no full-fine-tuning performance claim follows from that implementation option.
 Both branches use AdamW, learning rate $10^{-4}$, weight decay 0.01, batch size 8, FP32 computation
 and gradient clipping at 1. Inner selection permits at most 20 epochs with patience 4, followed by
@@ -64,9 +64,9 @@ The execution environment, numerical precision and tokenizer choices are recorde
 campaign (Appendix~\ref{sec:research-local-guide}). They are part of each recipe, so the family
 comparison is not a controlled comparison of pre-training alone.
 
-\textbf{Reported in} Sections~\ref{sec:family-results} and~\ref{sec:lora-results}. \textbf{Limits.} Family
-members differ in tokenizer, precision and size, so the family comparison is not a controlled test of
-pre-training; full fine-tuning was implemented but not run.
+\textbf{Limits.} Family members differ in tokenizer, precision and size, so the family comparison is
+not a controlled test of pre-training, and full fine-tuning was implemented but not run; the results
+are in Sections~\ref{sec:family-results} and~\ref{sec:lora-results}.
 
 \subsection{Uncertainty, Calibration and Transfer Boundaries}
 \textbf{Purpose.} Turn point predictions into uncertainty statements, event probabilities and a first locked check on a different population.
@@ -74,7 +74,7 @@ pre-training; full fine-tuning was implemented but not run.
 MAE is first averaged within a peptide and then across peptides. Positive-event metrics use
 $\Delta\mathrm{PSI}\ge1$; negative-event metrics use $\Delta\mathrm{PSI}\le-1$ and require at least
 three cells from each class within a peptide. Paired differences are bootstrapped over protein
-groups with 5,000 resamples. Four matched local contrasts (two arms, MAE and positive AUROC)
+groups with 5\,000 resamples. Four matched local contrasts (two arms, MAE and positive AUROC)
 are additionally reported with conservative post-hoc Bonferroni 98.75\% intervals. This adjustment
 does not turn the development expansion into an independent confirmation.
 
@@ -93,6 +93,6 @@ in the same laboratory. It does not provide a new independent external cohort. N
 selected or evaluated using T in this development campaign; the later locked refit of
 Section~\ref{sec:refit-protocol} scores LoRA-D on T once.
 
-\textbf{Reported in} Sections~\ref{sec:campaign-calibration-transfer} and~\ref{sec:transfer-refit}.
-\textbf{Limits.} Bootstrap intervals describe resampling of groups within W, not new assays; T is a
-previously examined same-laboratory source.
+\textbf{Limits.} Bootstrap intervals describe resampling of groups within W, not new assays, and T is
+a previously examined same-laboratory source; the results are in
+Sections~\ref{sec:campaign-calibration-transfer} and~\ref{sec:transfer-refit}.

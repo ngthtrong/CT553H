@@ -5,7 +5,7 @@ import { handle } from './handler';
 export function mockApiPlugin(): Plugin {
   const middleware: Connect.NextHandleFunction = (req, res, next) => {
     const url = req.url ?? '';
-    if (!url.startsWith('/v1/') && !url.startsWith('/healthz')) return next();
+    if (!url.startsWith('/v1/') && !url.startsWith('/healthz') && !url.startsWith('/__mock/')) return next();
     const chunks: Buffer[] = [];
     req.on('data', (c: Buffer) => chunks.push(c));
     req.on('end', () => {

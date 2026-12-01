@@ -1,6 +1,7 @@
 import { useId, useState, type Ref } from 'react';
 import { TILE_LENGTH } from '../api/types';
 import { checkSequence } from '../lib/validate';
+import { useT } from '../i18n';
 
 interface Props {
   value: string;
@@ -15,6 +16,7 @@ interface Props {
 /** Live validation of a typed tile (ui-design §3.1). Offending characters are named and marked. */
 export function SequenceInput({ value, onChange, forceShow = false, serverMessage = null, inputRef }: Props) {
   const id = useId();
+  const t = useT();
   const [touched, setTouched] = useState(false);
   const check = checkSequence(value);
   const n = check.value.length;
@@ -29,7 +31,7 @@ export function SequenceInput({ value, onChange, forceShow = false, serverMessag
 
   return (
     <div className="field">
-      <label htmlFor={id}>Tile sequence (exactly {TILE_LENGTH} amino acids)</label>
+      <label htmlFor={id}>{t('Tile sequence (exactly {n} amino acids)', { n: TILE_LENGTH })}</label>
       <input
         id={id}
         ref={inputRef}
@@ -44,10 +46,10 @@ export function SequenceInput({ value, onChange, forceShow = false, serverMessag
         className="seq"
         aria-invalid={shown ? true : undefined}
         aria-describedby={describedBy}
-        placeholder="For example DIMFLVDSSGSIGPENFSKMKTFMKNLV"
+        placeholder={t('For example {seq}', { seq: 'DIMFLVDSSGSIGPENFSKMKTFMKNLV' })}
       />
       <div id={`${id}-count`} className="muted" aria-live="polite">
-        {n} / {TILE_LENGTH} characters
+        {t('{n} / {len} characters', { n, len: TILE_LENGTH })}
       </div>
       {check.badIndices.length > 0 && (
         <div className="seq" aria-hidden="true" data-testid="sequence-preview">
@@ -63,7 +65,7 @@ export function SequenceInput({ value, onChange, forceShow = false, serverMessag
         </div>
       )}
       <div id={`${id}-hint`} className="muted">
-        Letters of the 20 standard amino acids only. Case and surrounding spaces are ignored.
+        {t('Letters of the 20 standard amino acids only. Case and surrounding spaces are ignored.')}
       </div>
       {shown && (
         <div id={`${id}-error`} className="error-text" role="alert">

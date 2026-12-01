@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { CircleHelp } from 'lucide-react';
 import { GLOSSARY, type GlossaryId } from '../lib/glossary';
+import { useT } from '../i18n';
 
 /**
  * A glossary term with a "?" button (plan-system 5.1): Enter/Space opens a non-modal popover described by the button
@@ -9,6 +10,7 @@ import { GLOSSARY, type GlossaryId } from '../lib/glossary';
 export function Term({ id, children }: { id: GlossaryId; children?: React.ReactNode }) {
   const g = GLOSSARY[id];
   const [open, setOpen] = useState(false);
+  const t = useT();
   const pid = useId();
   const wrap = useRef<HTMLSpanElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
@@ -20,12 +22,12 @@ export function Term({ id, children }: { id: GlossaryId; children?: React.ReactN
   }, [open]);
   return (
     <span className="term" ref={wrap}>
-      {children ?? g.term}
+      {children ?? t(g.term)}
       <button
         ref={btn}
         type="button"
         className="term__button"
-        aria-label={`What is ${g.term}?`}
+        aria-label={t('What is {term}?', { term: t(g.term) })}
         aria-expanded={open}
         aria-controls={pid}
         aria-describedby={open ? pid : undefined}
@@ -36,20 +38,30 @@ export function Term({ id, children }: { id: GlossaryId; children?: React.ReactN
         <CircleHelp size={14} aria-hidden="true" />
       </button>
       <span id={pid} role="note" className="term__popover" hidden={!open}>
-        <strong>{g.term}.</strong> {g.text}
+        <strong>{t(g.term)}.</strong> {t(g.text)}
       </span>
     </span>
   );
 }
 
-/** A row of the terms used on the result page. */
+/**
+ * The terms used on the result page. Since 29 Nov 2026 one "Terms" button opens the row of seven glossary entries
+ * instead of the row always taking a line above the matrix; each entry keeps its own "?" popover (UX-03).
+ */
 export function GlossaryBar() {
+  const [open, setOpen] = useState(false);
+  const rowId = useId();
+  const t = useT();
   return (
-    <p className="glossary-bar muted" data-testid="glossary-bar">
-      Terms:{' '}
-      {(['psi', 'dpsi', 'tile', 'domain', 'calibration', 'raw', 'top10'] as GlossaryId[]).map((id, i) => (
-        <span key={id}>{i > 0 ? ' · ' : ''}<Term id={id} /></span>
-      ))}
-    </p>
+    <div className="glossary-bar muted" data-testid="glossary-bar">
+      <button type="button" className="link" aria-expanded={open} aria-controls={rowId} onClick={() => setOpen((o) => !o)} data-testid="glossary-toggle">
+        {t('Terms used on this page')}
+      </button>
+      <p id={rowId} hidden={!open} style={{ margin: '0.25rem 0 0' }}>
+        {(['psi', 'dpsi', 'tile', 'domain', 'calibration', 'raw', 'top10'] as GlossaryId[]).map((id, i) => (
+          <span key={id}>{i > 0 ? ' · ' : ''}<Term id={id} /></span>
+        ))}
+      </p>
+    </div>
   );
 }

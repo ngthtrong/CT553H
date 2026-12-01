@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
@@ -287,6 +287,7 @@ def model_card(model_id: str, core: Core = Depends(get_core), s: Session = Depen
     m = repo.get_model_row(s, model_id) if MODEL_ID_RE.fullmatch(model_id) else None
     if m is None:
         raise DomainError('MODEL_NOT_FOUND', 'No model has this id. See GET /v1/models.', 404)
+    from api.dome import build_dome
     from degron_footprint.provenance import source_ref
     trained = [source_ref(x) for x in repo.get_sources(s, list(m.trained_on_sources or []))]
     metrics = dict(m.metrics or {})
@@ -298,13 +299,15 @@ def model_card(model_id: str, core: Core = Depends(get_core), s: Session = Depen
         'calibration': m.calibration, 'trained_on_sources': trained, 'card_markdown': m.card_markdown,
         'not_used_sources': [dict(x) for x in NOT_USED_SOURCES],
         'frozen_at': utc_iso(repo.aware(m.frozen_at)) if m.frozen_at else None,
+        'dome': build_dome(m, trained),
     }
 
 
 @router.get('/v1/sources', tags=['reference'])
-def sources(s: Session = Depends(get_session)):
+def sources(request: Request, s: Session = Depends(get_session)):
     keys = ('source_id', 'name', 'version', 'citation', 'url', 'license_name', 'attribution_text', 'disclaimer_text')
-    return {'items': [{k: x[k] for k in keys} for x in repo.servable_sources(s)]}
+    public = request.app.state.core.settings.auth_mode == 'accounts'
+    return {'items': [{k: x[k] for k in keys} for x in repo.servable_sources(s, public=public)]}
 
 
 def _snapshot_dict(row) -> dict:

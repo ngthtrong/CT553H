@@ -30,6 +30,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
+import { msg, tx } from '../../i18n';
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
 
@@ -66,7 +67,7 @@ export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
 
 export function IconButton({ icon: Icon, label, className, ...rest }: IconButtonProps) {
   return (
-    <button type="button" {...rest} className={cx('ui-icon-button', className)} aria-label={label} title={label}>
+    <button type="button" {...rest} className={cx('ui-icon-button', className)} aria-label={tx(label)} title={tx(label)}>
       <Icon size={20} aria-hidden="true" />
     </button>
   );
@@ -91,12 +92,12 @@ export function Field({ label, hint, error, required, children }: FieldProps) {
   return (
     <div className={cx('ui-field', error && 'ui-field--invalid')}>
       <label htmlFor={id} className="ui-field__label">
-        {label}
-        {required && <span className="ui-field__req"> (required)</span>}
+        {typeof label === 'string' ? tx(label) : label}
+        {required && <span className="ui-field__req">{' '}{tx('(required)')}</span>}
       </label>
       {hint && (
         <div id={hintId} className="ui-field__hint">
-          {hint}
+          {typeof hint === 'string' ? tx(hint) : hint}
         </div>
       )}
       {children({ id, describedBy, invalid: Boolean(error) })}
@@ -123,7 +124,7 @@ export function Select({ label, options, hint, error, ...rest }: SelectProps) {
         <select {...rest} id={id} aria-describedby={describedBy} aria-invalid={invalid || undefined} className="ui-select">
           {options.map((o) => (
             <option key={o.value} value={o.value}>
-              {o.label}
+              {tx(o.label)}
             </option>
           ))}
         </select>
@@ -153,7 +154,7 @@ export function Tabs({ id: baseId, tabs, active, onChange, label }: { id: string
     refs.current[next]?.focus();
   };
   return (
-    <div role="tablist" aria-label={label} className="ui-tabs">
+    <div role="tablist" aria-label={tx(label)} className="ui-tabs">
       {tabs.map((t, i) => (
         <button
           key={t.id}
@@ -170,7 +171,7 @@ export function Tabs({ id: baseId, tabs, active, onChange, label }: { id: string
           onClick={() => onChange(t.id)}
           onKeyDown={(e) => onKey(e, i)}
         >
-          {t.label}
+          {tx(t.label)}
           {t.count !== undefined && <span className="ui-tab__count">{t.count}</span>}
         </button>
       ))}
@@ -185,17 +186,17 @@ export function tabPanelProps(tabsId: string, tab: string) {
 // --- Status pill ------------------------------------------------------------------------------------------------------
 
 const STATUS: Record<string, { icon: LucideIcon; tone: string; label: string }> = {
-  pending: { icon: Clock, tone: 'neutral', label: 'Pending' },
-  running: { icon: Loader2, tone: 'info', label: 'Running' },
-  completed: { icon: CheckCircle2, tone: 'success', label: 'Completed' },
-  succeeded: { icon: CheckCircle2, tone: 'success', label: 'Succeeded' },
-  partial: { icon: AlertTriangle, tone: 'warn', label: 'Partial' },
-  refused: { icon: Ban, tone: 'warn', label: 'Refused' },
-  failed: { icon: XCircle, tone: 'danger', label: 'Failed' },
-  cancelled: { icon: OctagonX, tone: 'neutral', label: 'Cancelled' },
-  staged: { icon: CircleDashed, tone: 'warn', label: 'Staged (not committed)' },
-  committed: { icon: CheckCircle2, tone: 'success', label: 'Committed' },
-  expired: { icon: Clock, tone: 'neutral', label: 'Expired' },
+  pending: { icon: Clock, tone: 'neutral', label: msg('Pending') },
+  running: { icon: Loader2, tone: 'info', label: msg('Running') },
+  completed: { icon: CheckCircle2, tone: 'success', label: msg('Completed') },
+  succeeded: { icon: CheckCircle2, tone: 'success', label: msg('Succeeded') },
+  partial: { icon: AlertTriangle, tone: 'warn', label: msg('Partial') },
+  refused: { icon: Ban, tone: 'warn', label: msg('Refused') },
+  failed: { icon: XCircle, tone: 'danger', label: msg('Failed') },
+  cancelled: { icon: OctagonX, tone: 'neutral', label: msg('Cancelled') },
+  staged: { icon: CircleDashed, tone: 'warn', label: msg('Staged (not committed)') },
+  committed: { icon: CheckCircle2, tone: 'success', label: msg('Committed') },
+  expired: { icon: Clock, tone: 'neutral', label: msg('Expired') },
 };
 
 export function StatusPill({ status, label }: { status: string; label?: string }) {
@@ -204,7 +205,7 @@ export function StatusPill({ status, label }: { status: string; label?: string }
   return (
     <span className={`ui-pill ui-pill--${s.tone}`} data-status={status}>
       <Icon size={14} aria-hidden="true" className={status === 'running' ? 'ui-spin' : undefined} />
-      {label ?? s.label}
+      {tx(label ?? s.label)}
     </span>
   );
 }
@@ -219,7 +220,7 @@ export function Banner({ tone = 'info', title, children, live = false, testId }:
     <div className={`ui-banner ui-banner--${tone}`} role={live ? (tone === 'danger' ? 'alert' : 'status') : undefined} data-testid={testId}>
       <Icon size={20} aria-hidden="true" className="ui-banner__icon" />
       <div>
-        {title && <strong className="ui-banner__title">{title}</strong>}
+        {title && <strong className="ui-banner__title">{tx(title)}</strong>}
         {children && <div className="ui-banner__body">{children}</div>}
       </div>
     </div>
@@ -245,8 +246,8 @@ export function Dialog({ open, title, onClose, children, actions }: { open: bool
   return (
     <dialog ref={ref} className="ui-dialog" aria-labelledby={titleId} onClose={onClose} onCancel={onClose}>
       <div className="ui-dialog__head">
-        <h2 id={titleId}>{title}</h2>
-        <IconButton icon={X} label="Close dialog" onClick={onClose} />
+        <h2 id={titleId}>{typeof title === 'string' ? tx(title) : title}</h2>
+        <IconButton icon={X} label={tx('Close dialog')} onClick={onClose} />
       </div>
       <div className="ui-dialog__body">{children}</div>
       {actions && <div className="ui-dialog__actions">{actions}</div>}
@@ -275,7 +276,7 @@ export function Toast({ message, onDismiss }: { message: string | null; onDismis
   return (
     <div className="ui-toast" role="status" aria-live="polite">
       <span>{message}</span>
-      <IconButton icon={X} label="Dismiss message" onClick={onDismiss} />
+      <IconButton icon={X} label={tx('Dismiss message')} onClick={onDismiss} />
     </div>
   );
 }
@@ -305,16 +306,16 @@ export function EmptyState({ icon: Icon = Info, title, children, action }: { ico
   return (
     <div className="ui-empty">
       <Icon size={28} aria-hidden="true" />
-      <p className="ui-empty__title">{title}</p>
+      <p className="ui-empty__title">{typeof title === 'string' ? tx(title) : title}</p>
       {children && <div className="ui-empty__body">{children}</div>}
       {action}
     </div>
   );
 }
 
-export function Skeleton({ lines = 3, label = 'Loading' }: { lines?: number; label?: string }) {
+export function Skeleton({ lines = 3, label = msg('Loading') }: { lines?: number; label?: string }) {
   return (
-    <div className="ui-skeleton" role="status" aria-label={label}>
+    <div className="ui-skeleton" role="status" aria-label={tx(label)}>
       {Array.from({ length: lines }, (_, i) => (
         <div key={i} className="ui-skeleton__line" style={{ width: `${90 - i * 12}%` }} />
       ))}
@@ -333,7 +334,7 @@ export interface Column<T> {
 }
 
 export function DataTable<T>({
-  rows, columns, rowKey, caption, pageSize = 25, emptyText = 'Nothing to show.', onRowClick,
+  rows, columns, rowKey, caption, pageSize = 25, emptyText = msg('Nothing to show.'), onRowClick,
 }: {
   rows: T[];
   columns: Column<T>[];
@@ -365,7 +366,7 @@ export function DataTable<T>({
     <div className="ui-table">
       <div className="ui-table__scroll">
         <table className="data">
-          <caption className="visually-hidden">{caption}</caption>
+          <caption className="visually-hidden">{tx(caption)}</caption>
           <thead>
             <tr>
               {columns.map((c) => {
@@ -375,10 +376,10 @@ export function DataTable<T>({
                   <th key={c.key} scope="col" aria-sort={dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : undefined} className={c.numeric ? 'num' : undefined}>
                     {c.sortValue ? (
                       <button type="button" onClick={() => toggle(c.key)}>
-                        {c.header} <SortIcon size={14} aria-hidden="true" />
+                        {typeof c.header === 'string' ? tx(c.header) : c.header} <SortIcon size={14} aria-hidden="true" />
                       </button>
                     ) : (
-                      c.header
+                      typeof c.header === 'string' ? tx(c.header) : c.header
                     )}
                   </th>
                 );
@@ -389,7 +390,7 @@ export function DataTable<T>({
             {visible.length === 0 ? (
               <tr>
                 <td colSpan={columns.length} className="muted">
-                  {emptyText}
+                  {typeof emptyText === 'string' ? tx(emptyText) : emptyText}
                 </td>
               </tr>
             ) : (
@@ -407,12 +408,12 @@ export function DataTable<T>({
         </table>
       </div>
       {pages > 1 && (
-        <nav className="ui-pager" aria-label={`${caption}: pages`}>
-          <IconButton icon={ChevronLeft} label="Previous page" disabled={current === 0} onClick={() => setPage(current - 1)} />
+        <nav className="ui-pager" aria-label={tx('{caption}: pages', { caption: tx(caption) })}>
+          <IconButton icon={ChevronLeft} label={tx('Previous page')} disabled={current === 0} onClick={() => setPage(current - 1)} />
           <span className="num">
-            Page {current + 1} of {pages} · {sorted.length} rows
+            {tx('Page {n} of {total} · {rows} rows', { n: current + 1, total: pages, rows: sorted.length })}
           </span>
-          <IconButton icon={ChevronRight} label="Next page" disabled={current >= pages - 1} onClick={() => setPage(current + 1)} />
+          <IconButton icon={ChevronRight} label={tx('Next page')} disabled={current >= pages - 1} onClick={() => setPage(current + 1)} />
         </nav>
       )}
     </div>

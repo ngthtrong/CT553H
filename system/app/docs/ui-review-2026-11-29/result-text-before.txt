@@ -1,0 +1,117 @@
+A6NMZ7 tile 28 (residues 622–649)
+
+DIMFLVDSSGSIGPENFSKMKTFMKNLV
+Model mock-m3-ext4.0-platt-v1 · Model card
+
+● Domain: In domain (measured) — measured tile PSI 1.88
+
+Tile PSI measured in the GPS peptidome screen (replicate 1).
+
+Warning This tile is among the peptides the model was trained on; its scores are not an out-of-sample estimate.
+
+Evidence: development out-of-fold benchmark, not external validation (MOCK FIXTURE: synthetic numbers, not model output). Event: P(ΔPSI ≥ 1).
+
+Save to project
+Run with another model
+Effect matrix
+
+Terms: PSI
+ · ΔPSI
+ · Tile
+ · Domain gate
+ · Calibrated probability
+ · Raw score
+ · Top 10 %
+
+VIEW
+Probability P(ΔPSI ≥ 1)
+Raw score
+Show as a table
+LAYERS
+Measured ΔPSI
+ClinVar variants
+UniProt features
+
+Variants from NCBI ClinVar (Landrum et al.), file of 2026-10-12. ClinVar data are not for diagnostic use; they are shown for research only. UniProtKB/Swiss-Prot release 2026_04 sequence features, CC BY 4.0 (https://www.uniprot.org)
+
+0
+0.5
+1
+
+P(ΔPSI ≥ 1)
+
+Mean P(ΔPSI ≥ 1), per position.
+
+Hatched cell = wild type (no substitution).
+
+Hover or focus a cell for its values; Enter selects it.
+Predicted structure
+Show the predicted structure
+
+Predicted model; below pLDDT 70 not reliable
+
+Top 10 substitutions to test first
+
+Not a validated prioritisation
+
+Show
+K19M
+P(ΔPSI ≥ 1) = 0.645
+raw 1.316
+M3N
+P(ΔPSI ≥ 1) = 0.642
+raw 1.311
+K19R
+P(ΔPSI ≥ 1) = 0.640
+raw 1.307
+V6C
+P(ΔPSI ≥ 1) = 0.638
+raw 1.304
+K19S
+P(ΔPSI ≥ 1) = 0.635
+raw 1.298
+V6L
+P(ΔPSI ≥ 1) = 0.633
+raw 1.294
+M3L
+P(ΔPSI ≥ 1) = 0.632
+raw 1.292
+K19P
+P(ΔPSI ≥ 1) = 0.630
+raw 1.288
+V6M
+P(ΔPSI ≥ 1) = 0.629
+raw 1.285
+M3C
+P(ΔPSI ≥ 1) = 0.628
+raw 1.283
+Ranking (532 substitutions)
+Position
+Substituted amino acid
+Showing 532 of 532
+Export
+Export CSV
+Export JSON
+
+What a file contains
+
+Provenance
+Model
+mock-m3-ext4.0-platt-v1 (ridge_platt)
+Weights SHA-256
+deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef
+Features
+m3-180: wt one-hot | mutant one-hot | tile composition | context -3..+3
+Event
+P(ΔPSI ≥ 1)
+Evidence
+development out-of-fold benchmark, not external validation (MOCK FIXTURE: synthetic numbers, not model output)
+Domain
+28-mer internal tiles, GPS assay (Zhang 2023), intrinsic PSI(WT) <= 4.0
+Data sources
+Zhang et al. 2023 saturation mutagenesis (Mendeley Data v2; CC BY 4.0)
+Code version
+mock
+Generated
+2026-11-29 02:04:02 UTC
+Scores are for the assay and domain on which the model was evaluated. They are not probabilities of disease.

@@ -13,10 +13,14 @@ import { describe, expect, it } from 'vitest';
 import { renderApp } from './utils';
 
 describe('ANN-04 attribution of the feature layer', () => {
-  it('shows the UniProt attribution beside the toggle before the layer is used', async () => {
+  it('shows the UniProt attribution beside the toggle while the layer is on', async () => {
+    const user = userEvent.setup();
     renderApp('/result/uniprot/A6NMZ7/28');
     await screen.findByTestId('heatmap');
     const toggle = screen.getByRole('checkbox', { name: 'UniProt features' });
+    // 29 Nov 2026: printed while the layer is on (W-6, beside the toggle), not whether or not anything is drawn
+    expect(screen.queryByTestId('feature-notice')).toBeNull();
+    await user.click(toggle);
     const notice = await waitFor(() => {
       const n = screen.getByTestId('feature-notice');
       expect(n).toHaveTextContent('UniProtKB/Swiss-Prot');
@@ -24,7 +28,8 @@ describe('ANN-04 attribution of the feature layer', () => {
     });
     expect(notice).toHaveTextContent('CC BY 4.0');
     expect(toggle.closest('fieldset')).toContainElement(notice);
-    expect(toggle).not.toBeChecked();
+    await user.click(toggle);
+    expect(screen.queryByTestId('feature-notice')).toBeNull();
   });
 
   it('repeats the attribution in the cell card when a feature is named there', async () => {
@@ -128,7 +133,7 @@ describe('ANN-05 a feature that covers the whole tile is context, not a band', (
     await user.click(screen.getByRole('checkbox', { name: 'UniProt features' }));
 
     const summary = await screen.findByTestId('feature-spanning');
-    expect(summary).toHaveTextContent(/Covering this whole tile, so not drawn as a band/i);
+    expect(summary).toHaveTextContent(/cover all 28 positions, so they are not drawn as bands/i);
     expect(summary).toHaveTextContent('Region (Nonhelical region)');
     expect(summary).toHaveTextContent('Domain (VWFA 4)');
     expect(screen.queryByTestId('feature-track')).toBeNull();

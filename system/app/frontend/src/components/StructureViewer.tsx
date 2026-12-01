@@ -7,13 +7,14 @@ import { footprint } from '../lib/footprint';
 import { ErrorBanner } from './ErrorBanner';
 import { Explain } from './Explain';
 import type { ScaleMode } from './ScaleToggle';
+import { msg, useT } from '../i18n';
 
 /** AlphaFold's own confidence bands. Below 70 a region is not reliable, which the caption states in words. */
 const PLDDT_BANDS: [number, string, string][] = [
-  [90, '#0053d6', 'very high (90+)'],
-  [70, '#65cbf3', 'confident (70–90)'],
-  [50, '#ffdb13', 'low (50–70)'],
-  [0, '#ff7d45', 'very low (<50)'],
+  [90, '#0053d6', msg('very high (90+)')],
+  [70, '#65cbf3', msg('confident (70–90)')],
+  [50, '#ffdb13', msg('low (50–70)')],
+  [0, '#ff7d45', msg('very low (<50)')],
 ];
 const OUTSIDE_TILE = '#d8dddb';
 
@@ -61,6 +62,7 @@ interface Props {
  * the model file is served by the local API (VIZ-06).
  */
 export function StructureViewer({ uniprotId, tile, cells, mode, selectedPosition, onSelectPosition }: Props) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [colouring, setColouring] = useState<StructureColouring>('footprint');
   const host = useRef<HTMLDivElement | null>(null);
@@ -177,33 +179,35 @@ export function StructureViewer({ uniprotId, tile, cells, mode, selectedPosition
   }, [ready, start, end, tileResidues, onSelectPosition]);
 
   const info: StructureInfo | undefined = infoQ.data;
+  const canvasLabel = colouring === 'plddt'
+    ? msg('Predicted structure of {acc}, residues {start} to {end} coloured by AlphaFold confidence. The table below the matrix carries the same values.')
+    : msg('Predicted structure of {acc}, residues {start} to {end} coloured by the footprint of this tile. The table below the matrix carries the same values.');
   return (
     <section aria-labelledby="structure-heading" className="secondary-panel" data-testid="structure-section">
-      <h2 id="structure-heading">Predicted structure</h2>
+      <h2 id="structure-heading">{t('Predicted structure')}</h2>
       <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} data-testid="structure-toggle">
-        {open ? 'Hide the predicted structure' : 'Show the predicted structure'}
+        {open ? t('Hide the predicted structure') : t('Show the predicted structure')}
       </button>
       <p className="muted" style={{ margin: '0.25rem 0' }}>
-        <Explain testId="structure-explain" label="Predicted model; below pLDDT 70 not reliable">
-          A model predicted by AlphaFold, not an experimental structure; a region with pLDDT below 70 is not
-          reliable. Nothing is requested until this section is opened.
+        <Explain testId="structure-explain" label={t('Predicted model; below pLDDT 70 not reliable')}>
+          {t('A model predicted by AlphaFold, not an experimental structure; a region with pLDDT below 70 is not reliable. Nothing is requested until this section is opened.')}
         </Explain>
       </p>
 
       {open && infoQ.isError && <ErrorBanner error={infoQ.error} onRetry={() => void infoQ.refetch()} />}
       {open && info && info.state !== 'available' && (
-        <p className="muted" data-testid="structure-state">{info.reason}</p>
+        <p className="muted" data-testid="structure-state">{t(info.reason ?? '')}</p>
       )}
       {open && fileQ.isError && <ErrorBanner error={fileQ.error} onRetry={() => void fileQ.refetch()} />}
       {viewerError && (
         <p className="banner warn" role="status" data-testid="structure-viewer-error">
-          The 3D viewer could not start in this browser: {viewerError}. The matrix above is unaffected.
+          {t('The 3D viewer could not start in this browser: {err}. The matrix above is unaffected.', { err: viewerError })}
         </p>
       )}
 
       {open && info?.state === 'available' && (
         <>
-          <div className="row" role="group" aria-label="Residue colouring of the model">
+          <div className="row" role="group" aria-label={t('Residue colouring of the model')}>
             <label>
               <input
                 type="radio"
@@ -211,7 +215,7 @@ export function StructureViewer({ uniprotId, tile, cells, mode, selectedPosition
                 checked={colouring === 'footprint'}
                 onChange={() => setColouring('footprint')}
               />{' '}
-              Colour by footprint
+              {t('Colour by footprint')}
             </label>
             <label>
               <input
@@ -220,7 +224,7 @@ export function StructureViewer({ uniprotId, tile, cells, mode, selectedPosition
                 checked={colouring === 'plddt'}
                 onChange={() => setColouring('plddt')}
               />{' '}
-              Colour by pLDDT
+              {t('Colour by pLDDT')}
             </label>
           </div>
           <div
@@ -228,24 +232,24 @@ export function StructureViewer({ uniprotId, tile, cells, mode, selectedPosition
             className="structure-canvas"
             data-testid="structure-canvas"
             role="img"
-            aria-label={`Predicted structure of ${uniprotId}, residues ${start} to ${end} coloured by ${colouring === 'plddt' ? 'AlphaFold confidence' : 'the footprint of this tile'}. The table below the matrix carries the same values.`}
+            aria-label={t(canvasLabel, { acc: uniprotId, start, end })}
           />
           {colouring === 'plddt' && (
-            <ul className="legend" aria-label="AlphaFold confidence bands" style={{ listStyle: 'none', padding: 0 }}>
+             <ul className="legend" aria-label={t('AlphaFold confidence bands')} style={{ listStyle: 'none', padding: 0 }}>
               {PLDDT_BANDS.map(([, colour, label]) => (
                 <li key={label}>
-                  <span className="plddt-swatch" style={{ background: colour }} aria-hidden="true" /> {label}
+                  <span className="plddt-swatch" style={{ background: colour }} aria-hidden="true" /> {t(label)}
                 </li>
               ))}
             </ul>
           )}
           <p className="muted" data-testid="structure-provenance">
             {info.entry_id} (AlphaFold v{info.alphafold_version}
-            {info.model_created ? `, model of ${info.model_created.slice(0, 10)}` : ''}), checked against the
-            reference sequence of release {info.reference_release}. Mean pLDDT {info.global_plddt?.toFixed(1)} of 100.{' '}
+            {info.model_created ? `, ${t('model of {date}', { date: info.model_created.slice(0, 10) })}` : ''}),{' '}
+            {t('checked against the reference sequence of release {rel}. Mean pLDDT {p} of 100.', { rel: info.reference_release ?? '', p: info.global_plddt?.toFixed(1) ?? '' })}{' '}
             {colouring === 'plddt'
-              ? 'The whole model is coloured by AlphaFold’s own confidence; below 70 it is not reliable.'
-              : 'Residues outside this tile are grey.'}{' '}
+              ? t('The whole model is coloured by AlphaFold’s own confidence; below 70 it is not reliable.')
+              : t('Residues outside this tile are grey.')}{' '}
             {info.provenance.data_sources.map((s) => s.attribution_text).join(' ')}
           </p>
         </>

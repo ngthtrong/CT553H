@@ -32,3 +32,25 @@ for (const theme of ['light', 'dark'] as const) {
     });
   }
 }
+
+// Block D, D5 (AUTH-15): the sign-in screen of the accounts mode joins the baselines (added 30 Nov 2026 on purpose).
+for (const theme of ['light', 'dark'] as const) {
+  for (const width of [1440, 360] as const) {
+    test(`UX-01 sign-in ${theme} ${width}px`, async ({ page }) => {
+      await page.request.post('/__mock/mode', { data: { mode: 'accounts' } });
+      try {
+        await page.addInitScript((t) => localStorage.setItem('df-theme', t), theme);
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto('/sign-in');
+        await page.waitForLoadState('networkidle');
+        await page.evaluate(() => document.fonts.ready);
+        await page.addStyleTag({ content: '.shell__topbar { position: static !important; }' });
+        await expect(page).toHaveScreenshot(`sign-in-${theme}-${width}.png`, {
+          fullPage: true, animations: 'disabled', caret: 'hide', maxDiffPixelRatio: 0.002,
+        });
+      } finally {
+        await page.request.post('/__mock/mode', { data: { mode: 'local' } });
+      }
+    });
+  }
+}

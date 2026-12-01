@@ -17,24 +17,28 @@ import { hasSeedSpread } from '../lib/footprint';
 import { Heatmap, cellKey } from './Heatmap';
 import { LayerToggles, type LayerState } from './LayerToggles';
 import { MatrixTable } from './MatrixTable';
+import { PinnedPanel } from './PinnedPanel';
 import { PriorityPanel } from './PriorityPanel';
 import { ProvenanceFooter } from './ProvenanceFooter';
 import { RankTable, type RankFilter } from './RankTable';
 import { ScaleToggle, type ScaleMode } from './ScaleToggle';
 import { StructureViewer } from './StructureViewer';
+import { msg, useT } from '../i18n';
+import { isGuest, useMe } from '../lib/auth';
 
 const CLINVAR_FALLBACK_ATTRIBUTION = 'ClinVar variants come from NCBI ClinVar.';
 const CLINVAR_FALLBACK_DISCLAIMER = 'For research use only; not for diagnosis.';
 const FEATURE_FALLBACK_ATTRIBUTION = 'Sequence features come from UniProtKB/Swiss-Prot (CC BY 4.0).';
+/** 30 Nov 2026: one short line per source beside its toggle; the provider's full wording is behind "?" (W-6). */
+const CLINVAR_SHORT = msg('ClinVar (NCBI) · research use, not for diagnosis');
+const FEATURE_SHORT = msg('UniProtKB/Swiss-Prot · CC BY 4.0');
+const MEASURED_SHORT = msg('Measured ΔPSI: training data of this model, not a validation');
 /** Why the feature layer shows nothing, in the words the reader needs (plan-system 2.4, FR-65). */
 const FEATURE_STATE_TEXT: Record<string, string> = {
-  no_match: 'This protein is comparable between the two UniProt releases and the loaded release annotates no '
-    + 'feature of these kinds in this tile. That is not evidence that the residues carry no modification.',
-  sequence_not_comparable: 'No features are shown: the sequence of this protein differs between the reference '
-    + 'release served here and the release the features were curated on, so no coordinate can be carried over. '
-    + 'Nothing was realigned.',
-  mapping_unavailable: 'Features are available only for a tile chosen from a protein, not for a typed sequence.',
-  source_unavailable: 'UniProt features are not loaded in this deployment.',
+  no_match: msg('This protein is comparable between the two UniProt releases and the loaded release annotates no feature of these kinds in this tile. That is not evidence that the residues carry no modification.'),
+  sequence_not_comparable: msg('No features are shown: the sequence of this protein differs between the reference release served here and the release the features were curated on, so no coordinate can be carried over. Nothing was realigned.'),
+  mapping_unavailable: msg('Features are available only for a tile chosen from a protein, not for a typed sequence.'),
+  source_unavailable: msg('UniProt features are not loaded in this deployment.'),
 };
 
 interface Props {
@@ -68,12 +72,15 @@ export interface SnapshotAnnotations {
  */
 export function ResultView({ result, request, shared, saved, actions }: Props) {
   const reason = unshowableReason(result);
+  const t = useT();
+  const guest = isGuest(useMe().data);                 // UC-19: nothing to export without an account
   const narrow = useMediaQuery('(max-width: 767px)');
   const [mode, setMode] = useState<ScaleMode>('prob');
   const [view, setView] = useState<'heatmap' | 'table' | null>(null);
   const [layers, setLayers] = useState<LayerState>({ measured: false, clinvar: false, features: false });
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
-  const [selectedFrom, setSelectedFrom] = useState<'matrix' | 'table'>('table');
+  // 29 Nov 2026: a pick in the ranking, the top-k list or the shortlist brings its matrix cell into view.
+  const [reveal, setReveal] = useState<{ key: string; nonce: number } | null>(null);
   // plan-system 5.2: display choices remembered per saved analysis or reference tile (ids only), not for typed input
   const persistKey = viewKey({ analysisId: saved?.analysisId, uniprotId: result.tile?.uniprot_id, tileIndex: result.tile?.tile_index });
   const [filter, setFilterState] = useState<RankFilter>(() => loadView(persistKey).filter ?? { position: null, aa: null });
@@ -90,21 +97,21 @@ export function ResultView({ result, request, shared, saved, actions }: Props) {
   const measuredQ = useQuery({
     queryKey: ['measured', stored?.acc, stored?.n],
     queryFn: ({ signal }) => api.getMeasured(stored!.acc, stored!.n, signal),
-    enabled: layers.measured && stored !== null && !saved,
+    enabled: (layers.measured || selectedKey !== null) && stored !== null && !saved,
     retry: false,
     staleTime: 300_000,
   });
   const clinvarQ = useQuery({
     queryKey: ['clinvar', stored?.acc, stored?.n],
     queryFn: ({ signal }) => api.getClinvar(stored!.acc, stored!.n, signal),
-    enabled: layers.clinvar && stored !== null && !saved,
+    enabled: (layers.clinvar || selectedKey !== null) && stored !== null && !saved,
     retry: false,
     staleTime: 300_000,
   });
   const featuresQ = useQuery({
     queryKey: ['tile-features', stored?.acc, stored?.n],
     queryFn: ({ signal }) => api.getTileFeatures(stored!.acc, stored!.n, signal),
-    enabled: layers.features && stored !== null && !saved,
+    enabled: (layers.features || selectedKey !== null) && stored !== null && !saved,
     retry: false,
     staleTime: 300_000,
   });
@@ -113,7 +120,7 @@ export function ResultView({ result, request, shared, saved, actions }: Props) {
   const hasSpreadEarly = hasSeedSpread(result.cells);
   const shortcuts = useMemo(() => ({
     v: () => setMode((m) => (m === 'prob' ? 'raw' : m === 'raw' && hasSpreadEarly ? 'spread' : 'prob')),
-    t: () => setView((v) => ((v ?? (narrow ? 'table' : 'heatmap')) === 'table' ? 'heatmap' : 'table')),
+    t: () => { setReveal(null); setView((v) => ((v ?? (narrow ? 'table' : 'heatmap')) === 'table' ? 'heatmap' : 'table')); },
   }), [hasSpreadEarly, narrow]);
   useShortcuts(shortcuts);
   // Stable: the viewer binds it to every residue of the tile, and a new function each render would rebind and
@@ -124,7 +131,6 @@ export function ResultView({ result, request, shared, saved, actions }: Props) {
       .sort((a, b) => a.rank_in_tile - b.rank_in_tile)[0];
     if (best) {
       setSelectedKey(cellKey(best.position, best.mut_aa));
-      setSelectedFrom('matrix');
     }
   }, [result.cells]);
 
@@ -132,8 +138,8 @@ export function ResultView({ result, request, shared, saved, actions }: Props) {
     // Rule: never show a score without the domain status and the model version.
     return (
       <div className="banner danger" role="alert" data-testid="unshowable">
-        <span className="label">Not shown</span>{' '}
-        The scores are not shown because the response is incomplete: {reason}
+        <span className="label">{t('Not shown')}</span>{' '}
+        {t('The scores are not shown because the response is incomplete:')} {t(reason)}
       </div>
     );
   }
@@ -165,19 +171,38 @@ export function ResultView({ result, request, shared, saved, actions }: Props) {
     : featuresQ.data;
   const features = layers.features ? featureOverlay?.features : undefined;
   const knownFeatures = featureOverlay?.features;
+  const knownMeasured = saved
+    ? (saved.annotations.measured?.state === 'available' || saved.annotations.measured?.state === 'no_match' ? snapMeasured ?? [] : undefined)
+    : measuredQ.data?.cells;
+  // Why the cell card has nothing for a lookup yet (29 Nov 2026): never an empty answer that reads as "none".
+  const lookupNote = (q: { isError: boolean }, on: boolean): string => (
+    stored === null ? t('not available for a typed sequence')
+      : saved ? t('not recorded with this analysis')
+        : q.isError ? t('could not be loaded')
+          : on ? t('loading…') : t('select the cell to look it up')
+  );
+  const lookupNotes = {
+    measured: lookupNote(measuredQ, layers.measured || selectedKey !== null),
+    clinvar: lookupNote(clinvarQ, layers.clinvar || selectedKey !== null),
+    features: lookupNote(featuresQ, layers.features || selectedKey !== null),
+  };
   // Nothing to draw is not the same as nothing to say: the state explains which of the four cases this is.
   const featureStateText = layers.features && featureOverlay && (featureOverlay.features?.length ?? 0) === 0
-    ? FEATURE_STATE_TEXT[featureOverlay.state ?? ''] ?? null
+    ? t(FEATURE_STATE_TEXT[featureOverlay.state ?? ''] ?? '') || null
     : null;
-  const unavailableReason = stored === null ? 'they are available only for a tile chosen from a protein, not for a typed sequence.' : null;
+  const unavailableReason = stored === null ? msg('they are available only for a tile chosen from a protein, not for a typed sequence.') : null;
   const effectiveView = view ?? (narrow ? 'table' : 'heatmap');
   const nTop = result.cells.filter((c) => c.top10pct_in_tile).length;
   const spread = hasSeedSpread(result.cells);
   const shownMode: ScaleMode = mode === 'spread' && !spread ? 'prob' : mode;
 
-  function select(c: Cell, from: 'matrix' | 'table' = 'table') {
-    setSelectedKey(cellKey(c.position, c.mut_aa));
-    setSelectedFrom(from);
+  function select(c: Cell, from: 'matrix' | 'table' | 'list' = 'table') {
+    const key = cellKey(c.position, c.mut_aa);
+    setSelectedKey(key);
+    if (from !== 'matrix') {
+      setView('heatmap');
+      setReveal((r) => ({ key, nonce: (r?.nonce ?? 0) + 1 }));
+    }
   }
 
 
@@ -188,17 +213,17 @@ export function ResultView({ result, request, shared, saved, actions }: Props) {
       {actions && <div className="row secondary-panel" style={{ margin: 'var(--space-3) 0' }}>{actions}</div>}
 
       <p className="visually-hidden" role="status" aria-live="polite">
-        Scored {result.cells.length} substitutions with model {prov.model_id}. {nTop} are in the top 10 percent.
+        {t('Scored {n} substitutions with model {model}. {top} are in the top 10 percent.', { n: result.cells.length, model: prov.model_id, top: nTop })}
       </p>
 
       <section aria-labelledby="matrix-heading">
-        <h2 id="matrix-heading">Effect matrix</h2>
+        <h2 id="matrix-heading">{t('Effect matrix')}</h2>
         <GlossaryBar />
         <div className="matrix-toolbar">
         <div className="row">
           <ScaleToggle mode={shownMode} onChange={setMode} eventDefinition={ev} hasSpread={spread} />
-          <button type="button" aria-pressed={effectiveView === 'table'} onClick={() => setView(effectiveView === 'table' ? 'heatmap' : 'table')}>
-            {effectiveView === 'table' ? 'Show the heatmap' : 'Show as a table'}
+          <button type="button" aria-pressed={effectiveView === 'table'} onClick={() => { setReveal(null); setView(effectiveView === 'table' ? 'heatmap' : 'table'); }}>
+            {effectiveView === 'table' ? t('Show the heatmap') : t('Show as a table')}
           </button>
         </div>
         <LayerToggles
@@ -208,20 +233,20 @@ export function ResultView({ result, request, shared, saved, actions }: Props) {
           clinvarAttribution={clinvarAttribution}
           clinvarDisclaimer={clinvarDisclaimer}
           featureAttribution={featureAttribution}
+          clinvarShort={t(CLINVAR_SHORT)}
+          featureShort={t(FEATURE_SHORT)}
+          measuredShort={layers.measured && measuredQ.isSuccess && measuredQ.data.cells.length > 0 ? t(MEASURED_SHORT) : null}
         />
         </div>
         {layers.measured && measuredQ.isError && <ErrorBanner error={measuredQ.error} onRetry={() => void measuredQ.refetch()} />}
         {layers.clinvar && clinvarQ.isError && <ErrorBanner error={clinvarQ.error} onRetry={() => void clinvarQ.refetch()} />}
-        {layers.measured && measuredQ.isSuccess && measuredQ.data.cells.length === 0 && <p className="muted">No measured data for this tile.</p>}
-        {layers.measured && measuredQ.isSuccess && measuredQ.data.cells.length > 0 && (
-          <p className="muted">Measured values are part of the training data of this model; they are not a validation.</p>
-        )}
-        {layers.clinvar && clinvarQ.isSuccess && clinvarQ.data.variants.length === 0 && <p className="muted">No ClinVar missense variant in this tile.</p>}
+        {layers.measured && measuredQ.isSuccess && measuredQ.data.cells.length === 0 && <p className="muted">{t('No measured data for this tile.')}</p>}
+        {layers.clinvar && clinvarQ.isSuccess && clinvarQ.data.variants.length === 0 && <p className="muted">{t('No ClinVar missense variant in this tile.')}</p>}
         {layers.features && featuresQ.isError && <ErrorBanner error={featuresQ.error} onRetry={() => void featuresQ.refetch()} />}
         {featureStateText && <p className="muted" data-testid="feature-state">{featureStateText}</p>}
 
         {saved && (layers.clinvar || layers.measured || layers.features) && (
-          <p className="muted">Overlays come from the snapshot saved with this analysis{saved.annotations.clinvar?.clinvar_file_date ? ` (ClinVar file ${saved.annotations.clinvar.clinvar_file_date})` : ''}.</p>
+          <p className="muted">{t('Overlays come from the snapshot saved with this analysis')}{saved.annotations.clinvar?.clinvar_file_date ? ` (${t('ClinVar file {date}', { date: saved.annotations.clinvar.clinvar_file_date })})` : ''}.</p>
         )}
         <div className="matrix-with-track">
         {effectiveView === 'heatmap' ? (
@@ -233,12 +258,22 @@ export function ResultView({ result, request, shared, saved, actions }: Props) {
             measured={measured}
             clinvar={clinvar}
             clinvarNote={`${clinvarAttribution} ${clinvarDisclaimer}`}
+            clinvarShort={t(CLINVAR_SHORT)}
+            featureShort={t(FEATURE_SHORT)}
+            onShowPosition={(position) => {
+              setFilter({ position, aa: null });
+              const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+              document.querySelector('[data-testid="rank-table"]')?.scrollIntoView?.({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+            }}
             features={features}
             featureNote={featureAttribution}
             featureRelease={featureOverlay?.feature_release ?? null}
             referenceRelease={featureOverlay?.reference_release ?? null}
             knownClinvar={knownClinvar}
             knownFeatures={knownFeatures}
+            knownMeasured={knownMeasured}
+            lookupNotes={lookupNotes}
+            reveal={reveal}
             proteinStart={result.tile.start_pos ?? null}
             selectedKey={selectedKey}
             onSelect={(c) => select(c, 'matrix')}
@@ -273,8 +308,13 @@ export function ResultView({ result, request, shared, saved, actions }: Props) {
         />
       )}
 
-      <div className="secondary-panel">
-        <PriorityPanel cells={result.cells} eventDefinition={ev} />
+      {/* 29 Nov 2026: shortlist and top k in the left column, the full ranking in the right column (grid, not one table). */}
+      <div className="secondary-panel result-lower">
+        <div className="result-lower__left">
+          <PinnedPanel cells={result.cells} eventDefinition={ev} pinned={pinned} onTogglePin={togglePin} onSelect={(c) => select(c, 'list')} />
+          <PriorityPanel cells={result.cells} eventDefinition={ev} onSelect={(c) => select(c, 'list')} />
+        </div>
+        <div className="result-lower__right">
         <RankTable
           cells={result.cells}
           eventDefinition={ev}
@@ -284,12 +324,13 @@ export function ResultView({ result, request, shared, saved, actions }: Props) {
           onSelect={select}
           pinned={pinned}
           onTogglePin={togglePin}
-          scrollToSelected={selectedFrom === 'table'}
+          scrollToSelected={false}
           persistKey={persistKey}
         />
+        </div>
       </div>
 
-      <div className="secondary-panel"><ExportMenu request={request} shared={shared} saved={saved ? { analysisId: saved.analysisId } : undefined} provenance={prov} /></div>
+      {!guest && <div className="secondary-panel"><ExportMenu request={request} shared={shared} saved={saved ? { analysisId: saved.analysisId } : undefined} provenance={prov} /></div>}
       <ProvenanceFooter provenance={prov} clinvarFileDate={saved?.annotations.clinvar?.clinvar_file_date ?? clinvarQ.data?.clinvar_file_date ?? null} />
     </>
   );

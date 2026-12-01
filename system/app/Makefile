@@ -91,6 +91,13 @@ docker-up up: docker-env
 	$(DC) up -d --build --wait db api worker web
 	@$(DC) ps
 
+# Block D: the same local stack in the accounts mode (sign-in, roles, sharing; mail stays in the outbox table).
+# `make docker-up` returns to the local single-operator mode. First administrator:
+#   docker compose exec api python -m api.admin_cli create-admin --email <addr> --display-name <name>
+docker-up-accounts: docker-env
+	cd $(APP) && DF_AUTH_MODE=accounts DF_DEMO_TILES='$(or $(DEMO_TILES),["A6NMZ7:28"])' docker compose up -d --build --wait db api worker web
+	@$(DC) ps
+
 docker-down down:
 	$(DC) down
 

@@ -429,6 +429,7 @@ Alembic migrations are written with SQLAlchemy 2 constructs so both back-ends us
 | Deleted project/dataset/run | Confirm dependencies; remove owned rows/files and comparisons, prevent late worker writes; retain shared reference/model data |
 | Legacy share record | Its original ≤30-day rule, solely for baseline compatibility; not used for new project storage |
 | Logs | Route templates, status/counts and timing only, no sequences/observations |
+| Accounts, sessions, tokens, memberships (`public` profile only) | Until the user deletes the account, or 30 days without sign-in after a notice at day 25 (Q6 of D-S1); owned projects then pass to the longest-standing editor or are deleted with their files; all of it is deleted when the instance is removed. See §10j |
 
 The database and workspace files must be copied together for local recovery. Application deletion does not erase external backups. Reference ETL remains rebuildable; user-imported observations and saved history are not rebuildable from reference ETL alone.
 
@@ -590,6 +591,66 @@ insertions in one microsecond. Up/down and the backfill order:
 `tests/test_jobs.py::test_job_listing_is_newest_first_within_one_clock_tick`,
 `::test_saved_analyses_of_one_job_are_listed_newest_first`,
 `tests/test_workspace_api.py::test_hist02_history_is_newest_first_within_one_second`.
+
+## 10j. Migration `0012` — accounts and access (designed D1, written D2, 29 Nov 2026)
+
+Phase D1 of [plan-blockD-2026-11-29.md](plan-blockD-2026-11-29.md) fixed the access model (SRS §3, "Access model",
+and UC-14…19); phase D2 wrote `backend/migrations/versions/0012_accounts.py` and the matching classes in
+`db/models.py`. **Not yet applied to the Docker application database** — that needs `make backup` and the author's
+go-ahead (the `api` container upgrades to head when it starts, so the image is not rebuilt until then). The tables are used only with `DF_AUTH_MODE=accounts`; in `local` they
+stay empty and every query keeps its present form. The decisions behind the shape are in
+[scope-change-2026-11-29.md](scope-change-2026-11-29.md) (Q2 open registration with e-mail verification and a cap, Q4
+project sharing, Q6 30/5 days, Q8 e-mail, and the four D1 points of its §7).
+
+| Table / column | Holds | Notes |
+|---|---|---|
+| `app_user` | `user_id` (uuid), `email` (unique, lowercased, control characters refused), `display_name`, `password_hash` (Argon2id), `role` (`researcher` \| `admin`), `state` (`pending` \| `active` \| `locked` \| `deleting`), `created_at`, `last_seen_at`, `failed_logins`, `locked_until`, `deletion_notice_at` | `pending` until the e-mail is verified; `last_seen_at` drives the 30-day rule |
+| `user_session` | `session_id_hash`, `user_id`, `created_at`, `expires_at` (absolute), `last_seen_at` (sliding), `user_agent_hash` | The plain token never reaches the database; no raw IP address (NFR-09) |
+| `email_token` | `token_hash`, `purpose` (`verify` \| `reset`), `user_id`, `created_at`, `expires_at`, `used_at`, `password_hash`, `display_name` (verify links only: the credentials of the registration that produced the link; cleared once used — D6, DEVIATIONS §38) | Replaces the `invite_code` of the original plan; single use, hashed. **No `project_invite` purpose** (changed in D2): an invitation is accepted after signing in, so its e-mail is a notice with no bearer link |
+| `email_outbox` | `message_id`, `to_address`, `template` (`verify` \| `reset` \| `invitation` \| `deletion_notice` \| `ownership_transfer`), `body`, `created_at`, `sent_at`, `attempts`, `last_error` | The local profile and every test read it instead of sending; in `public` the sender empties `body` once sent. Never a sequence, observation, result or project name (FR-79) |
+| `audit_log` | `event_id`, `at`, `actor_id`, `action`, `target_id`, `detail` (small JSON) | `detail` never holds a sequence, imported data, password, token or e-mail address (FR-87); survives account deletion with ids only |
+| `user_quota` | `user_id`, `max_projects`, `max_jobs_per_day`, `max_items_per_job`, `max_storage_bytes`, `updated_at`; a null limit means the instance default | Overrides only; the defaults live in `app_setting` (a null primary key was not possible). Checked against the **owner** of the project (FR-86) |
+| `app_setting` | `key`, `value` | The account cap and other instance settings the administrator changes; nothing secret |
+| `project.owner_id` | FK `app_user`, **nullable**, index `(owner_id, updated_at)` | Null for every local project; the single owner by construction, so "exactly one owner" needs no constraint across rows. `python -m api.admin_cli assign-owner --email <admin> [--dry-run]` assigns every project without an owner to one active administrator when an instance moves to `accounts` — never inside the migration (in the backend package because the `api` image has no `ops/`; DEVIATIONS §34) |
+| `project_member` | `project_id`, `user_id`, `role` (`editor` \| `viewer`), `state` (`pending` \| `active`), `invited_by`, `created_at`, `accepted_at`; primary key `(project_id, user_id)` | The owner is **not** a row here. A transfer (FR-77) sets `owner_id` to the longest-standing active editor (`accepted_at` ascending) and deletes that editor's row in the same transaction |
+| `analysis_job.submitted_by` | FK `app_user`, nullable | Lets the worker check that the submitter still holds editor or owner (FR-83) and counts jobs per day |
+
+How a query is scoped (FR-81). Every project-scoped statement carries the caller in its `WHERE` clause; nothing is
+loaded and filtered afterwards:
+
+```sql
+-- visible: owner, or an accepted member
+WHERE project.project_id = :pid AND project.deletion_state = 'active'
+  AND (project.owner_id = :uid
+       OR EXISTS (SELECT 1 FROM project_member m
+                  WHERE m.project_id = project.project_id AND m.user_id = :uid AND m.state = 'active'))
+```
+
+A child resource (analysis, job, item, dataset, comparison, model comparison) joins to its project in the same
+statement. A write adds the role condition (`owner_id = :uid`, or `m.role = 'editor'`). No row → 404; a visible
+project whose role does not allow the write → 403. In `local` the caller condition is omitted, which is exactly the
+present query.
+
+The project package (3.6) carries neither `owner_id` nor members; an import makes the importer the owner (D4).
+Backup (`ops/backup.py`) dumps the whole database, so the new tables travel; its manifest now also counts
+`app_user`, `project_member` and `audit_log`. A restore brings sessions and e-mail links back exactly as they were in
+the backup (the backup holds their hashes, never the tokens).
+
+Constraints the database enforces: one account per lowercased e-mail; `role`, `state`, `purpose`, `template` from
+fixed lists; a membership is `active` exactly when `accepted_at` is set, and its role is never `owner`; quotas are
+non-negative; a session and a link expire after they are created. Deleting an account cascades to its sessions,
+links, quota and memberships, sets `analysis_job.submitted_by` and `project_member.invited_by` to null, leaves the
+audit log, and is **refused** while the account still owns a project.
+
+SQLite: neither a named foreign key can be added nor a foreign-key column dropped with ALTER, so both directions
+rebuild `project` and `analysis_job` with foreign keys off (the guard of 0003). PostgreSQL alters in place.
+Tests: `tests/test_workspace_schema.py::test_migration_0012_accounts_up_and_down` (constraints, cascades, the refused
+deletion, down/up keeping every project, job and reference row; both backends) and
+`::test_migration_0012_down_restores_the_0011_schema` (after up and down, `project`, `analysis_job` and the five
+tables that refer to them reflect exactly as 0011 created them: columns, indexes, foreign keys with their ON DELETE,
+unique and check constraints); `tests/test_etl.py::test_migration_matches_models_and_downgrades` (ORM = migration);
+`tests/test_admin_cli.py` (assign-owner: dry run writes nothing, only unowned projects change, one audit entry,
+anything but an active administrator is refused).
 
 ## 11. Planned first-release workspace migration
 

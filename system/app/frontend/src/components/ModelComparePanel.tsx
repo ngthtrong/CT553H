@@ -8,6 +8,7 @@ import { effectModels, useModels } from '../lib/models';
 import { ErrorBanner } from './ErrorBanner';
 import { useSlowModelConfirm } from './ModelSelect';
 import { Banner, Button, EmptyState, Select, Skeleton } from './ui';
+import { tx } from '../i18n';
 
 /**
  * "Compare with another model" (plan-system 2.2) on a saved analysis: scores the same input with another serving model
@@ -31,25 +32,25 @@ export function ModelComparePanel({ analysisId, projectId, modelId, rerun }: { a
   if (models.isPending || saved.isPending) return <Skeleton />;
   return (
     <div className="stack" data-testid="model-compare-panel">
-      <Banner tone="info" title="Descriptive comparison">Comparing two models shows where they agree and differ on this tile; it does not tell which one is right. The second result is saved as a new analysis linked to this one.</Banner>
+      <Banner tone="info" title={tx('Descriptive comparison')}>{tx('Comparing two models shows where they agree and differ on this tile; it does not tell which one is right. The second result is saved as a new analysis linked to this one.')}</Banner>
       {others.length === 0 ? (
-        <EmptyState title="No other model is serving">Only one effect model is available in this installation.</EmptyState>
+        <EmptyState title={tx('No other model is serving')}>{tx('Only one effect model is available in this installation.')}</EmptyState>
       ) : (
         <form className="panel row" onSubmit={(e) => { e.preventDefault(); if (picked) slow.run(1, () => run.mutate()); }}>
-          <Select label="Other model" value={picked?.model_id ?? ''} onChange={(e) => setChoice(e.target.value)} options={others.map((m) => ({ value: m.model_id, label: m.model_id }))} />
-          <Button type="submit" variant="primary" icon={GitCompareArrows} busy={run.isPending}>Compare with another model</Button>
+          <Select label={tx('Other model')} value={picked?.model_id ?? ''} onChange={(e) => setChoice(e.target.value)} options={others.map((m) => ({ value: m.model_id, label: m.model_id }))} />
+          <Button type="submit" variant="primary" icon={GitCompareArrows} busy={run.isPending}>{tx('Compare with another model')}</Button>
           {run.isError && <ErrorBanner error={run.error} />}
           {slow.dialog}
         </form>
       )}
       {saved.data && saved.data.items.length > 0 && (
         <section aria-labelledby="mc-saved-h">
-          <h3 id="mc-saved-h">Saved model comparisons</h3>
+          <h3 id="mc-saved-h">{tx('Saved model comparisons')}</h3>
           <ul data-testid="model-comparison-list">
             {saved.data.items.map((x) => (
               <li key={x.comparison_id}>
                 <Link to={`/model-comparisons/${x.comparison_id}`}>{x.model_a} vs {x.model_b}</Link>
-                <span className="muted"> · Spearman {x.spearman_raw === null ? 'not defined' : x.spearman_raw.toFixed(2)} · top 10 % Jaccard {x.top_k_jaccard === null ? '—' : x.top_k_jaccard.toFixed(2)}</span>
+                <span className="muted">{' '}{tx('· Spearman')}{' '}{x.spearman_raw === null ? 'not defined' : x.spearman_raw.toFixed(2)}{' '}{tx('· top 10 % Jaccard')}{' '}{x.top_k_jaccard === null ? '—' : x.top_k_jaccard.toFixed(2)}</span>
               </li>
             ))}
           </ul>

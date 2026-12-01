@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from degron_footprint.errors import DomainError
-from degron_footprint.validation import check_text, find_control_char
+from degron_footprint.validation import ascii_upper, check_text, find_control_char
 
 AA = frozenset('ACDEFGHIKLMNPQRSTVWY')
 REQUIRED = ('peptide_id', 'wt_sequence', 'position', 'wt_aa', 'mut_aa', 'observed_value', 'replicate_id')
@@ -211,14 +211,14 @@ def _row(rep: Report, cells: list[str], col: dict[str, int], n: int, protein: Pr
         return reject('INVALID_PEPTIDE_ID', 'peptide_id is required (at most 200 characters).')
     if not rep_id or len(rep_id) > 200:
         return reject('MISSING_REPLICATE', 'replicate_id is required; use one declared id for single replicates.')
-    seq = get('wt_sequence').upper()
+    seq = ascii_upper(get('wt_sequence')) or ''     # ASCII first: 'ı'.upper() is 'I' (see ascii_upper)
     if len(seq) != 28 or any(c not in AA for c in seq):
         return reject('INVALID_SEQUENCE', 'wt_sequence must be exactly 28 standard amino acids.')
     pos_text = get('position')
     if not INT.fullmatch(pos_text) or not 1 <= int(pos_text) <= 28:
         return reject('INVALID_POSITION', 'position must be an integer from 1 to 28 within the peptide.')
     pos = int(pos_text)
-    wt, mut = get('wt_aa').upper(), get('mut_aa').upper()
+    wt, mut = ascii_upper(get('wt_aa')) or '?', ascii_upper(get('mut_aa')) or '?'
     if wt != seq[pos - 1]:
         return reject('WT_MISMATCH', f'wt_aa does not match residue {pos} of wt_sequence.')
     if len(mut) != 1 or mut not in AA or mut == wt:

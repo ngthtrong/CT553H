@@ -14,7 +14,7 @@
   \node[st, right=of lab] (grp)
        {protein groups by MMseqs2 similarity; W split into 5 outer folds};
   \node[st, right=of grp, fill=oiSky!15] (dev)
-       {arms B/D; ridge W5, frozen pLM family, CNN heads, frozen vs LoRA ESM2-35M};
+       {arms B/D; ridge W5, frozen pLM family, CNN heads, frozen vs LoRA ESM-2 35M};
   \node[st, right=of dev, fill=oiSky!15] (oof)
        {nested OOF predictions, calibration, group bootstrap (Ch.~4A)};
   \foreach \a/\b in {src/lab, lab/grp, grp/dev, dev/oof} \draw[flow] (\a) -- (\b);
@@ -27,7 +27,7 @@
   \node[st, left=of lock, fill=oiOrange!15] (refit)
        {final refit of LoRA-D and frozen-D on all of W; calibrator from OOF of W};
   \node[st, left=of refit, fill=oiOrange!15] (score)
-       {held source T scored once: \nTPeptides{} peptides, \nTGroups{} groups};
+       {held-out source T scored once: \nTPeptides{} peptides, \nTGroups{} groups};
   \node[st, left=of score] (card)
        {model card, lineage hashes and inference parity};
   \node[st, left=of card, fill=oiGreen!12] (app)

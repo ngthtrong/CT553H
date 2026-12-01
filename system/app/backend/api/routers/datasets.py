@@ -12,7 +12,7 @@ from fastapi.responses import JSONResponse, Response
 from degron_footprint.errors import DomainError
 from degron_footprint.validation import check_text
 
-from .. import datasets, importer, mavedb
+from .. import datasets, importer, mavedb, quota
 from .. import workspace_store as ws
 from ..core import Core
 from ..requests import read_json_body, read_raw_body
@@ -51,7 +51,9 @@ async def preview_import(request: Request, project_id: str):
     def work():
         did = str(uuid.uuid4())
         with core.factory() as s:
-            ws.require_active(ws.get_project(s, pid))
+            project = ws.get_project(s, pid)
+            ws.require_active(project)
+            quota.check_storage(s, st, project.owner_id, len(parts['file']))      # FR-86
             report = importer.validate(parts['file'], meta, st.max_import_rows, datasets.protein_lookup(s))
         rel = dataset_relpath(pid, did, report.suffix)
         path = resolve_stored(st.workspace_dir, rel)
@@ -104,6 +106,7 @@ async def import_mavedb_score_set(request: Request, project_id: str):
                               f'{st.max_import_bytes}.', 413, 'urn')
         meta = importer.parse_metadata(json.dumps(mapped.metadata).encode())
         with core.factory() as s:
+            quota.check_storage(s, st, ws.get_project(s, pid).owner_id, len(mapped.csv_bytes))   # FR-86
             report = importer.validate(mapped.csv_bytes, meta, st.max_import_rows, datasets.protein_lookup(s))
         rel = dataset_relpath(pid, did, report.suffix)
         path = resolve_stored(st.workspace_dir, rel)

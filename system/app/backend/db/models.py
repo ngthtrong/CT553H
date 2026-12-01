@@ -406,6 +406,7 @@ class Project(Base):
         CheckConstraint('length(name) BETWEEN 1 AND 200', name='name_length'),
         CheckConstraint("deletion_state IN ('active','deleting')", name='deletion_state'),
         Index('project_updated_idx', 'updated_at', 'project_id'),
+        Index('project_owner_idx', 'owner_id', 'updated_at'),
     )
     project_id: Mapped[str] = mapped_column(Uuid, primary_key=True)
     name: Mapped[str] = mapped_column(Text)
@@ -413,6 +414,10 @@ class Project(Base):
     deletion_state: Mapped[str] = mapped_column(Text, default='active', server_default='active')
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # migration 0012 (D-S1 `public` profile): the single owner; null for every project of the local profile.
+    # No ON DELETE: an account that still owns a project cannot be removed before the project is transferred or
+    # deleted (FR-77).
+    owner_id: Mapped[str | None] = mapped_column(ForeignKey('app_user.user_id'))
 
 
 class AnalysisJob(Base):
@@ -448,6 +453,8 @@ class AnalysisJob(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # migration 0012: who submitted the job (FR-83); null in the local profile and if the account goes
+    submitted_by: Mapped[str | None] = mapped_column(ForeignKey('app_user.user_id', ondelete='SET NULL'))
 
 
 class JobItem(Base):
@@ -682,3 +689,144 @@ class WorkerHeartbeat(Base):
     last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     stopped_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     items_done: Mapped[int] = mapped_column(Integer, default=0, server_default=text('0'))
+
+
+# --- accounts and access: migration 0012, used only with DF_AUTH_MODE=accounts (db-design §10j) ------------------
+
+class AppUser(Base):
+    __tablename__ = 'app_user'
+    __table_args__ = (
+        UniqueConstraint('email', name='uq_app_user_email'),
+        CheckConstraint("role IN ('researcher','admin')", name='role'),
+        CheckConstraint("state IN ('pending','active','locked','deleting')", name='state'),
+        CheckConstraint('length(email) BETWEEN 3 AND 254', name='email_length'),
+        CheckConstraint('length(display_name) BETWEEN 1 AND 100', name='display_name_length'),
+        CheckConstraint('failed_logins >= 0', name='failed_logins_nonneg'),
+    )
+    user_id: Mapped[str] = mapped_column(Uuid, primary_key=True)
+    email: Mapped[str] = mapped_column(Text)                         # lowercased by the application
+    display_name: Mapped[str] = mapped_column(Text)
+    password_hash: Mapped[str] = mapped_column(Text)                 # Argon2id
+    role: Mapped[str] = mapped_column(Text, default='researcher', server_default='researcher')
+    state: Mapped[str] = mapped_column(Text, default='pending', server_default='pending')
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    last_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    failed_logins: Mapped[int] = mapped_column(Integer, default=0, server_default=text('0'))
+    locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    deletion_notice_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class UserSession(Base):
+    """A session by the SHA-256 of its token; the plain token and the client address are never stored (NFR-09)."""
+    __tablename__ = 'user_session'
+    __table_args__ = (
+        CheckConstraint('expires_at > created_at', name='expiry_after_creation'),
+        Index('user_session_user_idx', 'user_id'),
+        Index('user_session_expiry_idx', 'expires_at'),
+    )
+    session_id_hash: Mapped[str] = mapped_column(CHAR(64), primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey('app_user.user_id', ondelete='CASCADE'))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))       # absolute limit
+    last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))     # sliding limit
+    user_agent_hash: Mapped[str | None] = mapped_column(CHAR(64))
+
+
+class EmailToken(Base):
+    """One-time e-mail link (verification, password reset), stored as a hash."""
+    __tablename__ = 'email_token'
+    __table_args__ = (
+        CheckConstraint("purpose IN ('verify','reset')", name='purpose'),
+        CheckConstraint('expires_at > created_at', name='expiry_after_creation'),
+        Index('email_token_user_idx', 'user_id', 'purpose'),
+    )
+    token_hash: Mapped[str] = mapped_column(CHAR(64), primary_key=True)
+    purpose: Mapped[str] = mapped_column(Text)
+    user_id: Mapped[str] = mapped_column(ForeignKey('app_user.user_id', ondelete='CASCADE'))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # verify links only: the credentials of the registration that produced the link (DEVIATIONS §38)
+    password_hash: Mapped[str | None] = mapped_column(Text)
+    display_name: Mapped[str | None] = mapped_column(Text)
+
+
+class EmailOutbox(Base):
+    """Every message the application writes. Never a sequence, observation, result or project name (FR-79)."""
+    __tablename__ = 'email_outbox'
+    __table_args__ = (
+        CheckConstraint("template IN ('verify','reset','invitation','deletion_notice','member_notice','ownership_transfer')",
+                        name='template'),
+        CheckConstraint('attempts >= 0', name='attempts_nonneg'),
+        Index('email_outbox_pending_idx', 'sent_at', 'created_at'),
+    )
+    message_id: Mapped[str] = mapped_column(Uuid, primary_key=True)
+    to_address: Mapped[str] = mapped_column(Text)
+    template: Mapped[str] = mapped_column(Text)
+    body: Mapped[str | None] = mapped_column(Text)                   # emptied by the SMTP sender once sent
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    attempts: Mapped[int] = mapped_column(Integer, default=0, server_default=text('0'))
+    last_error: Mapped[str | None] = mapped_column(Text)
+
+
+class AuditLog(Base):
+    """Ids, an action and a small detail; no foreign key, so an entry outlives the account it names (FR-87)."""
+    __tablename__ = 'audit_log'
+    __table_args__ = (
+        CheckConstraint('length(action) BETWEEN 1 AND 64', name='action_length'),
+        Index('audit_log_at_idx', 'at'),
+        Index('audit_log_actor_idx', 'actor_id', 'at'),
+    )
+    event_id: Mapped[int] = mapped_column(BigPk, primary_key=True, autoincrement=True)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    actor_id: Mapped[str | None] = mapped_column(Uuid)
+    action: Mapped[str] = mapped_column(Text)
+    target_id: Mapped[str | None] = mapped_column(Text)
+    detail: Mapped[dict | None] = mapped_column(JSON)
+
+
+class UserQuota(Base):
+    """Per-account overrides; a null limit means the instance default in `app_setting` (FR-86)."""
+    __tablename__ = 'user_quota'
+    __table_args__ = (
+        CheckConstraint('(max_projects IS NULL OR max_projects >= 0) AND '
+                        '(max_jobs_per_day IS NULL OR max_jobs_per_day >= 0) AND '
+                        '(max_items_per_job IS NULL OR max_items_per_job >= 0) AND '
+                        '(max_storage_bytes IS NULL OR max_storage_bytes >= 0)', name='limits_nonneg'),
+    )
+    user_id: Mapped[str] = mapped_column(ForeignKey('app_user.user_id', ondelete='CASCADE'), primary_key=True)
+    max_projects: Mapped[int | None] = mapped_column(Integer)
+    max_jobs_per_day: Mapped[int | None] = mapped_column(Integer)
+    max_items_per_job: Mapped[int | None] = mapped_column(Integer)
+    max_storage_bytes: Mapped[int | None] = mapped_column(BigInteger)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class AppSetting(Base):
+    """Instance settings the administrator changes (account cap, default quotas). Nothing secret."""
+    __tablename__ = 'app_setting'
+    __table_args__ = (CheckConstraint('length(key) BETWEEN 1 AND 100', name='key_length'),)
+    key: Mapped[str] = mapped_column(Text, primary_key=True)
+    value: Mapped[dict | list | int | str | bool] = mapped_column(JSON, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class ProjectMember(Base):
+    """Editors and viewers of a project; the owner is `project.owner_id`. `pending` is an invitation and grants
+    nothing (UC-18, FR-82)."""
+    __tablename__ = 'project_member'
+    __table_args__ = (
+        CheckConstraint("role IN ('editor','viewer')", name='role'),
+        CheckConstraint("state IN ('pending','active')", name='state'),
+        CheckConstraint("(state = 'active') = (accepted_at IS NOT NULL)", name='accepted_when_active'),
+        Index('project_member_user_idx', 'user_id', 'state'),
+    )
+    project_id: Mapped[str] = mapped_column(ForeignKey('project.project_id', ondelete='CASCADE'), primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey('app_user.user_id', ondelete='CASCADE'), primary_key=True)
+    role: Mapped[str] = mapped_column(Text)
+    state: Mapped[str] = mapped_column(Text, default='pending', server_default='pending')
+    invited_by: Mapped[str | None] = mapped_column(ForeignKey('app_user.user_id', ondelete='SET NULL'))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+

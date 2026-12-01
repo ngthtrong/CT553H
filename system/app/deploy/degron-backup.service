@@ -1,0 +1,11 @@
+# Encrypted daily backup of the public demo. Install: see system/DEPLOY.md §9.
+[Unit]
+Description=Degron Footprint encrypted backup
+Wants=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/degron-backup.env
+# the checkout path on the server; change it if you cloned elsewhere
+ExecStart=/opt/degron/system/app/ops/public-backup.sh

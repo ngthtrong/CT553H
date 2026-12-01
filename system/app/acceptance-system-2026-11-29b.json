@@ -1,0 +1,167 @@
+{
+  "date": "2026-11-29",
+  "round": "b",
+  "scope": "author's review of the result page and model card (plan Phase 1), DOME summary H-4, property tests H-5, machine half of the accessibility record (block C), English-Vietnamese interface 5.3",
+  "record": "acceptance-system-2026-11-29b.md",
+  "plan": "../plan-ui-blockB-C-2026-11-29.md",
+  "previous_records": [
+    "acceptance-system-2026-11-29.md",
+    "acceptance-system-2026-11-24.md"
+  ],
+  "scientific_status": "development_not_gate_closure",
+  "gates": {
+    "G2": "closed in development scope (17 Nov, GVHD not recorded)",
+    "G3": "open"
+  },
+  "default_serving_model": {
+    "model_id": "esm2-35m-lora-d-aa4fc2b7",
+    "changed_in_this_round": false,
+    "checked_after_each_run": "/healthz"
+  },
+  "migrations": {
+    "head": "0011",
+    "new_in_this_round": [],
+    "application_database_migrated_in_this_round": false
+  },
+  "contract_change": {
+    "schema": "ModelCard.dome (DomeSummary, DomeItem)",
+    "compatible": "added optional field; existing fields unchanged"
+  },
+  "items": {
+    "U-1": "model card: source_file, *_source_file, source_sha256 folded behind '?', not rows of the metrics table",
+    "U-2": "result page lower grid: shortlist above top k (left), full ranking (right); one column below 1024 px",
+    "U-3": "a pick in ranking, top k or shortlist selects, scrolls to and focuses the matrix cell",
+    "U-4": "cell details as key-value; measured dPSI and top-10 % added; selected cell kept on hover; ClinVar/UniProt/measured looked up when a cell is selected (reverses 10.3)",
+    "U-5": "less default text: attribution while the layer is on, one-line provenance, short evidence label, top-k table, Terms button",
+    "H-4": "DOME summary on the model card from the registry record; 'not recorded' when absent",
+    "H-5": "property tests PROP-01..06",
+    "C": "machine accessibility check 18/18; human items left open",
+    "5.3": "English-Vietnamese interface, 1045 entries, every screen except the style guide; 174 limitation texts await review"
+  },
+  "tests": {
+    "backend_host_fast": {
+      "passed": 492,
+      "skipped": 1,
+      "deselected": 16,
+      "failed": 0,
+      "delta": "+12"
+    },
+    "backend_docker_postgresql": {
+      "passed": 489,
+      "skipped": 20,
+      "failed": 0,
+      "seconds": 406,
+      "delta": "+12"
+    },
+    "backend_docker_sqlite": {
+      "passed": 508,
+      "skipped": 1,
+      "failed": 0,
+      "seconds": 719,
+      "delta": "+12"
+    },
+    "vitest": {
+      "total": 301,
+      "passed_in_full_run": 300,
+      "failed_in_full_run": 1,
+      "failed_case": "tests/flows.test.tsx > E2E-04 choose a protein",
+      "rerun": "passes alone and with the whole file (42/42); counted as load-dependent, not fixed",
+      "delta": "+27 over 274"
+    },
+    "playwright_mock": {
+      "passed": 42,
+      "failed": 0,
+      "ux01_baselines_changed_vs_last_commit": 20,
+      "ux01_baselines_total": 24
+    },
+    "a11y_machine_check": {
+      "passed": 18,
+      "failed": 0,
+      "file": "tests/results/a11y-keyboard-2026-11-29.json",
+      "api": "mock",
+      "browser": "chromium"
+    },
+    "e2e_real_lora_default": {
+      "passed": 17,
+      "skipped": 1,
+      "skipped_ids": [
+        "NF-06"
+      ],
+      "failed": 0,
+      "minutes": 5.2,
+      "delta": "+1 case (UX-15 real)"
+    },
+    "e2e_real_npz_default": {
+      "passed": 18,
+      "failed": 0,
+      "minutes": 1.9,
+      "delta": "+1 case (UX-15 real)",
+      "how": "DF_DEFAULT_MODEL_ID environment override; .env unchanged; default restored"
+    }
+  },
+  "static": {
+    "ruff": "clean",
+    "mypy": {
+      "files": 63,
+      "errors": 0
+    },
+    "openapi_contract": "valid",
+    "traceability": "TRACE-01..05 pass",
+    "tsc": "clean",
+    "eslint": "clean",
+    "check_api_types": "up to date"
+  },
+  "new_test_ids": [
+    "DOME-01",
+    "DOME-02",
+    "DOME-03",
+    "DOME-04",
+    "PROP-01",
+    "PROP-02",
+    "PROP-03",
+    "PROP-04",
+    "PROP-05",
+    "PROP-06",
+    "UX-07",
+    "UX-08",
+    "UX-09",
+    "UX-17",
+    "UX-18"
+  ],
+  "new_requirements": [
+    "FR-69",
+    "FR-70"
+  ],
+  "text_reduction": {
+    "measured_on": "mock result page A6NMZ7 tile 28, 1440 px, default state, all visible text",
+    "before": 2428,
+    "after": 1347,
+    "files": "docs/ui-review-2026-11-29/"
+  },
+  "bugs_found": [
+    {
+      "what": "upper-casing before the character check: 'ı'->'I', 'ſ'->'S' scored as amino acids; 'ß'->'SS' shifted every later tile of a typed protein",
+      "found_by": "property test PROP-02 on its first run",
+      "fix": "ascii_upper (backend: normalize_sequence, protein jobs, import) and asciiUpper (frontend: sequence check, FASTA/protein reader)"
+    },
+    {
+      "what": "the 'cannot be scored' condition of the tile description inverted while wrapping it for translation",
+      "found_by": "existing TileMap test",
+      "fix": "corrected before hand-over"
+    },
+    {
+      "what": "a learning-curve verdict (p0_verdict_ridge) would have been shown as a comparison with a simple baseline",
+      "found_by": "previewing the DOME summary on the three real model records",
+      "fix": "key not read; the npz card says 'not recorded'"
+    }
+  ],
+  "not_verified": [
+    "the author's review of 174 Vietnamese limitation texts (i18n-review-2026-11-29.md); 5.3 stays [~] until then",
+    "human accessibility items: screen reader S1-S6, K8-K10, K12, focus visibility, colour-vision simulation",
+    "machine accessibility check ran on the mock API and Chromium only",
+    "server error messages with numbers, not-serving reasons and card_markdown stay English in the Vietnamese interface by design",
+    "/security-review not re-run on this round's diff",
+    "thesis appendix for DOME waits on plan-report section 6 (P-7)",
+    "nothing committed"
+  ]
+}

@@ -264,7 +264,7 @@ describe('E2E-12 every result variant', () => {
       expect(screen.queryByTestId('warning-list')).toBeNull();
     }
     if (v.override) expect(screen.getByTestId('override-banner')).toBeInTheDocument();
-    expect(screen.getByRole('columnheader', { name: /P\(ΔPSI ≥ 1\)/ })).toBeInTheDocument();
+    expect(within(screen.getByTestId('rank-table')).getByRole('columnheader', { name: /P\(ΔPSI ≥ 1\)/ })).toBeInTheDocument();
     expect(screen.getByText(/Probability that the substitution raises PSI/)).toHaveTextContent('P(ΔPSI ≥ 1)');
     expect(screen.getByTestId('evidence-label')).toHaveTextContent('not external validation');
     expect(screen.getByTestId('provenance')).toHaveTextContent('They are not probabilities of disease');
@@ -309,13 +309,45 @@ describe('E2E-12 every result variant', () => {
       await user.keyboard('{Enter}');
       expect(screen.getByTestId('cell-details')).toHaveTextContent(name.slice(1, -1));
       expect(scroll).not.toHaveBeenCalled();
-      // from the table itself the selected row is still brought into view
+      // from the table, the picked substitution is brought into view on the matrix (29 Nov 2026)
       await user.click(within(screen.getByTestId('rank-table')).getAllByRole('button', { name: /^Pin / })[0]!);
       await user.click(screen.getByTestId('rank-table').querySelectorAll('tbody tr')[0]!);
       expect(scroll).toHaveBeenCalled();
     } finally {
       if (!had) delete (Element.prototype as unknown as Record<string, unknown>).scrollIntoView;
     }
+  });
+
+  it.each([
+    ['the ranking table', 'rank-table'],
+    ['the top-k list', 'priority-panel'],
+    ['the shortlist', 'pinned-list'],
+  ])('picking a substitution in %s selects its matrix cell and moves the focus there (29 Nov 2026)', async (_, where) => {
+    const user = userEvent.setup();
+    renderApp('/result/uniprot/P60484/1');
+    await screen.findByTestId('heatmap');
+    const table = screen.getByTestId('rank-table');
+    const firstRow = table.querySelectorAll('tbody tr')[0]!;
+    const [pos, wt, mut] = [firstRow.children[1]!.textContent!, firstRow.children[2]!.textContent!, firstRow.children[3]!.textContent!];
+    const name = `${wt}${pos}${mut}`;
+    if (where === 'pinned-list') await user.click(within(table).getByRole('button', { name: `Pin ${name}` }));
+    if (where === 'rank-table') await user.click(firstRow);
+    else await user.click(within(screen.getByTestId(where)).getByRole('button', { name: `Show ${name} on the matrix` }));
+    const cell = screen.getByLabelText(new RegExp(`^position ${pos}, ${wt} to ${mut},`));
+    expect(cell).toHaveAttribute('aria-selected', 'true');
+    await waitFor(() => expect(cell).toHaveFocus());
+    expect(within(screen.getByTestId('cell-details')).getByRole('heading')).toHaveTextContent(name);
+  });
+
+  it('a pick in a list switches the table view back to the matrix', async () => {
+    const user = userEvent.setup();
+    renderApp('/result/uniprot/P60484/1');
+    await screen.findByTestId('heatmap');
+    await user.click(screen.getByRole('button', { name: 'Show as a table' }));
+    expect(screen.queryByTestId('heatmap')).toBeNull();
+    await user.click(screen.getByTestId('rank-table').querySelectorAll('tbody tr')[0]!);
+    expect(await screen.findByTestId('heatmap')).toBeInTheDocument();
+    await waitFor(() => expect(document.activeElement?.getAttribute('role')).toBe('gridcell'));
   });
 
   it('never shows scores when the response lacks the domain status or the model version', async () => {
@@ -347,7 +379,8 @@ describe('E2E-05 measured layer', () => {
     renderApp('/result/uniprot/A6NMZ7/28');
     await screen.findByTestId('heatmap');
     await user.click(screen.getByRole('checkbox', { name: 'Measured ΔPSI' }));
-    expect(await screen.findAllByText(/part of the training data of this model; they are not a validation/)).not.toHaveLength(0);
+    // 30 Nov 2026: the limit is one short line beside the toggles while the layer is on and has values
+    expect(await screen.findByTestId('measured-notice')).toHaveTextContent(/training data of this model, not a validation/);
     await waitFor(() => expect(screen.getByTestId('heatmap').querySelectorAll('.measured-ring').length).toBeGreaterThan(0));
   });
 
@@ -371,11 +404,15 @@ describe('E2E-05 measured layer', () => {
 });
 
 describe('E2E-06 ClinVar layer', () => {
-  it('shows attribution and the diagnostic disclaimer beside the toggle before it is used, and in the hover card', async () => {
+  it('shows attribution and the diagnostic disclaimer beside the toggle while the layer is on, and in the cell card', async () => {
     const user = userEvent.setup();
     renderApp('/result/uniprot/A6NMZ7/28');
     await screen.findByTestId('heatmap');
     const toggle = screen.getByRole('checkbox', { name: 'ClinVar variants' });
+    // 29 Nov 2026: printed while the layer is on, not whether or not anything from it is drawn
+    expect(screen.queryByTestId('clinvar-notice')).toBeNull();
+
+    await user.click(toggle);
     const notice = await waitFor(() => {
       const n = screen.getByTestId('clinvar-notice');
       expect(n).toHaveTextContent('NCBI ClinVar');
@@ -383,13 +420,11 @@ describe('E2E-06 ClinVar layer', () => {
     });
     expect(notice).toHaveTextContent('not for diagnostic use');
     expect(toggle.closest('fieldset')).toContainElement(notice);
-
-    await user.click(toggle);
     await waitFor(() => expect(screen.getByTestId('heatmap').querySelectorAll('.glyph')).toHaveLength(6));
     expect(screen.getByRole('list', { name: 'ClinVar marker shapes' })).toHaveTextContent('likely pathogenic');
     act(() => screen.getByLabelText(/^position 10, G to R/).focus());
     const card = screen.getByTestId('cell-details');
-    expect(card).toHaveTextContent('ClinVar 900002: G631R, pathogenic');
+    expect(screen.getByTestId('cell-clinvar')).toHaveTextContent('900002: G631R, pathogenic');
     expect(card).toHaveTextContent('not for diagnostic use');
   });
 });
@@ -402,6 +437,19 @@ describe('E2E-07 model card and about', () => {
     expect(metrics).toHaveTextContent('oof_auroc.estimate');
     expect(metrics).toHaveTextContent('0.8208');
     expect(metrics).toHaveTextContent('top10_enrichment.ci95');
+    // 29 Nov 2026: where a number came from is provenance, folded behind "?", not rows of the metrics table
+    expect(metrics).not.toHaveTextContent('source_file');
+    expect(metrics).not.toHaveTextContent('curve_source_file');
+    const folded = screen.getByTestId('metrics-sources-explain-text');
+    expect(folded).not.toBeVisible();
+    await userEvent.click(screen.getByTestId('metrics-sources-explain-button'));
+    expect(folded).toBeVisible();
+    expect(folded).toHaveTextContent('research/learning-curve-2026-10-22/results.json');
+    // DOME-04 (plan-system H-4): the four DOME headings, copied values, and "not recorded" said in words
+    const dome = screen.getByTestId('dome-summary');
+    for (const g of ['data', 'optimization', 'model', 'evaluation']) expect(within(dome).getByTestId(`dome-${g}`)).toBeInTheDocument();
+    expect(within(dome).getByTestId('dome-model')).toHaveTextContent('deadbeef'.repeat(8));
+    expect(within(dome).getByTestId('dome-data')).toHaveTextContent(/Evaluation population\s*not recorded/);
     expect(screen.getByText(/development out-of-fold benchmark, not external validation/)).toBeInTheDocument();
     const notUsed = screen.getByTestId('not-used-sources');
     expect(within(notUsed).getAllByRole('listitem')).toHaveLength(4);

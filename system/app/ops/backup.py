@@ -13,8 +13,10 @@ Restore checks the manifest first (every hash), refuses a backup whose schema re
 migration head, prints what will be overwritten and asks for confirmation (typing "restore"; --yes skips the question,
 and without a terminal the restore is refused unless --yes is given). Nothing is changed before all checks pass.
 
-A backup contains user sequences, saved analyses and imported observations: keep it like the installation itself
-(INSTALL.md §6). Standard library only; the Docker mode calls the `docker` CLI.
+A backup contains user sequences, saved analyses and imported observations, and with `DF_AUTH_MODE=accounts` also
+the accounts: e-mail addresses, password hashes and the hashes of live sessions and e-mail links, all of which a
+restore brings back as they were. Keep it like the installation itself (INSTALL.md §6). Standard library only;
+the Docker mode calls the `docker` CLI.
 """
 from __future__ import annotations
 
@@ -36,7 +38,9 @@ from typing import Any
 APP = Path(__file__).resolve().parents[1]
 FORMAT_VERSION = 1
 COUNTED = ('project', 'analysis_run', 'analysis_cell', 'analysis_job', 'job_item', 'import_dataset',
-           'import_observation', 'comparison')
+           'import_observation', 'comparison',
+           # migration 0012 (D-S1 `public` profile); empty in the local profile
+           'app_user', 'project_member', 'audit_log')
 HELPER_IMAGE = 'postgres:16-alpine'          # already pulled for the db service; has sh and tar
 CONFIRM_WORD = 'restore'
 
@@ -183,9 +187,19 @@ class DockerTarget:
 
 
 # ---------------------------------------------------------------------------------------------------------- state
+def _has_table(target, table: str) -> bool:
+    """Whether `table` exists, on either backend. A database one migration behind the code (for example the backup
+    taken just before an upgrade to 0012) lacks the newest tables; they are then simply not counted (30 Nov 2026)."""
+    if target.kind == 'sqlite':
+        q = f"SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = '{table}'"
+    else:
+        q = f"SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name = '{table}'"
+    return int(target.query(q)[0][0]) > 0
+
+
 def state_of(target) -> dict[str, Any]:
     rev = target.query('SELECT version_num FROM alembic_version')
-    counts = {t: int(target.query(f'SELECT count(*) FROM {t}')[0][0]) for t in COUNTED}
+    counts = {t: int(target.query(f'SELECT count(*) FROM {t}')[0][0]) for t in COUNTED if _has_table(target, t)}
     models = [{'model_id': r[0], 'role': r[1], 'kind': r[2], 'weights_sha256': r[3],
                'is_default': str(r[4]).lower() in ('1', 't', 'true')}
               for r in target.query('SELECT model_id, role, kind, weights_sha256, is_default FROM model_version '

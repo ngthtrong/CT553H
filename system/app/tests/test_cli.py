@@ -17,6 +17,10 @@ from api import cli
 from api.client import ApiError, Client
 from tests.conftest import mk_client, settings_for
 
+# The command line and the Python client have no sign-in (FR-50 is a local-profile feature); with
+# DF_AUTH_MODE=accounts every call would be 401. Recorded as a limit in DEVIATIONS §36.
+pytestmark = pytest.mark.local_only
+
 SEQ = 'DIMFLVDSSGSIGPENFSKMKTFMKNLV'
 APP = Path(__file__).resolve().parents[1]
 

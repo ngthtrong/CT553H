@@ -1,37 +1,37 @@
-% Tóm tắt (tiếng Việt, một trang): nội dung tương ứng Abstract.
+% Tóm tắt (tiếng Việt, một trang): cùng bảy ý và cùng thứ tự với Abstract (brief §2.2 của
+% report/prompt-review-fixes-2026-11-30.md). Số dùng macro chung nên dấu thập phân là dấu chấm,
+% hàng nghìn cách bằng khoảng trắng hẹp (quy ước ghi trong report/thesis-terms.md).
 \FrontChapter{TÓM TẮT}
 \begin{otherlanguage}{vietnamese}
-Một phép thay thế amino acid có thể làm thay đổi hoạt tính degron, tín hiệu trình tự liên quan đến
-phân hủy protein có chọn lọc. Luận văn dự đoán hiệu ứng đột biến bằng độ thay đổi chỉ số ổn định
-protein ($\Delta$PSI) trong thí nghiệm reporter peptide và xây dựng ứng dụng web cho kết quả đó.
-Quy trình dựng lại nhãn, kiểm soát chồng lặp trình tự và đánh giá theo nhóm protein, với lựa chọn
-mô hình ở tập trong và khoảng tin cậy bootstrap theo nhóm.
+Một phép thay thế amino acid có thể làm thay đổi hoạt tính của degron, đoạn trình tự tham gia phân
+giải protein có chọn lọc. Luận văn dự đoán hiệu ứng này qua độ thay đổi chỉ số
+ổn định protein ($\Delta$PSI) trong thí nghiệm reporter peptide và đưa kết quả vào một ứng dụng web. Các mô hình được đánh giá bằng phép chia fold theo nhóm protein, chọn mô hình ở vòng
+trong và khoảng tin cậy bootstrap theo nhóm.
 
-Bộ phát triển toàn dải PSI có \nVthreeNPeptides{} peptide, \nVthreeNCells{} ô đột biến và
-\nVthreeNGroups{} nhóm protein. Mở rộng train ridge từ PSI hoang dã không quá 4 sang toàn dải
-giảm MAE trung bình theo peptide từ \nVthreeRidgeB{} xuống \nVthreeRidgeD{} PSI.
-Một nghiên cứu có đối chứng so sánh chín mô hình ngôn ngữ protein đóng băng và 60 lượt fit
-có và không có thích nghi hạng thấp (LoRA). LoRA đạt MAE
-\nCampaignLoraB{} khi giới hạn train và \nCampaignLoraD{} khi train toàn dải, giảm tương ứng
-\nCampaignGainB\% và \nCampaignGainD\% so với frozen cùng điều kiện. Khoảng tin cậy theo nhóm
-ủng hộ cả hai mức giảm. Tiền huấn luyện bằng nhãn scanning giúp CNN trong thiết kế đã thử;
-trọng số chất lượng không giúp ridge. Hiệu chuẩn cải thiện Brier nhưng vẫn còn sai lệch.
+Tập phát triển gồm \nVthreeNPeptides{} peptide, \nVthreeNCells{} ô đột biến và \nVthreeNGroups{}
+nhóm protein. Với hồi quy ridge dùng ngữ cảnh $\pm$5 residue, huấn luyện trên toàn dải PSI của trình
+tự hoang dã (WT) thay vì chỉ WT PSI không quá 4 làm sai số tuyệt đối trung bình (MAE) tính theo
+peptide giảm từ \nVthreeRidgeB{} xuống \nVthreeRidgeD{}. Một nghiên cứu có đối chứng so sánh chín mô hình ngôn ngữ protein đóng băng và 60 lượt huấn luyện
+ghép cặp của ESM-2 35M có và không có thích nghi hạng thấp (LoRA). Thích nghi làm MAE
+giảm còn \nCampaignLoraB{} khi giới hạn dải huấn luyện và \nCampaignLoraD{} khi huấn luyện toàn dải;
+khoảng tin cậy theo nhóm ủng hộ cả hai mức cải thiện so với encoder đóng băng.
 
-Đánh giá hồi cứu từ dự đoán ngoài fold chọn mười mutation mỗi peptide, cùng tổng ngân sách
-\nPrioritySelections{} lựa chọn. Precision@10 dương của LoRA-D là \nPriorityLoraPrecision\%,
-W5-D là \nPriorityWfivePrecision\% và random kỳ vọng \nPriorityRandomPrecision\%.
-LoRA-D thu hồi thêm \nPriorityExtraHits{} hit đã đo so với W5-D; chênh
-\nPriorityDeltaWfive{} điểm phần trăm có khoảng tin cậy hiệu chỉnh 97,5\%
-$\nPriorityWfiveCI{}$. Cả hai phép so chính đều ủng hộ LoRA-D trong replay này.
+Trong đánh giá hồi cứu chọn mười đột biến mỗi peptide với cùng ngân sách \nPrioritySelections{} lựa
+chọn, mô hình LoRA huấn luyện toàn dải (LoRA-D) có Precision@10 dương \nPriorityLoraPrecision\%, so với
+\nPriorityWfivePrecision\% của ridge tham chiếu toàn dải và \nPriorityRandomPrecision\% của chọn ngẫu
+nhiên; mức hơn ridge \nPriorityDeltaWfive{} điểm phần trăm có khoảng tin cậy hiệu chỉnh 97.5\%
+$\nPriorityWfiveCI{}$.
 
-LoRA-D cuối refit trên toàn tập phát triển, chấm một lần trên tập cùng phòng thí nghiệm đã từng
-khảo sát gồm \nTPeptides{} peptide, đạt MAE \nTLoraMae{}, so với \nTFrozenMae{} của frozen và
-\nTWfiveMae{} của W5-D; cả hai phép so định trước ủng hộ thích nghi, dù dự đoán 0 tốt hơn ở miền PSI
-hoang dã ổn định nhất. Trong phạm vi phát triển, bằng chứng ủng hộ mục tiêu phương pháp và đánh giá,
-kèm mười giới hạn ghi nhận. Ứng dụng React/FastAPI local có dự án, job bền, nhập và so sánh dữ liệu
-đã đạt tiêu chí nghiệm thu, với LoRA-D là model phục vụ tuỳ chọn, khớp tuyệt đối nhưng chậm trên
-CPU\@. Kết quả là bằng chứng phát triển, chưa phải kiểm định độc lập ngoài nguồn, protein nguyên vẹn
-hay lâm sàng, năng suất wet lab hay tiết kiệm chi phí.
+LoRA-D huấn luyện lại trên toàn tập phát triển và chấm một lần trên tập cùng phòng thí nghiệm, đã
+từng được khảo sát, gồm \nTPeptides{} peptide, đạt MAE \nTLoraMae{}, so với \nTFrozenMae{} của đối
+chứng đóng băng và \nTWfiveMae{} của ridge tham chiếu. Cả hai phép so sánh định trước đều nghiêng về
+thích nghi, nhưng dự đoán không có hiệu ứng lại tốt hơn LoRA-D ở nhóm WT PSI ổn định nhất.
+
+Ứng dụng React/FastAPI đã đạt kiểm thử nghiệm thu; ứng dụng chạy trên máy cục bộ, còn cấu hình công
+khai có tài khoản và phân quyền đã kiểm thử trên máy cục bộ, chưa triển khai. Trong phạm vi phát
+triển, bằng chứng ủng hộ mục tiêu về phương pháp và đánh giá, kèm mười giới hạn đã ghi nhận; đây
+không phải kiểm định độc lập ngoài nguồn, trên protein nguyên vẹn hay lâm sàng, cũng không đo lợi
+ích thí nghiệm ướt (wet lab).
 
 \par\vspace{6bp}\noindent\textbf{Từ khóa:} degron, độ bền protein, dự đoán hiệu ứng đột biến, hệ ubiquitin--proteasome, học máy.
 \end{otherlanguage}

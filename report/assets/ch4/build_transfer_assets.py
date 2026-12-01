@@ -14,6 +14,12 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import numpy as np
 
+
+def tex_minus(value):
+    """Typeset ASCII hyphen-minus signs of numbers as a true minus sign (works in text and math)."""
+    import re as _re
+    return _re.sub(r'(^|[\[(,\s])-(?=\d)', lambda m: m.group(1) + r'\ensuremath{-}', str(value))
+
 HERE = Path(__file__).resolve().parent
 REPORT = HERE.parents[1]
 TOPIC = next(p for p in HERE.parents if (p / 'data/README.md').exists())
@@ -158,7 +164,7 @@ LIMITS = [
            'held-out source, not independent external validation.'),
     ('L2', 'The bootstrap conditions on the fitted predictions and excludes training and '
            'model-selection uncertainty. The three seeds share one outer partition.'),
-    ('L3', 'In the WT-PSI $>5$ stratum the zero predictor has lower MAE than LoRA-D; '
+    ('L3', 'In the WT-PSI $>5$ stratum the zero predictor has lower MAE than LoRA-D\\@; '
            'frozen-D and W5-D are worse still.'),
     ('L4', 'The Koren survey gives weak rank agreement, negative for some substrates, on a '
            'different degron class, length and three-bin scale.'),
@@ -191,9 +197,9 @@ bottom = S['contrasts'][CON_FROZEN]['bins']['[0.0, 0.25)']
 lat_ridge = L['m3-ext4.0-platt-v1']
 lat_lora = L['esm2-35m-lora-d-aa4fc2b7']
 macros = {
-    'TCells': f"{den['cells']:,}",
-    'TPeptides': f"{den['peptides']:,}",
-    'TGroups': f"{den['groups']:,}",
+    'TCells': f"{den['cells']:,}".replace(",", r"\,"),
+    'TPeptides': f"{den['peptides']:,}".replace(",", r"\,"),
+    'TGroups': f"{den['groups']:,}".replace(",", r"\,"),
     'TLoraMae': f(m[LORA]['all']['mae']),
     'TFrozenMae': f(m[FROZEN]['all']['mae']),
     'TWfiveMae': f(m[W5]['all']['mae']),
@@ -210,7 +216,7 @@ macros = {
     'TDeltaFrozenCI': ci(cf['ci_adjusted']),
     'TDeltaWfive': f(cw['delta']),
     'TDeltaWfiveCI': ci(cw['ci_adjusted']),
-    'TBootstrap': f"{cf['bootstrap']:,}",
+    'TBootstrap': f"{cf['bootstrap']:,}".replace(",", r"\,"),
     'TGtFiveN': str(gt5['peptides']),
     'TGtFiveGroups': str(gt5['clusters']),
     'TGtFiveDelta': f(gt5['delta']),
@@ -219,7 +225,7 @@ macros = {
     'TGtFiveLora': f(m[LORA]['strata']['gt5']['mae']),
     'TGtFiveTarget': f(E['strata'][2]['target_mean'], 3),
     'TGtFivePred': f(E['strata'][2]['prediction_mean'], 3),
-    'TBottomBinN': f"{bottom['peptides']:,}",
+    'TBottomBinN': f"{bottom['peptides']:,}".replace(",", r"\,"),
     'TBottomBinGroups': str(bottom['clusters']),
     'TBottomBinDelta': f(bottom['delta']),
     'TBottomBinCI': ci(bottom['ci_adjusted']),
@@ -228,7 +234,7 @@ macros = {
     'TIdentityMin': f(bottom['min_identity'], 3),
     'TIdentityMax': f(S['contrasts'][CON_FROZEN]['bins']['[0.25, 0.5)']['max_identity'], 3),
     'TKorenSubstrates': str(K['denominator']['substrates']),
-    'TKorenMutants': f"{K['denominator']['mutants']:,}",
+    'TKorenMutants': f"{K['denominator']['mutants']:,}".replace(",", r"\,"),
     'TKorenLora': f(K['macro_spearman']['lora'], 3),
     'TKorenFrozen': f(K['macro_spearman']['frozen'], 3),
     'TModelCount': str(len(C['model_ids'])),
@@ -241,7 +247,7 @@ macros = {
     'TLatRatio': f(lat_lora['p95_ms'] / lat_ridge['p95_ms'], 0),
     'TLatTarget': '300',
 }
-out = [PROVENANCE] + [r'\newcommand{\n' + k + '}{' + v + '}' for k, v in macros.items()] + ['']
+out = [PROVENANCE] + [r'\newcommand{\n' + k + '}{' + tex_minus(v) + '}' for k, v in macros.items()] + ['']
 (HERE / 'transfer-numbers.tex').write_text('\n'.join(out), encoding='utf-8')
 
 # ------------------------------------------------------------------- figures

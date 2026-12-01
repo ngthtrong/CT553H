@@ -1,0 +1,55 @@
+% Access control of one request in the public configuration (plan-report 6.9). Drawn from
+% system/app/backend/api/access.py: RULES (one Rule per method and path template; kinds public, self,
+% user, guest_ref, guest_predict, admin, off, project), enforce() (local mode returns at once; off ->
+% 404; no principal -> 401 AUTH_REQUIRED; admin -> auth.require_admin -> 403 FORBIDDEN; project ->
+% resolve(): one SELECT joining the resource to its project and to the caller's accepted
+% project_member row, no row -> the resource's own NOT_FOUND 404, role rank too low -> 403),
+% check_rules() at start-up (a route without a rule raises and the application does not start);
+% deploy/Caddyfile refuses /v1/admin* before the application.
+\begin{tikzpicture}[fig]
+  \tikzset{chk/.style={draw, rounded corners=2pt, fill=white, align=center, font=\scriptsize, inner sep=2.5pt},
+           ask/.style={decision, font=\scriptsize, inner sep=0.5pt},
+           ok/.style={draw=oiGreen!70!black, fill=oiGreen!18, rounded corners=2pt, align=center,
+                      font=\scriptsize, inner sep=2.5pt, minimum width=1.15cm},
+           no/.style={draw=oiVermillion!80!black, fill=oiVermillion!15, rounded corners=2pt, align=center,
+                      font=\scriptsize, inner sep=2.5pt, minimum width=1.15cm},
+           lbl/.style={font=\scriptsize, fill=white, inner sep=1pt, align=center}}
+  % main chain
+  \node[chk, text width=1.3cm] (req) at (0.55,0) {\textbf{Request}\\method and route};
+  \node[chk, text width=1.9cm] (rule) at (3.0,0) {\textbf{Rule of the route}\\one per route};
+  \node[ask] (sess) at (6.15,0) {valid\\session?};
+  \node[chk, text width=1.6cm] (kind) at (9.05,0) {\textbf{Kind of rule}};
+  \node[chk, text width=2.4cm, fill=oiSky!15] (query) at (12.95,0)
+       {\textbf{One database query}: resource $\rightarrow$ project $\rightarrow$ caller's accepted membership};
+  \draw[flow] (req) -- (rule);
+  \draw[flow] (rule) -- node[lbl, above=2pt] {other kinds} (sess);
+  \draw[flow] (sess) -- node[lbl, above=2pt] {yes} (kind);
+  \draw[flow] (kind) -- node[lbl, above=2pt] {project role} (query);
+  % outcomes
+  \node[ok] (h1) at (2.2,-2.75) {handler};
+  \node[no] (n1) at (3.8,-2.75) {404};
+  \node[no] (u1) at (6.15,-2.75) {401};
+  \node[ok] (h2) at (8.2,-2.75) {handler};
+  \node[no] (f1) at (9.9,-2.75) {403};
+  \node[no] (n2) at (11.45,-2.75) {404};
+  \node[no] (f2) at (12.9,-2.75) {403};
+  \node[ok] (h3) at (14.3,-2.75) {handler};
+  \draw[flow] ($(rule.south)+(-0.55,0)$) -- node[lbl, left=1pt, pos=0.45] {public;\\guest with a\\sample tile} (h1.north);
+  \draw[flow] ($(rule.south)+(0.55,0)$) -- node[lbl, right=1pt, pos=0.45] {legacy\\share link} (n1.north);
+  \draw[flow] (sess) -- node[lbl, right=1pt, pos=0.55] {no} (u1);
+  \draw[flow] ($(kind.south)+(-0.45,0)$) -- node[lbl, left=1pt, pos=0.45] {signed in;\\administrator\\role held} (h2.north);
+  \draw[flow] ($(kind.south)+(0.45,0)$) -- node[lbl, right=1pt, pos=0.45] {administra-\\tion, other\\role} (f1.north);
+  \draw[flow] ($(query.south)+(-0.95,0)$) -- node[lbl, left=1pt, pos=0.45] {no row} (n2.north);
+  \draw[flow] (query.south) -- node[lbl, right=0pt, pos=0.45] {role\\too low} (f2.north);
+  \draw[flow] ($(query.south)+(0.95,0)$) -- node[lbl, right=1pt, pos=0.45] {allowed} (h3.north);
+  % notes
+  \node[note, text width=4.6cm, anchor=north west, align=left] at (-0.1,-3.35)
+       {401: sign in. 403: the caller is known to the project or is not an administrator.
+        404: answered exactly as an identifier that does not exist.};
+  \node[note, text width=4.9cm, anchor=north west, align=left] at (5.0,-3.35)
+       {At start-up the application refuses to run if any route has no rule. In the local
+        configuration the layer lets every request through.};
+  \node[note, text width=4.4cm, anchor=north west, align=left] at (10.5,-3.35)
+       {The entry service of the public configuration refuses administration routes before they
+        reach the application.};
+\end{tikzpicture}

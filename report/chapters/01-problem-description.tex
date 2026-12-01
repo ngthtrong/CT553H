@@ -1,4 +1,4 @@
-% Software scope as agreed for the first release.
+% Software scope: first release, later additions and the public configuration (plan-report 6.4, P-8).
 \ThesisChapterNumbering
 \ThesisPart{PART 2. CONTENT}
 \chapter{PROBLEM DESCRIPTION}\label{chap:problem}
@@ -7,7 +7,7 @@
 A 28-residue peptide has $28\times19=532$ possible single-amino-acid substitutions. The proposed
 software helps a researcher inspect these candidates, choose a shortlist and retain the evidence
 needed to revisit that choice. Its intended deliverable is a traceable prioritisation workflow.
-The same-budget replay in Section~\ref{sec:res-prioritization} supports retrospective hit recovery;
+The equal-budget replay in Section~\ref{sec:res-prioritization} supports retrospective hit recovery;
 prospective laboratory benefit is a separate outcome.
 The motivation and experimental limitations are supported in the introduction; this project has
 not measured a reduction in laboratory cost or an improvement in prospective experimental yield.
@@ -18,31 +18,47 @@ labels and protein-cluster-aware evaluation. The application uses a frozen model
 analysis, annotation and comparison. The model task remains mutation-level prediction; annotation
 and project management do not change its scientific endpoint.
 
-\paragraph{First-release scope.}
-The agreed scope of the first software release is one local web application using React with
-TypeScript and FastAPI\@. It includes single-peptide analysis, peptide batches, whole-protein tiling,
-ClinVar and approved reference annotations, import of experimental observations for comparison,
-CSV/JSON export, and persistent projects and analysis history. The browser, API, local worker and
-database belong to the same local workspace. Public hosting, remote deployment and public sharing
-are outside acceptance; no separate public and internal editions are required.
+\paragraph{Scope of the application.}
+The software is one web application using React with TypeScript and FastAPI\@. Its first release
+covers single-peptide analysis, peptide batches, whole-protein tiling, ClinVar and approved reference
+annotations, import of experimental observations for comparison, CSV/JSON export, and persistent
+projects and analysis history. Later additions within the same scope let the user choose and compare
+the registered models, see the spread between the training seeds of the ensemble model, read a
+footprint along a whole protein, obtain a ranked list of candidates and a self-contained report, and
+operate the instance (administration view, backup and restore, several workers).
 
-The main actor is the researcher operating this local workspace. Account management, multi-user
-collaboration, wet-lab/sample management, automatic retraining and clinical diagnosis are outside
+The application has two configurations. The \emph{local configuration} is the standard one: the
+browser, API, workers and database belong to one workspace on the researcher's computer, operated by
+one trusted person who signs in to nothing. The \emph{public configuration} is a separate, optional
+setting for a time-limited demonstration to examiners and a small research group: it adds accounts,
+roles within shared projects, an administrator and a restricted guest demonstration, behind a TLS
+entry service. It has been designed, implemented and tested on the local computer; it has not been
+deployed, and running it on a public host is future work. It is never enabled by default, and the
+local configuration behaves exactly as it does without it.
+
+In the local configuration the single actor is the researcher who operates the workspace. The public
+configuration distinguishes three actors: a \emph{guest} without an account; a \emph{researcher} with
+a verified account, who holds in each project one role of owner, editor or viewer; and an
+\emph{administrator}, who manages accounts and quotas but never reads the contents of a project.
+A service open to the public at scale, availability guarantees, single sign-on, organisation
+administration, wet-lab/sample management, automatic retraining and clinical diagnosis are outside
 scope. Imported measurements remain project data and are not added automatically to training or
 benchmark labels. No new biological experiment is required by this thesis.
 
 \section{Functions of the System}
-The use cases below specify the required behaviour of the first release. They are requirements,
-not a description of the code: Chapter~\ref{chap:design} describes how each one is realised, and
-Chapter~\ref{chap:evaluation} reports the acceptance scenario that verifies it.
+The use cases below specify the required behaviour. UC-01 to UC-10 form the first release, UC-11 to
+UC-13 the later additions of the local configuration, and UC-14 to UC-19 exist only in the public
+configuration. They are requirements, not a description of the code: Chapter~\ref{chap:design}
+describes how each one is realised, and Chapter~\ref{chap:evaluation} reports the acceptance
+scenario that verifies it.
 
 \subsection{Predict the Effect Matrix}
 \begin{usecasespec}{Predict the effect matrix}{tab:uc-predict}
   \ucname{Predict effect matrix}{UC-01}
   \ucactor{Researcher}{Important}{Simple}
   \ucfull{Stakeholders and interests:}{Researcher: inspect the effect of every single substitution of a peptide.}
-  \ucfull{Summary description:}{Enter a 28-residue WT peptide or select a reference tile; obtain 532 scores in a position-by-amino-acid grid with WT cells masked.}
-  \ucfull{Relationships:}{Include: validate input and assess domain. \newline Extend: compare observations, view annotations, save analysis.}
+  \ucfull{Summary description:}{Enter a 28-residue WT peptide or select a reference tile, optionally naming the model; obtain 532 scores in a position-by-amino-acid grid with WT cells masked and, for the ensemble model, the spread between its seeds.}
+  \ucfull{Relationships:}{Include: validate input and assess domain. \newline Extend: choose a model (UC-11), compare observations, view annotations, save analysis.}
   \ucfull{Event handling:}{1.~Enter/select the peptide. \newline 2.~Validate syntax, coordinates and domain. \newline 3.~Score with a frozen model. \newline 4.~Show domain and warnings before the matrix.}
   \ucfull{Alternative / exceptional flows:}{Invalid input: no scores. Known out-of-domain tile: refuse by default; explicit override records a warning. Unknown, unreliable or borderline domain: score only with a prominent limitation label.}
   \ucfull{Expected outcome:}{A transient preview with raw $\Delta$PSI score, calibrated $P(\Delta\mathrm{PSI}\geq1)$, model identity and domain evidence; explicit save invokes UC-10.}
@@ -108,7 +124,7 @@ Chapter~\ref{chap:evaluation} reports the acceptance scenario that verifies it.
   \ucfull{Expected outcome:}{Traceable annotations separate from effect predictions; annotation absence does not mean benign.}
 \end{usecasespec}
 
-\subsection{View Model and Data Provenance}
+\needspace{10\baselineskip}\subsection{View Model and Data Provenance}
 \begin{usecasespec}{View model and data provenance}{tab:uc-card}
   \ucname{View model and sources}{UC-07}
   \ucactor{Researcher}{Important}{Simple}
@@ -153,28 +169,191 @@ Chapter~\ref{chap:evaluation} reports the acceptance scenario that verifies it.
   \ucfull{Relationships:}{Supports UC-01/03/05/08/09.}
   \ucfull{Event handling:}{1.~Create/select project. \newline 2.~Explicitly save a preview or submit/commit work. \newline 3.~Reopen history after restart. \newline 4.~Rerun as a new entry or confirm deletion after a dependency summary.}
   \ucfull{Alternative / exceptional flows:}{Missing snapshot or failed cleanup is explicit; deletion cannot remove shared reference/model data or other projects.}
-  \ucfull{Expected outcome:}{Saved input, configuration, results and provenance retained locally until deletion; no account or public-sharing requirement.}
+  \ucfull{Expected outcome:}{Saved input, configuration, results and provenance retained until deletion; a project can be exported as a package and read back as a new project elsewhere. No account is needed in the local configuration; sharing between accounts is UC-18.}
 \end{usecasespec}
+
+\subsection{Choose and Compare Models}
+\begin{usecasespec}{Choose and compare models}{tab:uc-models}
+  \ucname{Choose and compare models}{UC-11}
+  \ucactor{Researcher}{Important}{Simple}
+  \ucfull{Stakeholders and interests:}{Researcher: see whether two registered models agree on the same window before choosing substitutions.}
+  \ucfull{Summary description:}{Choose which registered model answers an analysis; compare two saved analyses of the same tile sequence.}
+  \ucfull{Relationships:}{Extends UC-01 and UC-08; the comparison uses UC-10.}
+  \ucfull{Event handling:}{1.~Choose a serving model; a model that is not serving is shown with its reason. \newline 2.~For a slow model, read the expected work and confirm. \newline 3.~Compare two analyses: rank correlation, mean absolute difference, top-$k$ overlap, largest disagreements.}
+  \ucfull{Alternative / exceptional flows:}{Different tile sequences cannot be compared. Rerunning with another model creates a new analysis and never overwrites one.}
+  \ucfull{Expected outcome:}{A saved, exportable comparison with both provenances; it does not say which model is right and never changes which model serves.}
+\end{usecasespec}
+
+\subsection{Report and Shortlist for an Experiment}
+\begin{usecasespec}{Report and shortlist for an experiment}{tab:uc-report}
+  \ucname{Report and candidate list}{UC-12}
+  \ucactor{Researcher}{Important}{Simple}
+  \ucfull{Stakeholders and interests:}{Researcher: take a self-contained record and a candidate list into the laboratory.}
+  \ucfull{Summary description:}{Obtain a self-contained HTML report of a saved analysis and a ranked list of candidates with the criteria that selected each one.}
+  \ucfull{Relationships:}{Uses UC-01/02 and UC-10; the list may use UC-06 and UC-11.}
+  \ucfull{Event handling:}{1.~Open a saved analysis. \newline 2.~Generate the report (matrix, footprint, top-$k$, provenance, warnings, attributions). \newline 3.~Generate and export the candidate list.}
+  \ucfull{Alternative / exceptional flows:}{A criterion without data (no second model, no variant) is omitted and stated, not filled in.}
+  \ucfull{Expected outcome:}{A report that loads nothing from the network and a CSV list, both labelled a retrospective, development-stage priority list rather than a validated experimental design.}
+\end{usecasespec}
+
+\subsection{Operate the Local Instance}
+\begin{usecasespec}{Operate the local instance}{tab:uc-operate}
+  \ucname{Operate the instance}{UC-13}
+  \ucactor{Local operator}{Important}{Simple}
+  \ucfull{Stakeholders and interests:}{Operator: know that the instance is healthy and that its data can be recovered.}
+  \ucfull{Summary description:}{Read the state of the instance; take and restore a backup.}
+  \ucfull{Relationships:}{Independent of the analysis use cases.}
+  \ucfull{Event handling:}{1.~Open the administration view: last reference load, loaded models and why one did not load, worker liveness, queue depth, cache counts, sizes, schema version. \newline 2.~Reload the model registry. \newline 3.~Back up or restore in one command each.}
+  \ucfull{Alternative / exceptional flows:}{A damaged manifest or a schema mismatch refuses the restore; overwriting needs explicit confirmation.}
+  \ucfull{Expected outcome:}{Counts and states only, never a sequence or an imported value; no control over the serving model.}
+\end{usecasespec}
+
+\subsection{Register and Sign In}\label{sec:uc-public}
+UC-14 to UC-19 exist only in the public configuration; in the local configuration the operator is
+signed in implicitly and none of them is offered.
+
+\begin{usecasespec}{Register and sign in}{tab:uc-register}
+  \ucname{Register and sign in}{UC-14}
+  \ucactor{Guest, Researcher}{Important}{Complex}
+  \ucfull{Stakeholders and interests:}{Guest: obtain an account in order to save work. Researcher: sign in without any answer revealing whether an address is registered. Operator: keep the demonstration within its account cap.}
+  \ucfull{Summary description:}{Register with an e-mail address, a display name and a password; follow the one-time link sent to that address; sign in and out.}
+  \ucfull{Relationships:}{Precedes UC-15 to UC-18.}
+  \ucfull{Event handling:}{1.~Read the privacy summary placed before the form. \newline 2.~Register; the answer is the same whether or not the address already has an account. \newline 3.~Follow the one-time verification link. \newline 4.~Sign in, and sign out when done.}
+  \ucfull{Alternative / exceptional flows:}{Registration closes while the operator's account cap is reached. Repeated wrong passwords lock the account for a while. An unverified account cannot sign in.}
+  \ucfull{Expected outcome:}{A verified account and a session cookie; no answer reveals whether an address is registered.}
+\end{usecasespec}
+
+\subsection{Manage One's Account}
+\begin{usecasespec}{Manage one's account}{tab:uc-account}
+  \ucname{Manage own account}{UC-15}
+  \ucactor{Researcher}{Important}{Complex}
+  \ucfull{Stakeholders and interests:}{Researcher: control credentials and personal data. Members of the researcher's projects: keep their work when the owner leaves.}
+  \ucfull{Summary description:}{Change the password, recover a lost one, read one's own quota and usage, and delete the account.}
+  \ucfull{Relationships:}{Uses UC-14; affects the ownership of shared projects (UC-18).}
+  \ucfull{Event handling:}{1.~Change the password with the current one; other sessions end. \newline 2.~Request a reset link by e-mail when the password is lost. \newline 3.~Read own quota and usage. \newline 4.~Delete the account in two steps.}
+  \ucfull{Alternative / exceptional flows:}{An account unused for 30 days is deleted the same way after an e-mail notice five days earlier, which also reaches the members of the projects it owns.}
+  \ucfull{Expected outcome:}{Deletion removes every session, link, invitation and membership; each owned project passes to its longest-standing editor, or is deleted with its files when it has none.}
+\end{usecasespec}
+
+\subsection{Administer Users}
+\begin{usecasespec}{Administer users}{tab:uc-admin}
+  \ucname{Administer users}{UC-16}
+  \ucactor{Administrator}{Important}{Complex}
+  \ucfull{Stakeholders and interests:}{Administrator: keep a small demonstration usable without reading anyone's work. Researcher: project contents stay private.}
+  \ucfull{Summary description:}{Through the administration view, reachable only over a tunnel to the server's loopback address, list accounts and act on them.}
+  \ucfull{Relationships:}{Independent of the analysis use cases; sets the limits applied in UC-17.}
+  \ucfull{Event handling:}{1.~Open the administration view over the tunnel. \newline 2.~List accounts with state, role, number of projects, jobs and storage. \newline 3.~Lock or unlock an account, change a role, issue a one-time password-reset code when e-mail cannot reach the user, set the account cap. \newline 4.~Read the audit log; every action is audited.}
+  \ucfull{Alternative / exceptional flows:}{The public entry point refuses the view. The administrator cannot lock or demote themselves.}
+  \ucfull{Expected outcome:}{Counts and states only: the administrator never reads a project's contents and has no control over the serving model.}
+\end{usecasespec}
+
+\subsection{Apply Quotas}
+\begin{usecasespec}{Apply quotas}{tab:uc-quota}
+  \ucname{Apply quotas}{UC-17}
+  \ucactor{Administrator}{Important}{Complex}
+  \ucfull{Stakeholders and interests:}{Administrator: share a small server fairly. Researcher: learn the limit and the current usage when a request is refused.}
+  \ucfull{Summary description:}{Set per-user limits on projects owned, jobs per day, items per job and storage, and a default for new accounts.}
+  \ucfull{Relationships:}{Set through the view of UC-16; checked in UC-08, UC-09 and UC-10.}
+  \ucfull{Event handling:}{1.~Set the default limits for new accounts. \newline 2.~Override the limits of one account. \newline 3.~On project creation or import, job submission and dataset import, check the limits of the project's owner.}
+  \ucfull{Alternative / exceptional flows:}{A request over a limit is refused with the limit and the current usage, and changes nothing.}
+  \ucfull{Expected outcome:}{Resource use bounded per owner; an override belongs to the account and disappears with it.}
+\end{usecasespec}
+
+\needspace{10\baselineskip}\subsection{Share a Project}
+\begin{usecasespec}{Share a project}{tab:uc-share}
+  \ucname{Share a project}{UC-18}
+  \ucactor{Researcher (owner, editor, viewer)}{Important}{Complex}
+  \ucfull{Stakeholders and interests:}{Owner: work with colleagues without giving away control. Invited researcher: see only the projects they have accepted.}
+  \ucfull{Summary description:}{The owner invites an existing account as editor or viewer; members act within their role.}
+  \ucfull{Relationships:}{Extends UC-10; governs UC-01 to UC-12 inside the project.}
+  \ucfull{Event handling:}{1.~The owner invites a researcher by the e-mail address of an existing account, as editor or viewer; the answer is the same whether or not the address has an account. \newline 2.~The invitee sees the invitation after signing in and accepts or declines it. \newline 3.~Members act within their role. \newline 4.~The owner changes roles or removes members; a member may leave.}
+  \ucfull{Alternative / exceptional flows:}{Until acceptance the project does not exist for the invitee. The owner cannot leave. A write beyond a member's role is refused.}
+  \ucfull{Expected outcome:}{A viewer reads and exports everything in the project; an editor also saves analyses, runs and cancels jobs, imports datasets and compares; the owner also renames and deletes the project, deletes items, manages members and exports the project package. A project has exactly one owner.}
+\end{usecasespec}
+
+\subsection{Try the Demonstration as a Guest}
+\begin{usecasespec}{Guest demonstration}{tab:uc-guest}
+  \ucname{Guest demonstration}{UC-19}
+  \ucactor{Guest}{Useful}{Simple}
+  \ucfull{Stakeholders and interests:}{Guest: see what the tool does before registering. Operator: keep anonymous use cheap and harmless.}
+  \ucfull{Summary description:}{Without an account, read the introduction, model cards, sources, privacy and terms pages, and score one of a few bundled sample tiles.}
+  \ucfull{Relationships:}{A restricted form of UC-01, UC-06 and UC-07.}
+  \ucfull{Event handling:}{1.~Open the guest home page. \newline 2.~Read the introduction, model cards, sources, privacy and terms. \newline 3.~Score a bundled sample tile with the configuration's serving model. \newline 4.~Read the result with its domain, warnings, evidence label and reference overlays, the labels before the numbers.}
+  \ucfull{Alternative / exceptional flows:}{Typing a sequence, choosing another tile or model, searching, exporting and saving all ask the guest to sign in; requests are rate-limited.}
+  \ucfull{Expected outcome:}{A result scored by the configuration's serving model; nothing is stored.}
+\end{usecasespec}
+
+\subsection{Access Model of the Public Configuration}
+Table~\ref{tab:access-model} fixes who may do what in the public configuration. The columns Viewer,
+Editor and Owner describe one researcher's role in the project concerned; the same person may hold
+different roles in different projects. Two answers are deliberately different. A member already knows
+that the project exists, so a write that the role does not allow is refused as forbidden. Every other
+access to someone else's project is answered as \emph{not found}, exactly as for an identifier that
+does not exist, so that identifiers cannot be probed. In the local configuration none of this applies:
+the operator owns every project and reaches the administration view on the local computer.
+
+\begin{table}[htbp]
+  \centering
+  \caption[Access model of the public configuration]{Access model of the public configuration. ``401'' asks the caller to sign in, ``403''
+  refuses a member's write beyond the role, ``404'' is indistinguishable from a missing identifier.
+  ``Outsider'' is a signed-in researcher who is not a member of the project or has not accepted the
+  invitation.}
+  \label{tab:access-model}
+  {\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.12}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X*{6}{>{\centering\arraybackslash}p{1.32cm}}@{}}
+    \toprule
+    Resource or action & Guest & Outsider & Viewer & Editor & Owner & Admin. \\
+    \midrule
+    Model cards, sources, introduction, privacy and terms & read & read & read & read & read & read \\
+    Score a bundled sample tile and read its overlays & unsaved & yes & yes & yes & yes & yes \\
+    Score any tile or typed sequence; search proteins; export a preview & 401 & within quota & yes & yes & yes & yes \\
+    Create a project or import a project package & 401 & within quota & within quota & within quota & within quota & as researcher \\
+    Read a project and everything in it, including exports & 401 & 404 & read & read & read & 404 \\
+    Save an analysis; run or cancel a job; import a dataset; compare & 401 & 404 & 403 & yes & yes & 404 \\
+    Rename or delete the project or its items; manage members; export the package & 401 & 404 & 403 & 403 & yes & 404 \\
+    Administration view: users, quotas, audit log, registry reload & 401 & 403 & 403 & 403 & 403 & tunnel only \\
+    Change the serving model & \multicolumn{6}{c}{not offered to anyone; set only in the installation's configuration} \\
+    Legacy share links & \multicolumn{6}{c}{switched off (404)} \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
 
 \section{Non-Functional Requirements}
 The requirements below are stated at the level this thesis uses; each is verified by an
 acceptance scenario of Chapter~\ref{chap:evaluation}. The targets are proposed until measured on the
-recorded local computer; no external-host performance or availability result is required.
+recorded local computer; no external-host performance or availability result is required, and the
+public configuration is sized but not measured on its intended host.
 \subsection{Performance Requirements}
-Proposed p95 targets are 300~ms for one tile, 200~ms for listing a 1,000-residue protein's tiles and
+Proposed p95 targets are 300~ms for one tile, 200~ms for listing a 1\,000-residue protein's tiles and
 1.5~s from click to rendered heatmap. Batch/import resource use is measured separately; bounded jobs,
 pagination and cancellation keep the interface usable. Proposed initial bounds are 100 peptides or
-one protein of at most 10,000 residues per job, and 10~MiB/100,000 rows per import; these are
-configurable design defaults, not measured capacities.
+one protein of at most 10\,000 residues per job, and 10~MiB/100\,000 rows per import; these are
+configurable design defaults, not measured capacities. A repeated score of the same tile, model,
+weights, calibrator and code version is served from a cache and must equal a fresh computation bit
+for bit.
 \subsection{Information Safety Requirements}
 Serve only approved reference data with source versions and required attribution. ClinVar retains its
 review/conflict information and diagnostic disclaimer. Imported observations stay in a project-specific
 store with assay/units/replicates and are not automatically pooled into reference or training data.
+The public configuration serves only reference sources whose licence permits redistribution.
 \subsection{Security Requirements}
-Bind application services to loopback and restrict browser origins. Validate all input and uploaded files;
-never execute their contents or use supplied names as paths. Unsaved previews are transient. Explicit
-saves, job submissions and import commits persist locally until deletion; no sequences or observations
-appear in logs, URLs or third-party telemetry. Project history has no automatic 30-day expiry.
+In the local configuration, bind application services to loopback and restrict browser origins.
+Validate all input and uploaded files; never execute their contents or use supplied names as paths;
+refuse control characters in client-supplied text. Unsaved previews are transient. Explicit saves,
+job submissions and import commits persist until deletion; no sequences or observations appear in
+logs, URLs or third-party telemetry. Project history has no automatic expiry in the local
+configuration.
+
+The public configuration adds the following. Publish only ports 80 and 443 through a TLS entry
+service with security headers, keep the database, API and workers unpublished, refuse the
+administration routes at the entry, and take secrets only from the environment. Give every route an
+explicit access rule enforced in the API, and filter every project-scoped read and write by the
+caller's membership inside the database query. Store passwords as Argon2id hashes and sessions and
+one-time links only as hashes; send the session in a cookie that scripts cannot read, that is not sent
+on cross-site sub-requests and that travels only over HTTPS\@. Bound password guessing, and let no
+answer or its timing reveal whether an address is registered. Keep an audit log that never holds a
+sequence, an observation, a password, a token or an e-mail address. Do not expose the configuration
+to the Internet before the access matrix and the security cases pass.
 \subsection{Reliability Requirements}
 Score arrays are deterministic for the same normalised input and frozen configuration. Numerical
 agreement with the research implementation must be below $10^{-9}$ for JSON and $5\times10^{-9}$ for ten-digit CSV\@.
@@ -186,13 +365,19 @@ workspace recovery. Test the clean local workflow rather than cloud installation
 \subsection{Usability and Accessibility Requirements}
 Provide keyboard workflows, accessible tables and text/patterns in addition to colour, with WCAG~2.1~AA
 as the accessibility target. Desktop use is primary; smaller screens use a scrollable matrix/table fallback.
+Offer the interface in English and Vietnamese; limitation labels keep their meaning and strength and
+still precede the numbers in both, while exports and stored provenance stay in English as recorded.
 
 \section{Implementation and Design Constraints}
 \subsection{Implementation Constraints}
 One student implements the system within the thesis schedule. React with TypeScript and FastAPI are
 fixed choices; PostgreSQL is local project/reference storage and SQLite supports isolated tests/baseline
-development. A local worker runs CPU inference. Training and research notebooks remain separate.
-Docker may package the same local application; public deployment is not a deliverable.
+development. Local workers run CPU inference. Training and research notebooks remain separate.
+Docker packages the same application. The local loopback configuration is the standard one, requires
+no sign-in, and its behaviour does not change when the account work is present. The public
+configuration is a separate overlay, never enabled by default; its deployment on a public host is
+not a deliverable of this thesis. Changing the serving model is a configuration change made by the
+operator with the evidence and its limits stated, and is never inferred from a development ranking.
 \subsection{Design Constraints}
 Whole-protein analysis retains full 28-residue windows at step 23 and reports uncovered positions.
 It does not establish the behaviour of the intact protein. Every result carries assay/domain evidence;

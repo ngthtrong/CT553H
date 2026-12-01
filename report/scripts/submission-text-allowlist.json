@@ -116,6 +116,12 @@
     },
     {
       "file": "pdf",
+      "category": "date",
+      "text": "December 15, 2026",
+      "reason": "Q-11 ngoại lệ: ngày báo cáo (DefenseDate) trên trang xác nhận chỉnh sửa, Trọng chốt 15/12/2026 ngày 30/11/2026"
+    },
+    {
+      "file": "pdf",
       "category": "progress",
       "pattern": "^(?:progress|pending|Progress)$",
       "reason": "Thuật ngữ ứng dụng (trạng thái job) và nhãn hình; kiểm văn phong trên nguồn, không trên PDF"
@@ -125,6 +131,12 @@
       "category": "code",
       "pattern": "^3f5ee243547dee91fbd053c1c4a845aa$",
       "reason": "Mã băm nằm trong URL của một nguồn trích dẫn (proceedings.neurips.cc), không phải hash campaign"
+    },
+    {
+      "file": "assets/figures/app-account-states.tex",
+      "category": "progress",
+      "pattern": "^pending$",
+      "reason": "Thuật ngữ ứng dụng: tên trạng thái tài khoản (pending) trong sơ đồ vòng đời, khớp ràng buộc CSDL (plan-report 6.9)"
     }
   ]
 }

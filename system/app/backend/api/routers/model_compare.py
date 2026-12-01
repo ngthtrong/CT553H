@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse, Response
 
 from degron_footprint.errors import DomainError
 
+from .. import access
 from .. import model_compare as mc
 from .. import workspace_store as ws
 from ..requests import read_json_body
@@ -34,6 +35,9 @@ async def compare_analyses(request: Request):
     save = body.get('save', False)
     if not isinstance(save, bool):
         raise DomainError('INVALID_REQUEST', 'save must be true or false.', 422, 'save')
+    # FR-81: both ids come from the body, so the route rule cannot check them; saving writes to the project
+    access.grant(request, 'analysis', a, 'editor' if save else 'viewer')
+    access.grant(request, 'analysis', b, 'editor' if save else 'viewer')
 
     def work():
         with core.factory() as s, s.begin():
@@ -52,6 +56,8 @@ def analysis_suggestions(request: Request, analysis_id: str, compare_with: str |
     from .. import suggestions
     aid = ws.parse_id(analysis_id, 'analysis_id')
     other = ws.parse_id(compare_with, 'compare_with') if compare_with is not None else None
+    if other is not None:              # FR-81: an id in the query is checked like one in the path (D6 review)
+        access.grant(request, 'analysis', other, 'viewer')
     if not 1 <= limit <= 100:
         raise DomainError('INVALID_REQUEST', 'limit must be between 1 and 100.', 422, 'limit')
     if format not in (None, 'json', 'csv'):

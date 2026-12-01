@@ -26,7 +26,7 @@ from sqlalchemy import and_, func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, aliased, sessionmaker
 
-from db.models import AnalysisJob, JobItem, Project
+from db.models import AnalysisJob, JobItem, Project, ProjectMember
 from degron_footprint.errors import DomainError
 
 from . import jobs, snapshot
@@ -183,7 +183,8 @@ class Worker:
             if job is None or item is None or item.state != 'running' or item.lease_owner != self.owner:
                 return 'lost'                           # lease expired and reclaimed, or rows deleted
             project = s.get(Project, job.project_id)
-            if job.cancel_requested or project is None or project.deletion_state != 'active':
+            if (job.cancel_requested or project is None or project.deletion_state != 'active'
+                    or not submitter_may_write(s, job, project)):
                 item.state = 'cancelled'
             elif error is not None:
                 item.state = 'refused' if error.code in jobs.REFUSED_CODES else 'failed'
@@ -243,6 +244,17 @@ class Worker:
                 stop.wait(self.settings.worker_poll_seconds)
         self.heartbeat(stopped=True)
         log.info('worker stopped owner=%s', self.owner)
+
+
+def submitter_may_write(s, job: AnalysisJob, project: Project) -> bool:
+    """FR-83: in the accounts mode a result is written only while the member who submitted the job is still the
+    owner or an accepted editor of its project. Local jobs carry no submitter and are unaffected."""
+    who = job.submitted_by
+    if who is None or project.owner_id == who:
+        return True
+    role = s.scalar(select(ProjectMember.role).where(ProjectMember.project_id == project.project_id,
+                                                     ProjectMember.user_id == who, ProjectMember.state == 'active'))
+    return role == 'editor'
 
 
 def repo_aware(dt: datetime | None) -> datetime:

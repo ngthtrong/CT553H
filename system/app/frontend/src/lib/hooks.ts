@@ -1,8 +1,9 @@
+import { tx } from '../i18n';
 import { useEffect, useState } from 'react';
 
 export function useDocumentTitle(title: string): void {
   useEffect(() => {
-    document.title = `${title} · Degron Footprint`;
+    document.title = `${tx(title)} · Degron Footprint`;
   }, [title]);
 }
 

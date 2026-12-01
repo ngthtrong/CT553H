@@ -12,6 +12,7 @@ import { fmtDateTime } from '../lib/format';
 import { useDocumentTitle } from '../lib/hooks';
 import { fmtDuration } from '../lib/models';
 import { notifyJobFinished, notifySupport, requestNotify, type NotifySupport } from '../lib/notify';
+import { tx } from '../i18n';
 
 const TERMINAL = ['completed', 'partial', 'failed', 'cancelled'];
 const PAGE = 50;
@@ -22,24 +23,24 @@ type OneCoverage = { protein_length: number; tiles: number; uncovered?: { start:
 function CoverageOne({ raw }: { raw: OneCoverage }) {
   // older or partial snapshots must not break the page; the cached object itself is never modified
   const c = { ...raw, uncovered: raw.uncovered ?? [], unscorable_windows: raw.unscorable_windows ?? [] };
-  if (c.refused) return <p data-testid="coverage-refused"><strong>{c.input_id}</strong>: not scored (<code>{c.refused}</code>); see the item list.</p>;
+  if (c.refused) return <p data-testid="coverage-refused"><strong>{c.input_id}</strong> : not scored ( <code>{c.refused}</code>{' '}{tx('); see the item list.')}{' '}</p>;
   const pct = (pos: number) => `${((pos - 1) / c.protein_length) * 100}%`;
   const width = (a: number, b: number) => `${((b - a + 1) / c.protein_length) * 100}%`;
   const covered = c.protein_length - c.uncovered.reduce((s, u) => s + u.end - u.start + 1, 0);
   return (
     <div className="stack">
       <p className="muted" style={{ margin: 0 }}>
-        {c.uniprot_id ? `${c.uniprot_id} (UniProt ${c.reference_release})` : `${c.input_id} (typed, no accession)`} · {c.protein_length} residues · {c.tiles} windows of 28, step 23
+        {c.uniprot_id ? `${c.uniprot_id} (UniProt ${c.reference_release})` : `${c.input_id} (typed, no accession)`} · {c.protein_length}{' '}{tx('residues ·')}{' '}{c.tiles}{' '}{tx('windows of 28, step 23')}
       </p>
       <div className="coverage-track" aria-hidden="true">
         <div className="coverage-covered" style={{ left: 0, width: width(1, covered) }} />
         {c.uncovered.map((u) => <div key={u.start} className="coverage-gap" style={{ left: pct(u.start), width: width(u.start, u.end) }} />)}
         {c.unscorable_windows.map((u) => <div key={u.tile_index} className="coverage-unscorable" style={{ left: pct(u.start), width: width(u.start, u.end) }} />)}
       </div>
-      <ul className="legend" aria-label={`Coverage of ${c.input_id}`}>
-        <li><span className="swatch solid" aria-hidden="true" /> Covered by full windows: residues 1–{covered}</li>
-        <li><span className="swatch empty" aria-hidden="true" /> Not covered: {c.uncovered.length ? c.uncovered.map((u) => `${u.start}–${u.end}`).join(', ') : 'none'}</li>
-        <li><span className="swatch hatched" aria-hidden="true" /> Unscorable windows: {c.unscorable_windows.length ? c.unscorable_windows.map((u) => `tile ${u.tile_index} (${u.start}–${u.end})`).join(', ') : 'none'}</li>
+      <ul className="legend" aria-label={tx('Coverage of {id}', { id: c.input_id })}>
+        <li><span className="swatch solid" aria-hidden="true" />{' '}{tx('Covered by full windows: residues 1–')}{covered}</li>
+        <li><span className="swatch empty" aria-hidden="true" />{' '}{tx('Not covered:')}{' '}{c.uncovered.length ? c.uncovered.map((u) => `${u.start}–${u.end}`).join(', ') : 'none'}</li>
+        <li><span className="swatch hatched" aria-hidden="true" />{' '}{tx('Unscorable windows:')}{' '}{c.unscorable_windows.length ? c.unscorable_windows.map((u) => `tile ${u.tile_index} (${u.start}–${u.end})`).join(', ') : 'none'}</li>
       </ul>
     </div>
   );
@@ -52,9 +53,9 @@ function ProteinCoverage({ job }: { job: Job }) {
   const list = raw.version === 2 ? raw.proteins ?? [] : [raw];
   return (
     <section className="panel" aria-labelledby="coverage-h" data-testid="protein-coverage">
-      <h2 id="coverage-h" style={{ marginTop: 0, fontSize: 'var(--text-lg)' }}>Protein coverage{list.length > 1 ? ` (${list.length} proteins)` : ''}</h2>
+      <h2 id="coverage-h" style={{ marginTop: 0, fontSize: 'var(--text-lg)' }}>{tx('Protein coverage')}{list.length > 1 ? ` (${tx('{n} proteins', { n: list.length })})` : ''}</h2>
       {list.map((c) => <CoverageOne key={c.input_id} raw={c} />)}
-      <p className="muted">Overlapping windows are scored separately and never averaged; open a tile to see its matrix.</p>
+      <p className="muted">{tx('Overlapping windows are scored separately and never averaged; open a tile to see its matrix.')}</p>
     </section>
   );
 }
@@ -69,18 +70,18 @@ function JobItemTable({ jobId, mode, refreshKey }: { jobId: string; mode: Job['m
   const page = Math.floor(offset / PAGE);
   return (
     <section aria-labelledby="items-h">
-      <h2 id="items-h">Items</h2>
+      <h2 id="items-h">{tx('Items')}</h2>
       <div className="ui-table__scroll">
         <table className="data" data-testid="job-item-table">
-          <caption className="visually-hidden">Job items, page {page + 1} of {last + 1}</caption>
+          <caption className="visually-hidden">{tx('Job items, page {n} of {total}', { n: page + 1, total: last + 1 })}</caption>
           <thead>
             <tr>
-              <th scope="col">Item</th>
-              <th scope="col">Input</th>
-              {mode === 'protein' && <th scope="col">Window</th>}
-              <th scope="col">Status</th>
-              <th scope="col">Domain</th>
-              <th scope="col">Result or reason</th>
+              <th scope="col">{tx('Item')}</th>
+              <th scope="col">{tx('Input')}</th>
+              {mode === 'protein' && <th scope="col">{tx('Window')}</th>}
+              <th scope="col">{tx('Status')}</th>
+              <th scope="col">{tx('Domain')}</th>
+              <th scope="col">{tx('Result or reason')}</th>
             </tr>
           </thead>
           <tbody>
@@ -92,7 +93,7 @@ function JobItemTable({ jobId, mode, refreshKey }: { jobId: string; mode: Job['m
                 <td><StatusPill status={it.state} /></td>
                 <td>{it.domain_status ? <DomainBadge status={it.domain_status} /> : <span className="muted">—</span>}</td>
                 <td>
-                  {it.analysis_id ? <Link to={`/analyses/${it.analysis_id}`}>Open matrix</Link> : it.error ? <span><code>{it.error.code}</code> {it.error.message}</span> : <span className="muted">—</span>}
+                  {it.analysis_id ? <Link to={`/analyses/${it.analysis_id}`}>{tx('Open matrix')}</Link> : it.error ? <span><code>{it.error.code}</code> {it.error.message}</span> : <span className="muted">—</span>}
                 </td>
               </tr>
             ))}
@@ -100,10 +101,10 @@ function JobItemTable({ jobId, mode, refreshKey }: { jobId: string; mode: Job['m
         </table>
       </div>
       {total > PAGE && (
-        <nav className="ui-pager" aria-label="Job items: pages">
-          <IconButton icon={ChevronLeft} label="Previous page" disabled={page === 0} onClick={() => setOffset(offset - PAGE)} />
-          <span className="num">Page {page + 1} of {last + 1} · {total} items</span>
-          <IconButton icon={ChevronRight} label="Next page" disabled={page >= last} onClick={() => setOffset(offset + PAGE)} />
+        <nav className="ui-pager" aria-label={tx('Job items: pages')}>
+          <IconButton icon={ChevronLeft} label={tx('Previous page')} disabled={page === 0} onClick={() => setOffset(offset - PAGE)} />
+          <span className="num">{tx('Page {n} of {total} · {items} items', { n: page + 1, total: last + 1, items: total })}</span>
+          <IconButton icon={ChevronRight} label={tx('Next page')} disabled={page >= last} onClick={() => setOffset(offset + PAGE)} />
         </nav>
       )}
     </section>
@@ -120,7 +121,7 @@ function NotifyWhenDone({ job, terminal }: { job: Job; terminal: boolean }) {
     prev.current = terminal;
   }, [terminal, wanted, job.job_id, job.state, job.counts.succeeded, job.total]);
   if (terminal) return null;
-  if (support === 'unsupported') return <p className="muted" data-testid="notify">This browser cannot show a notification when the job finishes.</p>;
+  if (support === 'unsupported') return <p className="muted" data-testid="notify">{tx('This browser cannot show a notification when the job finishes.')}</p>;
   return (
     <div data-testid="notify">
       <label>
@@ -135,12 +136,12 @@ function NotifyWhenDone({ job, terminal }: { job: Job; terminal: boolean }) {
             setWanted(s === 'granted');
           }}
         />{' '}
-        Notify me in this browser when the job finishes
+        {tx('Notify me in this browser when the job finishes')}
       </label>
       <span className="muted">
         {support === 'denied'
-          ? ' Notifications are blocked for this site in the browser settings.'
-          : ' Shown by this browser only (no push service); the text has the job number and counts, never a sequence.'}
+          ? ` ${tx('Notifications are blocked for this site in the browser settings.')}`
+          : ` ${tx('Shown by this browser only (no push service); the text has the job number and counts, never a sequence.')}`}
       </span>
     </div>
   );
@@ -160,9 +161,9 @@ export function JobPage() {
   // The tab title carries the progress (plan-system 1.7), so a background tab shows it.
   const d = q.data;
   const doneNow = d ? d.total - (d.counts.pending ?? 0) - (d.counts.running ?? 0) : 0;
-  useDocumentTitle(!d ? 'Job' : TERMINAL.includes(d.state) ? `Job ${d.state}` : `${d.total ? Math.floor((doneNow / d.total) * 100) : 0}% · Job ${doneNow}/${d.total}`);
-  if (q.isPending) return <Skeleton lines={5} label="Loading job" />;
-  if (q.isError) return (<><h1>Job</h1><ErrorBanner error={q.error} onRetry={() => void q.refetch()} /></>);
+  useDocumentTitle(!d ? tx('Job') : TERMINAL.includes(d.state) ? tx('Job {state}', { state: tx(d.state) }) : `${d.total ? Math.floor((doneNow / d.total) * 100) : 0}% · ${tx('Job')} ${doneNow}/${d.total}`);
+  if (q.isPending) return <Skeleton lines={5} label={tx('Loading job')} />;
+  if (q.isError) return (<><h1>{tx('Job')}</h1><ErrorBanner error={q.error} onRetry={() => void q.refetch()} /></>);
   const job = q.data;
   const c = job.counts;
   const finished = job.total - (c.pending ?? 0) - (c.running ?? 0);
@@ -170,52 +171,52 @@ export function JobPage() {
   const cfg = job.configuration_snapshot as { model_id?: string; calibrator?: string; gate_model_id?: string | null; override_domain?: boolean };
   return (
     <div className="stack">
-      <nav aria-label="Breadcrumb" className="muted"><Link to="/projects">Projects</Link> / <Link to={`/projects/${job.project_id}?tab=jobs`}>Project</Link> / Job</nav>
+      <nav aria-label={tx('Breadcrumb')} className="muted"><Link to="/projects">{tx('Projects')}</Link> / <Link to={`/projects/${job.project_id}?tab=jobs`}>{tx('Project')}</Link>{' '}{tx('/ Job')}</nav>
       <div className="page-head">
         <div>
-          <h1>{job.mode === 'protein' ? 'Whole-protein job' : 'Peptide batch job'}</h1>
-          <p>Submitted {fmtDateTime(job.created_at)} · <span className="mono">{job.job_id.slice(0, 8)}</span></p>
+          <h1>{job.mode === 'protein' ? tx('Whole-protein job') : tx('Peptide batch job')}</h1>
+          <p>{tx('Submitted')}{' '}{fmtDateTime(job.created_at)} · <span className="mono">{job.job_id.slice(0, 8)}</span></p>
         </div>
         <div className="row">
           <StatusPill status={job.state} label={job.cancel_requested && !terminal ? 'Cancelling…' : undefined} />
           {!terminal && (
             <Button variant="danger" icon={OctagonX} busy={cancel.isPending} disabled={job.cancel_requested} onClick={() => cancel.mutate()}>
-              Cancel job
+              {tx('Cancel job')}
             </Button>
           )}
         </div>
       </div>
-      <ProgressBar value={finished} max={job.total} label="Items finished" />
+      <ProgressBar value={finished} max={job.total} label={tx('Items finished')} />
       <NotifyWhenDone job={job} terminal={terminal} />
-      <LiveRegion message={terminal ? `Job ${job.state}: ${c.succeeded ?? 0} of ${job.total} succeeded.` : `${finished} of ${job.total} items finished.`} />
+      <LiveRegion message={terminal ? tx('Job {state}: {ok} of {total} succeeded.', { state: tx(job.state), ok: c.succeeded ?? 0, total: job.total }) : tx('{n} of {total} items finished.', { n: finished, total: job.total })} />
       <dl className="kv panel" data-testid="job-counts">
-        <dt>Succeeded</dt><dd className="num">{c.succeeded ?? 0}</dd>
-        <dt>Refused (input or domain)</dt><dd className="num">{c.refused ?? 0}</dd>
-        <dt>Failed</dt><dd className="num">{c.failed ?? 0}</dd>
-        <dt>Cancelled</dt><dd className="num">{c.cancelled ?? 0}</dd>
-        <dt>Pending / running</dt><dd className="num">{c.pending ?? 0} / {c.running ?? 0}</dd>
+        <dt>{tx('Succeeded')}</dt><dd className="num">{c.succeeded ?? 0}</dd>
+        <dt>{tx('Refused (input or domain)')}</dt><dd className="num">{c.refused ?? 0}</dd>
+        <dt>{tx('Failed')}</dt><dd className="num">{c.failed ?? 0}</dd>
+        <dt>{tx('Cancelled')}</dt><dd className="num">{c.cancelled ?? 0}</dd>
+        <dt>{tx('Pending / running')}</dt><dd className="num">{c.pending ?? 0} / {c.running ?? 0}</dd>
         {!terminal && (
           <>
-            <dt>Estimated time left</dt>
+            <dt>{tx('Estimated time left')}</dt>
             <dd data-testid="job-eta">
               {job.eta_seconds === null || job.eta_seconds === undefined
-                ? <span className="muted">estimated after 3 finished items</span>
-                : <>≈ {fmtDuration(job.eta_seconds)} <span className="muted">(mean time of the last items × items left; an estimate)</span></>}
+                ? <span className="muted">{tx('estimated after 3 finished items')}</span>
+                : <>≈ {fmtDuration(job.eta_seconds)} <span className="muted">{tx('(mean time of the last items × items left; an estimate)')}</span></>}
             </dd>
           </>
         )}
-        <dt>Pinned model</dt><dd><code>{cfg.model_id}</code> · calibrator {cfg.calibrator} · gate {cfg.gate_model_id ?? 'none'}{cfg.override_domain ? ' · out-of-domain override on' : ''}</dd>
+        <dt>{tx('Pinned model')}</dt><dd><code>{cfg.model_id}</code>{' '}{tx('· calibrator')}{' '}{cfg.calibrator}{' '}{tx('· gate')}{' '}{cfg.gate_model_id ?? 'none'}{cfg.override_domain ? ' · out-of-domain override on' : ''}</dd>
       </dl>
-      {job.state === 'partial' && <Banner tone="warn" title="Partly completed">Some items were refused or failed; the others are saved. The reasons are listed per item.</Banner>}
-      {job.state === 'failed' && <Banner tone="danger" title="No item succeeded">See the reason of each item below.</Banner>}
-      {job.state === 'cancelled' && <Banner tone="info" title="Cancelled">Items finished before the cancellation are kept.</Banner>}
+      {job.state === 'partial' && <Banner tone="warn" title={tx('Partly completed')}>{tx('Some items were refused or failed; the others are saved. The reasons are listed per item.')}</Banner>}
+      {job.state === 'failed' && <Banner tone="danger" title={tx('No item succeeded')}>{tx('See the reason of each item below.')}</Banner>}
+      {job.state === 'cancelled' && <Banner tone="info" title={tx('Cancelled')}>{tx('Items finished before the cancellation are kept.')}</Banner>}
       {job.mode === 'protein' && <ProteinCoverage job={job} />}
       {job.mode === 'protein' && terminal && (c.succeeded ?? 0) > 0 && <ProteinFootprint jobId={job.job_id} />}
       <div className="row">
-        <DownloadButton label="Export manifest CSV" fileName={`degron-footprint_job-${job.job_id.slice(0, 8)}.csv`} fetchBlob={() => workspace.exportJob(job.job_id, 'csv')} />
-        <DownloadButton label="Export JSON" fileName={`degron-footprint_job-${job.job_id.slice(0, 8)}.json`} fetchBlob={() => workspace.exportJob(job.job_id, 'json')} />
+        <DownloadButton label={tx('Export manifest CSV')} fileName={`degron-footprint_job-${job.job_id.slice(0, 8)}.csv`} fetchBlob={() => workspace.exportJob(job.job_id, 'csv')} />
+        <DownloadButton label={tx('Export JSON')} fileName={`degron-footprint_job-${job.job_id.slice(0, 8)}.json`} fetchBlob={() => workspace.exportJob(job.job_id, 'json')} />
       </div>
-      <p className="muted">Exports contain every item and every score, not only the page shown.</p>
+      <p className="muted">{tx('Exports contain every item and every score, not only the page shown.')}</p>
       <JobItemTable jobId={job.job_id} mode={job.mode} refreshKey={`${job.state}-${finished}`} />
     </div>
   );

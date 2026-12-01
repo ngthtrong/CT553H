@@ -1,0 +1,90 @@
+{
+ "date": "2026-11-30",
+ "record": "b",
+ "scope": "block D final gate after D8-D10 (public profile, licence gate, inactivity sweep, backup script); software only, not deployed; D11 deferred by the author",
+ "supersedes_counts_of": "acceptance-system-2026-11-30.json (D2-D6); that record is kept",
+ "migration_head": "0012",
+ "app_database_revision": "0011 (unchanged)",
+ "default_model_local": "esm2-35m-lora-d-aa4fc2b7",
+ "default_model_public": "m3-ext4.0-platt-v1 (serving-decision-2026-11-30-public.md, awaiting the author's signature)",
+ "scientific_status": "development_not_gate_closure",
+ "static": {
+  "ruff": "clean",
+  "mypy_files": 71,
+  "openapi": "valid",
+  "traceability": "5/5",
+  "tsc": "clean",
+  "eslint": "clean",
+  "check_api": "clean"
+ },
+ "backend": {
+  "host_fast_local": {
+   "passed": 566,
+   "skipped": 1
+  },
+  "host_fast_accounts": {
+   "passed": 546,
+   "skipped": 21,
+   "note": "20 local_only cases: legacy share links off and the command line has no sign-in"
+  },
+  "docker_postgres_local": {
+   "passed": 563,
+   "skipped": 20
+  },
+  "docker_sqlite_local": {
+   "passed": 582,
+   "skipped": 1
+  },
+  "docker_postgres_accounts": {
+   "passed": 543,
+   "skipped": 40
+  }
+ },
+ "frontend": {
+  "vitest": {
+   "passed": 319,
+   "total": 319
+  },
+  "playwright_mock": {
+   "passed": 50,
+   "total": 50,
+   "run": "D5; not rerun after D6-D10 (only nginx.conf changed, unused by the mock)"
+  }
+ },
+ "e2e_real_copy_db_0012": {
+  "lora_d_default": {
+   "passed": 17,
+   "skipped": 1
+  },
+  "npz_default_2core_12gb": {
+   "passed": 18,
+   "total": 18
+  }
+ },
+ "test_ids": {
+  "auth": "AUTH-01..15",
+  "rbac": "RBAC-01..13",
+  "other": [
+   "SEC-06",
+   "SEC-07",
+   "PUB-01"
+  ],
+  "rbac_matrix": "79 routes x 7 actors"
+ },
+ "security_review": {
+  "fixed": [
+   "pre-registration account hijack",
+   "IDOR via compare_with",
+   "GET /v1/auth/me spent the shared rate bucket (found by real e2e)"
+  ]
+ },
+ "public_profile_local_check": "tests/results/public-profile-local-2026-11-30.json",
+ "sizing": "tests/results/deploy-sizing-oracle-a1.json (x86 emulation of 2 OCPU / 12 GB)",
+ "not_checked": [
+  "public deployment (D11, deferred)",
+  "ARM measurements",
+  "age-encrypted backup step and restore on a new machine",
+  "manual screen-reader pass of account screens",
+  "23 Vietnamese limitation sentences awaiting review"
+ ]
+}
