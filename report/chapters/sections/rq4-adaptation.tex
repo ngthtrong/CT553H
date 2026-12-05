@@ -13,7 +13,15 @@ configuration, which is sized for a small server (Section~\ref{sec:transfer-refi
 Frozen and LoRA branches run on the same runtime, so the adaptation comparison is matched (Table~\ref{tab:campaign-core}).
 LoRA-B reaches MAE \nCampaignLoraB{} and positive AUROC \nCampaignLoraAucB{}; LoRA-D reaches
 \nCampaignLoraD{} and \nCampaignLoraAucD{}, respectively. Relative to their own frozen controls,
-the MAE reductions are \nCampaignGainB\% and \nCampaignGainD\%. All four matched contrasts
+the MAE reductions are \nCampaignGainB\% and \nCampaignGainD\%. Table~\ref{tab:campaign-core}a also
+states what these errors are worth against the label distribution itself. Predicting no effect
+everywhere gives peptide-macro MAE \nCampaignZero{} on the same peptides, so the adapted recipes
+remove \nCampaignSkillLoraB{} and \nCampaignSkillLoraD{} of that error and their frozen controls
+\nCampaignSkillFrozenB{} and \nCampaignSkillFrozenD{}. Adaptation therefore produces the larger part
+of a small total improvement over the trivial reference, which a difference of MAE values alone does
+not show. The cell-micro signed error also changes sign across the four recipes, from
+\nCampaignBiasFrozenB{} for frozen-B to \nCampaignBiasLoraD{} for LoRA-D, so they do not share one
+direction of systematic error. All four matched contrasts
 retain the favourable direction throughout the adjusted intervals in Table~\ref{tab:campaign-core}b.
 Figure~\ref{fig:campaign-core} summarises the matched adaptation results.
 This supports adapting this backbone under the specified development protocol; it does not establish
@@ -23,7 +31,11 @@ that LoRA will improve every pLM, assay or final deployed model.
   \centering
   \caption[Matched local ESM-2 35M results and paired contrasts]{Matched local ESM-2 35M results and paired contrasts. (a) MAE uses all 235 peptides;
   positive AUROC/AP use 184 eligible peptides and negative AUROC uses 110. Higher ranking metrics are
-  better. (b) LoRA minus its frozen control; confidence intervals use 5\,000 protein-group resamples,
+  better. Skill is the fraction of the zero predictor's peptide-macro error that a recipe removes,
+  $1-\mathrm{MAE}/\mathrm{MAE}_{0}$; the zero predictor orders no substitution, so its ranking
+  entries are undefined rather than zero. Bias is the cell-micro mean signed error
+  ($\widehat{\Delta}-\Delta$), a different weighting from the peptide-macro columns beside it, and is
+  read from the independent saved-OOF audit. (b) LoRA minus its frozen control; confidence intervals use 5\,000 protein-group resamples,
   and 98.75\% intervals adjust a post-hoc family of four comparisons. Negative MAE differences and
   positive AUROC differences favour LoRA.}
   \label{tab:campaign-core}
@@ -50,13 +62,26 @@ Selected epochs are short: frozen B/D have median 1, LoRA-B median 3 and LoRA-D 
 
 Arm choice remains a trade-off. LoRA-D minus LoRA-B MAE is \nArmDelta{}, with descriptive 95\% interval \nArmCI{}. The near tie does not establish that restricted training is generally
 preferable. Table~\ref{tab:campaign-strata} shows that D improves the PSI $>5$ stratum while B is
-better at PSI $\le3$. The highest stratum has no eligible positive-event AUROC peptides, because
+better at PSI $\le3$. That improvement is relative to arm~B and not to the labels. In the same
+stratum of \nCampaignGtFiveN{} peptides, no recipe reaches the zero predictor: it has MAE
+\nCampaignGtFiveZero{}, against \nCampaignGtFiveLoraD{} for LoRA-D and \nCampaignGtFiveFrozenB{} for
+frozen-B\@. Adaptation narrows the gap, from \nCampaignGtFiveDeltaLoraB{} for LoRA-B to
+\nCampaignGtFiveDeltaLoraD{} for LoRA-D, without changing its sign. No interval is computed for these
+differences and the stratum is the smallest of the four, so this is a descriptive observation rather
+than a tested contrast; it is reported because it runs against the direction of the section. It has
+the same direction as the reversal that the locked transfer evaluation measures in its most stable
+stratum, where an adjusted interval is available (Section~\ref{sec:transfer-refit}).
+The highest stratum has no eligible positive-event AUROC peptides, because
 its event range is constrained; it still contributes to regression. Stratum intervals are exploratory.
 
 \begin{table}[htbp]
   \centering
-  \caption[LoRA peptide-macro MAE by WT-PSI stratum]{LoRA peptide-macro MAE by WT-PSI stratum. The final column is the paired D-minus-B
-  difference with a descriptive 95\% protein-group interval; $n$ counts peptides.}
+  \caption[Peptide-macro MAE by WT-PSI stratum against the zero predictor]{Peptide-macro MAE by WT-PSI stratum against the zero predictor. The strata partition the
+  235 peptides, and $n$ counts them. ``Fr.'' abbreviates the frozen control of the arm named after
+  it. The Zero column depends on the labels alone and is the same for
+  every recipe; in the $>5$ stratum it is lower than all four, which the final column does not show.
+  That column is the paired D-minus-B difference with a descriptive 95\% protein-group interval, and
+  no interval is computed against the zero predictor here.}
   \label{tab:campaign-strata}
   \input{assets/ch4/tab-campaign-strata}
 \end{table}

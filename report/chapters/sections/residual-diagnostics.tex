@@ -30,10 +30,149 @@ Table~\ref{tab:progress-effect-errors} shows substantially greater errors for la
 for neutral cells. For $|\Delta\mathrm{PSI}|\ge1$, LoRA-B and D have MAE \nLargeMaeB{} and \nLargeMaeD{}, respectively, versus \nLargeMaeZero{} for zero, over \nLargeCells{} cells, \nLargePeptides{} peptides and \nLargeGroups{} groups. The positive class has \nPositiveClassCells{} cells; the negative class has only \nNegativeClassCells{}. LoRA-B's cell-micro signed residual
 ($\widehat{\Delta}-\Delta$) is \nSignedPositive{} for positive cells and \nSignedNegative{} for negative cells.
 The direction is consistent with underestimating effect magnitude, but does not isolate a biological
-mechanism or distinguish model shrinkage from measurement noise. These signed residuals have
-different weighting from the peptide-macro absolute errors in the table.
+mechanism. These signed residuals have
+different weighting from the peptide-macro absolute errors in the table. Whether they measure the
+model or the noise of the labels is taken up in Section~\ref{sec:regression-diagnostics}.
 
 The difficult cases in Table~\ref{tab:progress-largest-errors} include sign reversals for strongly
 stabilising measured substitutions. Post-hoc tables by mutant amino acid and by WT--replacement
 pair are retained in the accompanying audit with support counts. Their uneven support and shared
 protein contexts prevent interpreting a high subgroup error as a causal residue-specific mechanism.
+
+\subsection{Predicted Scale and the Measurement Floor}\label{sec:regression-diagnostics}
+Two questions left open above can be answered from the same saved predictions without fitting any
+model: whether the predicted effects are on the right scale, and how much of the remaining error
+belongs to the labels rather than to the model. Both answers are post-hoc and descriptive.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{assets/ch4/fig-regression.pdf}
+  \caption[Predicted scale and the measurement floor of the endpoint]{Predicted scale and the measurement floor of the endpoint. (a) Measured against predicted
+  $\Delta$PSI for LoRA-D over the \nVthreeNCells{} cells as a logarithmic density, with the identity
+  line, the least-squares fit and the mean measured effect in ten bins of the predicted value.
+  (b) Peptide-macro MAE within each measured effect class, with the floor implied by the two
+  experimental halves of that class as a dotted mark; the denominators differ between classes
+  (235, 198 and 151 peptides). Descriptive diagnostics on stored predictions, not new tests.}
+  \label{fig:regression}
+\end{figure}
+
+\paragraph{The predictions are under-dispersed rather than mis-scaled.}
+Fitting the measured effect on the predicted effect across all cells gives slope \nRegSlopeLoraD{}
+for LoRA-D with a 95\% protein-group interval \nRegSlopeCILoraD{}; \nRegSlopesWithOne{} of the four
+recipes have an interval containing one, and only frozen-B lies entirely below it
+(\nRegSlopeFrozenB{}, \nRegSlopeCIFrozenB{}). A prediction of a given size is therefore worth about
+that much on average. The predicted effects are nevertheless far less spread out than the measured
+ones, with standard deviation \nRegSdLoraD{} against \nRegMeasuredSd{}
+(Figure~\ref{fig:regression}a). The large predictions the model does make can be trusted; it makes
+too few of them.
+
+\paragraph{How much error belongs to the labels.}
+Each label averages two experimental halves, so their disagreement measures the noise of one half.
+Treating the halves as exchangeable with equal and independent error, half of that disagreement is
+the error a perfect predictor of the averaged label would still make. The halves differ by
+\nRegHalfMae{} peptide-macro on this population, which puts the floor at \nRegFloorMae{}
+\nRegFloorCI{}, and they rank substitutions at Spearman \nRegHalfRho{}. The Spearman--Brown
+correction turns that into a reliability of \nRegReliability{} for the averaged label, the squared
+correlation of the label with the true effect, so no predictor of the true effect can correlate with
+the label above its square root, \nRegFloorRho{}; applying the correction to a mean of rank
+correlations is an approximation. The best recipe sits \nRegFloorRatio{} times above the error floor
+and at about \nRegRhoLoraD{} against that correlation ceiling (Table~\ref{tab:regression}), so the
+reproducibility of the assay is not what limits the present result. Correlated handling or shared
+library artefacts between the halves would raise the floor and lower the ceiling, making this
+headroom an upper estimate.
+
+\begin{table}[htbp]
+  \centering
+  \caption[Regression behaviour beside the measurement ceiling]{Regression behaviour beside the measurement ceiling. $n_{0}$ counts peptides on which the
+  zero predictor has the lower MAE\@. The calibration slope is the least-squares fit of the measured
+  effect on the predicted effect over all cells, with an interval from \nRegBootstrap{} protein-group
+  resamples; below one it means compressed predictions. SD is the standard deviation of the predicted
+  effects, and of the measured effects in the last row. That row states what the two experimental
+  halves of the label imply, as an error floor and a correlation ceiling, not the result of a model.}
+  \label{tab:regression}
+  \input{assets/ch4/tab-regression}
+\end{table}
+
+The floor also settles the question the effect-class table leaves open. The two halves agree
+\emph{better} on strongly stabilising cells (\nRegHalfPositive{}) than on neutral ones
+(\nRegHalfNeutral{}), while the error of LoRA-D there is \nRegRatioPositive{} times the
+corresponding floor against \nRegRatioNeutral{} on neutral cells (Figure~\ref{fig:regression}b).
+Measurement noise is therefore not the explanation of the large-effect error, which leaves model
+error. Because the classes are defined by the noisy label itself, the per-class floors overstate the
+noise of an unselected cell, which only strengthens that reading. Finally, the directional mismatch
+that Section~\ref{sec:transfer-refit} reports for the held-out source appears on this population as
+well: among the \nCampaignGtFiveN{} peptides with WT PSI above 5 the measured mean effect is
+\nRegGtFiveMeasured{} while LoRA-D predicts \nRegGtFivePredLoraD{} and frozen-B
+\nRegGtFivePredFrozenB{}.
+
+\subsection{Where the Residual Sits and What the Seed Spread Says}\label{sec:error-structure}
+The preceding diagnostics treat the residual as one population. Three further descriptions use the
+stored predictions of the four core recipes and no new fit; all are post hoc, and the intervals
+are 95\% group bootstrap intervals (\nStrBootstrap{} resamples).
+
+\paragraph{Bias by position and substituted amino acid.}
+LoRA-D underpredicts on average, with a signed error of \nStrOverall{} (prediction minus
+measurement). Figure~\ref{fig:bias-map} shows how far each of the \nStrGroups{} position and
+amino-acid groups departs from that overall offset, each group holding \nStrCellsMin{}--\nStrCellsMax{} cells.
+The only broad pattern is along the peptide: the position means run from \nStrPosMin{} in the
+middle of the window to \nStrPosMax{} at its ends, so the model underpredicts relatively more in the
+centre. Across amino acids the spread is small (largest departure \nStrAaMaxAbs{}), with proline the
+clear exception at \nStrProRel{}. Against chance the structure is weak: \nStrExclOverall{} of the
+\nStrGroups{} groups have an interval that excludes the overall offset, where \nStrExclChance{} would
+be expected at the 5\% level, no group departs from it by more than \nStrMaxGroup{}, and the group means
+account for \nStrSsShare{}\% of the residual sum of squares against \nStrSsNull{}\% expected without
+any structure. The residual is therefore mostly cell-specific, not a bias that a position or
+amino-acid correction could remove.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{assets/ch4/fig-bias-map.pdf}
+  \caption[Mean signed error by position and substituted amino acid]{Mean signed error (prediction minus measurement) of LoRA-D by position and substituted
+  amino acid, shown relative to the overall bias of \nStrOverall{}, so orange means less underprediction
+  than average and purple more. Bars give the mean of each position (top) and each amino acid
+  (right). A dot marks a group whose group-bootstrap interval excludes the overall bias; no multiplicity
+  correction is made, and \nStrExclChance{} dots are expected by chance. Post-hoc description.}
+  \label{fig:bias-map}
+\end{figure}
+
+\paragraph{Spread of the peptide-level Spearman.}
+The mean within-peptide Spearman hides a wide distribution (Figure~\ref{fig:structure}a,
+Table~\ref{tab:structure}). The median of LoRA-D is \nStrMedianLoraD{}, with a quartile range of
+\nStrQOneLoraD{}--\nStrQThreeLoraD{}; \nStrNegLoraD{} peptides are negative and \nStrLowLoraD{} are
+below 0.2, against \nStrNegFrozenD{} and \nStrLowFrozenD{} for frozen-D. Adaptation therefore shifts
+the bulk of the distribution and trims its tail without removing it. The peptides with a low value are not those whose measured
+effects barely vary (Spearman between the two, \nStrVsSdLoraD{}), and the mean by WT-PSI stratum runs
+from \nStrStratumFourFive{} for WT PSI between 4 and 5 down to \nStrStratumGtFive{} above 5,
+the stratum in which no recipe beats predicting no effect.
+
+\paragraph{Seed spread as an uncertainty cue.}
+The application shows beside each score the spread of the three seed predictions. Within a peptide, that
+spread rises with the absolute error of the three-seed mean (Spearman \nStrSpreadLoraD{}, interval
+\nStrSpreadCILoraD{}), and the MAE over cells grows from \nStrQLowLoraD{} in the quintile of lowest spread to
+\nStrQHighLoraD{} in the highest (Figure~\ref{fig:structure}b). The cue is weak and largely redundant:
+the spread follows the size of the prediction (Spearman \nStrSdMagLoraD{}), and the size of the
+prediction alone predicts the error better (\nStrMagLoraD{}). Holding the prediction size fixed, the spread keeps only
+\nStrPartLoraD{} (interval \nStrPartCILoraD{}). The seeds share one outer partition, so the spread
+reflects training randomness and not uncertainty about the data. It is a useful flag for large
+predictions, not a calibrated interval.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{assets/ch4/fig-structure.pdf}
+  \caption[Peptide-level Spearman and seed spread against error]{(a) Distribution over the 235 peptides of the cell-level Spearman between
+  predicted and measured effects, for the matched frozen and adapted recipes with medians dashed.
+  (b) MAE over cells by quintile of the seed spread of the cell, for the four core recipes, with
+  95\% group-bootstrap bands. Post-hoc description of stored predictions.}
+  \label{fig:structure}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption[Peptide-level Spearman and seed spread against error]{Peptide-level Spearman and seed spread against error. The first block is the
+  distribution over the 235 peptides of the within-peptide Spearman (median with interquartile range,
+  minimum and the number of peptides below 0 and below 0.2). The second block is the mean within-peptide
+  Spearman between the absolute error of the three-seed mean and the seed spread, the absolute prediction, and
+  the spread after the absolute prediction is held fixed. Post hoc.}
+  \label{tab:structure}
+  \input{assets/ch4/tab-structure}
+\end{table}

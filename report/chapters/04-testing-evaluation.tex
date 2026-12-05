@@ -107,6 +107,10 @@ families, including the representation and head comparison, the two full-PSI ran
 The full-PSI follow-up instead uses peptide-macro MAE as its primary metric.
 The later equal-budget replay has its own primary endpoint, positive Precision@10; its two
 97.5\% adjusted contrasts form a separate family (Section~\ref{sec:priority-methods}).
+Section~\ref{sec:regression-diagnostics} adds two quantities used only for diagnosis: the
+calibration slope of the regression output, and the measurement floor implied by the two
+experimental halves that each label averages.
+Table~\ref{tab:metric-summary} lists the regression measures and the unit over which each is averaged.
 
 Probabilities are assessed with the Brier score (the mean squared difference between the predicted
 probability and the 0/1 label over the cells), the Brier skill score against a constant forecast of the base rate,
@@ -115,6 +119,28 @@ equal-mass bins, pooled over the outer-test cells and bootstrapped by cluster in
 \emph{enrichment at $k\%$}: for each peptide, the substitutions are ordered by predicted score, the precision of the
 top $k\%$ is divided by the fraction of positive cells of that peptide, and the ratio is averaged over the peptides
 that have both classes; a random ranking has enrichment 1.
+
+\begin{table}[htbp]
+  \centering
+  \caption[Regression and footprint measures of the evaluation]{Regression and footprint measures used in this chapter. ``Peptide'' means that the
+  measure is computed inside each peptide and then averaged over peptides; ``cell'' means that all cells are pooled.}
+  \label{tab:metric-summary}
+  {\small\setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}Xl}
+    \toprule
+    Measure & Definition & Unit \\ \midrule
+    Peptide-macro MAE & Mean absolute error of a peptide's cells, averaged over peptides; the primary full-PSI measure & Peptide \\
+    Skill against zero & $1-\mathrm{MAE}/\mathrm{MAE}_0$, where $\mathrm{MAE}_0$ is the error of predicting no effect & Peptide \\
+    RMSE & Root mean squared error of a peptide's cells, averaged over peptides & Peptide \\
+    Spearman & Rank correlation between predicted and measured cells inside a peptide & Peptide \\
+    Signed bias & Mean of prediction minus measurement over the cells & Cell \\
+    Calibration slope & Least-squares slope of the measured effect on the predicted effect & Cell \\
+    Measurement floor & Half the mean absolute difference between the two experimental halves of the label & Peptide \\
+    Footprint Spearman & Rank correlation across positions of the per-position mean of predicted and measured effects & Peptide \\
+    Top-3 overlap & Number of the three highest predicted positions among the three highest measured & Peptide \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
 
 \input{chapters/sections/evaluation-setup}
 
@@ -439,14 +465,21 @@ are refused before they reach storage.
 Interface behaviour is checked in three browsers at four viewport widths, with automated
 accessibility checks in both colour themes. These found real defects rather than confirming the
 design: horizontal overflow on the model page at the narrowest width, overflow caused by a hidden
-table behind the footprint track, and a dialog that placed initial focus on its close button. Counting the whole acceptance run, not only these interface checks, \nAppDefects{} defects were
-found and fixed, which is the main argument that the suite is doing work. The account and access
-work of Section~\ref{sec:app-security-tests} is a separate activity and is counted separately
-there.
+table behind the footprint track, and a dialog that placed initial focus on its close button.
 
-Response times are in Table~\ref{tab:app-nonfunctional}. With the ridge model on the host, a single
-tile is served in \nAppTilePfive{}~ms at the 95th percentile against a proposed target of 300~ms
-(\nAppRidgeContainerPfive{}~ms in the container). The complete
+The acceptance record of the first release lists \nAppDefects{} defects found and fixed. They are
+these three interface defects, the two fuzzing findings above, a slow scan of all ClinVar dates for
+every protein tile, a commit race of the worker on SQLite that left a cancelled job marked partial,
+and cross-site writes that were accepted. That the suite found them is the main argument that it is
+doing work. The finding of the property-based tests was made later and is not among the
+\nAppDefects{}; the move into containers and the account work kept their own records, and the
+account work is counted separately in Section~\ref{sec:app-security-tests}.
+
+Response times are in Table~\ref{tab:app-nonfunctional}. With the ridge model called directly on
+the host, a single tile is served in \nAppTilePfive{}~ms at the 95th percentile against a proposed
+target of 300~ms. A separate run through the web-server and API containers, the one that also timed
+the adapted model, gives \nAppRidgeContainerPfive{}~ms; the two figures are different measurements and
+are not combined. The complete
 path from a click to a rendered heat map takes \nAppHeatmapPfive{}~ms against a proposed 1.5~s. The
 largest recorded workload, a protein of \nAppProteinLen{} residues giving \nAppProteinTiles{}
 windows, completes in \nAppProteinSeconds{}~s while the interface stays responsive, and peak memory
@@ -520,7 +553,9 @@ the acceptance and not only the unit tests.
 
 \subsection{What the Acceptance Does Not Cover}
 Several gaps are recorded. The public configuration has not been deployed. A certificate from a real authority, delivery of real e-mail, the encryption step of the backup and a restore on a new machine
-have not been exercised, and the real-backend browser suite has not been run in the accounts mode.
+have not been exercised. The real-backend browser suite ran against the containers in the accounts mode
+with a dedicated test account, apart from the cases that do not apply there; it has not been run on a
+public host.
 Its sizing figures come from an x86 processor restricted to the target's size, not from the ARM
 processor of the intended host. Automated accessibility checks are not a substitute for a person: the
 keyboard checks have been automated, but a screen-reader pass, in particular of the account screens,

@@ -28,16 +28,19 @@ footprint along a whole protein, obtain a ranked list of candidates and a self-c
 operate the instance (administration view, backup and restore, several workers).
 
 The application has two configurations. The \emph{local configuration} is the standard one: the
-browser, API, workers and database belong to one workspace on the researcher's computer, operated by
-one trusted person who signs in to nothing. The \emph{public configuration} is a separate, optional
-setting for a time-limited demonstration to examiners and a small research group: it adds accounts,
-roles within shared projects, an administrator and a restricted guest demonstration, behind a TLS
-entry service. It has been designed, implemented and tested on the local computer; it has not been
-deployed, and running it on a public host is future work. It is never enabled by default, and the
-local configuration behaves exactly as it does without it.
+browser, API, workers and database belong to one workspace on the researcher's computer. It runs in
+one of two modes. In the \emph{accounts mode}, with which its standard stack starts, researchers sign
+in with an account, hold roles within shared projects and are bound by quotas. In the \emph{one-user
+mode}, the default of the source code and of every automated suite, one trusted person operates the
+workspace and signs in to nothing. The \emph{public configuration} is a separate, optional setting for
+a time-limited demonstration to examiners and a small research group: it builds on the accounts mode,
+adds a restricted guest demonstration and puts the stack behind a TLS entry service. It has been
+designed, implemented and tested on the local computer; it has not been deployed, and running it on a
+public host is future work. It is never enabled by default, and the one-user mode behaves exactly as
+it does without the accounts work.
 
-In the local configuration the single actor is the researcher who operates the workspace. The public
-configuration distinguishes three actors: a \emph{guest} without an account; a \emph{researcher} with
+In the one-user mode the single actor is the researcher who operates the workspace. The accounts mode,
+and with it the public configuration, distinguishes three actors: a \emph{guest} without an account; a \emph{researcher} with
 a verified account, who holds in each project one role of owner, editor or viewer; and an
 \emph{administrator}, who manages accounts and quotas but never reads the contents of a project.
 A service open to the public at scale, availability guarantees, single sign-on, organisation
@@ -47,14 +50,50 @@ benchmark labels. No new biological experiment is required by this thesis.
 
 \section{Functions of the System}
 The use cases below specify the required behaviour. UC-01 to UC-10 form the first release, UC-11 to
-UC-13 the later additions of the local configuration, and UC-14 to UC-19 exist only in the public
-configuration. They are requirements, not a description of the code: Chapter~\ref{chap:design}
+UC-13 the later additions of the local configuration, and UC-14 to UC-19 exist only in the accounts
+mode. They are requirements, not a description of the code: Chapter~\ref{chap:design}
 describes how each one is realised, and Chapter~\ref{chap:evaluation} reports the acceptance
-scenario that verifies it.
+scenario that verifies it. Figure~\ref{fig:app-usecases} is the overall use case diagram: it places the
+nineteen use cases inside the system boundary in four packages, links them to the guest, the researcher
+and the administrator, and draws the include and extend relations that the specification tables state.
+The use cases are specified package by package: each package opens with its own diagram, which also draws
+the dependencies that the tables describe as one use case using or supplying another.
 
-\subsection{Predict the Effect Matrix}
+\begin{figure}[htbp]
+  \centering
+  \input{assets/figures/app-usecases}
+  \caption[Overall use case diagram of the application]{Overall use case diagram of the application.
+  Each ellipse is one use case, named as in its specification table below. An actor linked to a dashed
+  package takes part in every use case of that package. The blue dashed arrows are the include and
+  extend relations stated in the specification tables; dependencies that the tables describe only as
+  one use case using or supplying another are drawn only in the diagrams of the four packages. In the
+  one-user mode only the
+  researcher exists, operates the workspace without signing in and also performs UC-13; the guest, the
+  project roles and the administrator exist only in the accounts mode, whose access rules are
+  given in Table~\ref{tab:access-model}.}
+  \label{fig:app-usecases}
+\end{figure}
+\FloatBarrier
+
+\subsection{Predict and Rank}
+Five use cases make up the analysis core of the application: choosing what is scored (UC-04), scoring one
+peptide or tile (UC-01), scoring peptide batches and whole proteins (UC-08), choosing among the models
+(UC-11) and ranking the substitutions (UC-02). Figure~\ref{fig:uc-predict} draws them together with the
+use cases of the other packages that extend or are used by them.
+
+\begin{figure}[htbp]
+  \centering
+  \input{assets/figures/app-usecases-predict}
+  \caption[Use cases of the package Predict and rank]{Use cases of the package \emph{Predict and rank}. Solid ellipses are the use cases specified in this
+  section; dashed grey ellipses belong to other packages. Blue dashed arrows are include and extend
+  relations and orange dotted arrows are dependencies, each as stated in the Relationships row of the
+  specification table of the use case at its tail.}
+  \label{fig:uc-predict}
+\end{figure}
+
+\subsubsection{Predict the Effect Matrix}
 \begin{usecasespec}{Predict the effect matrix}{tab:uc-predict}
-  \ucname{Predict effect matrix}{UC-01}
+  \ucname{Predict the effect matrix}{UC-01}
   \ucactor{Researcher}{Important}{Simple}
   \ucfull{Stakeholders and interests:}{Researcher: inspect the effect of every single substitution of a peptide.}
   \ucfull{Summary description:}{Enter a 28-residue WT peptide or select a reference tile, optionally naming the model; obtain 532 scores in a position-by-amino-acid grid with WT cells masked and, for the ensemble model, the spread between its seeds.}
@@ -64,7 +103,7 @@ scenario that verifies it.
   \ucfull{Expected outcome:}{A transient preview with raw $\Delta$PSI score, calibrated $P(\Delta\mathrm{PSI}\geq1)$, model identity and domain evidence; explicit save invokes UC-10.}
 \end{usecasespec}
 
-\subsection{Rank Substitutions}
+\subsubsection{Rank Substitutions}
 \begin{usecasespec}{Rank substitutions}{tab:uc-rank}
   \ucname{Rank substitutions}{UC-02}
   \ucactor{Researcher}{Important}{Simple}
@@ -76,21 +115,9 @@ scenario that verifies it.
   \ucfull{Expected outcome:}{A tile-specific shortlist retaining coordinates and warnings; no implied cross-protein biological ranking.}
 \end{usecasespec}
 
-\subsection{Export Results with Provenance}
-\begin{usecasespec}{Export results with provenance}{tab:uc-export}
-  \ucname{Export results}{UC-03}
-  \ucactor{Researcher}{Important}{Simple}
-  \ucfull{Stakeholders and interests:}{Researcher: reuse results in an experimental or computational workflow.}
-  \ucfull{Summary description:}{Export a single analysis or complete job as CSV/JSON, including selected annotations/comparisons.}
-  \ucfull{Relationships:}{Uses: UC-01, UC-05, UC-06, UC-08 and UC-10.}
-  \ucfull{Event handling:}{1.~Choose scope and format. \newline 2.~Write scores, per-item outcomes, coordinates, model/data versions and warnings.}
-  \ucfull{Alternative / exceptional flows:}{Export failure preserves the result for retry. Failed/skipped job items remain in the manifest.}
-  \ucfull{Expected outcome:}{Complete traceable files, including rows beyond the current page; no public share link.}
-\end{usecasespec}
-
-\subsection{Select a Protein and Tiles}
+\subsubsection{Select a Protein and Tiles}
 \begin{usecasespec}{Select a protein and tiles}{tab:uc-tile}
-  \ucname{Select protein and tiles}{UC-04}
+  \ucname{Select a protein and tiles}{UC-04}
   \ucactor{Researcher}{Important}{Simple}
   \ucfull{Stakeholders and interests:}{Researcher: locate a known protein region without manually copying coordinates.}
   \ucfull{Summary description:}{Search the loaded human UniProt release; choose a tile or analyse the complete protein through tiling.}
@@ -100,45 +127,9 @@ scenario that verifies it.
   \ucfull{Expected outcome:}{Selected reference release and explicit 1-based peptide/protein coordinates.}
 \end{usecasespec}
 
-\subsection{Compare with Measured Data}
-\begin{usecasespec}{Compare with measured data}{tab:uc-measured}
-  \ucname{Compare observations}{UC-05}
-  \ucactor{Researcher}{Important}{Simple}
-  \ucfull{Stakeholders and interests:}{Researcher: inspect where prediction agrees or disagrees with measurements.}
-  \ucfull{Summary description:}{Choose reference observations or a committed project dataset; align exact WT, position and replacement.}
-  \ucfull{Relationships:}{Uses: UC-01/08 and UC-09.}
-  \ucfull{Event handling:}{1.~Select dataset and replicate/aggregation. \newline 2.~Check mapping, endpoint and units. \newline 3.~Display matched values, exclusions and applicable residuals/metrics.}
-  \ucfull{Alternative / exceptional flows:}{Missing/unmatched values are not zero. Different assays remain separate without pooled $\Delta$PSI metrics. Insufficient/constant pairs have explicit undefined-metric states.}
-  \ucfull{Expected outcome:}{Comparable prediction/observation views with sample counts and provenance; training observations labelled and imports not automatically called independent validation.}
-\end{usecasespec}
-
-\subsection{View ClinVar and Reference Annotations}
-\begin{usecasespec}{View ClinVar and reference annotations}{tab:uc-clinvar}
-  \ucname{View annotations}{UC-06}
-  \ucactor{Researcher}{Important}{Simple}
-  \ucfull{Stakeholders and interests:}{Researcher: relate candidate substitutions to published variant and reference evidence.}
-  \ucfull{Summary description:}{Show ClinVar missense records, UniProt mapping and approved GPS evidence in release 1.}
-  \ucfull{Relationships:}{Extends: UC-01/08; provenance from UC-07.}
-  \ucfull{Event handling:}{1.~Enable a layer. \newline 2.~Verify accession/release/WT residue. \newline 3.~Show classification, review/conflict state, source version, attribution and disclaimer.}
-  \ucfull{Alternative / exceptional flows:}{Distinguish no match, unmapped custom input, unavailable source and conflicting mapping. Do not guess canonical mappings.}
-  \ucfull{Expected outcome:}{Traceable annotations separate from effect predictions; annotation absence does not mean benign.}
-\end{usecasespec}
-
-\needspace{10\baselineskip}\subsection{View Model and Data Provenance}
-\begin{usecasespec}{View model and data provenance}{tab:uc-card}
-  \ucname{View model and sources}{UC-07}
-  \ucactor{Researcher}{Important}{Simple}
-  \ucfull{Stakeholders and interests:}{Researcher and examiner: understand the predicted event, evidence and limitations.}
-  \ucfull{Summary description:}{Read frozen model identity, domain, development metrics and source licences/versions.}
-  \ucfull{Relationships:}{Supplies evidence to all result/export views.}
-  \ucfull{Event handling:}{1.~Open model/data information. \newline 2.~Inspect current metadata or the snapshot associated with a saved run.}
-  \ucfull{Alternative / exceptional flows:}{Missing historical artefact: report an integrity problem instead of silently substituting a newer source.}
-  \ucfull{Expected outcome:}{Explicit distinction between development evidence, imported comparison and independent validation.}
-\end{usecasespec}
-
-\subsection{Analyse Peptide Batches or a Whole Protein}
+\subsubsection{Analyse Peptide Batches or a Whole Protein}
 \begin{usecasespec}{Analyse peptide batches or a whole protein}{tab:uc-batch}
-  \ucname{Batch/protein analysis}{UC-08}
+  \ucname{Analyse peptide batches or a whole protein}{UC-08}
   \ucactor{Researcher}{Important}{Complex}
   \ucfull{Stakeholders and interests:}{Researcher: analyse many candidates while retaining item-level failures and context.}
   \ucfull{Summary description:}{Submit bounded peptide records/FASTA or one protein accession/FASTA to a persistent local job.}
@@ -148,31 +139,7 @@ scenario that verifies it.
   \ucfull{Expected outcome:}{A durable job with reconciled outcome counts, pinned model/source versions and distinct overlapping tile contexts.}
 \end{usecasespec}
 
-\subsection{Import Experimental Observations}
-\begin{usecasespec}{Import experimental observations}{tab:uc-import}
-  \ucname{Import observations}{UC-09}
-  \ucactor{Researcher}{Important}{Complex}
-  \ucfull{Stakeholders and interests:}{Researcher: compare predictions with locally supplied measurements.}
-  \ucfull{Summary description:}{Validate CSV/TSV plus assay, units, source, replicate and reference metadata; commit a dataset revision.}
-  \ucfull{Relationships:}{Uses UC-10; supplies UC-05.}
-  \ucfull{Event handling:}{1.~Upload into a project. \newline 2.~Preview row-level errors, duplicates, missingness and mapping. \newline 3.~Correct blocking errors and acknowledge warnings. \newline 4.~Explicitly commit.}
-  \ucfull{Alternative / exceptional flows:}{Malformed/nonfinite/WT-conflicting records block commit; conflicting duplicates never overwrite. Other endpoints remain separately labelled.}
-  \ucfull{Expected outcome:}{An immutable project dataset with file hash and provenance; no update to training data or weights.}
-\end{usecasespec}
-
-\subsection{Manage Projects and Analysis History}
-\begin{usecasespec}{Manage projects and analysis history}{tab:uc-history}
-  \ucname{Manage projects/history}{UC-10}
-  \ucactor{Researcher}{Important}{Complex}
-  \ucfull{Stakeholders and interests:}{Researcher: revisit the exact analysis used for an earlier experimental decision.}
-  \ucfull{Summary description:}{Create/rename/reopen/delete local projects; save and reopen immutable runs and datasets.}
-  \ucfull{Relationships:}{Supports UC-01/03/05/08/09.}
-  \ucfull{Event handling:}{1.~Create/select project. \newline 2.~Explicitly save a preview or submit/commit work. \newline 3.~Reopen history after restart. \newline 4.~Rerun as a new entry or confirm deletion after a dependency summary.}
-  \ucfull{Alternative / exceptional flows:}{Missing snapshot or failed cleanup is explicit; deletion cannot remove shared reference/model data or other projects.}
-  \ucfull{Expected outcome:}{Saved input, configuration, results and provenance retained until deletion; a project can be exported as a package and read back as a new project elsewhere. No account is needed in the local configuration; sharing between accounts is UC-18.}
-\end{usecasespec}
-
-\subsection{Choose and Compare Models}
+\subsubsection{Choose and Compare Models}
 \begin{usecasespec}{Choose and compare models}{tab:uc-models}
   \ucname{Choose and compare models}{UC-11}
   \ucactor{Researcher}{Important}{Simple}
@@ -184,9 +151,101 @@ scenario that verifies it.
   \ucfull{Expected outcome:}{A saved, exportable comparison with both provenances; it does not say which model is right and never changes which model serves.}
 \end{usecasespec}
 
-\subsection{Report and Shortlist for an Experiment}
+\FloatBarrier
+
+\subsection{Evidence and Workspace}
+Seven use cases turn a result into evidence and keep it: exporting it with its provenance (UC-03), comparing it
+with measured data (UC-05) and importing those data (UC-09), reading annotations (UC-06) and the model and
+data provenance (UC-07), managing projects and their history (UC-10) and shortlisting substitutions for an
+experiment (UC-12). Figure~\ref{fig:uc-evidence} shows how they depend on one another and on the use cases of
+the analysis core.
+
+\begin{figure}[htbp]
+  \centering
+  \input{assets/figures/app-usecases-evidence}
+  \caption[Use cases of the package Evidence and workspace]{Use cases of the package \emph{Evidence and workspace}. Solid ellipses are the use cases specified in
+  this section; dashed grey ellipses belong to other packages. Blue dashed arrows are include and extend
+  relations and orange dotted arrows are dependencies, each as stated in the Relationships row of the
+  specification table of the use case at its tail; two italic notes summarise a dependency that would
+  otherwise need one arrow for each result view.}
+  \label{fig:uc-evidence}
+\end{figure}
+
+\subsubsection{Export Results with Provenance}
+\begin{usecasespec}{Export results with provenance}{tab:uc-export}
+  \ucname{Export results with provenance}{UC-03}
+  \ucactor{Researcher}{Important}{Simple}
+  \ucfull{Stakeholders and interests:}{Researcher: reuse results in an experimental or computational workflow.}
+  \ucfull{Summary description:}{Export a single analysis or complete job as CSV/JSON, including selected annotations/comparisons.}
+  \ucfull{Relationships:}{Uses: UC-01, UC-05, UC-06, UC-08 and UC-10.}
+  \ucfull{Event handling:}{1.~Choose scope and format. \newline 2.~Write scores, per-item outcomes, coordinates, model/data versions and warnings.}
+  \ucfull{Alternative / exceptional flows:}{Export failure preserves the result for retry. Failed/skipped job items remain in the manifest.}
+  \ucfull{Expected outcome:}{Complete traceable files, including rows beyond the current page; no public share link.}
+\end{usecasespec}
+
+\subsubsection{Compare with Measured Data}
+\begin{usecasespec}{Compare with measured data}{tab:uc-measured}
+  \ucname{Compare with measured data}{UC-05}
+  \ucactor{Researcher}{Important}{Simple}
+  \ucfull{Stakeholders and interests:}{Researcher: inspect where prediction agrees or disagrees with measurements.}
+  \ucfull{Summary description:}{Choose reference observations or a committed project dataset; align exact WT, position and replacement.}
+  \ucfull{Relationships:}{Uses: UC-01/08 and UC-09.}
+  \ucfull{Event handling:}{1.~Select dataset and replicate/aggregation. \newline 2.~Check mapping, endpoint and units. \newline 3.~Display matched values, exclusions and applicable residuals/metrics.}
+  \ucfull{Alternative / exceptional flows:}{Missing/unmatched values are not zero. Different assays remain separate without pooled $\Delta$PSI metrics. Insufficient/constant pairs have explicit undefined-metric states.}
+  \ucfull{Expected outcome:}{Comparable prediction/observation views with sample counts and provenance; training observations labelled and imports not automatically called independent validation.}
+\end{usecasespec}
+
+\subsubsection{View ClinVar and Approved Reference Annotations}
+\begin{usecasespec}{View ClinVar and approved reference annotations}{tab:uc-clinvar}
+  \ucname{View ClinVar and approved reference annotations}{UC-06}
+  \ucactor{Researcher}{Important}{Simple}
+  \ucfull{Stakeholders and interests:}{Researcher: relate candidate substitutions to published variant and reference evidence.}
+  \ucfull{Summary description:}{Show ClinVar missense records, UniProt mapping and approved GPS evidence in release 1.}
+  \ucfull{Relationships:}{Extends: UC-01/08; provenance from UC-07.}
+  \ucfull{Event handling:}{1.~Enable a layer. \newline 2.~Verify accession/release/WT residue. \newline 3.~Show classification, review/conflict state, source version, attribution and disclaimer.}
+  \ucfull{Alternative / exceptional flows:}{Distinguish no match, unmapped custom input, unavailable source and conflicting mapping. Do not guess canonical mappings.}
+  \ucfull{Expected outcome:}{Traceable annotations separate from effect predictions; annotation absence does not mean benign.}
+\end{usecasespec}
+
+\subsubsection{View Model and Data Provenance}
+\begin{usecasespec}{View model and data provenance}{tab:uc-card}
+  \ucname{View model and data provenance}{UC-07}
+  \ucactor{Researcher}{Important}{Simple}
+  \ucfull{Stakeholders and interests:}{Researcher and examiner: understand the predicted event, evidence and limitations.}
+  \ucfull{Summary description:}{Read frozen model identity, domain, development metrics and source licences/versions.}
+  \ucfull{Relationships:}{Supplies evidence to all result/export views.}
+  \ucfull{Event handling:}{1.~Open model/data information. \newline 2.~Inspect current metadata or the snapshot associated with a saved run.}
+  \ucfull{Alternative / exceptional flows:}{Missing historical artefact: report an integrity problem instead of silently substituting a newer source.}
+  \ucfull{Expected outcome:}{Explicit distinction between development evidence, imported comparison and independent validation.}
+\end{usecasespec}
+
+\subsubsection{Import Experimental Observations}
+\begin{usecasespec}{Import experimental observations}{tab:uc-import}
+  \ucname{Import experimental observations}{UC-09}
+  \ucactor{Researcher}{Important}{Complex}
+  \ucfull{Stakeholders and interests:}{Researcher: compare predictions with locally supplied measurements.}
+  \ucfull{Summary description:}{Validate CSV/TSV plus assay, units, source, replicate and reference metadata; commit a dataset revision.}
+  \ucfull{Relationships:}{Uses UC-10; supplies UC-05.}
+  \ucfull{Event handling:}{1.~Upload into a project. \newline 2.~Preview row-level errors, duplicates, missingness and mapping. \newline 3.~Correct blocking errors and acknowledge warnings. \newline 4.~Explicitly commit.}
+  \ucfull{Alternative / exceptional flows:}{Malformed/nonfinite/WT-conflicting records block commit; conflicting duplicates never overwrite. Other endpoints remain separately labelled.}
+  \ucfull{Expected outcome:}{An immutable project dataset with file hash and provenance; no update to training data or weights.}
+\end{usecasespec}
+
+\subsubsection{Manage Projects and History}
+\begin{usecasespec}{Manage projects and history}{tab:uc-history}
+  \ucname{Manage projects and history}{UC-10}
+  \ucactor{Researcher}{Important}{Complex}
+  \ucfull{Stakeholders and interests:}{Researcher: revisit the exact analysis used for an earlier experimental decision.}
+  \ucfull{Summary description:}{Create/rename/reopen/delete local projects; save and reopen immutable runs and datasets.}
+  \ucfull{Relationships:}{Supports UC-01/03/05/08/09.}
+  \ucfull{Event handling:}{1.~Create/select project. \newline 2.~Explicitly save a preview or submit/commit work. \newline 3.~Reopen history after restart. \newline 4.~Rerun as a new entry or confirm deletion after a dependency summary.}
+  \ucfull{Alternative / exceptional flows:}{Missing snapshot or failed cleanup is explicit; deletion cannot remove shared reference/model data or other projects.}
+  \ucfull{Expected outcome:}{Saved input, configuration, results and provenance retained until deletion; a project can be exported as a package and read back as a new project elsewhere. No account is needed in the local configuration; sharing between accounts is UC-18.}
+\end{usecasespec}
+
+\subsubsection{Report and Shortlist for an Experiment}
 \begin{usecasespec}{Report and shortlist for an experiment}{tab:uc-report}
-  \ucname{Report and candidate list}{UC-12}
+  \ucname{Report and shortlist for an experiment}{UC-12}
   \ucactor{Researcher}{Important}{Simple}
   \ucfull{Stakeholders and interests:}{Researcher: take a self-contained record and a candidate list into the laboratory.}
   \ucfull{Summary description:}{Obtain a self-contained HTML report of a saved analysis and a ranked list of candidates with the criteria that selected each one.}
@@ -196,21 +255,26 @@ scenario that verifies it.
   \ucfull{Expected outcome:}{A report that loads nothing from the network and a CSV list, both labelled a retrospective, development-stage priority list rather than a validated experimental design.}
 \end{usecasespec}
 
-\subsection{Operate the Local Instance}
-\begin{usecasespec}{Operate the local instance}{tab:uc-operate}
-  \ucname{Operate the instance}{UC-13}
-  \ucactor{Local operator}{Important}{Simple}
-  \ucfull{Stakeholders and interests:}{Operator: know that the instance is healthy and that its data can be recovered.}
-  \ucfull{Summary description:}{Read the state of the instance; take and restore a backup.}
-  \ucfull{Relationships:}{Independent of the analysis use cases.}
-  \ucfull{Event handling:}{1.~Open the administration view: last reference load, loaded models and why one did not load, worker liveness, queue depth, cache counts, sizes, schema version. \newline 2.~Reload the model registry. \newline 3.~Back up or restore in one command each.}
-  \ucfull{Alternative / exceptional flows:}{A damaged manifest or a schema mismatch refuses the restore; overwriting needs explicit confirmation.}
-  \ucfull{Expected outcome:}{Counts and states only, never a sequence or an imported value; no control over the serving model.}
-\end{usecasespec}
+\FloatBarrier
 
-\subsection{Register and Sign In}\label{sec:uc-public}
-UC-14 to UC-19 exist only in the public configuration; in the local configuration the operator is
-signed in implicitly and none of them is offered.
+\subsection{Accounts and Sharing}
+The accounts of the public configuration are four use cases: registering and signing in (UC-14), managing
+one's own account (UC-15), sharing a project (UC-18) and trying the demonstration as a guest (UC-19).
+Figure~\ref{fig:uc-accounts} draws them with the use cases they extend or restrict.
+
+\begin{figure}[htbp]
+  \centering
+  \input{assets/figures/app-usecases-accounts}
+  \caption[Use cases of the package Accounts and sharing]{Use cases of the package \emph{Accounts and sharing}, which exists only in the accounts mode. Solid
+  ellipses are the use cases specified in this section; dashed grey ellipses belong to other packages. The
+  blue dashed arrow is an extend relation and orange dotted arrows are dependencies, each as stated in the
+  Relationships row of the specification table of the use case at its tail.}
+  \label{fig:uc-accounts}
+\end{figure}
+
+\subsubsection{Register and Sign In}\label{sec:uc-public}
+UC-14 to UC-19 exist only in the accounts mode; in the one-user mode the operator is signed in
+implicitly and none of them is offered.
 
 \begin{usecasespec}{Register and sign in}{tab:uc-register}
   \ucname{Register and sign in}{UC-14}
@@ -223,9 +287,9 @@ signed in implicitly and none of them is offered.
   \ucfull{Expected outcome:}{A verified account and a session cookie; no answer reveals whether an address is registered.}
 \end{usecasespec}
 
-\subsection{Manage One's Account}
+\subsubsection{Manage One's Account}
 \begin{usecasespec}{Manage one's account}{tab:uc-account}
-  \ucname{Manage own account}{UC-15}
+  \ucname{Manage one's account}{UC-15}
   \ucactor{Researcher}{Important}{Complex}
   \ucfull{Stakeholders and interests:}{Researcher: control credentials and personal data. Members of the researcher's projects: keep their work when the owner leaves.}
   \ucfull{Summary description:}{Change the password, recover a lost one, read one's own quota and usage, and delete the account.}
@@ -235,31 +299,7 @@ signed in implicitly and none of them is offered.
   \ucfull{Expected outcome:}{Deletion removes every session, link, invitation and membership; each owned project passes to its longest-standing editor, or is deleted with its files when it has none.}
 \end{usecasespec}
 
-\subsection{Administer Users}
-\begin{usecasespec}{Administer users}{tab:uc-admin}
-  \ucname{Administer users}{UC-16}
-  \ucactor{Administrator}{Important}{Complex}
-  \ucfull{Stakeholders and interests:}{Administrator: keep a small demonstration usable without reading anyone's work. Researcher: project contents stay private.}
-  \ucfull{Summary description:}{Through the administration view, reachable only over a tunnel to the server's loopback address, list accounts and act on them.}
-  \ucfull{Relationships:}{Independent of the analysis use cases; sets the limits applied in UC-17.}
-  \ucfull{Event handling:}{1.~Open the administration view over the tunnel. \newline 2.~List accounts with state, role, number of projects, jobs and storage. \newline 3.~Lock or unlock an account, change a role, issue a one-time password-reset code when e-mail cannot reach the user, set the account cap. \newline 4.~Read the audit log; every action is audited.}
-  \ucfull{Alternative / exceptional flows:}{The public entry point refuses the view. The administrator cannot lock or demote themselves.}
-  \ucfull{Expected outcome:}{Counts and states only: the administrator never reads a project's contents and has no control over the serving model.}
-\end{usecasespec}
-
-\subsection{Apply Quotas}
-\begin{usecasespec}{Apply quotas}{tab:uc-quota}
-  \ucname{Apply quotas}{UC-17}
-  \ucactor{Administrator}{Important}{Complex}
-  \ucfull{Stakeholders and interests:}{Administrator: share a small server fairly. Researcher: learn the limit and the current usage when a request is refused.}
-  \ucfull{Summary description:}{Set per-user limits on projects owned, jobs per day, items per job and storage, and a default for new accounts.}
-  \ucfull{Relationships:}{Set through the view of UC-16; checked in UC-08, UC-09 and UC-10.}
-  \ucfull{Event handling:}{1.~Set the default limits for new accounts. \newline 2.~Override the limits of one account. \newline 3.~On project creation or import, job submission and dataset import, check the limits of the project's owner.}
-  \ucfull{Alternative / exceptional flows:}{A request over a limit is refused with the limit and the current usage, and changes nothing.}
-  \ucfull{Expected outcome:}{Resource use bounded per owner; an override belongs to the account and disappears with it.}
-\end{usecasespec}
-
-\needspace{10\baselineskip}\subsection{Share a Project}
+\subsubsection{Share a Project}
 \begin{usecasespec}{Share a project}{tab:uc-share}
   \ucname{Share a project}{UC-18}
   \ucactor{Researcher (owner, editor, viewer)}{Important}{Complex}
@@ -271,9 +311,9 @@ signed in implicitly and none of them is offered.
   \ucfull{Expected outcome:}{A viewer reads and exports everything in the project; an editor also saves analyses, runs and cancels jobs, imports datasets and compares; the owner also renames and deletes the project, deletes items, manages members and exports the project package. A project has exactly one owner.}
 \end{usecasespec}
 
-\subsection{Try the Demonstration as a Guest}
-\begin{usecasespec}{Guest demonstration}{tab:uc-guest}
-  \ucname{Guest demonstration}{UC-19}
+\needspace{10\baselineskip}\subsubsection{Try the Demo as a Guest}
+\begin{usecasespec}{Try the demo as a guest}{tab:uc-guest}
+  \ucname{Try the demo as a guest}{UC-19}
   \ucactor{Guest}{Useful}{Simple}
   \ucfull{Stakeholders and interests:}{Guest: see what the tool does before registering. Operator: keep anonymous use cheap and harmless.}
   \ucfull{Summary description:}{Without an account, read the introduction, model cards, sources, privacy and terms pages, and score one of a few bundled sample tiles.}
@@ -282,6 +322,60 @@ signed in implicitly and none of them is offered.
   \ucfull{Alternative / exceptional flows:}{Typing a sequence, choosing another tile or model, searching, exporting and saving all ask the guest to sign in; requests are rate-limited.}
   \ucfull{Expected outcome:}{A result scored by the configuration's serving model; nothing is stored.}
 \end{usecasespec}
+
+\FloatBarrier
+
+\subsection{Operate and Administer}
+Operating an instance takes three use cases: reading its state and backing it up (UC-13), administering
+users (UC-16) and applying quotas (UC-17). Figure~\ref{fig:uc-operate} shows that the first two stand apart
+from the analysis, while the quotas are checked inside three of its use cases.
+
+\begin{figure}[htbp]
+  \centering
+  \input{assets/figures/app-usecases-operate}
+  \caption[Use cases of the package Operate and administer]{Use cases of the package \emph{Operate and administer}. Solid ellipses are the use cases specified in
+  this section; dashed grey ellipses belong to other packages. Orange dotted arrows are dependencies as
+  stated in the Relationships row of the specification table of the use case at their tail.}
+  \label{fig:uc-operate}
+\end{figure}
+
+\subsubsection{Operate the Local Instance}
+\begin{usecasespec}{Operate the local instance}{tab:uc-operate}
+  \ucname{Operate the local instance}{UC-13}
+  \ucactor{Local operator}{Important}{Simple}
+  \ucfull{Stakeholders and interests:}{Operator: know that the instance is healthy and that its data can be recovered.}
+  \ucfull{Summary description:}{Read the state of the instance; take and restore a backup.}
+  \ucfull{Relationships:}{Independent of the analysis use cases.}
+  \ucfull{Event handling:}{1.~Open the administration view: last reference load, loaded models and why one did not load, worker liveness, queue depth, cache counts, sizes, schema version. \newline 2.~Reload the model registry. \newline 3.~Back up or restore in one command each.}
+  \ucfull{Alternative / exceptional flows:}{A damaged manifest or a schema mismatch refuses the restore; overwriting needs explicit confirmation.}
+  \ucfull{Expected outcome:}{Counts and states only, never a sequence or an imported value; no control over the serving model.}
+\end{usecasespec}
+
+\subsubsection{Administer Users}
+\begin{usecasespec}{Administer users}{tab:uc-admin}
+  \ucname{Administer users}{UC-16}
+  \ucactor{Administrator}{Important}{Complex}
+  \ucfull{Stakeholders and interests:}{Administrator: keep a small demonstration usable without reading anyone's work. Researcher: project contents stay private.}
+  \ucfull{Summary description:}{Through the administration view, reachable only over a tunnel to the server's loopback address, list accounts and act on them.}
+  \ucfull{Relationships:}{Independent of the analysis use cases; sets the limits applied in UC-17.}
+  \ucfull{Event handling:}{1.~Open the administration view over the tunnel. \newline 2.~List accounts with state, role, number of projects, jobs and storage. \newline 3.~Lock or unlock an account, change a role, issue a one-time password-reset code when e-mail cannot reach the user, set the account cap. \newline 4.~Read the audit log; every action is audited.}
+  \ucfull{Alternative / exceptional flows:}{The public entry point refuses the view. The administrator cannot lock or demote themselves.}
+  \ucfull{Expected outcome:}{Counts and states only: the administrator never reads a project's contents and has no control over the serving model.}
+\end{usecasespec}
+
+\subsubsection{Apply Quotas}
+\begin{usecasespec}{Apply quotas}{tab:uc-quota}
+  \ucname{Apply quotas}{UC-17}
+  \ucactor{Administrator}{Important}{Complex}
+  \ucfull{Stakeholders and interests:}{Administrator: share a small server fairly. Researcher: learn the limit and the current usage when a request is refused.}
+  \ucfull{Summary description:}{Set per-user limits on projects owned, jobs per day, items per job and storage, and a default for new accounts.}
+  \ucfull{Relationships:}{Set through the view of UC-16; checked in UC-08, UC-09 and UC-10.}
+  \ucfull{Event handling:}{1.~Set the default limits for new accounts. \newline 2.~Override the limits of one account. \newline 3.~On project creation or import, job submission and dataset import, check the limits of the project's owner.}
+  \ucfull{Alternative / exceptional flows:}{A request over a limit is refused with the limit and the current usage, and changes nothing.}
+  \ucfull{Expected outcome:}{Resource use bounded per owner; an override belongs to the account and disappears with it.}
+\end{usecasespec}
+
+\FloatBarrier
 
 \subsection{Access Model of the Public Configuration}
 Table~\ref{tab:access-model} fixes who may do what in the public configuration. The columns Viewer,
@@ -368,14 +462,16 @@ as the accessibility target. Desktop use is primary; smaller screens use a scrol
 Offer the interface in English and Vietnamese; limitation labels keep their meaning and strength and
 still precede the numbers in both, while exports and stored provenance stay in English as recorded.
 
-\section{Implementation and Design Constraints}
+\needspace{6\baselineskip}\section{Implementation and Design Constraints}
 \subsection{Implementation Constraints}
 One student implements the system within the thesis schedule. React with TypeScript and FastAPI are
 fixed choices; PostgreSQL is local project/reference storage and SQLite supports isolated tests/baseline
 development. Local workers run CPU inference. Training and research notebooks remain separate.
-Docker packages the same application. The local loopback configuration is the standard one, requires
-no sign-in, and its behaviour does not change when the account work is present. The public
-configuration is a separate overlay, never enabled by default; its deployment on a public host is
+Docker packages the same application. The local loopback configuration is the standard one. Its
+standard stack starts in the accounts mode, with sign-in; the one-user mode requires no sign-in, is the
+default of the source code and of every automated suite, is started by a separate command, and its
+behaviour does not change when the account work is present. The public configuration is a separate
+overlay, never enabled by default; its deployment on a public host is
 not a deliverable of this thesis. Changing the serving model is a configuration change made by the
 operator with the evidence and its limits stated, and is never inferred from a development ranking.
 \subsection{Design Constraints}

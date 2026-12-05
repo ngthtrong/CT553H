@@ -81,3 +81,30 @@
     \draw[fill=oiGrey!30, draw=oiGrey!80!black] (-0.16,-0.18) rectangle (0.16,0.04);\end{scope}},
 }
 \input{assets/figures/logos}
+
+% ---------------------------------------------------------------- use case diagrams
+% Shared by the overall diagram (app-usecases) and the four package diagrams
+% (app-usecases-{predict,evidence,accounts,operate}). Meaning is carried by line style and label,
+% not by colour alone: include/extend are dashed with a guillemet label, the informal
+% "uses/supplies/continues" notes of the specification tables are dotted.
+\tikzset{
+  ucnode/.style={draw, ellipse, align=center, inner sep=0.3pt, minimum width=3.3cm,
+                 minimum height=0.85cm, font=\scriptsize, fill=white},
+  ucforeign/.style={ucnode, dashed, draw=oiGrey, text=oiGrey!70!black, minimum width=2.7cm},
+  ucgrp/.style={draw=oiGrey, rounded corners=4pt, dashed, line width=0.6pt},
+  ucgrptitle/.style={font=\scriptsize\itshape, anchor=south west, inner sep=1pt, fill=white},
+  ucassoc/.style={oiGrey!80!black, line width=0.6pt},
+  ucrel/.style={->, >={Stealth[open, length=2mm, width=1.6mm]}, dashed, line width=0.6pt, oiBlue},
+  ucuse/.style={->, >={Stealth[open, length=2mm, width=1.6mm]}, densely dotted, line width=0.7pt,
+                oiVermillion!80!black},
+  ucrellbl/.style={font=\tiny, text=oiBlue, fill=white, inner sep=0.6pt},
+  ucuselbl/.style={font=\tiny, text=oiVermillion!80!black, fill=white, inner sep=0.6pt},
+}
+% \ucstick{position}{coordinate name}{label}: stick figure with its label underneath.
+\newcommand{\ucstick}[3]{%
+  \begin{scope}[shift={#1}]
+    \draw[line width=0.8pt] (0,0.42) circle (0.15);
+    \draw[line width=0.8pt] (0,0.27) -- (0,-0.18) (-0.24,0.1) -- (0.24,0.1) (0,-0.18) -- (-0.17,-0.5) (0,-0.18) -- (0.17,-0.5);
+    \node[font=\scriptsize, align=center, anchor=north] at (0,-0.55) {#3};
+    \coordinate (#2) at (0,0);
+  \end{scope}}

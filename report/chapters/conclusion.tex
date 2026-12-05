@@ -11,7 +11,9 @@ none of them ranks model families in general.
 Training-label coverage matters more than the number of protein clusters. Fitting a ridge regression
 with a $\pm5$-residue context on the full WT-PSI range rather than on the restricted range lowers
 macro MAE from \nVthreeRidgeB{} to \nVthreeRidgeD{} PSI on the shared evaluation population of
-\nVthreeNPeptides{} peptides in \nVthreeNGroups{} protein groups. The benefit is uneven across PSI
+\nVthreeNPeptides{} peptides in \nVthreeNGroups{} protein groups. Both arms select hyperparameters on
+validation data that cover the full range, so the restricted arm is not entirely unexposed to
+high-PSI labels. The benefit is uneven across PSI
 strata, and the evidence does not separate the effect of the WT-PSI region from the effect of the
 protein that carries it.
 
@@ -29,9 +31,11 @@ instrument, not a general gain.
 
 Adapting the encoder helps at a measured computational cost. Under identical data, folds and seeds,
 LoRA on ESM-2 35M lowers MAE from \nCampaignFrozenD{} to \nCampaignLoraD{} on the full range, with
-the same direction and adjusted paired interval support on the restricted range. The gain costs
-\nTLatLora{}~s per tile against \nTLatRidge{}~ms for the calibrated ridge; the three seeds share one
-outer partition, so they are repeated fits, and full fine-tuning was not evaluated.
+the same direction and adjusted paired interval support on the restricted range. Against predicting
+no effect it removes \nCampaignSkillLoraD{} of the error on development and \nTSkillLora{} on the
+held-out source, and none in the most stable stratum of either. The gain costs
+\nTLatLora{}~s per tile against \nTLatRidge{}~ms for the calibrated ridge, and full fine-tuning was
+not evaluated. The remaining error is the model's, not the labels': their error floor is \nRegFloorMae{}.
 
 A favourable development ranking does not establish robust transfer. Scored once on a locked
 same-laboratory source, the adapted recipe reaches MAE \nTLoraMae{} and wins both prespecified
@@ -62,7 +66,8 @@ actors, as engineering that is verified separately from the science it presents.
 
 \subsection{Program and Practical Application Potential}
 Two configurations of one application carry these results into use, and both were tested on the local
-computer. The local configuration runs without sign-in and provides single-peptide and tiled-protein
+computer. The local configuration runs in the accounts mode, with sign-in, in its standard stack and
+without sign-in in the one-user mode used for tests and development, and provides single-peptide and tiled-protein
 scoring, model choice and comparison, the seed spread of the ensemble, reference and clinical
 annotation, comparison against imported measurements, a protein-level footprint, a candidate list and
 report, persistent projects with durable jobs, a two-tier domain gate, administration, backup and
@@ -70,11 +75,13 @@ restore, and provenance-carrying export over \nAppTables{} tables and \nAppOpera
 operations in English and Vietnamese. Its backend suite passes \nAppCurPgLocalPassed{} cases on
 PostgreSQL and \nAppCurSqliteLocalPassed{} on SQLite, with \nAppCurVitest{} interface cases and
 \nAppCurRealLoraPassed{} browser cases against the real service on a copy of the data, the latter
-without the response-time cases and outside the account mode, and a job survives both processes
-being killed. The public configuration adds accounts, project roles, quotas
-and a guest demonstration; its access rules were tested as a matrix of \nAppMatrixRoutes{} routes
-against \nAppMatrixActors{} actors, and the security review and the real-backend run together found
-and fixed \nAppSecFixedTotal{} defects. It has not been deployed.
+without the response-time cases; the same browser suite also ran in the accounts mode with a dedicated
+test account, apart from the cases that do not apply there. A job survives both processes being
+killed. The accounts mode adds accounts, project roles and quotas, and the public configuration built
+on it a guest demonstration; the access rules were tested as a matrix of \nAppMatrixRoutes{} routes
+against \nAppMatrixActors{} actors. The acceptance of the first release fixed \nAppDefects{} defects,
+and the security review and the real-backend run of the account work found and fixed a further
+\nAppSecFixedTotal{}. It has not been deployed.
 
 The intended use is to shortlist substitutions for experimental follow-up, with the model, the source
 of every annotation and the domain evidence visible beside each prediction, so that a researcher can
@@ -103,8 +110,9 @@ High-WT-PSI regression and positive-probability shift show that favourable devel
 not establish robust transfer, and the adapted model is worse than predicting no effect in the most
 stable stratum. Runtime, precision and feature choices also differ across model families. Because the final
 refit, its calibrator lineage and inference parity are recorded, the obstacle to serving that model
-on a small server is cost rather than provenance: on the recorded local host it needs
-\nTLatLora{}~s per tile against \nTLatRidge{}~ms for the calibrated ridge. Earlier baseline
+on a small server is cost rather than provenance: in one recorded measurement through the
+containers on the development computer it needs \nTLatLora{}~s per tile against \nTLatRidge{}~ms for
+the calibrated ridge. Earlier baseline
 calibration and its domain gate cannot be assumed valid for a new serving model.
 No new wet-lab validation,
 E3-specific recognition, intact-protein prediction or clinical inference has been established.

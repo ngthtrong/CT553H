@@ -1,0 +1,47 @@
+% Package diagram 2 of 4: evidence and workspace (UC-03, 05, 06, 07, 09, 10, 12). SRS names; the
+% relations are the ones stated in the Relationships rows of these use cases. A dashed grey ellipse
+% is a use case of another package.
+%   UC-03 uses UC-01, 05, 06, 08, 10; UC-05 uses UC-01/08 and UC-09; UC-06 extends UC-01/08, its
+%   provenance comes from UC-07; UC-09 uses UC-10 and supplies UC-05; UC-10 supports UC-01/03/05/08/09;
+%   UC-12 uses UC-01/02 and UC-10, and its list may use UC-06 and UC-11.
+\begin{tikzpicture}[fig]
+  \draw[oiGrey, rounded corners=6pt] (1.65,0.75) rectangle (14.9,-9.85);
+  \node[font=\scriptsize\itshape, anchor=north, text=oiGrey] at (8.275,-9.9) {system boundary: Degron Footprint application};
+  % other packages (foreign use cases)
+  \node[ucforeign] (u11) at (2.95,-0.8)  {UC-11 Choose and\\compare models};
+  \node[ucforeign] (u2)  at (6.05,-0.8)  {UC-02 Rank\\substitutions};
+  \node[ucforeign] (u1)  at (9.2,-0.8)   {UC-01 Predict the\\effect matrix};
+  \node[ucforeign] (u8)  at (12.8,-0.8)  {UC-08 Analyse peptide\\batches or a whole\\protein};
+  \draw[ucgrp] (1.95,-2.2) rectangle (14.6,-9.1);
+  \node[ucgrptitle, anchor=north west] at (2.0,-9.12) {Evidence and workspace};
+  \node[ucnode] (u12) at (4.0,-3.7)   {UC-12 Report and\\shortlist for an\\experiment};
+  \node[ucnode] (u5)  at (9.0,-3.7)   {UC-05 Compare with\\measured data};
+  \node[ucnode] (u6)  at (13.0,-3.7)  {UC-06 View ClinVar\\and approved\\reference annotations};
+  \node[ucnode] (u10) at (3.9,-6.4)   {UC-10 Manage\\projects and\\history};
+  \node[ucnode] (u9)  at (6.1,-8.2)   {UC-09 Import\\experimental\\observations};
+  \node[ucnode] (u3)  at (9.3,-6.1)   {UC-03 Export\\results with\\provenance};
+  \node[ucnode] (u7)  at (13.1,-6.4)  {UC-07 View model\\and data\\provenance};
+  \node[font=\tiny\itshape, text=oiGrey!70!black, align=center] at (3.15,-8.3) {supports UC-01, 03,\\05, 08 and 09};
+  \node[font=\tiny\itshape, text=oiGrey!70!black, align=center] at (13.1,-7.85) {supplies evidence to all\\result and export views};
+  \node[font=\tiny\itshape, text=oiGrey!70!black, align=center] at (9.3,-7.5) {also uses UC-01 and UC-08,\\the results it exports};
+  \ucstick{(0.75,-5.9)}{res}{Researcher}
+  \draw[ucassoc] (res) ++(0.3,0.1) -- (1.95,-4.2);
+  \draw[ucassoc] (res) ++(0.3,-0.1) -- (1.95,-7.4);
+  % extend (UC-06 extends UC-01 and UC-08)
+  \draw[ucrel] (u6) -- node[ucrellbl, sloped, above=0.5pt, pos=0.4] {\guillemotleft extend\guillemotright} (u1);
+  \draw[ucrel] (u6) -- node[ucrellbl, sloped, above=0.5pt, pos=0.45] {\guillemotleft extend\guillemotright} (u8);
+  % uses, supplies, may use
+  \draw[ucuse] (u12) -- node[ucuselbl, sloped, above=0.5pt, pos=0.3] {\guillemotleft uses\guillemotright} (u1);
+  \draw[ucuse] (u12) -- node[ucuselbl, sloped, above=0.5pt, pos=0.4] {\guillemotleft uses\guillemotright} (u2);
+  \draw[ucuse] (u12) -- node[ucuselbl, sloped, above=0.5pt, pos=0.4] {\guillemotleft may use\guillemotright} (u11);
+  \draw[ucuse] (u12) -- node[ucuselbl, sloped, above=0.5pt, pos=0.5] {\guillemotleft uses\guillemotright} (u10);
+  \draw[ucuse] (u12) to[bend right=18] node[ucuselbl, sloped, below=0.5pt, pos=0.62] {\guillemotleft may use\guillemotright} (u6);
+  \draw[ucuse] (u5) -- node[ucuselbl, sloped, above=0.5pt, pos=0.5] {\guillemotleft uses\guillemotright} (u1);
+  \draw[ucuse] (u5) -- node[ucuselbl, sloped, above=0.5pt, pos=0.35] {\guillemotleft uses\guillemotright} (u8);
+  \draw[ucuse] (u3) -- node[ucuselbl, right=1pt] {\guillemotleft uses\guillemotright} (u5);
+  \draw[ucuse] (u3) -- node[ucuselbl, sloped, above=0.5pt, pos=0.5] {\guillemotleft uses\guillemotright} (u6);
+  \draw[ucuse] (u3) -- node[ucuselbl, sloped, above=0.5pt, pos=0.45] {\guillemotleft uses\guillemotright} (u10);
+  \draw[ucuse] (u9) -- node[ucuselbl, sloped, above=0.5pt, pos=0.5] {\guillemotleft uses\guillemotright} (u10);
+  \draw[ucuse] (u9) -- node[ucuselbl, sloped, above=0.5pt, pos=0.78] {\guillemotleft supplies\guillemotright} (u5);
+  \draw[ucuse] (u7) -- node[ucuselbl, right=1pt] {\guillemotleft supplies\guillemotright} (u6);
+\end{tikzpicture}

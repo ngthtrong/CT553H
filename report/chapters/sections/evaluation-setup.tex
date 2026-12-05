@@ -19,9 +19,9 @@ The label remains the replicate-mean $\Delta$PSI from the Zhang reporter assay
 Groups combine whole-proteome cov80 clusters, additional bidirectional cov50 similarity hits and
 exact-sequence unions. This is heuristic homology control, not a proof of biological independence,
 and on this population it merges few peptides: \nVthreeNPeptides{} peptides fall into
-\nVthreeNGroups{} groups, so the group folds and the group bootstrap are close to peptide-level
-ones here. The held-out source is grouped more strongly, with \nTPeptides{} peptides in
-\nTGroups{} groups.
+\nVthreeNGroups{} groups (\nVthreeGroupRatio{} groups per peptide), so the group folds and the group
+bootstrap are close to peptide-level ones here. The held-out source is grouped more strongly, with
+\nTPeptides{} peptides in \nTGroups{} groups (\nTGroupRatio{} groups per peptide).
 Scanning data are partitioned by group before fitting into development, held-out source and
 saturation-overlap subsets; overlapping scanning groups do not supply transfer-training labels.
 
@@ -72,8 +72,8 @@ predictions are finite and there are no duplicate seed/cell keys. An independent
 recalculates MAE for all 41 local recipes, full metrics for the four matched core recipes, core
 probability Brier scores and locked-transfer metrics from saved predictions. It also verifies all
 32 files in the pinned dataset manifest and the 15 seed-specific inner split-role sets. The hosted-GPU
-metrics remain the recorded analysis, with its artefact identities rechecked. The 88 rows are correlated
-development estimates, including controls and
+metrics remain the recorded analysis, with its artefact identities rechecked. The 88 rows (86 distinct specifications; two are re-runs of another row, marked in the table, that serve as
+within-stage controls) are correlated development estimates, including controls and
 learning-curve variants, not 88 independently trained model families or validation cohorts.
 The interrupted hosted-GPU tuning control has only one seed and is explicitly marked in the appendix.
 

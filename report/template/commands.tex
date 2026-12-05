@@ -29,10 +29,12 @@
   \textbf{GRADUATION THESIS}\par
   \textbf{\parbox{.62\textwidth}{\centering\setstretch{1.3}\DegreeName}}\par
   \textbf{\ProgramName}\par}
+% The faculty cover prints the title (and subtitle) in capitals; \ThesisTitle keeps the registered
+% wording and case for the commitment page, the PDF metadata and the slide deck.
 \newcommand{\ThesisCoverTitle}{%
-  {\fontsize{16bp}{21bp}\selectfont\bfseries\ThesisTitle\par}%
+  {\fontsize{16bp}{21bp}\selectfont\bfseries\MakeUppercase{\ThesisTitle}\par}%
   \ifx\ThesisSubtitle\ThesisEmpty\else
-    \vspace{3mm}{\bfseries\ThesisSubtitle\par}%
+    \vspace{3mm}{\bfseries\MakeUppercase{\ThesisSubtitle}\par}%
   \fi}
 \newcommand{\ThesisCoverFooter}{\textbf{\textit{\ThesisLocation, \ThesisDate}}\par}
 

@@ -15,7 +15,8 @@ stronger claim would need.
   RQ1 & Expanding training coverage helps ridge under both the restricted-test follow-up and the
   full-PSI protocol. Full-PSI gains concentrate at high WT PSI\@. & Added protein groups and wider
   label coverage change together. Full-range training is not uniformly preferable for LoRA\@;
-  an independent population is needed to assess this trade-off. \\[4pt]
+  an independent population is needed to assess this trade-off. That stratum is also the one where
+  no recipe reaches the zero predictor. \\[4pt]
   RQ2 & Ordered W5 improves restricted-benchmark ranking. Matched frozen-ESM CNN improves
   full-PSI MAE over its pointwise control. & CNN/mCNN point ranks do not establish a universal
   architecture winner. Feature recipes, model sizes and runtimes are not fully matched across families. \\[4pt]
@@ -28,7 +29,9 @@ stronger claim would need.
   the advantage on the held-out source. & LoRA has greater recorded computation cost and, on the
   recorded host, a per-tile serving latency two orders of magnitude above the proposed target.
   Full fine-tuning is not evaluated in this campaign, so cost-normalised benefit and independent
-  replication are unmeasured. \\[4pt]
+  replication are unmeasured. Against the zero predictor rather than its matched control, the
+  adapted recipe removes about a sixth of the error overall and none of it in the most stable
+  stratum. \\[4pt]
   RQ5 & Group-aware OOF evaluation and seed, fold and residual diagnostics quantify development
   behaviour. Locked W5-D transfer has useful positive ranking but an unresolved mean MAE gain. The
   refit extends both prespecified contrasts to the held-out source, and a test fixed in advance

@@ -69,8 +69,9 @@ not mean perfect calibration.
 \subsection{Three-Class Calibration of the Campaign Models}\label{sec:campaign-calibration-transfer}
 Table~\ref{tab:campaign-calibration} distinguishes probabilistic quality from ranking. Both LoRA
 arms lower multiclass Brier score relative to their frozen controls and the inner-prior baseline.
-The peptide-macro LoRA-minus-frozen Brier differences are $-0.01572$ for B and $-0.01349$ for D,
-with descriptive 95\% group intervals $[-0.01986,-0.01152]$ and $[-0.01736,-0.00970]$.
+The peptide-macro LoRA-minus-frozen Brier differences are $\nCalLoraBrierB{}$ for B and
+$\nCalLoraBrierD{}$ for D, with descriptive 95\% group intervals $\nCalLoraBrierBCI{}$ and
+$\nCalLoraBrierDCI{}$.
 However, positive-event ECE increases. Reliability curves in Figure~\ref{fig:campaign-calibration}
 show overconfidence in high-probability bins, which contain fewer cells. A lower Brier score does
 not establish uniformly better calibration. These calibrators are cross-validated rather than
@@ -86,6 +87,64 @@ supplies them.
   \label{tab:campaign-calibration}
   \input{assets/ch4/tab-campaign-calibration}
 \end{table}
+
+\subsection{Position-Level Footprint}\label{sec:footprint}
+The application reports a footprint, the mean effect of the substitutions at each position, so the
+question that matters for that output is whether the models locate the sensitive positions, not
+only whether they predict single cells. This subsection is a post-hoc descriptive analysis of the
+stored out-of-fold predictions of the four core recipes; no model was refitted. The raw footprint of
+a peptide is the mean predicted or measured $\Delta$PSI over the substitutions at a position, and a
+position enters only with at least 10 measured substitutions. The primary measure is the Spearman
+correlation across positions between the predicted and the measured footprint of one peptide,
+averaged over peptides. Peptides with fewer than 20 usable positions are excluded
+(\nFpExcluded{} of \nVthreeNPeptides{}), leaving \nFpScored{}. The probability footprint compares
+the mean calibrated positive probability with the share of cells at $\Delta\mathrm{PSI}\geq1$ and is
+defined for the \nFpProbScored{} peptides whose positions differ in that share. The top-3 overlap
+counts how many of the three highest-ranked positions are also among the three highest measured;
+chance gives $9/28=\nFpChance{}$. The positional prior predicts each peptide from the mean footprint
+by position index in the other outer folds. Intervals are 95\% bootstrap intervals over protein
+groups (\nFpBootstrap{} resamples).
+
+\begin{table}[htbp]
+  \centering
+  \caption[Position-level footprint agreement]{Position-level footprint agreement of the out-of-fold predictions, post hoc
+  and descriptive. Spearman is taken across the positions of each peptide and averaged over the
+  \nFpScored{} scored peptides (\nFpProbScored{} for the probability footprint); the last row gives
+  the chance level of the top-3 overlap and the ceiling implied by the two experimental halves of
+  the label. ``$\geq1$ of 3'' is the share of peptides with at least one shared position.}
+  \label{tab:footprint}
+  \input{assets/ch4/tab-footprint}
+\end{table}
+
+The footprint carries a real signal (Table~\ref{tab:footprint}). LoRA-D reaches a Spearman of
+\nFpRhoLoraD{}, interval \nFpRhoCILoraD{}, against \nFpPriorRho{}, interval \nFpPriorRhoCI{}, for the positional prior,
+so the position index alone does not explain it, and its top-3 overlap of \nFpTopLoraD{} is
+\nFpTopRatio{} times the chance level. Adapting the encoder raises the Spearman by
+\nFpContrastD{} on D (interval \nFpContrastDCI{}) and \nFpContrastB{} on B (interval \nFpContrastBCI{}),
+both above zero, which agrees in direction with the cell-level result. The gap to the ceiling of
+\nFpCeiling{} remains wide, and the probability footprint is weaker (\nFpProbLoraD{}). The adapted
+recipes do not improve the share of peptides with at least one shared top-3 position (\nFpOneLoraD{}\%
+for LoRA-D against \nFpOneFrozenD{}\% for frozen-D), and \nFpNegLoraD{} peptides still show a negative
+footprint correlation for LoRA-D (\nFpNegFrozenD{} for the frozen recipes). The predicted footprints
+are also flatter than the measured ones (mean standard deviation \nFpPredSdLoraD{} against
+\nFpMeasSd{}), the position-level form of the under-dispersion of Section~\ref{sec:regression-diagnostics}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{assets/ch4/fig-footprint.pdf}
+  \caption[Measured and predicted substitution matrices with footprints]{Measured and predicted substitution matrices with footprints for LoRA-D. Rows are the peptides whose
+  cell-level MAE is nearest to the 10th, 50th and 90th percentile among the scored peptides, chosen
+  by MAE and not by footprint agreement; columns show the measured matrix, the predicted matrix and
+  the mean $\Delta$PSI per position. Colour is clipped at $\pm1.5$ and wild-type cells are grey. The
+  statistics in the corner are the cell-level MAE and the footprint Spearman of that peptide.}
+  \label{fig:footprint}
+\end{figure}
+
+Figure~\ref{fig:footprint} shows what the averages hide. In the easy peptide the model follows
+the stabilised N-terminal block (Spearman \nFpExARho{}, MAE \nFpExAMae{}); in the median one it recovers
+part of the profile (\nFpExBRho{}, \nFpExBMae{}); in the 90th-percentile peptide a strong stabilisation
+over roughly the first twelve positions is largely missed (\nFpExCRho{}, \nFpExCMae{}). The three
+examples are not a sample. The footprint can point at regions to inspect; its height is not an effect size.
 
 \input{chapters/sections/prioritization-results}
 

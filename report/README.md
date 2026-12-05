@@ -19,7 +19,37 @@ Bản luận văn đang viết của **Nguyễn Thanh Trọng** (B2305615), GVHD
 
 Bản làm việc được tạo từ [template sạch](../reportTemplate/README.md), đã điền metadata và nội dung đề tài; không dùng thư mục template gốc để viết luận văn.
 
-**Trạng thái 01/12/2026c (mới nhất):** đã sửa hai mục Khoa xếp chặn nộp. Trang *Thesis Revision Confirmation*
+**Trạng thái 02/12/2026e (mới nhất):** thêm Bảng 4.2 (các độ đo ở §4.1.2) và §4.7.3 "Where the Residual Sits and What the Seed Spread Says"
+(Hình 4.8, 4.9, Bảng 4.15) từ phân tích post-hoc [error-structure-2026-12-02](../research/error-structure-2026-12-02/README.md):
+bias theo vị trí/amino acid yếu (nhóm giải thích 0,6% tổng bình phương so với 0,5% kỳ vọng; chỉ có dự đoán thấp hơn ở giữa cửa sổ và Pro),
+phân bố Spearman theo peptide rộng (LoRA-D trung vị 0,53, 13 peptide dưới 0,2), seed spread chủ yếu theo cỡ dự đoán (riêng phần 0,08).
+**206 trang**, 51 hình, 75 bảng, mọi kiểm tra 0 chặn, cảnh báo bố cục 14 (giảm 2). Kết luận chưa cập nhật. Biên bản:
+[report-validation-2026-12-02-structure.md](report-validation-2026-12-02-structure.md).
+
+*Trạng thái 02/12/2026d (lịch sử):* thêm §4.8.3 "Position-Level Footprint" (Bảng 4.24, Hình 4.11) từ phân tích post-hoc
+[footprint-position-2026-12-02](../research/footprint-position-2026-12-02/README.md): footprint theo vị trí có tín hiệu thật
+(Spearman LoRA-D 0,594 so với 0,067 của positional prior; top-3 gấp 5,1 lần ngẫu nhiên) nhưng còn xa trần 0,973 và dự đoán
+phẳng hơn đo; ví dụ phân vị 90 bỏ sót vùng ổn định mạnh. **203 trang**, 49 hình, 73 bảng, mọi kiểm tra 0 chặn, cảnh báo bố
+cục không tăng. Kết luận và Bảng 4.26 chưa cập nhật. Biên bản: [report-validation-2026-12-02-footprint.md](report-validation-2026-12-02-footprint.md).
+
+*Trạng thái 02/12/2026c (lịch sử):* thêm §4.6 "Predicted Scale and the Measurement Floor" (Hình 4.7, Bảng 4.13) từ phân tích
+post-hoc [regression-metrics-2026-12-02](../research/regression-metrics-2026-12-02/README.md): slope hiệu chuẩn ≈ 1 nhưng dự đoán
+thiếu phân tán (SD 0,358 so với 0,620), sàn MAE từ hai nửa thí nghiệm 0,1384, trần tương quan 0,9084; sai số ở ô hiệu ứng mạnh
+gấp 5,7–7,0 lần sàn, nên là sai số của mô hình chứ không phải nhiễu nhãn. **201 trang**, 48 hình, 72 bảng, mọi kiểm tra 0 chặn,
+cảnh báo bố cục không tăng. Biên bản: [report-validation-2026-12-02-regression.md](report-validation-2026-12-02-regression.md).
+
+*Trạng thái 02/12/2026b (lịch sử):* bổ sung mốc *dự đoán 0* cho quần thể phát triển W, để bảng của W theo cùng chuẩn
+trình bày đã dùng cho tập chuyển giao T. Bảng 4.11 thêm cột Skill/Bias và hàng Zero predictor; Bảng 4.12 thêm cột Zero
+và hai cột frozen, qua đó công bố rằng ở tầng WT PSI > 5 **không recipe nào thắng mốc dự đoán 0** (23 peptide, mô tả,
+chưa có khoảng tin cậy). Chỉ đọc lại số đã có trong hồ sơ audit; không train, không thêm nguồn. **198 trang**, 47 hình,
+71 bảng, mọi kiểm tra 0 chặn, cảnh báo bố cục không tăng so với bản nền. Biên bản:
+[report-validation-2026-12-02-zero-baseline.md](report-validation-2026-12-02-zero-baseline.md).
+
+*Trạng thái 02/12/2026 (lịch sử):* đợt sửa theo quyết định của Trọng ngày 02/12 (bìa in hoa, trích dẫn, tên UC khớp SRS,
+bốn sơ đồ use case theo gói, số liệu mục 9–16 của lượt rà P6, chế độ accounts của stack local). **197 trang**, 47 hình,
+71 bảng, mọi kiểm tra 0 chặn. Biên bản: [report-validation-2026-12-02.md](report-validation-2026-12-02.md).
+
+*Trạng thái 01/12/2026c (lịch sử):* đã sửa hai mục Khoa xếp chặn nộp. Trang *Thesis Revision Confirmation*
 nay nằm sau công tắc `\ifPostDefence` (mặc định tắt: bản trước bảo vệ không in trang này, cũng không in dòng
 *Reporting date*); Tóm tắt và Abstract chuyển xuống sau bảng thuật ngữ theo mục lục của hướng dẫn gốc, Tóm tắt
 trước. **189 trang**, mọi kiểm tra 0 chặn. Còn 16 mục chờ Trọng. Biên bản:

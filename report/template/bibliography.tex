@@ -9,6 +9,10 @@
 \ifThesisBiblatex
   \usepackage[backend=biber,style=ieee,sorting=none]{biblatex}
   \addbibresource{\ThesisBibDatabase.bib}
+  % One author rule for the whole list (IEEE editorial style, as declared in ieee.bbx): up to six
+  % authors are all listed; seven or more print the first author and "et al.". ieee.cbx raises
+  % minnames to 3 for citations, which otherwise leaks into the list and mixes the two forms.
+  \ExecuteBibliographyOptions{maxbibnames=6,minbibnames=1}
   \DeclareLanguageMapping{vietnamese}{english}
   \let\citep\cite
   \let\citet\textcite

@@ -5,7 +5,9 @@
 % Official titles registered with the committee, supplied by the author on
 % 29 November 2026; they replace the 17 November wording (D-1/D-3, see
 % report/title-sync-validation-2026-11-29.md). Preserve the author's wording and
-% capitalization exactly, including "Degron" in the Vietnamese title.
+% capitalization exactly, including "Degron" in the Vietnamese title. Both covers print it in
+% capitals through \ThesisCoverTitle (template/commands.tex), as the faculty template requires
+% (decision of 2 December 2026); the commitment page and the PDF metadata keep this case.
 \newcommand{\ThesisTitle}{Predicting the Effects of Single-Residue Mutations on PSI in Degron Reporter Assays and Developing a Web Application}
 % This command is the tracked authority for the Vietnamese title; the slide deck
 % reads it from here. It is metadata only and is not typeset by the templates.
@@ -41,7 +43,7 @@
 % (\PostDefencetrue) for the copy handed in after the committee meets; the reporting date above is
 % printed on that page only.
 \newif\ifPostDefence
-\PostDefencefalse
+\PostDefencetrue
 \newcommand{\CommitteeMemberOne}{\DottedField[7cm]}
 \newcommand{\CommitteeMemberTwo}{\DottedField[7cm]}
 \newcommand{\CommitteeMemberThree}{\DottedField[7cm]}

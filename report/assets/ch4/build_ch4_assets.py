@@ -532,6 +532,8 @@ def v3contrast(a, b):
 for name, key in [('NPeptides', 'saturation_peptides'), ('NGroups', 'saturation_groups'),
                   ('NCells', 'saturation_cells'), ('NScanCells', 'scan_cells')]:
     M('Vthree' + name, f'{v3data[key]:,}'.replace(',', r'\,'))
+# Groups per peptide: how much the group split merges (1.00 would mean no merging at all).
+M('VthreeGroupRatio', f"{v3data['saturation_groups'] / v3data['saturation_peptides']:.2f}")
 v3recipes = [
     ('RidgeB', 'ordered-w5-B', r'Ridge W5, train $\mathrm{PSI}_{\mathrm{WT}}\le4$'),
     ('RidgeD', 'ordered-w5-D', 'Ridge W5, full range'),
@@ -563,7 +565,7 @@ rows = []
 for label, a, b in comparisons:
     comparison = v3contrast(a, b)
     interval = comparison['ci_adjusted'] if comparison['multiplicity'] > 1 else comparison['ci95']
-    rows.append([label, sg(comparison['delta'], 5), ci(interval)])
+    rows.append([label, sg(comparison['delta'], 4), ci(interval)])
 table('tab-v3-comparisons', 'Xrr', ['Paired comparison', r'$\Delta$MAE', 'Cluster-bootstrap CI'],
       rows, [F_V3], size=r'\footnotesize')
 cnncomparison = v3contrast('esm2_35m-cnn-D', 'esm2_35m-pointwise-D')

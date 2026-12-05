@@ -87,6 +87,13 @@ not independent external validation. This boundary is the first entry of
 Table~\ref{tab:transfer-limits} and is repeated with every transfer claim in
 Section~\ref{sec:transfer-refit}.
 
+The full-range arm D was designated when the retrospective replay was locked: after the development
+out-of-fold results on W, including their errors by WT-PSI stratum, were known, but before any
+transfer result for the models compared here. It was chosen to match the full-range ridge reference,
+not because it had the lower development error (LoRA-D minus LoRA-B: \nArmDelta{} MAE). The choice
+of arm is therefore fixed before any transfer outcome, informed by development results, and is not
+preregistered against the development data.
+
 \paragraph{Refit design.}
 Both recipes start again from the ESM-2 35M backbone at revision \nTBaseRevision{}
 \citep{lin2023esm} with the head initialisation of the corresponding seed. The adapter keeps rank
@@ -122,36 +129,27 @@ effect and calibrated $P(\Delta\mathrm{PSI}\geq1)$ remain separate fields for bo
 
 
 \addsec{Part B: Software Design and Implementation}
-% Overall diagrams of Part B (use case overview, architecture, CDM/LDM/PDM, deployment view) were
-% updated once for the system frozen at the end of plan-system and block D (plan-report section 6).
+% Overall diagrams of Part B (architecture, CDM/LDM/PDM, deployment view) were updated once for the
+% system frozen at the end of plan-system and block D (plan-report section 6). The use case overview
+% moved to Chapter 1 on 2 Dec 2026 (faculty template: diagram before the specification tables).
 
 \section{System Overview}
 \subsection{Product Context}
 The research pipeline prepares data, trains and evaluates models offline. One local web application
 loads a frozen model and reference snapshots; it supports researchers choosing substitutions for
-follow-up experiments. In the standard local configuration, runtime input and project observations
-stay on the local computer and the user is a single trusted operator, with no accounts, no roles and
-no sharing between users. A separate public configuration adds accounts, roles in shared projects and a
-guest demonstration for a time-limited demonstration on a small server; it has been implemented and
-tested on the local computer but not deployed, and it leaves the local configuration unchanged.
-
-\begin{figure}[htbp]
-  \centering
-  \input{assets/figures/app-usecases}
-  \caption[Use cases of the application]{Use cases of the application, grouped by the user's question. An actor linked to a dashed
-  group takes part in every use case of that group. In the local configuration only the researcher
-  exists, operates the workspace without signing in and also performs UC-13; the guest, the roles and
-  the administrator exist only in the public configuration, whose access rules are given in
-  Table~\ref{tab:access-model}. The blue arrows mark where one use case supplies another: a prediction
-  can be exported, a saved analysis can be compared with measurements, and a comparison needs a
-  committed imported dataset.}
-  \label{fig:app-usecases}
-\end{figure}
+follow-up experiments. In the local configuration, runtime input and project observations stay on
+the local computer. The application runs in one of two modes: in the one-user mode, the default of the
+source code and of every automated suite, the user is a single trusted operator with no accounts, no
+roles and no sharing; in the accounts mode, with which the standard local stack starts, researchers
+sign in, hold roles in shared projects and are bound by quotas. A separate public configuration builds
+on the accounts mode for a time-limited demonstration on a small server and adds a guest demonstration
+and the services of a public host; it has been implemented and tested on the local computer but not
+deployed, and it leaves the one-user mode unchanged.
 
 \subsection{Functional Overview}
-The application covers UC-01 to UC-19 of Chapter~\ref{chap:problem}. Figure~\ref{fig:app-usecases}
-groups them by the question the user is asking and shows the three actors of the public
-configuration, and Table~\ref{tab:app-functions} maps each delivered capability to its use cases and
+The application covers UC-01 to UC-19 of Chapter~\ref{chap:problem}, whose overall use case diagram
+(Figure~\ref{fig:app-usecases}) shows them with the three actors of the public configuration and the
+include and extend relations of the specification. Table~\ref{tab:app-functions} maps each delivered capability to its use cases and
 functional requirements (FR) of the software requirements specification. Implementation comprises
 \nAppTables{} database tables created by \nAppMigrations{} migrations and \nAppPaths{} API paths
 carrying \nAppOperations{} operations, against \nAppFirstPaths{} paths and \nAppFirstOperations{}
@@ -167,7 +165,7 @@ The capabilities fall into four groups, which are the sections of Table~\ref{tab
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{0.95cm}>{\raggedright\arraybackslash}p{1.45cm}>{\raggedright\arraybackslash}p{9.35cm}@{}}
   \caption[Delivered capabilities by use case and requirement]{Delivered capabilities by use case and requirement. UC and FR numbers refer to the use
   cases of Chapter~\ref{chap:problem} and the requirements specification; rows marked ``public''
-  exist only in the public configuration.}\label{tab:app-functions}\\
+  exist only in the accounts mode.}\label{tab:app-functions}\\
   \toprule
     Capability & UC & FR & What the user receives \\
     \midrule
@@ -414,7 +412,7 @@ account that still owns a project, so the application must first hand each such 
 or delete it with its files.
 
 \subsection{Physical Data Model}
-Table~\ref{tab:app-pdm} is the implemented schema, read from the object-relational mapping of the service and cross-checked against the migrations: \nAppTables{} tables created by \nAppMigrations{} migrations. The initial migration creates \nAppTablesInitial{} of them, the workspace migration \nAppTablesWorkspace{} and the account migration \nAppTablesAccounts{}; the remaining \nAppTablesLater{} keep several reference releases, record sequence features, store model comparisons and track live workers. The check is mechanical, so the table cannot drift from the code: the generator fails if a mapped table is missing from the migrations or the reverse.
+Table~\ref{tab:app-pdm} is the implemented schema, read from the object-relational mapping of the service and cross-checked against the migrations: \nAppTables{} tables created by \nAppMigrations{} migrations. Migration \nAppPostGateMigration{} was added after the acceptance run of Chapter~\ref{chap:evaluation}, which covered the first \nAppMigrationsGate{}; it creates no table and only gives datasets, comparisons and model comparisons an insertion-sequence column, so their listings keep the order in which rows were saved. The initial migration creates \nAppTablesInitial{} of them, the workspace migration \nAppTablesWorkspace{} and the account migration \nAppTablesAccounts{}; the remaining \nAppTablesLater{} keep several reference releases, record sequence features, store model comparisons and track live workers. The check is mechanical, so the table cannot drift from the code: the generator fails if a mapped table is missing from the migrations or the reverse.
 
 Three properties of that table carry design intent. The check constraints are where the state
 machines of Figure~\ref{fig:app-job-states} actually live, which is why an invalid state cannot be
@@ -439,7 +437,7 @@ one release in use, so activating a new release cannot leave two in use at once.
 \end{figure}
 
 
-The implemented schema departs from the logical design in two recorded ways: some surrogate keys and nullability choices differ, and the workspace tables carry operational columns, such as the worker lease fields that the durable queue needs. Legacy share-link tables also remain in the schema but are not a feature: the public-sharing requirement was retired, the tables are not used as project history, and the public configuration switches their routes off entirely.
+The implemented schema departs from the logical design in two recorded ways: some surrogate keys and nullability choices differ, and the workspace tables carry operational columns, such as the worker lease fields that the durable queue needs and the insertion-sequence column that orders listings. Legacy share-link tables also remain in the schema but are not a feature: the public-sharing requirement was retired, the tables are not used as project history, and the public configuration switches their routes off entirely.
 
 \begin{table}[htbp]
   \centering
@@ -707,7 +705,7 @@ with its row counts. Export of a \nAppProteinTiles{}-window job manifest produce
 \FloatBarrier
 
 \section{Accounts, Roles and Access Control}\label{sec:app-access}
-This section designs the part of the application that exists only in the public configuration:
+This section designs the part of the application that exists only in the accounts mode:
 who may call which route, how an account lives and ends, and what the server keeps about its users.
 The local configuration contains the same code but never activates it; its behaviour, contract and
 tests are unchanged, which the test suite checks by running every earlier case in both
@@ -790,18 +788,19 @@ Section~\ref{sec:app-security-tests}.
 application, the account rules by their own cases, and the whole public configuration on the local
 computer; Section~\ref{sec:app-security-tests} reports the results. Two limits are recorded here
 because they belong to the design: the command-line interface and the Python client cannot yet sign
-in, so they work only against the local configuration, and storage use is computed by reading the
+in, so they work only against the one-user mode, and storage use is computed by reading the
 project directory on each check, which suits a few dozen users rather than a large service.
 
 % Overall section updated for the frozen system (plan-report 6.2, 6.8).
 \section{Deployment View}\label{sec:local-execution}
-The application has two configurations, drawn side by side in Figure~\ref{fig:app-deployment}. The \emph{local configuration} is the standard one, and every result of this thesis was produced in it. One computer hosts the browser, API, workers, database and workspace files. On the host, the API and the worker run as two processes or as one process with the worker embedded; in containers, the database, API, worker and web server come up together, with a one-off container that loads the prepared reference data read-only. Only the web server publishes a port, on the loopback address. There is no sign-in: the person at the computer is the operator and owns every project. The same code supports PostgreSQL~16, the accepted local database, and SQLite for isolated development and tests.
+The application has two configurations, drawn side by side in Figure~\ref{fig:app-deployment}. The \emph{local configuration} is the standard one, and every research result of this thesis was produced in it. One computer hosts the browser, API, workers, database and workspace files. On the host, the API and the worker run as two processes or as one process with the worker embedded; in containers, the database, API, worker and web server come up together, with a one-off container that loads the prepared reference data read-only. Only the web server publishes a port, on the loopback address. The standard stack starts the API in the accounts mode, so the person at the computer signs in with an account and owns the projects of that account; a one-user mode without sign-in, in which that person is the operator and owns every project, is started by a separate command and is the default of the source code and of the automated suites. The same code supports PostgreSQL~16, the accepted local database, and SQLite for isolated development and tests.
 
 \begin{figure}[htbp]
   \centering
   \input{assets/figures/app-deployment}
-  \caption[Deployment of the local and the public configuration]{Deployment of the local and the public configuration. (a)~The standard local
-  configuration publishes one port on the loopback address and asks for no sign-in. (b)~The public
+  \caption[Deployment of the local and the public configuration]{Deployment of the local and the public configuration. (a)~The local
+  configuration publishes one port on the loopback address; its standard stack asks for sign-in
+  (accounts mode) and its one-user mode asks for none. (b)~The public
   configuration adds a TLS entry service, switches the API to accounts and access rules, reaches the
   administration view only through a tunnel to the server's loopback port, sends e-mail that carries
   only links and notices, and backs up the database encrypted to a key held off the server. The

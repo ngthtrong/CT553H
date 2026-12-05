@@ -5,21 +5,24 @@
 \begin{otherlanguage}{vietnamese}
 Một phép thay thế amino acid có thể làm thay đổi hoạt tính của degron, đoạn trình tự tham gia phân
 giải protein có chọn lọc. Luận văn dự đoán hiệu ứng này qua độ thay đổi chỉ số
-ổn định protein ($\Delta$PSI) trong thí nghiệm reporter peptide và đưa kết quả vào một ứng dụng web. Các mô hình được đánh giá bằng phép chia fold theo nhóm protein, chọn mô hình ở vòng
+ổn định protein ($\Delta$PSI) trong thí nghiệm reporter peptide và đưa kết quả vào ứng dụng web. Các mô hình được đánh giá bằng fold theo nhóm protein, chọn mô hình vòng
 trong và khoảng tin cậy bootstrap theo nhóm.
 
 Tập phát triển gồm \nVthreeNPeptides{} peptide, \nVthreeNCells{} ô đột biến và \nVthreeNGroups{}
 nhóm protein. Với hồi quy ridge dùng ngữ cảnh $\pm$5 residue, huấn luyện trên toàn dải PSI của trình
 tự hoang dã (WT) thay vì chỉ WT PSI không quá 4 làm sai số tuyệt đối trung bình (MAE) tính theo
-peptide giảm từ \nVthreeRidgeB{} xuống \nVthreeRidgeD{}. Một nghiên cứu có đối chứng so sánh chín mô hình ngôn ngữ protein đóng băng và 60 lượt huấn luyện
-ghép cặp của ESM-2 35M có và không có thích nghi hạng thấp (LoRA). Thích nghi làm MAE
-giảm còn \nCampaignLoraB{} khi giới hạn dải huấn luyện và \nCampaignLoraD{} khi huấn luyện toàn dải;
-khoảng tin cậy theo nhóm ủng hộ cả hai mức cải thiện so với encoder đóng băng.
+peptide giảm từ \nVthreeRidgeB{} xuống \nVthreeRidgeD{} (siêu tham số chọn trên validation toàn dải).
 
-Trong đánh giá hồi cứu chọn mười đột biến mỗi peptide với cùng ngân sách \nPrioritySelections{} lựa
+Sáu mươi lượt huấn luyện ghép cặp của ESM-2 35M so sánh thích nghi hạng thấp (LoRA) với đối chứng
+đóng băng; việc so sánh riêng chín mô hình ngôn ngữ protein đóng băng không phải phép kiểm có đối
+chứng về tiền huấn luyện. Thích nghi làm MAE
+giảm còn \nCampaignLoraB{} (dải huấn luyện giới hạn) và \nCampaignLoraD{} (toàn dải); khoảng tin cậy
+theo nhóm ủng hộ cả hai mức cải thiện so với đối chứng đóng băng.
+
+Trong đánh giá hồi cứu chọn mười đột biến mỗi peptide, cùng ngân sách \nPrioritySelections{} lựa
 chọn, mô hình LoRA huấn luyện toàn dải (LoRA-D) có Precision@10 dương \nPriorityLoraPrecision\%, so với
 \nPriorityWfivePrecision\% của ridge tham chiếu toàn dải và \nPriorityRandomPrecision\% của chọn ngẫu
-nhiên; mức hơn ridge \nPriorityDeltaWfive{} điểm phần trăm có khoảng tin cậy hiệu chỉnh 97.5\%
+nhiên; mức hơn ridge \nPriorityDeltaWfive{} điểm phần trăm, khoảng tin cậy hiệu chỉnh 97.5\%
 $\nPriorityWfiveCI{}$.
 
 LoRA-D huấn luyện lại trên toàn tập phát triển và chấm một lần trên tập cùng phòng thí nghiệm, đã
@@ -27,11 +30,11 @@ từng được khảo sát, gồm \nTPeptides{} peptide, đạt MAE \nTLoraMae{
 chứng đóng băng và \nTWfiveMae{} của ridge tham chiếu. Cả hai phép so sánh định trước đều nghiêng về
 thích nghi, nhưng dự đoán không có hiệu ứng lại tốt hơn LoRA-D ở nhóm WT PSI ổn định nhất.
 
-Ứng dụng React/FastAPI đã đạt kiểm thử nghiệm thu; ứng dụng chạy trên máy cục bộ, còn cấu hình công
-khai có tài khoản và phân quyền đã kiểm thử trên máy cục bộ, chưa triển khai. Trong phạm vi phát
-triển, bằng chứng ủng hộ mục tiêu về phương pháp và đánh giá, kèm mười giới hạn đã ghi nhận; đây
+Ứng dụng React/FastAPI đã đạt kiểm thử nghiệm thu và chạy trên máy cục bộ; cấu hình công khai
+(tài khoản, phân quyền) mới kiểm thử cục bộ, chưa triển khai. Trong phạm vi phát
+triển, bằng chứng ủng hộ mục tiêu về phương pháp và đánh giá, kèm mười giới hạn; đây
 không phải kiểm định độc lập ngoài nguồn, trên protein nguyên vẹn hay lâm sàng, cũng không đo lợi
 ích thí nghiệm ướt (wet lab).
 
-\par\vspace{6bp}\noindent\textbf{Từ khóa:} degron, độ bền protein, dự đoán hiệu ứng đột biến, hệ ubiquitin--proteasome, học máy.
+\par\vspace{6bp}\noindent\textbf{Từ khóa:} degron, độ bền protein, dự đoán hiệu ứng đột biến, ubiquitin--proteasome, học máy.
 \end{otherlanguage}

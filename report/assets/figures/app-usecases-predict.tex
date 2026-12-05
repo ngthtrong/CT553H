@@ -1,0 +1,40 @@
+% Package diagram 1 of 4: predict and rank (UC-01, 02, 04, 08, 11). Names are the SRS names
+% (system/srs.md section 3); relations are the ones stated in the Relationships rows of the
+% specification tables of these use cases. A dashed grey ellipse is a use case of another package.
+%   UC-01: extended by UC-11, UC-05, UC-06 and UC-10; UC-02: include UC-01 or a completed tile of UC-08;
+%   UC-04: continues to UC-01 or UC-08; UC-08: uses UC-01, UC-04, UC-10 and exports through UC-03;
+%   UC-11: extends UC-01 and UC-08, its comparison uses UC-10.
+\begin{tikzpicture}[fig]
+  \draw[oiGrey, rounded corners=6pt] (1.65,0.75) rectangle (14.3,-7.4);
+  \node[font=\scriptsize\itshape, anchor=north, text=oiGrey] at (7.975,-7.45) {system boundary: Degron Footprint application};
+  \draw[ucgrp] (1.95,0.05) rectangle (14.0,-3.95);
+  \node[ucgrptitle] at (2.0,0.07) {Predict and rank};
+  \node[ucnode] (u4)  at (5.4,-0.8)   {UC-04 Select a\\protein and tiles};
+  \node[ucnode] (u2)  at (10.4,-0.8)  {UC-02 Rank\\substitutions};
+  \node[ucnode] (u1)  at (3.7,-3.0)   {UC-01 Predict the\\effect matrix};
+  \node[ucnode] (u11) at (7.975,-3.0) {UC-11 Choose and\\compare models};
+  \node[ucnode] (u8)  at (12.25,-3.0) {UC-08 Analyse peptide\\batches or a whole\\protein};
+  % other packages
+  \node[ucforeign] (u5)  at (2.75,-6.0)  {UC-05 Compare\\with measured\\data};
+  \node[ucforeign] (u6)  at (6.35,-6.0)  {UC-06 View ClinVar\\and approved\\reference annotations};
+  \node[ucforeign] (u10) at (9.75,-6.0)  {UC-10 Manage\\projects and\\history};
+  \node[ucforeign] (u3)  at (12.85,-6.0) {UC-03 Export\\results with\\provenance};
+  \ucstick{(0.75,-3.0)}{res}{Researcher}
+  \draw[ucassoc] (res) ++(0.3,0.1) -- (1.95,-1.6);
+  \draw[ucassoc] (res) ++(0.3,-0.1) -- (1.95,-3.3);
+  % include / extend
+  \draw[ucrel] (u2) -- node[ucrellbl, sloped, above=0.5pt, pos=0.45] {\guillemotleft include\guillemotright} (u1);
+  \draw[ucrel] (u2) -- node[ucrellbl, sloped, above=0.5pt, pos=0.55] {\guillemotleft include\guillemotright} (u8);
+  \draw[ucrel] (u11) -- node[ucrellbl, above=0.5pt] {\guillemotleft extend\guillemotright} (u1);
+  \draw[ucrel] (u11) -- node[ucrellbl, above=0.5pt] {\guillemotleft extend\guillemotright} (u8);
+  \draw[ucrel] (u5) -- node[ucrellbl, sloped, above=0.5pt, pos=0.4] {\guillemotleft extend\guillemotright} (u1);
+  \draw[ucrel] (u6) -- node[ucrellbl, sloped, above=0.5pt, pos=0.45] {\guillemotleft extend\guillemotright} (u1);
+  \draw[ucrel] (u6) -- node[ucrellbl, sloped, above=0.5pt, pos=0.3] {\guillemotleft extend\guillemotright} (u8);
+  \draw[ucrel] (u10) -- node[ucrellbl, sloped, above=0.5pt, pos=0.2] {\guillemotleft extend\guillemotright} (u1);
+  % informal dependencies stated in the tables
+  \draw[ucuse] (u4) -- node[ucuselbl, sloped, above=0.5pt] {\guillemotleft continues\guillemotright} (u1);
+  \draw[ucuse] (u4) -- node[ucuselbl, sloped, above=0.5pt, pos=0.7] {\guillemotleft continues\guillemotright} (u8);
+  \draw[ucuse] (u8) -- node[ucuselbl, sloped, above=0.5pt, pos=0.3] {\guillemotleft uses\guillemotright} (u10);
+  \draw[ucuse] (u11) -- node[ucuselbl, sloped, above=0.5pt, pos=0.5] {\guillemotleft uses\guillemotright} (u10);
+  \draw[ucuse] (u8) -- node[ucuselbl, right=1pt] {\guillemotleft uses\guillemotright} (u3);
+\end{tikzpicture}

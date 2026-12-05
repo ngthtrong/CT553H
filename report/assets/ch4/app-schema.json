@@ -2,7 +2,7 @@
   "schema_version": 1,
   "generated_by": "report/assets/ch4/dump_app_schema.py",
   "orm_source": "system/app/backend/db/models.py",
-  "orm_sha256": "518ac50f320bb75846437265df4dfddd33ceef7bc13325498afa62b4ba652daa",
+  "orm_sha256": "86086ac710cfc30d92abd04ebc47fe5cb0a961bf4cce838b6190c2e813ee9bee",
   "migrations": [
     {
       "file": "0001_initial_schema.py",
@@ -154,6 +154,12 @@
         "user_session_expiry_idx",
         "user_session_user_idx"
       ]
+    },
+    {
+      "file": "0013_insertion_order_comparisons.py",
+      "sha256": "3ac474de3daacafbc5f0bf2d96635a1d7e6ea79a7a7f4ca5c0e7b8d50237c0be",
+      "creates": [],
+      "indexes": []
     }
   ],
   "table_count": 33,
@@ -324,18 +330,18 @@
       "checks": 2,
       "indexes": [
         {
-          "name": "clinvar_snapshot_date_idx",
-          "columns": [
-            "clinvar_file_date"
-          ],
-          "unique": false
-        },
-        {
           "name": "clinvar_snapshot_one_active",
           "columns": [
             "state"
           ],
           "unique": true
+        },
+        {
+          "name": "clinvar_snapshot_date_idx",
+          "columns": [
+            "clinvar_file_date"
+          ],
+          "unique": false
         }
       ],
       "created_in": "0009_clinvar_snapshots.py"
@@ -380,17 +386,17 @@
       "foreign_keys": [
         {
           "column": [
-            "source_id"
-          ],
-          "target": "data_source.source_id",
-          "ondelete": null
-        },
-        {
-          "column": [
             "etl_run_id"
           ],
           "target": "etl_run.etl_run_id",
           "ondelete": "CASCADE"
+        },
+        {
+          "column": [
+            "source_id"
+          ],
+          "target": "data_source.source_id",
+          "ondelete": null
         }
       ],
       "unique": [],
@@ -417,18 +423,18 @@
       "checks": 3,
       "indexes": [
         {
-          "name": "feature_snapshot_release_idx",
-          "columns": [
-            "feature_release"
-          ],
-          "unique": false
-        },
-        {
           "name": "feature_snapshot_one_active",
           "columns": [
             "state"
           ],
           "unique": true
+        },
+        {
+          "name": "feature_snapshot_release_idx",
+          "columns": [
+            "feature_release"
+          ],
+          "unique": false
         }
       ],
       "created_in": "0010_uniprot_features.py"
@@ -562,13 +568,6 @@
       "foreign_keys": [
         {
           "column": [
-            "submitted_by"
-          ],
-          "target": "app_user.user_id",
-          "ondelete": "SET NULL"
-        },
-        {
-          "column": [
             "model_id"
           ],
           "target": "model_version.model_id",
@@ -587,6 +586,13 @@
           ],
           "target": "model_version.model_id",
           "ondelete": null
+        },
+        {
+          "column": [
+            "submitted_by"
+          ],
+          "target": "app_user.user_id",
+          "ondelete": "SET NULL"
         }
       ],
       "unique": [
@@ -627,10 +633,10 @@
       "foreign_keys": [
         {
           "column": [
-            "source_id"
+            "snapshot_id"
           ],
-          "target": "data_source.source_id",
-          "ondelete": null
+          "target": "clinvar_snapshot.snapshot_id",
+          "ondelete": "CASCADE"
         },
         {
           "column": [
@@ -641,10 +647,10 @@
         },
         {
           "column": [
-            "snapshot_id"
+            "source_id"
           ],
-          "target": "clinvar_snapshot.snapshot_id",
-          "ondelete": "CASCADE"
+          "target": "data_source.source_id",
+          "ondelete": null
         }
       ],
       "unique": [],
@@ -698,7 +704,7 @@
     },
     {
       "name": "import_dataset",
-      "columns": 21,
+      "columns": 22,
       "primary_key": [
         "dataset_id"
       ],
@@ -713,13 +719,13 @@
       ],
       "unique": [
         [
-          "dataset_id",
-          "project_id"
-        ],
-        [
           "name",
           "project_id",
           "revision"
+        ],
+        [
+          "dataset_id",
+          "project_id"
         ]
       ],
       "checks": 6,
@@ -745,13 +751,6 @@
       "foreign_keys": [
         {
           "column": [
-            "project_id"
-          ],
-          "target": "project.project_id",
-          "ondelete": "CASCADE"
-        },
-        {
-          "column": [
             "user_id"
           ],
           "target": "app_user.user_id",
@@ -763,6 +762,13 @@
           ],
           "target": "app_user.user_id",
           "ondelete": "SET NULL"
+        },
+        {
+          "column": [
+            "project_id"
+          ],
+          "target": "project.project_id",
+          "ondelete": "CASCADE"
         }
       ],
       "unique": [],
@@ -932,17 +938,17 @@
       "checks": 6,
       "indexes": [
         {
-          "name": "job_item_state_idx",
+          "name": "job_item_lease_idx",
           "columns": [
-            "job_id",
-            "state"
+            "lease_expires_at"
           ],
           "unique": false
         },
         {
-          "name": "job_item_lease_idx",
+          "name": "job_item_state_idx",
           "columns": [
-            "lease_expires_at"
+            "job_id",
+            "state"
           ],
           "unique": false
         }
@@ -960,17 +966,17 @@
       "foreign_keys": [
         {
           "column": [
-            "tile_id"
-          ],
-          "target": "tile.tile_id",
-          "ondelete": "CASCADE"
-        },
-        {
-          "column": [
             "source_id"
           ],
           "target": "data_source.source_id",
           "ondelete": null
+        },
+        {
+          "column": [
+            "tile_id"
+          ],
+          "target": "tile.tile_id",
+          "ondelete": "CASCADE"
         }
       ],
       "unique": [],
@@ -987,16 +993,16 @@
       "foreign_keys": [
         {
           "column": [
-            "gate_model_id"
+            "tile_id"
           ],
-          "target": "model_version.model_id",
+          "target": "tile.tile_id",
           "ondelete": null
         },
         {
           "column": [
-            "tile_id"
+            "gate_model_id"
           ],
-          "target": "tile.tile_id",
+          "target": "model_version.model_id",
           "ondelete": null
         },
         {
@@ -1033,6 +1039,13 @@
       "foreign_keys": [
         {
           "column": [
+            "project_id"
+          ],
+          "target": "project.project_id",
+          "ondelete": "CASCADE"
+        },
+        {
+          "column": [
             "model_id"
           ],
           "target": "model_version.model_id",
@@ -1053,23 +1066,16 @@
           ],
           "target": "job_item.job_id",
           "ondelete": "CASCADE"
-        },
-        {
-          "column": [
-            "project_id"
-          ],
-          "target": "project.project_id",
-          "ondelete": "CASCADE"
         }
       ],
       "unique": [
         [
-          "item_id",
-          "job_id"
-        ],
-        [
           "analysis_id",
           "project_id"
+        ],
+        [
+          "item_id",
+          "job_id"
         ]
       ],
       "checks": 5,
@@ -1132,25 +1138,25 @@
     },
     {
       "name": "comparison",
-      "columns": 15,
+      "columns": 16,
       "primary_key": [
         "comparison_id"
       ],
       "foreign_keys": [
         {
           "column": [
-            "analysis_id",
-            "project_id"
-          ],
-          "target": "analysis_run.project_id",
-          "ondelete": "CASCADE"
-        },
-        {
-          "column": [
             "dataset_id",
             "project_id"
           ],
           "target": "import_dataset.project_id",
+          "ondelete": "CASCADE"
+        },
+        {
+          "column": [
+            "analysis_id",
+            "project_id"
+          ],
+          "target": "analysis_run.project_id",
           "ondelete": "CASCADE"
         },
         {
@@ -1168,7 +1174,7 @@
           "name": "comparison_analysis_idx",
           "columns": [
             "analysis_id",
-            "created_at",
+            "seq",
             "comparison_id"
           ],
           "unique": false
@@ -1185,19 +1191,11 @@
     },
     {
       "name": "model_comparison",
-      "columns": 9,
+      "columns": 10,
       "primary_key": [
         "comparison_id"
       ],
       "foreign_keys": [
-        {
-          "column": [
-            "analysis_b",
-            "project_id"
-          ],
-          "target": "analysis_run.project_id",
-          "ondelete": "CASCADE"
-        },
         {
           "column": [
             "analysis_a",
@@ -1212,6 +1210,14 @@
           ],
           "target": "project.project_id",
           "ondelete": "CASCADE"
+        },
+        {
+          "column": [
+            "analysis_b",
+            "project_id"
+          ],
+          "target": "analysis_run.project_id",
+          "ondelete": "CASCADE"
         }
       ],
       "unique": [],
@@ -1221,7 +1227,7 @@
           "name": "model_comparison_project_idx",
           "columns": [
             "project_id",
-            "created_at",
+            "seq",
             "comparison_id"
           ],
           "unique": false

@@ -1,0 +1,28 @@
+% Package diagram 4 of 4: operate and administer (UC-13, 16, 17). SRS names; relations as stated in
+% the Relationships rows of these use cases. A dashed grey ellipse is a use case of another package.
+%   UC-13: independent of the analysis use cases; UC-16: independent of the analysis use cases, sets
+%   the limits applied in UC-17; UC-17: set through the view of UC-16, checked in UC-08, UC-09, UC-10.
+\begin{tikzpicture}[fig]
+  \draw[oiGrey, rounded corners=6pt] (1.65,0.75) rectangle (14.9,-6.75);
+  \node[font=\scriptsize\itshape, anchor=north, text=oiGrey] at (8.275,-6.8) {system boundary: Degron Footprint application};
+  \draw[ucgrp] (1.95,0.05) rectangle (9.0,-5.95);
+  \node[ucgrptitle, anchor=north west] at (2.0,-5.98) {Operate and administer};
+  \node[ucnode, minimum width=3.15cm] (u13) at (5.5,-0.95) {UC-13 Operate the\\local instance};
+  \node[ucnode, minimum width=3.15cm] (u16) at (5.5,-3.0)  {UC-16 Administer\\users};
+  \node[ucnode, minimum width=3.15cm] (u17) at (5.5,-5.0)  {UC-17 Apply\\quotas};
+  % other packages
+  \node[ucforeign] (u8)  at (12.6,-3.2) {UC-08 Analyse peptide\\batches or a whole\\protein};
+  \node[ucforeign] (u9)  at (12.6,-4.95) {UC-09 Import\\experimental\\observations};
+  \node[ucforeign] (u10) at (12.6,-1.45) {UC-10 Manage\\projects and\\history};
+  \node[font=\tiny\itshape, text=oiGrey!70!black, align=center] at (7.7,-2.0) {UC-13 and UC-16 are independent of\\the analysis use cases};
+  \ucstick{(0.75,-0.95)}{opr}{Local\\operator}
+  \ucstick{(0.75,-4.3)}{adm}{Administrator}
+  \draw[ucassoc] (opr) ++(0.3,0.1) -- (u13.west);
+  \draw[ucassoc] (adm) ++(0.3,0.1) -- (u16.west);
+  \draw[ucassoc] (adm) ++(0.3,-0.1) -- (u17.west);
+  % informal dependencies stated in the tables
+  \draw[ucuse] (u17) -- node[ucuselbl, right=1pt] {\guillemotleft set through\guillemotright} (u16);
+  \draw[ucuse] (u17) -- node[ucuselbl, sloped, above=0.5pt, pos=0.55] {\guillemotleft checked in\guillemotright} (u8);
+  \draw[ucuse] (u17) -- node[ucuselbl, above=0.5pt] {\guillemotleft checked in\guillemotright} (u9);
+  \draw[ucuse] (u17) to[bend left=14] node[ucuselbl, sloped, above=0.5pt, pos=0.3] {\guillemotleft checked in\guillemotright} (u10);
+\end{tikzpicture}

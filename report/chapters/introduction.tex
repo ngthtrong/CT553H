@@ -196,9 +196,11 @@ the assay and any stated effect threshold.
         the instance. These requirements were implemented and accepted. Scoring tiles across a
         protein does not establish full-length protein effects; imported measurements do not
         automatically become training data.
-  \item The standard software configuration is one local application operated without sign-in. A
-        separate public configuration with accounts, project roles and a guest demonstration has been
-        implemented and tested on the local computer; deploying it on a public host is outside this
+  \item The standard software configuration is one local application. Its standard stack starts in the
+        accounts mode, with sign-in, project roles and quotas, while the one-user mode without sign-in is
+        the default of the source code and of every automated suite. A separate public configuration
+        built on the accounts mode, with a guest demonstration and the services of a public host, has
+        been implemented and tested on the local computer; deploying it on a public host is outside this
         thesis. E3 identification, clinical pathogenicity and therapeutic benefit are not model
         outputs. No new wet-lab experiments have been performed in this project.
 \end{itemize}

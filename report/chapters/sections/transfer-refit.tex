@@ -1,7 +1,7 @@
 % Numbers, tables and figures: assets/ch4/build_transfer_assets.py.
 % Sources: research/lora-refit-transfer-2026-11-16/{results,error-results,similarity-results,
 % koren-results,model-card}.json and the recorded scope decision. Hashes are in the generated files.
-\subsection{Final Refit and Held-Source Transfer}\label{sec:transfer-refit}
+\subsection{Final Refit and Held-Out Source Transfer}\label{sec:transfer-refit}
 The locked transfer above evaluates only the W5-D ridge, so it cannot say whether the adaptation
 gain survives a change of population. Answering that required final models rather than fold models:
 the matched comparison of Section~\ref{sec:lora-results} produces five outer-fold fits per seed,
@@ -13,7 +13,9 @@ The locked protocol and the refit design are described with the methods in
 Section~\ref{sec:refit-protocol}. The transfer set had been inspected in earlier work, so this is a
 post-hoc transfer evaluation on a previously examined held-out source and not independent external
 validation. That boundary is the first entry of Table~\ref{tab:transfer-limits} and is repeated
-with every claim below.
+with every claim below. The full-range arm was fixed before any transfer outcome but after the
+development results on W were known (Section~\ref{sec:refit-protocol}), so it is a design choice
+informed by development data, not a preregistered one.
 
 \paragraph{Transfer result.}
 The primary endpoint is the peptide-macro mean absolute error on the replicate-1 transfer cohort of
@@ -37,7 +39,7 @@ AUROC \nTLoraAuc{}.
 
 \begin{table}[htbp]
   \centering
-  \caption[Held-source transfer results after the final refit]{Held-source transfer results after the final refit. MAE and RMSE are lower-is-better in
+  \caption[Held-out source transfer results after the final refit]{Held-out source transfer results after the final refit. MAE and RMSE are lower-is-better in
   PSI units; Spearman and positive-event AUROC are higher-is-better. Brier is the three-class score.
   Rank statistics are undefined for the two constant predictors.}
   \label{tab:transfer-main}
@@ -174,7 +176,8 @@ the independent serving implementation with the research fixture over two comple
 no difference at all.
 
 Serving cost, however, is what keeps the adapted model from being promoted. In one measurement run
-against the running service, on the same computer, the same protein and the same ten tiles, the
+against the running service, through the same web-server and API containers on the same computer,
+with the same protein and the same ten tiles, the
 ridge service answers a tile in \nTLatRidge{}~ms at the 95th percentile, whereas the adapted model
 needs \nTLatLora{}~s, about \nTLatRatio{} times longer, because each tile requires three seeds of forward
 passes over all 532 substitutions on a processor without acceleration. That misses the proposed

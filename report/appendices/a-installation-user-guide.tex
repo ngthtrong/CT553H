@@ -21,17 +21,20 @@ browser. The research pipeline additionally uses its own packages and MMseqs2; t
 for serving predictions.
 
 \section{Local System Execution}
-The local configuration below is the standard one: every listener binds to the loopback address and
-nobody signs in. The public configuration is outlined at the end of this section; it has been tested
-on the local computer but not deployed.
+The local configuration below is the standard one: every listener binds to the loopback address.
+\texttt{make docker-up} starts it in the accounts mode, which needs an account, and
+\texttt{make docker-up-local} in the one-user mode, in which nobody signs in; the source code and the
+automated suites default to the one-user mode. The public configuration is outlined at the end of this
+section; it has been tested on the local computer but not deployed.
 
 \subsection{Container Installation}
 From \nolinkurl{system/app}, \texttt{make docker-env} writes a local configuration file with a
 random database password. \texttt{docker compose up -d -{}-build db} starts PostgreSQL~16,
 \texttt{make docker-etl} loads the reference data and the model weights after checking their
 hashes, and \texttt{make docker-up} starts the API, the worker and the web server. The interface is
-then at \nolinkurl{http://127.0.0.1:8080}; it is the only published port. The API migrates the
-database on start, so the \nAppMigrations{} migrations need not be invoked separately. With the full
+then at \nolinkurl{http://127.0.0.1:8080}; it is the only published port. In the accounts mode the first account is made by the \texttt{create-admin} command of
+\texttt{api.admin\_cli}, run in the API container. The API migrates the database on start, so the \nAppMigrations{} migrations need not be
+invoked separately. With the full
 ClinVar subset, the reference load took \nAppEtlSeconds{}~s.
 \texttt{make docker-dev} starts the same services with hot reload for development, and
 \texttt{make docker-test} and \texttt{make docker-e2e} run the test suites against them.
@@ -87,7 +90,7 @@ where each window shows its domain status.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.74\textwidth]{assets/screenshots/03-new-analysis-protein.png}
+  \includegraphics[width=0.68\textwidth]{assets/screenshots/03-new-analysis-protein.png}
   \caption[Choosing a whole protein as input]{Choosing a whole protein as input (UC-04, UC-08). The summary shown before
   submission includes the uncovered terminal residues and the domain outcome. The time per tile shown for the
   adapted model is the interface's own estimate on the computer used for the capture; the controlled
@@ -105,7 +108,7 @@ lane per window (Figure~\ref{fig:guide-protein}).
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.74\textwidth]{assets/screenshots/05c-seed-spread.png}
+  \includegraphics[width=0.68\textwidth]{assets/screenshots/05c-seed-spread.png}
   \caption[Seed spread of the adapted model]{Seed spread of the adapted model (UC-01). The spread between the three
   training seeds for each cell of the tile of Figure~\ref{fig:app-matrix}; it is neither a confidence
   interval nor a prediction error. Captured on a copy of the author's data with the adapted model
@@ -115,7 +118,7 @@ lane per window (Figure~\ref{fig:guide-protein}).
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.74\textwidth]{assets/screenshots/06b-protein-footprint.png}
+  \includegraphics[width=0.68\textwidth]{assets/screenshots/06b-protein-footprint.png}
   \caption[Footprint along a protein]{Footprint along a protein (UC-08). The finished job of
   Figure~\ref{fig:app-job}, one lane per window and never averaged across overlaps; dashed boxes are
   refused windows. Captured on a copy of the author's data with the adapted model serving.}
@@ -137,7 +140,7 @@ values never retrain the model, and a comparison is not independent validation.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.74\textwidth]{assets/screenshots/10-import.png}
+  \includegraphics[width=0.68\textwidth]{assets/screenshots/10-import.png}
   \caption[Importing experimental data]{Importing experimental data (UC-09). The import form requires assay, endpoint,
   units and source before a file is validated. Captured on a copy of the author's data.}
   \label{fig:guide-import}

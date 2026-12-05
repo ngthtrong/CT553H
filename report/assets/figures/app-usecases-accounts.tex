@@ -1,0 +1,38 @@
+% Package diagram 3 of 4: accounts and sharing (UC-14, 15, 18, 19), accounts mode only. SRS
+% names; relations as stated in the Relationships rows of these use cases. A dashed grey ellipse is
+% a use case of another package.
+%   UC-14 precedes UC-15 to UC-18; UC-15 uses UC-14 and affects the ownership of shared projects
+%   (UC-18); UC-18 extends UC-10 and governs UC-01 to UC-12 inside the project; UC-19 is a restricted
+%   form of UC-01, UC-06 and UC-07.
+\begin{tikzpicture}[fig]
+  \draw[oiGrey, rounded corners=6pt] (1.65,0.75) rectangle (14.9,-8.4);
+  \node[font=\scriptsize\itshape, anchor=north, text=oiGrey] at (8.275,-8.45) {system boundary: Degron Footprint application};
+  \draw[ucgrp] (1.95,0.05) rectangle (9.4,-7.45);
+  \node[ucgrptitle, anchor=north west] at (2.0,-7.48) {Accounts and sharing (accounts mode only)};
+  \node[ucnode] (u14) at (5.0,-2.9)  {UC-14 Register\\and sign in};
+  \node[ucnode] (u15) at (5.0,-4.8)  {UC-15 Manage\\one's account};
+  \node[ucnode] (u18) at (5.0,-6.7)  {UC-18 Share\\a project};
+  \node[ucnode] (u19) at (5.0,-1.0)  {UC-19 Try the demo\\as a guest};
+  % other packages
+  \node[ucforeign] (u10) at (12.4,-6.5) {UC-10 Manage\\projects and\\history};
+  \node[ucforeign] (u1)  at (12.4,-0.7) {UC-01 Predict the\\effect matrix};
+  \node[ucforeign] (u6)  at (12.4,-2.4) {UC-06 View ClinVar\\and approved\\reference annotations};
+  \node[ucforeign] (u7)  at (12.4,-4.2) {UC-07 View model\\and data\\provenance};
+  \node[font=\tiny\itshape, text=oiGrey!70!black, align=center] at (12.4,-7.6) {UC-18 also governs UC-01 to UC-12\\inside the project};
+  \node[font=\tiny\itshape, text=oiGrey!70!black, align=center] at (7.9,-3.8) {UC-14 precedes\\UC-15 to UC-18};
+  \ucstick{(0.75,-4.6)}{res}{Researcher}
+  \ucstick{(0.75,-1.5)}{gst}{Guest}
+  \draw[ucassoc] (res) ++(0.3,0.1) -- (u14.west);
+  \draw[ucassoc] (res) ++(0.3,-0.1) -- (u15.west);
+  \draw[ucassoc] (res) ++(0.3,-0.25) -- (u18.west);
+  \draw[ucassoc] (gst) ++(0.3,0.1) -- (u14.west);
+  \draw[ucassoc] (gst) ++(0.3,-0.1) -- (u19.west);
+  % extend
+  \draw[ucrel] (u18) -- node[ucrellbl, above=1pt] {\guillemotleft extend\guillemotright} (u10);
+  % informal dependencies stated in the tables
+  \draw[ucuse] (u15) -- node[ucuselbl, right=1pt] {\guillemotleft uses\guillemotright} (u14);
+  \draw[ucuse] (u15) -- node[ucuselbl, right=1pt] {\guillemotleft affects\guillemotright} (u18);
+  \draw[ucuse] (u19) -- node[ucuselbl, sloped, above=0.5pt, pos=0.45] {\guillemotleft restricted form of\guillemotright} (u1);
+  \draw[ucuse] (u19) -- node[ucuselbl, sloped, above=0.5pt, pos=0.5] {\guillemotleft restricted form of\guillemotright} (u6);
+  \draw[ucuse] (u19) -- node[ucuselbl, above=0.5pt] {\guillemotleft restricted form of\guillemotright} (u7);
+\end{tikzpicture}
