@@ -2,11 +2,6 @@
 
 - Upstream: https://github.com/agents365-ai/drawio-skill
 - Skill path: `skills/drawio-skill`
-- Commit: `1f59eae2ca4740ed72a195279469fb58fa39d9e0`
-- Installed: 2026-11-03, at the user's request for the degron learning report.
+- Commit: `8cc0921caf00a9412b33cce6840c19dafae059bd`
+- Updated: 2026-12-02 (trước đó: 1f59eae2ca4740ed72a195279469fb58fa39d9e0, cài 2026-11-03), theo yêu cầu của người dùng.
 - Licence: MIT; retained in `LICENSE`.
-- Installer: Codex `skill-installer/scripts/install-skill-from-github.py`, with the pinned ref
-  and `--dest /home/ngthtrong/CT553H/.agents/skills`.
-
-This skill is available to repository-scoped skill discovery on subsequent turns. Its instructions
-were also read directly for the current diagram-authoring task. No pretrained model/runtime was changed.
