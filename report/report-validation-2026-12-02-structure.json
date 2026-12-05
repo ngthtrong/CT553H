@@ -1,0 +1,55 @@
+{
+ "recorded": "2026-12-02",
+ "scope": "P3: error structure on saved full-PSI OOF predictions (bias map by position x amino acid, per-peptide Spearman distribution, seed spread against error) and a metrics table in 4.1.2. Post-hoc, descriptive.",
+ "scientific_status": "development_not_gate_closure",
+ "does_not_change": [
+  "D-4 decision of 2026-11-17",
+  "limitations L1-L10",
+  "served model",
+  "G2/G3 status"
+ ],
+ "new_analysis": {
+  "script": "research/error-structure-2026-12-02/analyze.py",
+  "results_sha256": "88b1ef12d48617d592371d2386e16893f51bad1070ded586011dee164882a539",
+  "bootstrap": {
+   "resamples": 5000,
+   "unit": "protein group",
+   "seed": 17
+  }
+ },
+ "numbers_published": {
+  "lora_D_overall_bias": -0.0788,
+  "groups_excluding_overall_bias": "70 of 560 (28 expected)",
+  "ss_share_group_means_pct": 0.6,
+  "ss_null_pct": 0.5,
+  "lora_D_peptide_spearman_median": 0.53,
+  "peptides_negative_lora_D": 2,
+  "peptides_below_0_2_lora_D": 13,
+  "seed_spread_vs_abs_error": 0.17,
+  "abs_prediction_vs_abs_error": 0.21,
+  "partial_spread_given_abs_prediction": 0.08
+ },
+ "report_changes": [
+  "Table 4.2 metric summary in 4.1.2",
+  "Section 4.7.3 with Figures 4.8, 4.9 and Table 4.15",
+  "main.tex input of structure-numbers.tex",
+  "assets/ch4/build_structure_assets.py"
+ ],
+ "checks": {
+  "make_all": "exit 0, 0 overfull",
+  "make_check": "PASS",
+  "check_float_references": "PASS",
+  "check_layout": "0 blocking, 14 warnings",
+  "check_submission_text": "0 blocking, 57 warnings, 97 exceptions",
+  "pages": 206,
+  "figures": 51,
+  "tables": 75,
+  "pdf_sha256_onesided": "877f1fef1687cba5e69c12071ba8a0cb8dfe319944049ade12a2e9d263ac7773",
+  "pdf_sha256_twosided": "065d22656c3cec7b17c61ae82de383a2ffefaa0b2557bf71a7a1b639f34a17e6"
+ },
+ "not_done": [
+  "conclusion and question-assessment table not updated",
+  "seed spread not calibrated",
+  "ddof of application seed SD not compared"
+ ]
+}

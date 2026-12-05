@@ -13,7 +13,9 @@ Cần sơ đồ luồng hoặc đối chiếu với `guideline-thesis` của Kho
 * 
 * ![1795943585403](image/tmp/1795943585403.png)
 * thẻ  	evalution ở trang model/ bị khéo dài
+* navbar
 * kiểm tra lại giao diện ở trang kết quả,
+* ![1796300692825](image/tmp/1796300692825.png)
 
 # Report
 

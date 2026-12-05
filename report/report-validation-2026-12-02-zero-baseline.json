@@ -1,0 +1,174 @@
+{
+ "recorded": "2026-12-02",
+ "scope": "P0 only: publish the zero-predictor reference on the development population W so that its tables match the standard already used for the locked transfer set T. Presentation and reporting change; no new analysis, no training, no new label source.",
+ "scientific_status": "development_not_gate_closure",
+ "does_not_change": [
+  "D-4 decision of 2026-11-17",
+  "limitations L1-L10",
+  "served model",
+  "G2/G3 status"
+ ],
+ "sources": {
+  "research/output-review-2026-11-06/results.json": "ed3e928ca6860cfe862b6b2d35b6b61bbc93753fb0c7d3cd360820e25f673552",
+  "research/progress-review-2026-11-06/local-audit.json": "2ea1d4235a4123bdcd0411f788f1356be6fe99b835105d1743700cf2670195a5"
+ },
+ "aggregation": "local-audit.py computes mae and zero_mae as peptide-macro (groupby peptide_id, mean of per-peptide means), the same aggregation as the tables",
+ "generator_assertions": [
+  "stratum MAE of results.json equals local-audit.json for 4 recipes x 4 strata (exact)",
+  "zero_mae identical across the four recipes within a stratum",
+  "the four WT-PSI strata partition the 235 peptides (91+85+36+23)",
+  "peptide-weighted stratum MAE reproduces each recipe's overall MAE (<=5.6e-17)"
+ ],
+ "numbers_published": {
+  "zero_peptide_macro_W": 0.4369,
+  "skill_vs_zero_W": {
+   "frozen-B": 0.0767,
+   "frozen-D": 0.1065,
+   "lora-B": 0.1676,
+   "lora-D": 0.1646
+  },
+  "bias_cell_micro_W": {
+   "frozen-B": 0.0537,
+   "frozen-D": -0.0197,
+   "lora-B": -0.037,
+   "lora-D": -0.0788
+  },
+  "skill_vs_zero_T_lora_D": 0.1378,
+  "stratum_gt5_W": {
+   "peptides": 23,
+   "zero": 0.2567,
+   "frozen-B": 0.3996,
+   "frozen-D": 0.3277,
+   "lora-B": 0.2863,
+   "lora-D": 0.2613,
+   "note": "all four worse than the zero predictor; no interval computed; descriptive"
+  },
+  "stratum_gt5_T_reference": {
+   "delta_lora_minus_zero": 0.0152,
+   "adjusted_ci": [
+    0.0051,
+    0.026
+   ]
+  }
+ },
+ "files_changed": [
+  "assets/ch4/build_campaign_assets.py",
+  "assets/ch4/build_transfer_assets.py",
+  "chapters/sections/rq4-adaptation.tex",
+  "chapters/sections/question-assessment.tex",
+  "chapters/conclusion.tex",
+  "assets/ch4/tab-campaign-core.tex (generated)",
+  "assets/ch4/tab-campaign-strata.tex (generated)",
+  "assets/ch4/campaign-numbers.tex (generated)",
+  "assets/ch4/transfer-numbers.tex (generated)",
+  "assets/ch4/*.tex (generated: provenance header now lists both sources)"
+ ],
+ "baseline": {
+  "method": "the edits of this round were reversed on a scratchpad copy of report/ and rebuilt, so the comparison isolates this round from pre-existing uncommitted work",
+  "pages": {
+   "one_sided": 197,
+   "two_sided": 197
+  },
+  "sha256": {
+   "one_sided": "bac2a597b24232b15e48ea7a987221d1ecb0299930fde4cb489627989bd34e51",
+   "two_sided": "3d7dd3669008f33f7277eafb2e10689d849e4bbc32574446a749e44ddcad60b9"
+  },
+  "check_layout": {
+   "blocking": 0,
+   "warnings": 16,
+   "warned_pages_one_sided": [
+    6,
+    14,
+    16,
+    32,
+    56,
+    95,
+    170,
+    197
+   ]
+  }
+ },
+ "after": {
+  "pages": {
+   "one_sided": 198,
+   "two_sided": 198
+  },
+  "sha256": {
+   "one_sided": "1ac20a7ff25a19c768f4a2d069d5ba6f782303408e03a767345031a745588238",
+   "two_sided": "fef1d2593bb4e489ab8e3805f67f533ee81a4aa983e875b4b928c15297c29bb8"
+  }
+ },
+ "checks": {
+  "make_all": "exit 0, 0 overfull, both variants",
+  "make_check": "PASS",
+  "check_float_references": "PASS: 47 figures, 71 tables",
+  "check_layout": {
+   "blocking": 0,
+   "warnings": 16,
+   "warned_pages_one_sided": [
+    6,
+    14,
+    16,
+    32,
+    56,
+    95,
+    171,
+    198
+   ],
+   "new_vs_baseline": 0
+  },
+  "check_submission_text_pdf": {
+   "blocking": 0,
+   "warnings": 57,
+   "exceptions": 97
+  }
+ },
+ "layout_problems_introduced_and_fixed": [
+  {
+   "page": "PDF p.152",
+   "blank": "43%",
+   "cause": "the RQ1 cell of Table 4.25 grew by 3 lines, so the longtable no longer started on the preceding page",
+   "fix": "shortened the RQ1 qualification to 2 lines"
+  },
+  {
+   "page": "PDF p.177/178",
+   "blank": "95%",
+   "cause": "two added sentences pushed the last 2 lines of the conclusion onto a near-blank page",
+   "fix": "merged them into one clause in the adaptation paragraph, keeping the zero reference, both skills and the stable-stratum result"
+  },
+  {
+   "page": "Table 4.12",
+   "blank": null,
+   "cause": "overfull hbox 23.8pt at 8 columns",
+   "fix": "dropped the stretchable X column (spec lrrrrrrl, as tab-transfer-strata already uses) and abbreviated the frozen headers to Fr.-B / Fr.-D, explained in the caption"
+  },
+  {
+   "page": "check_submission_text",
+   "blank": null,
+   "cause": "the phrase \"is not yet\" in the RQ1 cell triggered the progress-report style rule",
+   "fix": "rewritten without it"
+  }
+ ],
+ "pages_reviewed_at_reading_size": [
+  133,
+  134,
+  152,
+  153,
+  172,
+  173,
+  174,
+  177,
+  178
+ ],
+ "not_done": [
+  "RMSE / Spearman / R2 columns on W",
+  "regression noise ceiling from the two replicate halves",
+  "predicted-versus-observed scatter and calibration slope",
+  "position-level footprint evaluation",
+  "bootstrap interval for the W comparison against the zero predictor"
+ ],
+ "git": {
+  "committed": false,
+  "pushed": false
+ }
+}

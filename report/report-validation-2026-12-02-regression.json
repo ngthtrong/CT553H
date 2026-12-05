@@ -1,0 +1,208 @@
+{
+ "recorded": "2026-12-02",
+ "scope": "P1: regression diagnostics on the saved full-PSI OOF predictions (calibration slope, measurement floor from the two experimental halves, error by measured effect class, RMSE and Spearman beside MAE). Post-hoc, descriptive.",
+ "scientific_status": "development_not_gate_closure",
+ "does_not_change": [
+  "D-4 decision of 2026-11-17",
+  "limitations L1-L10",
+  "served model",
+  "G2/G3 status"
+ ],
+ "new_analysis": {
+  "script": "research/regression-metrics-2026-12-02/analyze.py",
+  "results_sha256": "c8a3349c0b0bcbcdaec3fa659714bbcb33d62207f4b18c16ad34a703ae887306",
+  "inputs": {
+   "research/output-review-2026-11-06/results.json": {
+    "bytes": 676769,
+    "sha256": "ed3e928ca6860cfe862b6b2d35b6b61bbc93753fb0c7d3cd360820e25f673552"
+   },
+   "data/processed/v3-fullpsi/tables/saturation-cells.parquet": {
+    "bytes": 9762802,
+    "sha256": "cb8c9de32dd71d0524c3bfe362ad89afb0b8ef4d7ce5736d1f1ed4a0c1e8aded"
+   },
+   "research/kaggle-roadmap-2026-10-31/output/local/ef138c84579c842e/jobs/collect-core/esm2_35m-frozen-B-oof.parquet": {
+    "bytes": 5661334,
+    "sha256": "2b3a050becdccb149d64f114b32c53b3b11bc7bbb1a0307bf002bad128601432"
+   },
+   "research/kaggle-roadmap-2026-10-31/output/local/ef138c84579c842e/jobs/collect-core/esm2_35m-frozen-D-oof.parquet": {
+    "bytes": 5661598,
+    "sha256": "f02306d1948cc132125f7732c488fcee603cdca1c1dc455eadb352058c46687a"
+   },
+   "research/kaggle-roadmap-2026-10-31/output/local/ef138c84579c842e/jobs/collect-core/esm2_35m-lora-B-oof.parquet": {
+    "bytes": 5661724,
+    "sha256": "1847a702ca14ae7618087882bc4757b26b03f64935a85dc6c390305788d1d74a"
+   },
+   "research/kaggle-roadmap-2026-10-31/output/local/ef138c84579c842e/jobs/collect-core/esm2_35m-lora-D-oof.parquet": {
+    "bytes": 5661724,
+    "sha256": "1ddfb5eea915f3cdc2025be71162b2832c7d2c549a19170dcce58558d7c3173a"
+   }
+  },
+  "bootstrap": {
+   "resamples": 5000,
+   "unit": "protein group",
+   "seed": 17
+  },
+  "recomputed_metrics_asserted_against_campaign": [
+   "mae",
+   "rmse",
+   "spearman for the four core recipes"
+  ],
+  "label_identity_asserted": "dpsi_mean == (dpsi_a + dpsi_b)/2 for all 122412 cells"
+ },
+ "numbers_published": {
+  "calibration_slope": {
+   "esm2_35m-frozen-B": [
+    0.9196,
+    [
+     0.8624,
+     0.9806
+    ]
+   ],
+   "esm2_35m-frozen-D": [
+    0.9517,
+    [
+     0.8955,
+     1.0118
+    ]
+   ],
+   "esm2_35m-lora-B": [
+    0.9633,
+    [
+     0.911,
+     1.018
+    ]
+   ],
+   "esm2_35m-lora-D": [
+    0.9559,
+    [
+     0.9049,
+     1.0063
+    ]
+   ]
+  },
+  "measurement_floor_mae": 0.13843169574377412,
+  "measurement_floor_mae_ci95": [
+   0.13304458959327012,
+   0.1436191145459924
+  ],
+  "half_vs_half_spearman": 0.7024059562495474,
+  "reliability_spearman_brown": 0.825192080268527,
+  "correlation_ceiling": 0.90840083678326,
+  "floor_by_effect_class": {
+   "neutral": {
+    "cells": 108782,
+    "peptides": 235,
+    "half_vs_half_peptide_macro_mae": 0.2808753419376634,
+    "implied_mae_floor": 0.1404376709688317
+   },
+   "positive_ge1": {
+    "cells": 12053,
+    "peptides": 198,
+    "half_vs_half_peptide_macro_mae": 0.24295634280604275,
+    "implied_mae_floor": 0.12147817140302138
+   },
+   "negative_le-1": {
+    "cells": 1577,
+    "peptides": 151,
+    "half_vs_half_peptide_macro_mae": 0.3335357699249327,
+    "implied_mae_floor": 0.16676788496246636
+   }
+  }
+ },
+ "error_corrected_during_the_round": "The first draft reported the Spearman-Brown reliability (0.8252) as the Spearman ceiling. Reliability is the squared correlation of the averaged label with the true effect, so the ceiling is its square root (0.9084). The draft table also placed the MAE floor in an RMSE column. Both were corrected before the PDF was accepted; the table now has its own MAE column and a Measurement ceiling row.",
+ "interpretation_revised_during_the_round": "The first reading was that predictions are not mis-scaled and the large-effect error is noise. The per-class floors changed it: slopes are near one (3 of 4 intervals contain 1) but predicted SD is 0.358 against 0.620 measured, and LoRA-D MAE is 7.0x the floor on Delta>=1 cells and 5.7x on Delta<=-1 cells, so the diagnosis is under-dispersion and model error, not mis-scaling and not label noise.",
+ "files_changed": [
+  "research/regression-metrics-2026-12-02/{analyze.py,README.md,results.json} (new)",
+  "report/assets/ch4/build_regression_assets.py (new)",
+  "report/assets/ch4/{tab-regression.tex,fig-regression.pdf,fig-regression.png,regression-numbers.tex} (generated)",
+  "report/main.tex",
+  "report/chapters/04-testing-evaluation.tex",
+  "report/chapters/sections/residual-diagnostics.tex",
+  "report/chapters/sections/question-assessment.tex",
+  "report/chapters/conclusion.tex"
+ ],
+ "before": {
+  "state": "end of P0",
+  "pages": {
+   "one_sided": 198,
+   "two_sided": 198
+  },
+  "sha256": {
+   "one_sided": "1ac20a7ff25a19c768f4a2d069d5ba6f782303408e03a767345031a745588238",
+   "two_sided": "fef1d2593bb4e489ab8e3805f67f533ee81a4aa983e875b4b928c15297c29bb8"
+  },
+  "check_layout": {
+   "warnings": 16,
+   "warned_pages": [
+    6,
+    14,
+    16,
+    32,
+    56,
+    95,
+    171,
+    198
+   ]
+  }
+ },
+ "after": {
+  "pages": {
+   "one_sided": 201,
+   "two_sided": 201
+  },
+  "sha256": {
+   "one_sided": "56a37f9b3e1febd2ef6d5c993f1c5bdafab7322b8722cc06de66e0b391fcb63e",
+   "two_sided": "e53a94d5c7853378f3931d632e7b42332634e743d3092a664c80b279b1cd506b"
+  },
+  "figures_tables": {
+   "figures": 48,
+   "tables": 72
+  }
+ },
+ "checks": {
+  "make_all": "exit 0, 0 overfull, both variants",
+  "make_check": "PASS",
+  "check_float_references": "PASS: 48 figures, 72 tables",
+  "check_layout": {
+   "blocking": 0,
+   "warnings": 16,
+   "warned_pages": [
+    6,
+    14,
+    16,
+    32,
+    56,
+    95,
+    174,
+    201
+   ],
+   "new_vs_before": 0
+  },
+  "check_submission_text_pdf": {
+   "blocking": 0,
+   "warnings": 57,
+   "exceptions": 97
+  }
+ },
+ "layout_notes": [
+  "Two intermediate builds had a near-blank conclusion page (2 lines spilled); fixed by shortening the added conclusion text and dropping the seed-partition clause from the Findings, which Limitations already states.",
+  "PDF p.16 (chapter 1) shows 251 pt blank against 271 pt at the end of P0; no chapter 1 text was edited and the cause was not determined.",
+  "PDF p.174 is the end of chapter 4 (86% blank), the same chapter-end gap as p.171 before this round."
+ ],
+ "pages_reviewed_at_reading_size": [
+  137,
+  138,
+  176
+ ],
+ "not_done": [
+  "footprint at residue/position level (P2)",
+  "predicted-versus-measured matrix figure (P2)",
+  "position x amino-acid heatmaps (P3)",
+  "distribution of per-peptide Spearman (P3)",
+  "bootstrap interval for the W comparison against the zero predictor is in analysis (skill CI) but not yet in the W tables"
+ ],
+ "git": {
+  "committed": false,
+  "pushed": false
+ }
+}
