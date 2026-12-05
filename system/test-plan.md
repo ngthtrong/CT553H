@@ -1,6 +1,6 @@
 # Test Plan
 
-**v0.2, 29 Oct 2026; v0.3 cases added 18–29 Nov 2026.** UC-01…19, active FR-01…89 and NFR-01…26 in [srs.md](srs.md) (UC-14…19, FR-71…89 and NFR-25/26 belong to the `public` profile, §6.3). This is the **local acceptance plan**, not an executed test report. Historical baseline results are recorded separately in [README.md](README.md) §4. Newly added cases are pending implementation/execution. FR-20, legacy share-token tests and external-host deployment are outside current acceptance. The `public` profile admitted by D-S1 on 29 Nov 2026 ([scope-change-2026-11-29.md](scope-change-2026-11-29.md)) has its `AUTH-`/`RBAC-` cases in §6.3 (phase D1, 29 Nov 2026), all pending implementation.
+**Kế hoạch kiểm thử v0.2 (29/10/2026), bổ sung ca v0.3 trong 18–29/11/2026.** Phạm vi gồm UC-01…19, FR-01…89 và NFR-01…26 trong [srs.md](srs.md). Các ca tài khoản và phân quyền ở §6.3 áp dụng cho chế độ `accounts`, bao gồm cấu hình local chuẩn và profile `public`. Stack Docker local dùng schema `0013`. Chế độ `local` dành cho dev/test. Kiểm cấu hình `public` trên máy local đã chạy ngày 30/11. Triển khai công khai D11 vẫn tạm hoãn. Các biên bản có ngày ghi ca đã chạy, ca bỏ qua và giới hạn từng lượt. FR-20, kiểm share-token cũ và nghiệm thu host bên ngoài nằm ngoài kế hoạch nghiệm thu hiện tại. [Nghiệm thu 02/12](app/acceptance-system-2026-12-02.md) · [Kiểm tay 05/12](app/manual-checks-2026-12-05.md)
 
 ## 1. Functions under test
 

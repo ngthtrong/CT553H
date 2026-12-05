@@ -1,0 +1,160 @@
+{
+ "date": "2026-12-05",
+ "record": "b",
+ "what": "project listing before and after grouping the per-row counts of one page (api.workspace_store.list_projects, limit 25, user_id=admin)",
+ "supersedes": "none; tests/results/projects-listing-perf-2026-12-05.json (the \"before\" measurement) is kept",
+ "method": "same as the first file: pg_dump -Fc (read-only) of the real DB -> compose project dfperf (db only, internal network, no published port, tmpfs) -> pg_restore -> synthetic projects for admin@localhost; \"old\" = the code inside image degron-footprint/backend:1, \"new\" = the working tree backend/ bind-mounted read-only over it; median of 7 repetitions per case; load average on this machine about 0.3 at the start",
+ "code_change": "workspace_store.project_counts_many (3 grouped statements per page) used by list_projects; project_counts and project_dict(s, p) unchanged for single projects; no schema change",
+ "caveats": [
+  "synthetic rows are tiny JSON",
+  "one machine, default Postgres 16 settings, tmpfs",
+  "random names, so ILIKE selectivity differs from real names",
+  "measures API code + DB in Docker, not the browser"
+ ],
+ "sizes": {
+  "113": {
+   "statements_per_page_old": {
+    "updated": 77,
+    "name": 77,
+    "analyses": 77
+   },
+   "statements_per_page_new": {
+    "updated": 5,
+    "name": 5,
+    "analyses": 5
+   },
+   "old_median_ms": {
+    "sort=updated q=None": 107.7,
+    "sort=updated q=review": 5.6,
+    "sort=updated q=Synthetic degron 12": 5.4,
+    "sort=name q=None": 95.2,
+    "sort=name q=review": 4.8,
+    "sort=name q=Synthetic degron 12": 5.2,
+    "sort=analyses q=None": 104.8,
+    "sort=analyses q=review": 5.7,
+    "sort=analyses q=Synthetic degron 12": 5.5,
+    "sort=analyses deep page": 88.5
+   },
+   "new_median_ms": {
+    "sort=updated q=None": 12.0,
+    "sort=updated q=review": 5.2,
+    "sort=updated q=Synthetic degron 12": 4.8,
+    "sort=name q=None": 12.9,
+    "sort=name q=review": 5.3,
+    "sort=name q=Synthetic degron 12": 5.4,
+    "sort=analyses q=None": 13.5,
+    "sort=analyses q=review": 5.2,
+    "sort=analyses q=Synthetic degron 12": 5.8,
+    "sort=analyses deep page": 13.5
+   }
+  },
+  "1000": {
+   "statements_per_page_old": {
+    "updated": 77,
+    "name": 77,
+    "analyses": 77
+   },
+   "statements_per_page_new": {
+    "updated": 5,
+    "name": 5,
+    "analyses": 5
+   },
+   "old_median_ms": {
+    "sort=updated q=None": 116.3,
+    "sort=updated q=review": 110.0,
+    "sort=updated q=Synthetic degron 12": 11.8,
+    "sort=name q=None": 107.4,
+    "sort=name q=review": 100.3,
+    "sort=name q=Synthetic degron 12": 11.7,
+    "sort=analyses q=None": 140.6,
+    "sort=analyses q=review": 201.3,
+    "sort=analyses q=Synthetic degron 12": 13.3,
+    "sort=analyses deep page": 142.4
+   },
+   "new_median_ms": {
+    "sort=updated q=None": 12.4,
+    "sort=updated q=review": 15.3,
+    "sort=updated q=Synthetic degron 12": 13.0,
+    "sort=name q=None": 14.1,
+    "sort=name q=review": 15.8,
+    "sort=name q=Synthetic degron 12": 13.0,
+    "sort=analyses q=None": 19.1,
+    "sort=analyses q=review": 16.2,
+    "sort=analyses q=Synthetic degron 12": 13.4,
+    "sort=analyses deep page": 19.6
+   }
+  },
+  "5000": {
+   "statements_per_page_old": {
+    "updated": 77,
+    "name": 77,
+    "analyses": 77
+   },
+   "statements_per_page_new": {
+    "updated": 5,
+    "name": 5,
+    "analyses": 5
+   },
+   "old_median_ms": {
+    "sort=updated q=None": 110.7,
+    "sort=updated q=review": 118.3,
+    "sort=updated q=Synthetic degron 12": 31.5,
+    "sort=name q=None": 129.2,
+    "sort=name q=review": 119.8,
+    "sort=name q=Synthetic degron 12": 31.4,
+    "sort=analyses q=None": 153.8,
+    "sort=analyses q=review": 123.4,
+    "sort=analyses q=Synthetic degron 12": 35.0,
+    "sort=analyses deep page": 168.6
+   },
+   "new_median_ms": {
+    "sort=updated q=None": 14.1,
+    "sort=updated q=review": 18.3,
+    "sort=updated q=Synthetic degron 12": 21.4,
+    "sort=name q=None": 18.6,
+    "sort=name q=review": 22.6,
+    "sort=name q=Synthetic degron 12": 19.0,
+    "sort=analyses q=None": 54.7,
+    "sort=analyses q=review": 24.4,
+    "sort=analyses q=Synthetic degron 12": 20.2,
+    "sort=analyses deep page": 63.4
+   }
+  },
+  "20000": {
+   "statements_per_page_old": {
+    "updated": 77,
+    "name": 77,
+    "analyses": 77
+   },
+   "statements_per_page_new": {
+    "updated": 5,
+    "name": 5,
+    "analyses": 5
+   },
+   "old_median_ms": {
+    "sort=updated q=None": 161.7,
+    "sort=updated q=review": 171.7,
+    "sort=updated q=Synthetic degron 12": 174.8,
+    "sort=name q=None": 158.7,
+    "sort=name q=review": 164.3,
+    "sort=name q=Synthetic degron 12": 171.9,
+    "sort=analyses q=None": 219.8,
+    "sort=analyses q=review": 168.3,
+    "sort=analyses q=Synthetic degron 12": 181.0,
+    "sort=analyses deep page": 269.1
+   },
+   "new_median_ms": {
+    "sort=updated q=None": 29.9,
+    "sort=updated q=review": 42.2,
+    "sort=updated q=Synthetic degron 12": 70.1,
+    "sort=name q=None": 58.1,
+    "sort=name q=review": 61.8,
+    "sort=name q=Synthetic degron 12": 67.9,
+    "sort=analyses q=None": 128.0,
+    "sort=analyses q=review": 73.6,
+    "sort=analyses q=Synthetic degron 12": 66.7,
+    "sort=analyses deep page": 165.8
+   }
+  }
+ }
+}

@@ -1,7 +1,9 @@
 # Run from anywhere:  make -C system/app <target>
 SHELL := /bin/bash
 APP   := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
-PY    := $(APP).venv/bin/python
+# Prefer the LoRA environment (PyTorch + Transformers) when it exists: with the numpy-only .venv the registry silently
+# drops LoRA-D, and jobs pinned to it then fail with MODEL_NOT_FOUND. Override with `make PY=.venv/bin/python ...`.
+PY    := $(if $(wildcard $(APP).venv-lora/bin/python),$(APP).venv-lora/bin/python,$(APP).venv/bin/python)
 DB    ?= sqlite:///$(APP).data/dev.db
 SCOPE ?= in-tiles
 export DF_DATABASE_URL := $(DB)
@@ -125,11 +127,12 @@ docker-test: docker-env
 	$(DC_DEV) --profile tools run --rm test $(PYTEST_ARGS)
 
 E2E_BASE_URL ?= http://127.0.0.1:8080
-# In the accounts mode the suite signs in with E2E_EMAIL / E2E_PASSWORD (e2e/real-auth.ts). They are read from the
-# environment or from E2E_ENV_FILE (outside the repository, mode 600); never put them in the repository.
+# In the accounts mode the suite signs in with E2E_EMAIL / E2E_PASSWORD (e2e/real-auth.ts). An external dotenv file
+# (outside the repository, mode 600) may supply missing values; Make passes its path as data and never sources it.
 E2E_ENV_FILE ?= $(HOME)/.config/degron-footprint/e2e.env
+export E2E_ENV_FILE
 docker-e2e:
-	cd $(APP)frontend && if [ -f "$(E2E_ENV_FILE)" ]; then set -a; . "$(E2E_ENV_FILE)"; set +a; fi && E2E_REAL=1 E2E_BASE_URL=$(E2E_BASE_URL) npx playwright test --project=chromium-desktop e2e/real.spec.ts
+	cd $(APP)frontend && E2E_REAL=1 E2E_BASE_URL="$(E2E_BASE_URL)" npx playwright test --project=chromium-desktop e2e/real.spec.ts
 
 # LoRA-D serving bundle (plan 2.12). Reads the branch-1 artifacts read-only; writes data/processed/lora-d-serving-v1/.
 LORA_PY ?= $(APP).venv-lora/bin/python

@@ -43,7 +43,6 @@ describe('RBAC-13 local mode is unchanged', () => {
     await waitFor(() => expect(screen.getByLabelText(/Tile sequence/)).toBeInTheDocument());
     expect(screen.queryByTestId('user-block')).toBeNull();
     expect(screen.getByRole('link', { name: 'Admin' })).toBeInTheDocument();
-    expect(screen.getByText('Runs on this computer; nothing is sent elsewhere.')).toBeInTheDocument();
   });
 });
 
@@ -108,7 +107,7 @@ describe('AUTH-15 sign in, register, verify', () => {
     await user.type(screen.getByLabelText(/^Password/), PASSWORD);
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
     await waitFor(() => expect(location().pathname).toBe('/'));                 // not //evil.example
-    expect(await screen.findByText('Signed in as Rae')).toBeInTheDocument();
+    expect(await within(screen.getByTestId('user-block')).findByText('Rae')).toBeInTheDocument();
   });
 
   it('registers after the privacy notice, then confirms the address from the link', async () => {
@@ -203,7 +202,7 @@ describe('RBAC-13 members and administration', () => {
   it('a researcher has no Admin entry; an administrator manages accounts without seeing contents', async () => {
     mockAccounts({ signedInAs: 'researcher' });
     renderApp('/');
-    await screen.findByText('Signed in as Rae Researcher');
+    await within(await screen.findByTestId('user-block')).findByText('Rae Researcher');
     expect(within(screen.getByRole('navigation', { name: 'Main' })).queryByRole('link', { name: 'Admin' })).toBeNull();
   });
 

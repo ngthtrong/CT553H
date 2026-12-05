@@ -58,7 +58,7 @@ test('AUTH-15 register, confirm, sign in, create a project, sign out', async ({ 
   await page.getByLabel(/^Password/).fill(PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page).toHaveURL(/\/projects$/);
-  await expect(page.getByText('Signed in as E2E Person')).toBeVisible();
+  await expect(page.getByTestId('user-block').getByText('E2E Person')).toBeVisible();
 
   await page.getByRole('button', { name: 'New project' }).click();
   await page.getByRole('dialog').getByLabel(/Name/).fill('E2E account project');

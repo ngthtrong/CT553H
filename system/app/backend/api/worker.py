@@ -33,7 +33,7 @@ from . import jobs, snapshot
 from . import workspace_store as ws
 from .config import Settings
 from .requests import PredictRequest
-from .service import Predictor
+from .service import Predictor, load_registry
 
 log = logging.getLogger('api.worker')
 
@@ -57,6 +57,7 @@ class Worker:
         self.owner = owner or f'{socket.gethostname()}:{os.getpid()}:{uuid.uuid4().hex[:8]}'
         self._beat_at = 0.0
         self._done_since_beat = 0
+        self._reload_at = -self.RELOAD_COOLDOWN_SECONDS
 
     # ------------------------------------------------------------------ heartbeat (plan-system 4.2)
     HEARTBEAT_SECONDS = 5.0
@@ -119,15 +120,46 @@ class Worker:
                 jobs.refresh_state(s, job, now)
             return job_id, item_id
 
+    # ------------------------------------------------------------------ registry refresh
+    RELOAD_COOLDOWN_SECONDS = 30.0
+
+    def _refresh_registry(self) -> bool:
+        """Re-read the model registry from the database. The worker loads it once at start-up, so a model registered
+        or re-pinned afterwards (the ETL, or the API's admin reload) is invisible to it and every item pinned to that
+        model would fail with MODEL_NOT_FOUND until a restart. At most one reload per cooldown, so a model that
+        really is gone does not trigger a reload per item."""
+        now = time.monotonic()
+        if now - self._reload_at < self.RELOAD_COOLDOWN_SECONDS:
+            return False
+        self._reload_at = now
+        try:
+            reg = load_registry(self.factory, self.settings.model_dir, self.settings.default_model_id)
+        except Exception as exc:
+            log.error('registry reload failed: %s', type(exc).__name__)
+            return False
+        if not reg.database_ok:
+            return False
+        self.predictor.registry = reg
+        log.warning('registry reloaded by the worker: serving=%s not_serving=%s', sorted(reg.models), reg.errors)
+        return True
+
+    def _pinned_model(self, job: AnalysisJob):
+        lm = self.predictor.registry.models.get(job.model_id)
+        if (lm is None or lm.info.weights_sha256 != job.model_sha256) and self._refresh_registry():
+            lm = self.predictor.registry.models.get(job.model_id)
+        if lm is None or lm.info.weights_sha256 != job.model_sha256:
+            why = self.predictor.registry.errors.get(job.model_id, 'not registered or weights changed')
+            log.error('pinned model not serving job=%s model=%s: %s', job.job_id, job.model_id, why)
+            raise DomainError('MODEL_NOT_FOUND', 'The model pinned when the job was submitted is no longer serving '
+                              'with the same weights.', 409)
+        return lm
+
     # ------------------------------------------------------------------ process
     def _score(self, s: Session, job: AnalysisJob, item: JobItem):
         if self.gate_model_id != job.gate_model_id or self.gate_sha256 != job.gate_sha256:
             raise DomainError('SNAPSHOT_UNAVAILABLE', 'The domain gate pinned when the job was submitted is not the '
                               'one loaded now; the item is not scored with a different gate.', 409)
-        lm = self.predictor.registry.models.get(job.model_id)
-        if lm is None or lm.info.weights_sha256 != job.model_sha256:
-            raise DomainError('MODEL_NOT_FOUND', 'The model pinned when the job was submitted is no longer serving '
-                              'with the same weights.', 409)
+        lm = self._pinned_model(job)
         if item.uniprot_acc is not None and item.tile_index is not None:
             req = PredictRequest(None, item.uniprot_acc, item.tile_index, job.model_id, job.calibrator,
                                  bool(job.configuration_snapshot.get('override_domain')))

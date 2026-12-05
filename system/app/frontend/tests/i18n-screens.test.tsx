@@ -23,7 +23,7 @@ describe('UX-07 the analysis path in Vietnamese', () => {
     renderApp('/');
     await screen.findByRole('heading', { level: 1, name: 'New analysis' });
     expect(document.documentElement.lang).toBe('en');
-    await user.selectOptions(screen.getByTestId('language-select'), 'vi');
+    await user.click(screen.getByTestId('language-toggle'));
     expect(await screen.findByRole('heading', { level: 1, name: 'Phân tích mới' })).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('vi');
     expect(getLang()).toBe('vi');

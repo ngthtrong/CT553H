@@ -6,8 +6,16 @@
   position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--surface);
   border-right: 1px solid var(--line); padding: var(--space-4) var(--space-3); display: flex; flex-direction: column; gap: var(--space-4);
 }
-.shell__brand { display: flex; align-items: center; gap: var(--space-2); font-weight: var(--weight-bold); color: var(--text); text-decoration: none; min-height: var(--target); padding: 0 var(--space-2); }
+.shell__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1); }
+.shell__brand { display: flex; align-items: center; gap: var(--space-2); font-weight: var(--weight-bold); color: var(--text); text-decoration: none; min-height: var(--target); padding: 0 var(--space-2); min-width: 0; }
 .shell__brand small { display: block; font-weight: var(--weight-regular); color: var(--muted); font-size: 0.75rem; }
+.shell--collapsed { grid-template-columns: minmax(0, 1fr); }
+.shell--collapsed .shell__sidebar { display: none; }
+.shell--collapsed .shell__content { padding-left: calc(var(--space-6) + var(--target)); }
+.shell__reopen {
+  position: fixed; top: var(--space-3); left: var(--space-3); z-index: 25;
+  background: var(--surface); border-color: var(--line); box-shadow: var(--shadow);
+}
 .shell__nav { display: flex; flex-direction: column; gap: 2px; }
 .shell__nav a {
   display: flex; align-items: center; gap: var(--space-3); min-height: var(--target); padding: 0 var(--space-3);
@@ -17,6 +25,11 @@
 .shell__nav a:hover { background: var(--soft); }
 .shell__nav a[aria-current='page'] { background: var(--nav-active-bg); color: var(--nav-active-fg); font-weight: var(--weight-semibold); }
 .shell__foot { margin-top: auto; display: flex; flex-direction: column; gap: var(--space-2); font-size: 0.8rem; color: var(--muted); }
+.shell__tools { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
+.shell__user--signed { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.shell__account { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--target); min-width: 0; color: var(--text); text-decoration: none; font-weight: var(--weight-medium); }
+.shell__account span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shell__account:hover { text-decoration: underline; }
 .shell__main { min-width: 0; display: flex; flex-direction: column; }
 .shell__topbar { display: none; }
 .shell__content { flex: 1; width: 100%; max-width: 1280px; margin: 0 auto; padding: var(--space-6) var(--space-6) var(--space-8); }
@@ -34,7 +47,8 @@
     display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); position: sticky; top: 0; z-index: 31;
     height: var(--header-height); padding: 0 var(--space-3); background: var(--surface); border-bottom: 1px solid var(--line);
   }
-  .shell__content { padding: var(--space-4) var(--space-4) var(--space-8); }
+  .shell__collapse, .shell__reopen { display: none; }
+  .shell__content, .shell--collapsed .shell__content { padding: var(--space-4) var(--space-4) var(--space-8); }
 }
 
 /* ---- buttons -------------------------------------------------------------------------------------------------------- */
@@ -78,7 +92,7 @@ button.ui-button--primary:hover:not(:disabled) { background: var(--button-bg-hov
 textarea.ui-textarea { font-family: var(--font-mono); font-variant-ligatures: none; min-height: 8rem; resize: vertical; }
 
 /* ---- tabs ------------------------------------------------------------------------------------------------------------ */
-.ui-tabs { display: flex; gap: var(--space-1); border-bottom: 1px solid var(--line); overflow-x: auto; }
+.ui-tabs { display: flex; gap: var(--space-2); border-bottom: 1px solid var(--line); overflow-x: auto; }
 .ui-tab {
   display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--target); padding: 0 var(--space-4);
   border: 0; border-bottom: 3px solid transparent; background: none; color: var(--muted); font: inherit; font-weight: var(--weight-medium); cursor: pointer; white-space: nowrap;
@@ -286,7 +300,8 @@ html[data-presentation='on'] .glossary-bar { display: none; }
   padding-inline: var(--space-1); font-size: 0.8rem; font-weight: var(--weight-medium); color: var(--muted);
 }
 .shell__foot .ui-button:hover:not(:disabled) { background: none; color: var(--text); text-decoration: underline; }
-.shell__foot .ui-button[aria-pressed='true'] { color: var(--accent-ink, var(--accent)); }
+.shell__foot .ui-button[aria-pressed='true'],
+.shell__foot .ui-icon-button[aria-pressed='true'] { color: var(--accent-ink, var(--accent)); background: var(--accent-soft); }
 
 /* The ranking table showed only about nine rows per screen. Denser rows from 900 px up, where the pointer is a mouse. */
 @media (min-width: 900px) {

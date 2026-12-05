@@ -23,6 +23,7 @@ import { ProvenanceFooter } from './ProvenanceFooter';
 import { RankTable, type RankFilter } from './RankTable';
 import { ScaleToggle, type ScaleMode } from './ScaleToggle';
 import { StructureViewer } from './StructureViewer';
+import { Explain } from './Explain';
 import { msg, useT } from '../i18n';
 import { isGuest, useMe } from '../lib/auth';
 
@@ -33,6 +34,12 @@ const FEATURE_FALLBACK_ATTRIBUTION = 'Sequence features come from UniProtKB/Swis
 const CLINVAR_SHORT = msg('ClinVar (NCBI) · research use, not for diagnosis');
 const FEATURE_SHORT = msg('UniProtKB/Swiss-Prot · CC BY 4.0');
 const MEASURED_SHORT = msg('Measured ΔPSI: training data of this model, not a validation');
+const FEATURE_STATE_SHORT: Record<string, string> = {
+  no_match: msg('No UniProt features in this tile'),
+  sequence_not_comparable: msg('UniProt sequence differs'),
+  mapping_unavailable: msg('UniProt features unavailable'),
+  source_unavailable: msg('UniProt features not loaded'),
+};
 /** Why the feature layer shows nothing, in the words the reader needs (plan-system 2.4, FR-65). */
 const FEATURE_STATE_TEXT: Record<string, string> = {
   no_match: msg('This protein is comparable between the two UniProt releases and the loaded release annotates no feature of these kinds in this tile. That is not evidence that the residues carry no modification.'),
@@ -240,10 +247,20 @@ export function ResultView({ result, request, shared, saved, actions }: Props) {
         </div>
         {layers.measured && measuredQ.isError && <ErrorBanner error={measuredQ.error} onRetry={() => void measuredQ.refetch()} />}
         {layers.clinvar && clinvarQ.isError && <ErrorBanner error={clinvarQ.error} onRetry={() => void clinvarQ.refetch()} />}
-        {layers.measured && measuredQ.isSuccess && measuredQ.data.cells.length === 0 && <p className="muted">{t('No measured data for this tile.')}</p>}
-        {layers.clinvar && clinvarQ.isSuccess && clinvarQ.data.variants.length === 0 && <p className="muted">{t('No ClinVar missense variant in this tile.')}</p>}
+        {layers.measured && measuredQ.isSuccess && measuredQ.data.cells.length === 0 && (
+          <p className="muted"><Explain testId="measured-empty" label={t('No measured data')}>{t('No measured data for this tile.')}</Explain></p>
+        )}
+        {layers.clinvar && clinvarQ.isSuccess && clinvarQ.data.variants.length === 0 && (
+          <p className="muted"><Explain testId="clinvar-empty" label={t('No ClinVar variants')}>{t('No ClinVar missense variant in this tile.')}</Explain></p>
+        )}
         {layers.features && featuresQ.isError && <ErrorBanner error={featuresQ.error} onRetry={() => void featuresQ.refetch()} />}
-        {featureStateText && <p className="muted" data-testid="feature-state">{featureStateText}</p>}
+        {featureStateText && (
+          <p className="muted" data-testid="feature-state">
+            <Explain testId="feature-empty" label={t(FEATURE_STATE_SHORT[featuresQ.data?.state ?? ''] ?? 'No UniProt features')}>
+              {featureStateText}
+            </Explain>
+          </p>
+        )}
 
         {saved && (layers.clinvar || layers.measured || layers.features) && (
           <p className="muted">{t('Overlays come from the snapshot saved with this analysis')}{saved.annotations.clinvar?.clinvar_file_date ? ` (${t('ClinVar file {date}', { date: saved.annotations.clinvar.clinvar_file_date })})` : ''}.</p>

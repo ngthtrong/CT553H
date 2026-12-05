@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Keyboard } from 'lucide-react';
 import { setShortcutsEnabled, shortcutsEnabled, useShortcuts } from '../lib/shortcuts';
 import { Button, Dialog } from './ui';
 import { msg, useT } from '../i18n';
@@ -29,7 +30,17 @@ export function ShortcutHelp() {
   useShortcuts(map);
   return (
     <>
-      <button type="button" className="ui-button" onClick={() => setOpen(true)} aria-keyshortcuts="?" data-testid="shortcut-help-button">{t('Keyboard shortcuts')}</button>
+      <button
+        type="button"
+        className="ui-icon-button"
+        onClick={() => setOpen(true)}
+        aria-keyshortcuts="?"
+        aria-label={t('Keyboard shortcuts')}
+        title={t('Keyboard shortcuts')}
+        data-testid="shortcut-help-button"
+      >
+        <Keyboard size={18} aria-hidden="true" />
+      </button>
       <Dialog open={open} title={t('Keyboard shortcuts')} onClose={() => setOpen(false)} actions={<Button onClick={() => setOpen(false)}>{t('Close')}</Button>}>
         <label className="row">
           <input type="checkbox" checked={on} onChange={(e) => { setShortcutsEnabled(e.target.checked); setOn(e.target.checked); }} />

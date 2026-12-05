@@ -86,7 +86,9 @@ def test_prop04_predict_answers_200_or_a_coded_422_never_5xx(client, raw):
     assert r.status_code in (200, 422), (r.status_code, r.text[:200])
     if r.status_code == 422:
         assert r.json()['code'] in ('INVALID_LENGTH', 'INVALID_CHARACTER', 'INVALID_REQUEST')
-        assert raw not in r.text or len(raw) < 2                  # the input is not echoed back (NFR-09)
+        # the input is not echoed back (NFR-09). Only for input long enough that it cannot occur inside the fixed message
+        # text by chance: 'ds' is a substring of "amino acids", and Hypothesis found exactly that on 5 Dec 2026.
+        assert raw not in r.text or len(raw) < 8
 
 
 # ---- PROP-05: whole-protein tiling is exact, and a non-ASCII letter cannot shift it ----------------------------------

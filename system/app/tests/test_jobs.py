@@ -101,7 +101,7 @@ def test_batch01_invalid_submissions(wc, body, code):
 # --- BATCH-02 -------------------------------------------------------------------------------------------------------
 
 def test_batch02_configuration_is_pinned(wc):
-    c, app, _ = wc
+    c, app, url = wc
     pid = project(c)
     job = submit(c, pid, mode='peptides', calibrator='iso', peptides=[{'input_id': 'a', 'sequence': SEQ}]).json()
     cfg = job['configuration_snapshot']
@@ -110,11 +110,26 @@ def test_batch02_configuration_is_pinned(wc):
     assert cfg['calibrator'] == 'iso' and cfg['gate_model_id'] == 'gate-r3-v1'
     assert cfg['gate_sha256'] == app.state.core.gate.weights_sha256
     assert {s['source_id'] for s in cfg['sources']} >= {'uniprot-2026_03'}
-    # the serving model changes after submission: the item is not scored with different weights
-    lm.info = type(lm.info)(**{**lm.info.__dict__, 'weights_sha256': 'f' * 64})
+    # the weights differ from the ones pinned at submission: the item is not scored with different weights
+    with make_engine(url).begin() as conn:
+        conn.execute(AnalysisJob.__table__.update().where(AnalysisJob.__table__.c.job_id == job['job_id'])
+                     .values(model_sha256='f' * 64))
     worker(app).drain()
     got = items(c, job['job_id'])
     assert got[0]['state'] == 'failed' and got[0]['error']['code'] == 'MODEL_NOT_FOUND'
+
+
+def test_batch02_worker_reloads_a_stale_registry(wc):
+    """A worker started before a model was registered must not fail every pinned item until it is restarted."""
+    c, app, _ = wc
+    pid = project(c)
+    job = submit(c, pid, mode='peptides', peptides=[{'input_id': 'a', 'sequence': SEQ},
+                                                    {'input_id': 'b', 'sequence': SEQ2}]).json()
+    w = worker(app)
+    w.predictor.registry = type(w.predictor.registry)()          # what a worker that started without the model sees
+    w.drain()
+    got = items(c, job['job_id'])
+    assert [g['state'] for g in got] == ['succeeded', 'succeeded']
 
 
 def test_batch02_results_match_single_tile_scoring(wc):

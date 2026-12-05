@@ -11,12 +11,12 @@ import './styles/tokens.css';
 import './styles.css';
 import './styles/ui.css';
 
-// Apply the stored or system theme before the first paint of the React tree.
+// Apply the stored theme before the first paint of the React tree.
 try {
   const stored = window.localStorage.getItem('df-theme');
-  applyTheme(stored === 'light' || stored === 'dark' ? stored : 'system');
+  applyTheme(stored === 'dark' ? 'dark' : 'light');
 } catch {
-  applyTheme('system');
+  applyTheme('light');
 }
 
 const client = new QueryClient({

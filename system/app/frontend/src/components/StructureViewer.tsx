@@ -244,13 +244,18 @@ export function StructureViewer({ uniprotId, tile, cells, mode, selectedPosition
             </ul>
           )}
           <p className="muted" data-testid="structure-provenance">
-            {info.entry_id} (AlphaFold v{info.alphafold_version}
-            {info.model_created ? `, ${t('model of {date}', { date: info.model_created.slice(0, 10) })}` : ''}),{' '}
-            {t('checked against the reference sequence of release {rel}. Mean pLDDT {p} of 100.', { rel: info.reference_release ?? '', p: info.global_plddt?.toFixed(1) ?? '' })}{' '}
-            {colouring === 'plddt'
-              ? t('The whole model is coloured by AlphaFold’s own confidence; below 70 it is not reliable.')
-              : t('Residues outside this tile are grey.')}{' '}
-            {info.provenance.data_sources.map((s) => s.attribution_text).join(' ')}
+            <Explain
+              testId="structure-provenance-explain"
+              label={`${info.entry_id} · ${t('Mean pLDDT {p}', { p: info.global_plddt?.toFixed(1) ?? '' })}`}
+            >
+              {info.entry_id} (AlphaFold v{info.alphafold_version}
+              {info.model_created ? `, ${t('model of {date}', { date: info.model_created.slice(0, 10) })}` : ''}),{' '}
+              {t('checked against the reference sequence of release {rel}. Mean pLDDT {p} of 100.', { rel: info.reference_release ?? '', p: info.global_plddt?.toFixed(1) ?? '' })}{' '}
+              {colouring === 'plddt'
+                ? t('The whole model is coloured by AlphaFold’s own confidence; below 70 it is not reliable.')
+                : t('Residues outside this tile are grey.')}{' '}
+              {info.provenance.data_sources.map((s) => s.attribution_text).join(' ')}
+            </Explain>
           </p>
         </>
       )}

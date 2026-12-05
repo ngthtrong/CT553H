@@ -1,27 +1,61 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { BookOpenText, Database, FlaskConical, FolderKanban, Gauge, LogIn, LogOut, Menu, Presentation, UserRound, X } from 'lucide-react';
+import { BookOpenText, Database, FlaskConical, FolderKanban, Gauge, LogIn, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Presentation, Sun, UserRound, X } from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
 import { account } from '../api/client';
 import { isAccounts, isAdmin, isGuest, useMe, useResetSession } from '../lib/auth';
 import { PRESENTATION_SHORTCUT, usePresentation } from '../lib/presentation';
 import { Onboarding } from './Onboarding';
 import { ShortcutHelp } from './ShortcutHelp';
-import { useTheme, type ThemeMode } from '../lib/theme';
-import { LANGS, msg, useLang, useT, type Lang } from '../i18n';
+import { useTheme } from '../lib/theme';
+import { msg, useLang, useT } from '../i18n';
+
+const SIDEBAR_KEY = 'df-sidebar-hidden';
+
+function readSidebarHidden(): boolean {
+  try {
+    return window.localStorage.getItem(SIDEBAR_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function FlagIcon({ lang }: { lang: 'en' | 'vi' }) {
+  if (lang === 'vi') {
+    return (
+      <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true" style={{ borderRadius: 2, display: 'block' }}>
+        <rect width="20" height="14" fill="#da251d" />
+        <polygon points="10,2.6 11.1,6 14.7,6 11.8,8.1 12.9,11.5 10,9.4 7.1,11.5 8.2,8.1 5.3,6 8.9,6" fill="#ff0" />
+      </svg>
+    );
+  }
+  return (
+    <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true" style={{ borderRadius: 2, display: 'block' }}>
+      <rect width="20" height="14" fill="#012169" />
+      <path d="M0,0 L20,14 M20,0 L0,14" stroke="#fff" strokeWidth="2.4" />
+      <path d="M0,0 L20,14 M20,0 L0,14" stroke="#c8102e" strokeWidth="1.2" />
+      <path d="M10,0 V14 M0,7 H20" stroke="#fff" strokeWidth="4" />
+      <path d="M10,0 V14 M0,7 H20" stroke="#c8102e" strokeWidth="2.4" />
+    </svg>
+  );
+}
 
 function ThemeSwitch() {
   const [mode, setMode] = useTheme();
   const t = useT();
+  const next = mode === 'light' ? 'dark' : 'light';
+  const label = mode === 'light' ? t('Switch to dark theme') : t('Switch to light theme');
   return (
-    <label className="row" style={{ gap: '0.4rem' }}>
-      <span>{t('Theme')}</span>
-      <select value={mode} onChange={(e) => setMode(e.target.value as ThemeMode)} aria-label={t('Colour theme')}>
-        <option value="system">{t('System')}</option>
-        <option value="light">{t('Light')}</option>
-        <option value="dark">{t('Dark')}</option>
-      </select>
-    </label>
+    <button
+      type="button"
+      className="ui-icon-button"
+      onClick={() => setMode(next)}
+      aria-label={label}
+      title={label}
+      data-testid="theme-toggle"
+    >
+      {mode === 'dark' ? <Moon size={18} aria-hidden="true" /> : <Sun size={18} aria-hidden="true" />}
+    </button>
   );
 }
 
@@ -29,13 +63,19 @@ function ThemeSwitch() {
 function LanguageSwitch() {
   const [lang, setLang] = useLang();
   const t = useT();
+  const next = lang === 'en' ? 'vi' : 'en';
+  const label = lang === 'en' ? t('Switch language to Vietnamese') : t('Switch language to English');
   return (
-    <label className="row" style={{ gap: '0.4rem' }}>
-      <span>{t('Language')}</span>
-      <select value={lang} onChange={(e) => setLang(e.target.value as Lang)} aria-label={t('Interface language')} data-testid="language-select">
-        {LANGS.map((l) => <option key={l.code} value={l.code} lang={l.code}>{l.label}</option>)}
-      </select>
-    </label>
+    <button
+      type="button"
+      className="ui-icon-button"
+      onClick={() => setLang(next)}
+      aria-label={label}
+      title={label}
+      data-testid="language-toggle"
+    >
+      <FlagIcon lang={lang} />
+    </button>
   );
 }
 
@@ -69,11 +109,21 @@ function UserBlock() {
   }
   const name = me.data?.kind === 'user' ? me.data.me.display_name : '';
   return (
-    <div className="stack shell__user" data-testid="user-block">
-      <span>{t('Signed in as {name}', { name })}</span>
-      <Link to="/account"><UserRound size={18} aria-hidden="true" /> {t('Your account')}</Link>
-      <button type="button" className="ui-button ui-button--secondary" onClick={() => out.mutate()} aria-busy={out.isPending || undefined} data-testid="sign-out">
-        <LogOut size={18} aria-hidden="true" /> {t('Sign out')}
+    <div className="shell__user shell__user--signed" data-testid="user-block">
+      <Link to="/account" className="shell__account" title={name}>
+        <UserRound size={18} aria-hidden="true" />
+        <span>{name}</span>
+      </Link>
+      <button
+        type="button"
+        className="ui-icon-button"
+        onClick={() => out.mutate()}
+        aria-busy={out.isPending || undefined}
+        aria-label={t('Sign out')}
+        title={t('Sign out')}
+        data-testid="sign-out"
+      >
+        <LogOut size={18} aria-hidden="true" />
       </button>
     </div>
   );
@@ -84,11 +134,22 @@ export function AppShell({ children }: { children: ReactNode }) {
   const main = useRef<HTMLElement>(null);
   const first = useRef(true);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [sidebarHidden, setSidebarHiddenState] = useState(readSidebarHidden);
   const [presenting, togglePresenting] = usePresentation();
   const t = useT();
   const me = useMe();
   const accounts = isAccounts(me.data);
   const visible = NAV.filter((n) => n.need === 'any' || (n.need === 'admin' ? isAdmin(me.data) : !isGuest(me.data)));
+
+  const setSidebarHidden = (hidden: boolean) => {
+    setSidebarHiddenState(hidden);
+    try {
+      if (hidden) window.localStorage.setItem(SIDEBAR_KEY, '1');
+      else window.localStorage.removeItem(SIDEBAR_KEY);
+    } catch {
+      // Storage may be blocked; the choice then lasts for this page view only.
+    }
+  };
 
   // After a route change, move focus to the main region so keyboard and screen-reader users start at the new page.
   useEffect(() => {
@@ -101,17 +162,28 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [pathname]);
 
   return (
-    <div className="shell">
+    <div className={`shell${sidebarHidden && !presenting ? ' shell--collapsed' : ''}`}>
       <a className="skip-link" href="#main">
         {t('Skip to main content')}
       </a>
       <aside id="app-sidebar" className={`shell__sidebar${menuOpen ? ' is-open' : ''}`} aria-label={t('Workspace')}>
-        <Link to="/projects" className="shell__brand">
-          <span>
+        <div className="shell__head">
+          <Link to="/projects" className="shell__brand">
             Degron Footprint
-            <small>{accounts ? t('Demo instance') : t('Local workspace')}</small>
-          </span>
-        </Link>
+          </Link>
+          <button
+            type="button"
+            className="ui-icon-button shell__collapse"
+            aria-expanded={!sidebarHidden}
+            aria-controls="app-sidebar"
+            aria-label={t('Hide sidebar')}
+            title={t('Hide sidebar')}
+            data-testid="sidebar-collapse"
+            onClick={() => setSidebarHidden(true)}
+          >
+            <PanelLeftClose size={18} aria-hidden="true" />
+          </button>
+        </div>
         <nav aria-label={t('Main')} className="shell__nav">
           {visible.map(({ to, label, icon: Icon, end }) => (
             <NavLink key={to} to={to} end={end}>
@@ -122,18 +194,40 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
         <div className="shell__foot">
           <UserBlock />
-          <button type="button" className="ui-button" aria-pressed={presenting} onClick={togglePresenting} aria-keyshortcuts={PRESENTATION_SHORTCUT} data-testid="presentation-toggle">
-            <Presentation size={18} aria-hidden="true" /> {t('Presentation mode')}
-          </button>
-          <ShortcutHelp />
-          <ThemeSwitch />
-          <LanguageSwitch />
-          {accounts
-            ? <span>{t('Demo instance: what you save is kept on this server.')}{' '}<Link to="/privacy">{t('Privacy notice')}</Link></span>
-            : <span>{t('Runs on this computer; nothing is sent elsewhere.')}</span>}
+          <div className="shell__tools">
+            <ThemeSwitch />
+            <LanguageSwitch />
+            <button
+              type="button"
+              className="ui-icon-button"
+              aria-pressed={presenting}
+              aria-label={t('Presentation mode')}
+              title={t('Presentation mode')}
+              onClick={togglePresenting}
+              aria-keyshortcuts={PRESENTATION_SHORTCUT}
+              data-testid="presentation-toggle"
+            >
+              <Presentation size={18} aria-hidden="true" />
+            </button>
+            <ShortcutHelp />
+          </div>
         </div>
       </aside>
       <div className="shell__main">
+        {sidebarHidden && !presenting && (
+          <button
+            type="button"
+            className="ui-icon-button shell__reopen"
+            aria-expanded={false}
+            aria-controls="app-sidebar"
+            aria-label={t('Show sidebar')}
+            title={t('Show sidebar')}
+            data-testid="sidebar-expand"
+            onClick={() => setSidebarHidden(false)}
+          >
+            <PanelLeftOpen size={18} aria-hidden="true" />
+          </button>
+        )}
         <header className="shell__topbar">
           <Link to="/projects" className="shell__brand">
             Degron Footprint
@@ -161,6 +255,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
         <footer className="shell__footer">
           {t('Research prototype. Scores describe one assay (GPS, Zhang et al. 2023) and are not a probability of disease or a diagnosis.')}
+          {accounts && <> · <Link to="/privacy">{t('Privacy notice')}</Link></>}
         </footer>
       </div>
     </div>

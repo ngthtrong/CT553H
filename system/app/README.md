@@ -1,11 +1,13 @@
 # system/app
 
-> Scope update 29 Oct 2026: this file documents the **baseline implementation/historical checks**. The accepted first local release now includes projects/history, peptide/protein jobs, ClinVar/reference annotations and experimental import/comparison; those extensions are not implemented by this documentation change. See [current scope](../README.md). The expanded OpenAPI design contains planned operations; old contract/type-check results apply to the baseline only. Public sharing and hosting examples below are legacy, outside current acceptance.
+**Trạng thái hiện tại (05/12/2026).** Mã ứng dụng đã triển khai các chức năng workspace, job, import/comparison và profile tài khoản `public`. Stack Docker local chuẩn chạy `accounts`, schema `0013`, LoRA-D mặc định; kiểm khởi động 05/12 và hồ sơ nghiệm thu 02/12 được ghi tại [acceptance-system-2026-12-02.md](acceptance-system-2026-12-02.md). Profile `public` chỉ được kiểm cấu hình trên máy local ngày 30/11 ([DEVIATIONS.md](DEVIATIONS.md) §39), chưa triển khai công khai; D11 tạm hoãn. Quyết định cổng miền A+B của Trọng đã triển khai, còn GVHD chưa ghi nhận theo hồ sơ hiện có ([plan-system.md](../../plan-system.md) mục 1.6). Kiểm tay 05/12 và giới hạn của từng kết quả: [manual-checks-2026-12-05.md](manual-checks-2026-12-05.md).
+
+> Historical context (29 Oct 2026): the sections below retain baseline implementation notes and older checks. Current implementation and dated local evidence are summarized above and in [current scope/status](../README.md). Public sharing and external hosting are outside the current acceptance; the separately checked `public` profile is not a public deployment.
 
 
 Code of the degron-footprint tool. Read [../README.md](../README.md) for the design first.
 
-**Status reconciled 3 Nov 2026:** serving still uses the frozen baseline model; [v3 research](../../research/README.md) has not promoted a replacement. The current [Workspace UI v2 review](../design/workspace-ui-v2/README.md) is a separate fixture prototype. Projects/history, durable batch/protein jobs, experimental comparison, PostgreSQL acceptance and correct R3 integration remain open.
+**Historical status note (3 Nov 2026):** this paragraph records the state at that date. Later dated implementation and verification are described in the current status above; the [Workspace UI v2 review](../design/workspace-ui-v2/README.md) remains a separate fixture prototype. R3 retains the existing gate and adds the A+B transfer warning; this does not establish scientific validation or close `scientific_status`.
 
 | Part | State (22 Oct 2026) |
 |---|---|

@@ -1,5 +1,7 @@
 # System: Degron Footprint Tool
 
+**Trạng thái hiện tại (05/12/2026).** Stack Docker local chuẩn chạy ở chế độ `accounts`, schema `0013` và mặc định LoRA-D. Hồ sơ 02/12 ghi kiểm thử và E2E. Lượt kiểm khởi động 05/12 xác nhận lại cấu hình này. Profile `public` đã qua kiểm cấu hình trên máy local ngày 30/11. Triển khai công khai D11 vẫn tạm hoãn. Cổng miền R3 có thêm cảnh báo chuyển giao theo lựa chọn A+B của Trọng ngày 22/11. Hồ sơ hiện có chưa ghi nhận ý kiến GVHD về lựa chọn này. [Biên bản 02/12](app/acceptance-system-2026-12-02.md) · [Kiểm tay 05/12](app/manual-checks-2026-12-05.md) · [Kế hoạch hệ thống §1.6](../plan-system.md)
+
 **Current software scope: v0.2, confirmed on 29 Oct 2026; status reconciled on 3 Nov 2026.** One local web application, React + TypeScript and FastAPI, for researchers prioritising single-amino-acid substitutions for experimental follow-up. The first-release requirements include single-peptide analysis, peptide batches, whole-protein tiling, ClinVar and approved reference annotations, experimental-data import for comparison, and persistent projects and analysis history.
 
 This directory records requirements and design, **not acceptance of the planned extensions**. The baseline service wraps the frozen `m3-ext4.0-platt-v1` model. The [v3 research campaign](../research/README.md) has Kaggle development results and an unfinished local expansion; it has not promoted a replacement serving model or closed G2/G3. The working thesis is [../report/](../report/README.md); the proposal remains a historical draft.
@@ -23,6 +25,8 @@ The current visual review is [Workspace UI v2, 1 Nov](design/workspace-ui-v2/REA
 Whole-protein mode changes the number of inference tiles, not the model's 28-residue prediction unit. Imported observations are project data, not new training labels or proof of external validation.
 
 ## 2. Documents and status
+
+The entries below preserve the scope and document map as of their dates; the later implementation and local-check status is summarized at the start of this file and in the dated records linked there.
 
 | File | Current role |
 |---|---|

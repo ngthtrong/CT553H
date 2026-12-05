@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { REAL_STATE } from './e2e/real-auth';
+import { randomUUID } from 'node:crypto';
 
 // The e2e suite runs against the Vite dev server with the mock API (VITE_MOCK=1), so it needs no backend.
 // Against the real stack, start `make -C ../ dev-api` and `npm run dev`, then run with E2E_REAL=1.
@@ -10,6 +10,8 @@ const port = preview ? 4173 : 5173;
 // E2E_BASE_URL (with E2E_REAL=1) points the real-backend specs at a running stack, e.g. the Docker web container
 // http://127.0.0.1:8080 (make docker-e2e); then no local server is started.
 const external = real ? process.env.E2E_BASE_URL : undefined;
+// Keep each invocation's cookie jar separate so parallel Playwright runs cannot overwrite one another.
+const realState = `test-results/.auth/real-state-${randomUUID()}.json`;
 
 export default defineConfig({
   testDir: './e2e',
@@ -28,7 +30,7 @@ export default defineConfig({
     trace: 'off',
     // The first-visit guide (plan-system 5.1) is marked as seen; e2e/onboarding tests start from an empty storage.
     // Against the real backend e2e/real-auth.ts writes that flag together with the session of the e2e account.
-    storageState: real ? REAL_STATE : { cookies: [], origins: [{ origin: new URL(external ?? `http://localhost:${port}`).origin, localStorage: [{ name: 'df-onboarding-done', value: '1' }] }] },
+    storageState: real ? realState : { cookies: [], origins: [{ origin: new URL(external ?? `http://localhost:${port}`).origin, localStorage: [{ name: 'df-onboarding-done', value: '1' }] }] },
   },
   webServer: external ? undefined : {
     command: preview ? 'VITE_MOCK=1 npx vite preview' : real ? 'npx vite' : 'VITE_MOCK=1 npx vite',
