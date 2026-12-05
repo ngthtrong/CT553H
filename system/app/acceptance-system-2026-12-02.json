@@ -1,0 +1,155 @@
+{
+ "date": "2026-12-02",
+ "record": "a",
+ "kind": "record of figures already measured on 2026-12-02 (DEVIATIONS §42, plan-system §10); not a new measurement run",
+ "scope": "local Docker stack in accounts mode by default after the 02/12 change; software only, not deployed; D11 deferred by the author",
+ "supersedes_counts_of": "acceptance-system-2026-11-30b.json for the accounts-mode e2e and the host pytest counts; that record is kept",
+ "code_head_at_measurement": "40f28bc plus the accounts-mode change 82f2aa4",
+ "migration_head": "0013",
+ "app_database_revision": "0013 (raised from 0012 on 2026-12-02 after backup-20261201T160600Z)",
+ "default_model_local": "esm2-35m-lora-d-aa4fc2b7",
+ "scientific_status": "development_not_gate_closure",
+ "stack_mode": "accounts (make docker-up); make docker-up-local keeps the single-operator mode; code and pytest defaults stay local",
+ "static": {
+  "tsc": "clean",
+  "eslint": "clean"
+ },
+ "backend": {
+  "host_local": {
+   "passed": 585,
+   "skipped": 3,
+   "failed": 0,
+   "env": "DF_AUTH_MODE=local"
+  },
+  "host_accounts": {
+   "passed": 565,
+   "skipped": 23,
+   "failed": 0,
+   "env": "DF_AUTH_MODE=accounts"
+  },
+  "test_deploy_config": {
+   "passed": 10,
+   "total": 10,
+   "note": "includes the new test of the stack default"
+  }
+ },
+ "frontend": {
+  "vitest": {
+   "note": "full run under heavy machine load (load ~70): 14-16 cases timed out; rerun of the 6 files with failures: 77/77 passed; no src/ or tests/ change in this pass",
+   "rerun_passed": 77,
+   "rerun_total": 77,
+   "full_run_clean": false
+  }
+ },
+ "e2e_real_accounts_docker_0013": {
+  "login": "e2e@localhost (admin), credentials from a file outside the repository",
+  "default_model": "esm2-35m-lora-d-aa4fc2b7",
+  "run_1": {
+   "result": "interrupted at about 16:48Z because the stack was stopped from outside; 9 passed",
+   "counted_as_functional_failure": false
+  },
+  "run_2": {
+   "passed": 16,
+   "skipped": 2,
+   "failed": 0,
+   "duration_min": 4.8,
+   "skipped_cases": [
+    "share link (/v1/runs is off in accounts)",
+    "NF-06 (default is LoRA-D)"
+   ]
+  }
+ },
+ "database_after_runs": {
+  "projects": 113,
+  "owned_by_admin_localhost": 109,
+  "owned_by_e2e_localhost": 4,
+  "without_owner": 0,
+  "measured": "2026-12-02 (plan-system §10); the same split was read again on 2026-12-05"
+ },
+ "e2e_real_local_mode_0013_upgrade_run": {
+  "passed": 17,
+  "skipped": 1,
+  "duration_min": 5.3,
+  "note": "run on 2026-12-02 in local mode just after the 0012 -> 0013 upgrade, before the accounts default"
+ },
+ "separate_remeasurement_2026-12-05": {
+  "what": "stack restarted with make docker-up after the containers had been exited for about 40 hours (api exit 137)",
+  "healthz": {
+   "status": "ok",
+   "model_loaded": true,
+   "default_model_id": "esm2-35m-lora-d-aa4fc2b7",
+   "default_model_sha256": "d6729faf0bc4fa781239fba2945362ae72273901afdde5d35138e2b35401303f"
+  },
+  "containers_healthy": 4,
+  "api_and_worker_log": "default model: esm2-35m-lora-d-aa4fc2b7 source=setting kind=torch_lora weights_sha256=d6729faf...303f; no MODEL_NOT_FOUND or none serving",
+  "alembic_revision": "0013 (no migration was applied by the restart)",
+  "projects": {
+   "total": 113,
+   "admin@localhost": 109,
+   "e2e@localhost": 4,
+   "without_owner": 0
+  },
+  "auth_mode_check": "GET /v1/auth/me without a session returns AUTH_REQUIRED"
+ },
+ "not_checked": [
+  "public deployment (D11, deferred)",
+  "ARM measurements",
+  "age-encrypted backup step and restore on a new machine",
+  "23 Vietnamese limitation sentences awaiting review",
+  "W-6 (short source credits) awaiting the author's decision",
+  "full Vitest run on an unloaded machine after the 02/12 change",
+  "e2e share link in accounts mode (feature is off there by design)",
+  "manual pass with a real screen reader (NVDA/Orca) of the account screens (axe + keyboard + accessibility-tree pass done 2026-12-05, see manual_checks_2026-12-05)"
+ ],
+ "manual_checks_2026-12-05": {
+  "record": "system/app/manual-checks-2026-12-05.md",
+  "kind": "separate 2026-12-05 measurements; not part of the 2026-12-02 figures above",
+  "accessibility_accounts_admin": {
+   "axe_violations": 0,
+   "axe_runs": 15,
+   "findings": {
+    "A-1 P2": "admin account-row buttons share identical accessible names",
+    "A-2 P2": "focus lost to body after the Limits dialog is closed with Escape",
+    "A-3 P3": "delete-account password field label does not name the action",
+    "A-4 P3": "inline links under 24 px",
+    "A-5 P3": "sidebar footer precedes main in DOM"
+   }
+  },
+  "projects_listing_perf_isolated_copy": {
+   "results": "system/app/tests/results/projects-listing-perf-2026-12-05.json",
+   "median_ms_sort_updated": {
+    "1000": 91,
+    "5000": 97,
+    "20000": 108
+   },
+   "median_ms_sort_analyses": {
+    "1000": 110,
+    "5000": 146,
+    "20000": 396
+   },
+   "per_row_counts_25_projects_ms": {
+    "5000": 100,
+    "20000": 98
+   },
+   "dominant_cost": "per-row project_counts (75 queries per page), constant ~100 ms",
+   "migration_0014_proposal": "expression index (owner_id, lower(name), project_id) for sort=name; not created, needs the author's approval",
+   "real_database_touched": false
+  },
+  "structure_viewer_3d": {
+   "checks_passed": "20 of 20 checks passed",
+   "protein": "P04040 tile 3 (47-74), score time 47 s",
+   "no_model_case": "O15050 absent_from_alphafold",
+   "csp_violations": 0,
+   "console_errors": 0
+  },
+  "security_review_manual": {
+   "range": "1e3e113..HEAD (23 files)",
+   "severity_high_or_critical": 0,
+   "low": [
+    "F1 e2e session file mode 0644 (fixed minimally, uncommitted)",
+    "F2 Makefile sources the e2e env file through the shell"
+   ],
+   "note": "the security-review skill was not available in this session; this is a manual review, not /security-review"
+  }
+ }
+}

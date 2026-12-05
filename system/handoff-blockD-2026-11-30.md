@@ -84,3 +84,14 @@ lớn số đo kiểm thử trước 02/12 vẫn được tạo ở chế độ 
 | `chapters/04-testing-evaluation.tex:523` | "… the real-backend browser suite has not been run in the accounts mode." | Nay đã chạy (số đo ở plan-system §10, 02/12) |
 | `appendices/a-installation-user-guide.tex:24–25` | "The local configuration below is the standard one: every listener binds to the loopback address and nobody signs in." | Hướng dẫn cài phải thêm tạo admin, `make docker-up-local` |
 | `chapters/01-problem-description.tex:357` | "In the local configuration, bind application services to loopback …" | Vẫn đúng (loopback không đổi); chỉ kiểm lại câu đi kèm |
+
+## 6. Kiểm tay và rà bảo mật 05/12/2026 (phiên hệ thống, giao từ master)
+
+Chi tiết: [app/manual-checks-2026-12-05.md](app/manual-checks-2026-12-05.md); hồ sơ số 02/12: [app/acceptance-system-2026-12-02.md](app/acceptance-system-2026-12-02.md). Không commit; không đổi code ứng dụng, migration, CSDL thật.
+
+- **Stack:** chạy lại ở `accounts` sau ~40 giờ dừng; model mặc định nạp đúng (api và worker), schema `0013`, 113 dự án đều có chủ.
+- **A11y (chưa dùng trình đọc màn hình thật):** axe 0 vi phạm; cần sửa A-1 (nút trong bảng Accounts trùng tên) và A-2 (mất focus sau Escape ở hộp thoại Limits).
+- **Hiệu năng danh sách dự án:** không cần chỉ mục ở quy mô dự kiến; nên gộp câu đếm theo trang (đổi mã). Migration 0014 `(owner_id, lower(name), project_id)` chỉ đề xuất — **cần Trọng duyệt trước khi tạo**.
+- **3D AlphaFold:** P04040 và O15050 đạt cả 20 kiểm; chưa thử ca chỉ có fragment.
+- **Bảo mật:** rà thủ công (kỹ năng `security-review` không còn trong danh mục phiên), không có lỗi cao; F1 đã sửa tối thiểu (`e2e/real-auth.ts`, chưa commit), F2/F3 chờ quyết định.
+- **Việc cần Trọng:** duyệt W-6 (ghi công nguồn dạng ngắn), duyệt/không duyệt 0014, chọn sửa A-1/A-2, commit `real-auth.ts` nếu đồng ý F1.

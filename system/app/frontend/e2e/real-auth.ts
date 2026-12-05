@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { request, type FullConfig } from '@playwright/test';
 
@@ -29,8 +29,11 @@ export default async function realAuth(config: FullConfig): Promise<void> {
     }
     const state = await api.storageState();
     state.origins = [{ origin, localStorage: [{ name: 'df-onboarding-done', value: '1' }] }];
-    mkdirSync(dirname(REAL_STATE), { recursive: true });
-    writeFileSync(REAL_STATE, JSON.stringify(state));
+    // The file holds the session cookie of an administrator account: owner-only, and tightened even if an earlier
+    // run created it with the default mode (security review of 5 Dec 2026). It is git-ignored with test-results/.
+    mkdirSync(dirname(REAL_STATE), { recursive: true, mode: 0o700 });
+    writeFileSync(REAL_STATE, JSON.stringify(state), { mode: 0o600 });
+    chmodSync(REAL_STATE, 0o600);
   } finally {
     await api.dispose();
   }

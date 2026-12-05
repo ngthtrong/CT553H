@@ -1,0 +1,285 @@
+{
+ "date": "2026-12-05",
+ "what": "project listing (api.workspace_store.list_projects, limit 25, user_id=admin) on an ISOLATED copy of the real database, grown with synthetic projects",
+ "method": "pg_dump -Fc (read-only) of the real DB -> compose project dfperf (db only, internal network, no published port, tmpfs data) -> pg_restore; synthetic projects owned by admin@localhost with 0-12 analysis runs (tiny JSON), 15% with a job, 2% with a dataset; real backend image degron-footprint/backend:1; median of 7 repetitions per case on this machine (12 cores, load ~1.9); ANALYZE after each growth step",
+ "caveats": [
+  "synthetic rows are tiny, real runs carry large JSON (heap size differs; the listing reads only counts)",
+  "one machine, one Postgres 16 configuration (defaults), tmpfs storage",
+  "names are random words, so the ILIKE selectivity differs from real names",
+  "measures API code + DB inside Docker, not the browser"
+ ],
+ "sizes": {
+  "1000": {
+   "cases": {
+    "sort=updated q=None": {
+     "median_ms": 91.3,
+     "max_ms": 130.7
+    },
+    "sort=updated q=review": {
+     "median_ms": 94.9,
+     "max_ms": 100.9
+    },
+    "sort=updated q=Synthetic degron 12": {
+     "median_ms": 11.7,
+     "max_ms": 12.4
+    },
+    "sort=name q=None": {
+     "median_ms": 91.6,
+     "max_ms": 110.7
+    },
+    "sort=name q=review": {
+     "median_ms": 100.4,
+     "max_ms": 103.1
+    },
+    "sort=name q=Synthetic degron 12": {
+     "median_ms": 11.4,
+     "max_ms": 12.3
+    },
+    "sort=analyses q=None": {
+     "median_ms": 110.3,
+     "max_ms": 119.3
+    },
+    "sort=analyses q=review": {
+     "median_ms": 108.1,
+     "max_ms": 119.7
+    },
+    "sort=analyses q=Synthetic degron 12": {
+     "median_ms": 11.9,
+     "max_ms": 12.5
+    },
+    "sort=analyses deep page": {
+     "median_ms": 98.1,
+     "max_ms": 105.7
+    },
+    "statement only sort=updated": {
+     "median_ms": 2.9,
+     "max_ms": 4.4
+    },
+    "statement only sort=name": {
+     "median_ms": 3.6,
+     "max_ms": 5.2
+    },
+    "statement only sort=analyses": {
+     "median_ms": 8.0,
+     "max_ms": 8.8
+    }
+   }
+  },
+  "5000": {
+   "cases": {
+    "sort=updated q=None": {
+     "median_ms": 96.9,
+     "max_ms": 128.3
+    },
+    "sort=updated q=review": {
+     "median_ms": 94.2,
+     "max_ms": 106.2
+    },
+    "sort=updated q=Synthetic degron 12": {
+     "median_ms": 31.9,
+     "max_ms": 35.4
+    },
+    "sort=name q=None": {
+     "median_ms": 94.5,
+     "max_ms": 108.3
+    },
+    "sort=name q=review": {
+     "median_ms": 98.4,
+     "max_ms": 108.8
+    },
+    "sort=name q=Synthetic degron 12": {
+     "median_ms": 30.5,
+     "max_ms": 35.0
+    },
+    "sort=analyses q=None": {
+     "median_ms": 145.5,
+     "max_ms": 205.6
+    },
+    "sort=analyses q=review": {
+     "median_ms": 109.9,
+     "max_ms": 139.7
+    },
+    "sort=analyses q=Synthetic degron 12": {
+     "median_ms": 41.6,
+     "max_ms": 47.2
+    },
+    "sort=analyses deep page": {
+     "median_ms": 187.3,
+     "max_ms": 348.5
+    },
+    "statement only sort=updated": {
+     "median_ms": 3.1,
+     "max_ms": 6.0
+    },
+    "statement only sort=name": {
+     "median_ms": 7.4,
+     "max_ms": 10.4
+    },
+    "statement only sort=analyses": {
+     "median_ms": 43.4,
+     "max_ms": 45.7
+    },
+    "count statement only": {
+     "median_ms": 3.8,
+     "max_ms": 4.0
+    },
+    "per-row counts for 25 projects": {
+     "median_ms": 100.4,
+     "max_ms": 114.8
+    }
+   }
+  },
+  "20000": {
+   "cases": {
+    "sort=updated q=None": {
+     "median_ms": 108.1,
+     "max_ms": 153.2
+    },
+    "sort=updated q=review": {
+     "median_ms": 121.2,
+     "max_ms": 137.2
+    },
+    "sort=updated q=Synthetic degron 12": {
+     "median_ms": 135.3,
+     "max_ms": 161.6
+    },
+    "sort=name q=None": {
+     "median_ms": 137.2,
+     "max_ms": 188.8
+    },
+    "sort=name q=review": {
+     "median_ms": 154.6,
+     "max_ms": 166.4
+    },
+    "sort=name q=Synthetic degron 12": {
+     "median_ms": 155.8,
+     "max_ms": 170.7
+    },
+    "sort=analyses q=None": {
+     "median_ms": 396.1,
+     "max_ms": 458.0
+    },
+    "sort=analyses q=review": {
+     "median_ms": 161.5,
+     "max_ms": 165.3
+    },
+    "sort=analyses q=Synthetic degron 12": {
+     "median_ms": 152.6,
+     "max_ms": 173.4
+    },
+    "sort=analyses deep page": {
+     "median_ms": 243.9,
+     "max_ms": 254.9
+    },
+    "statement only sort=updated": {
+     "median_ms": 2.9,
+     "max_ms": 4.2
+    },
+    "statement only sort=name": {
+     "median_ms": 29.1,
+     "max_ms": 30.6
+    },
+    "statement only sort=analyses": {
+     "median_ms": 98.3,
+     "max_ms": 103.6
+    },
+    "count statement only": {
+     "median_ms": 16.7,
+     "max_ms": 21.3
+    },
+    "per-row counts for 25 projects": {
+     "median_ms": 98.3,
+     "max_ms": 134.0
+    }
+   }
+  }
+ },
+ "plans_at_20000": {
+  "updated q=None": [
+   "Limit (actual rows=25 loops=1)",
+   "  Buffers: shared hit=28",
+   "  ->  Incremental Sort (actual rows=25 loops=1)",
+   "        Sort Key: project.updated_at DESC, project.project_id",
+   "        Presorted Key: project.updated_at",
+   "        Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 31kB  Peak Memory: 31kB",
+   "        Buffers: shared hit=28",
+   "        ->  Index Scan Backward using project_updated_idx on project (actual rows=26 loops=1)",
+   "              Filter: (((owner_id)::text = '080b30ab-7978-46ea-9927-8406d9745d95'::text) OR (hashed SubPlan 2))",
+   "              Buffers: shared hit=28",
+   "              SubPlan 2",
+   "                ->  Index Scan using project_member_user_idx on project_member (never executed)",
+   "                      Index Cond: (((user_id)::text = '080b30ab-7978-46ea-9927-8406d9745d95'::text) AND (state = 'active'::text))",
+   "Planning:",
+   "  Buffers: shared hit=4",
+   "Planning Time: 0.188 ms",
+   "Execution Time: 0.159 ms"
+  ],
+  "name q=None": [
+   "Limit (actual rows=25 loops=1)",
+   "  Buffers: shared hit=410",
+   "  ->  Sort (actual rows=25 loops=1)",
+   "        Sort Key: (lower(project.name)), project.project_id",
+   "        Sort Method: top-N heapsort  Memory: 36kB",
+   "        Buffers: shared hit=410",
+   "        ->  Seq Scan on project (actual rows=19996 loops=1)",
+   "              Filter: (((owner_id)::text = '080b30ab-7978-46ea-9927-8406d9745d95'::text) OR (hashed SubPlan 2))",
+   "              Rows Removed by Filter: 4",
+   "              Buffers: shared hit=410",
+   "              SubPlan 2",
+   "                ->  Index Scan using project_member_user_idx on project_member (actual rows=0 loops=1)",
+   "                      Index Cond: (((user_id)::text = '080b30ab-7978-46ea-9927-8406d9745d95'::text) AND (state = 'active'::text))",
+   "                      Buffers: shared hit=2",
+   "Planning:",
+   "  Buffers: shared hit=4",
+   "Planning Time: 0.172 ms",
+   "Execution Time: 33.159 ms"
+  ],
+  "analyses q=None": [
+   "Limit (actual rows=25 loops=1)",
+   "  Buffers: shared hit=60462",
+   "  ->  Sort (actual rows=25 loops=1)",
+   "        Sort Key: ((SubPlan 1)) DESC, project.project_id",
+   "        Sort Method: top-N heapsort  Memory: 36kB",
+   "        Buffers: shared hit=60462",
+   "        ->  Seq Scan on project (actual rows=19996 loops=1)",
+   "              Filter: (((owner_id)::text = '080b30ab-7978-46ea-9927-8406d9745d95'::text) OR (hashed SubPlan 3))",
+   "              Rows Removed by Filter: 4",
+   "              Buffers: shared hit=60462",
+   "              SubPlan 1",
+   "                ->  Aggregate (actual rows=1 loops=19996)",
+   "                      Buffers: shared hit=60052",
+   "                      ->  Index Only Scan using analysis_run_project_idx on analysis_run (actual rows=3 loops=19996)",
+   "                            Index Cond: (project_id = (project.project_id)::text)",
+   "                            Heap Fetches: 0",
+   "                            Buffers: shared hit=60052",
+   "              SubPlan 3",
+   "                ->  Index Scan using project_member_user_idx on project_member (actual rows=0 loops=1)",
+   "                      Index Cond: (((user_id)::text = '080b30ab-7978-46ea-9927-8406d9745d95'::text) AND (state = 'active'::text))",
+   "                      Buffers: shared hit=2",
+   "Planning:",
+   "  Buffers: shared hit=4",
+   "Planning Time: 0.328 ms",
+   "Execution Time: 100.721 ms"
+  ],
+  "updated q=review": [
+   "Limit (actual rows=25 loops=1)",
+   "  Buffers: shared hit=309",
+   "  ->  Incremental Sort (actual rows=25 loops=1)",
+   "        Sort Key: project.updated_at DESC, project.project_id",
+   "        Presorted Key: project.updated_at",
+   "        Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 31kB  Peak Memory: 31kB",
+   "        Buffers: shared hit=309",
+   "        ->  Index Scan Backward using project_updated_idx on project (actual rows=26 loops=1)",
+   "              Filter: ((name ~~* '%%review%%'::text) AND (((owner_id)::text = '080b30ab-7978-46ea-9927-8406d9745d95'::text) OR (hashed SubPlan 2)))",
+   "              Rows Removed by Filter: 284",
+   "              Buffers: shared hit=309",
+   "              SubPlan 2",
+   "                ->  Index Scan using project_member_user_idx on project_member (never executed)",
+   "                      Index Cond: (((user_id)::text = '080b30ab-7978-46ea-9927-8406d9745d95'::text) AND (state = 'active'::text))",
+   "Planning:",
+   "  Buffers: shared hit=4",
+   "Planning Time: 0.472 ms",
+   "Execution Time: 0.817 ms"
+  ]
+ }
+}
