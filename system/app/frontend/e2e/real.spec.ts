@@ -16,6 +16,7 @@ let DEFAULT_MODEL = '';
 let SLOW = false;
 let EVIDENCE = '';          // as the interface spells it
 let EVIDENCE_STORED = '';   // exactly as the service stores it
+let ACCOUNTS = false;       // DF_AUTH_MODE=accounts: the suite is signed in as the e2e account (e2e/real-auth.ts)
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** plan-system 1.1: a slow model (LoRA-D once measured) asks before starting; confirm it when it appears. */
@@ -30,7 +31,8 @@ async function confirmIfSlow(page: import('@playwright/test').Page) {
 }
 
 test.beforeAll(async ({ playwright }, info) => {
-  const api = await playwright.request.newContext({ baseURL: info.project.use.baseURL });
+  const api = await playwright.request.newContext({ baseURL: info.project.use.baseURL, storageState: info.project.use.storageState });
+  ACCOUNTS = ((await (await api.get('/v1/auth/me')).json()) as { mode: string }).mode === 'accounts';
   const health = (await (await api.get('/healthz')).json()) as { default_model_id: string };
   DEFAULT_MODEL = health.default_model_id;
   const card = (await (await api.get(`/v1/models/${DEFAULT_MODEL}`)).json()) as { kind: string; evidence_label: string };
@@ -195,6 +197,8 @@ test('CSV and JSON exports come from the server and carry the provenance', async
 });
 
 test('share link retired in the UI; a legacy link still opens', async ({ page, browser, request }) => {
+  // /v1/runs is off in the accounts mode (block D, scope-change §7): legacy links exist only in the local mode
+  test.skip(ACCOUNTS, 'accounts mode: /v1/runs is off');
   await page.goto('/result/uniprot/P60484/1');
   await expect(page.getByTestId('heatmap')).toBeVisible();
   await expect(page.getByRole('button', { name: /share link/i })).toHaveCount(0);

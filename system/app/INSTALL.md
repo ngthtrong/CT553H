@@ -42,15 +42,18 @@ against `http://127.0.0.1:8080`.
 registers LoRA-D when its exported bundle is present (`backend/LORA.md`). The npz model stays the default unless
 `DF_DEFAULT_MODEL_ID` names LoRA-D.
 
-**Accounts and the public demo (block D, 30 Nov 2026).** Nothing in this guide changes: the local installation
-keeps `DF_AUTH_MODE=local` (the default), asks for no sign-in and has the same routes and screens as before. The
-accounts mode and the internet-facing profile are for a server only — see [../DEPLOY.md](../DEPLOY.md). An existing
-local database is upgraded to migration `0012` when the new image starts; take `make backup` first, as for any
-upgrade. The new tables stay empty in the local mode. To try the accounts mode on this computer: `make docker-up-accounts`, then create the first administrator with
-`docker compose exec api python -m api.admin_cli create-admin --email … --display-name …` and give it the existing
-projects with `docker compose exec api python -m api.admin_cli assign-owner --email … --dry-run` (then without
-`--dry-run`). E-mail is not sent: verification and reset links stay in the `email_outbox` table. `make docker-up`
-returns to the single-operator mode; the accounts and owners stay in the database and are ignored there.
+**Accounts and the public demo (block D; standard mode changed 2 Dec 2026).** Since 2 Dec 2026 `make docker-up`
+starts the local stack in the **accounts mode** (`DF_AUTH_MODE=accounts`: sign-in, roles, project sharing); e-mail is
+not sent, verification and reset links stay in the `email_outbox` table. Create the first administrator with
+`docker compose exec api python -m api.admin_cli create-admin --email … --display-name …` and give it the projects made
+before accounts existed with `docker compose exec api python -m api.admin_cli assign-owner --email … --dry-run` (then
+without `--dry-run`). The single-operator mode without sign-in (CON-8) stays available for tests and development:
+`make docker-up-local`; the accounts and owners stay in the database and are ignored there. The code default, the
+host development server and the test suite are still `local` unless `DF_AUTH_MODE` says otherwise. The
+internet-facing profile is for a server only — see [../DEPLOY.md](../DEPLOY.md). An existing local database is
+upgraded by the new image when it starts; take `make backup` first, as for any upgrade. The real-backend e2e suite
+(`make docker-e2e`) signs in with a test account given in `E2E_EMAIL` / `E2E_PASSWORD`, read from the environment or
+from `~/.config/degron-footprint/e2e.env` (mode 600) — never from the repository.
 
 ## 1. Requirements
 

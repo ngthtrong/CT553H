@@ -47,3 +47,40 @@ Sau khi Trọng gửi kết quả D11, Claude chạy e2e thật qua HTTPS, ma tr
 - CLI/client Python không đăng nhập được với instance `accounts`.
 - Kiểm tay trình đọc màn hình cho các màn tài khoản chưa làm.
 - Dung lượng hạn mức tính bằng duyệt thư mục mỗi lần kiểm (đủ cho vài chục người).
+
+## 4. Cập nhật 02/12/2026 — CSDL thật lên `0013`
+
+`[ĐO]` Sao lưu `backup-20261201T160600Z` (schema `0012`), build lại backend từ `40f28bc`, CSDL thật lên **`0013`** (106 dự án, 432 phân tích, 2 tài khoản giữ nguyên), stack chạy ở chế độ `accounts`; e2e thật ở chế độ local 17 pass + 1 skip. 3 dự án do e2e tạo đã được gán cho `admin@localhost` theo yêu cầu của Trọng (0/109 dự án không chủ).
+
+## 5. Cập nhật 02/12/2026 — chế độ chuẩn của stack local là `accounts`
+
+Trọng chốt ngày 02/12 (trả lời trực tiếp trong phiên khối D): chỉ đổi **stack Docker local**, không đổi mặc định trong
+code; e2e thật dùng tài khoản riêng; sửa dòng khối D trong CLAUDE.md.
+
+- `make docker-up` (và bí danh `docker-up-accounts`) khởi động ở `DF_AUTH_MODE=accounts`; `docker-compose.yml` có
+  `${DF_AUTH_MODE:-accounts}`. Chế độ một người dùng không đăng nhập (CON-8) vẫn bật được bằng `make docker-up-local`.
+  `Settings.auth_mode`, pytest (`DF_AUTH_MODE` không đặt), `make docker-test` và host dev vẫn `local`.
+- E2E thật (`make docker-e2e`): `e2e/real-auth.ts` đăng nhập một lần bằng `E2E_EMAIL`/`E2E_PASSWORD` (lấy từ môi trường
+  hoặc `~/.config/degron-footprint/e2e.env`, quyền 600, **ngoài repo**); tài khoản `e2e@localhost` (vai trò admin) tạo
+  ngày 02/12 sau sao lưu `backup-20261201T163038Z`. Dự án e2e tạo ra thuộc tài khoản này. Ca "share link" bỏ qua ở
+  accounts vì `/v1/runs` tắt.
+- Lệch thiết kế: DEVIATIONS §42. Kết quả đo (plan-system §10, 02/12): `[ĐO]` 02/12: host pytest `DF_AUTH_MODE=local` **585 pass / 3 skip**, `accounts` **565 pass / 23 skip**, 0 fail; `test_deploy_config.py` 10/10 (thêm test mặc định stack); `tsc`/ESLint sạch. Vitest toàn bộ khi máy bị tải nặng bởi tiến trình khác (load ~70): 14–16 ca **hết thời gian chờ**; chạy lại riêng 6 tệp có ca hỏng: **77/77 pass** (thay đổi không đụng `src/` hay `tests/`). E2E thật trên stack Docker ở **accounts** (đăng nhập `e2e@localhost`, LoRA-D mặc định): lượt 1 bị gián đoạn vì stack bị dừng từ bên ngoài lúc ~16:48Z (9 pass, không phải lỗi chức năng); lượt 2 **16 pass + 2 skip** (share link: `/v1/runs` tắt ở accounts; NF-06: mặc định LoRA-D), 4,8 phút. Sau lượt chạy: 109 dự án thuộc `admin@localhost`, 4 thuộc `e2e@localhost` (MSEL-04, RPT, CMP và "E2E real 1796143558104" còn lại từ lượt 1 bị gián đoạn), 0 không chủ; schema `0013`.
+
+### Câu trong `report/` bị ảnh hưởng — **chưa sửa** (một agent khác đang sửa `report/`)
+
+Dòng là ảnh chụp ngày 02/12, có thể đã dịch. Ý chung cần sửa: "cấu hình local chuẩn không đăng nhập" → stack local
+chuẩn chạy ở chế độ accounts từ 02/12, chế độ không đăng nhập là tuỳ chọn cho test/dev; kết quả nghiên cứu và phần
+lớn số đo kiểm thử trước 02/12 vẫn được tạo ở chế độ local (giữ nguyên, đúng lịch sử).
+
+| Tệp:dòng | Câu hiện tại (rút gọn) | Vì sao |
+| --- | --- | --- |
+| `chapters/introduction.tex:199` | "The standard software configuration is one local application operated without sign-in." | Stack chuẩn nay đăng nhập |
+| `chapters/conclusion.tex:65` | "The local configuration runs without sign-in …" | Như trên |
+| `chapters/03-solution-design.tex:132–136` | "In the standard local configuration … single trusted operator, with no accounts, no roles and no sharing" | Bản local chuẩn nay có tài khoản/vai trò/chia sẻ |
+| `chapters/03-solution-design.tex:786` | "The local configuration is the standard one, and every result of this thesis was produced in it." | Vế sau vẫn đúng (kết quả trước 02/12); vế "standard" cần nói rõ chế độ |
+| `chapters/03-solution-design.tex:790–792` (chú thích Figure `fig:app-deployment`) | "(a) The standard local configuration … asks for no sign-in." | Như trên |
+| `assets/figures/app-deployment.tex:26, 35` | Hộp "API, local mode: no sign-in, implicit operator" | Hình (a) nên ghi accounts mode, loopback; local mode là tuỳ chọn |
+| `chapters/01-problem-description.tex:393–396` (CON-8/§1.3) | "The local loopback configuration is the standard one, requires no sign-in …" | Đảo ngược quyết định R-11 |
+| `chapters/04-testing-evaluation.tex:523` | "… the real-backend browser suite has not been run in the accounts mode." | Nay đã chạy (số đo ở plan-system §10, 02/12) |
+| `appendices/a-installation-user-guide.tex:24–25` | "The local configuration below is the standard one: every listener binds to the loopback address and nobody signs in." | Hướng dẫn cài phải thêm tạo admin, `make docker-up-local` |
+| `chapters/01-problem-description.tex:357` | "In the local configuration, bind application services to loopback …" | Vẫn đúng (loopback không đổi); chỉ kiểm lại câu đi kèm |

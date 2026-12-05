@@ -8,7 +8,7 @@ export DF_DATABASE_URL := $(DB)
 export PYTHONPATH := $(APP)backend
 
 .PHONY: help venv dev-api dev-worker pg-up pg-down test-pg db-migrate etl etl-docker seed-dev test test-fast lint typecheck contract latency up down clean-dev \
-        docker-env docker-up docker-down docker-etl docker-logs docker-ps docker-dev docker-dev-down docker-test docker-e2e lora-bundle structures \
+        docker-env docker-up docker-up-local docker-up-accounts docker-down docker-etl docker-logs docker-ps docker-dev docker-dev-down docker-test docker-e2e lora-bundle structures \
         backup restore
 
 help:
@@ -20,7 +20,8 @@ help:
 	@echo "test        full pytest suite with coverage;   test-fast: without slow/realdata tests"
 	@echo "lint        ruff;   typecheck: mypy;   contract: validate ../openapi.yaml"
 	@echo "docker-env  write .env with a random POSTGRES_PASSWORD (once)"
-	@echo "docker-up   whole app in Docker: db, api, worker, web -> http://127.0.0.1:8080 (WITH_LORA=1 adds PyTorch)"
+	@echo "docker-up   whole app in Docker: db, api, worker, web -> http://127.0.0.1:8080, accounts mode (WITH_LORA=1 adds PyTorch)"
+	@echo "docker-up-local  the same stack in the single-operator mode without sign-in (tests, development)"
 	@echo "docker-etl  fill the Docker database and model volume from the checkout (CLINVAR_SCOPE=in-tiles|degron-only)"
 	@echo "docker-dev  the same with bind-mounted source: Vite :5173, API --reload :8000, PostgreSQL :55433"
 	@echo "docker-test backend pytest inside the dev image on the compose PostgreSQL (DF_TEST_BACKEND=sqlite for SQLite)"
@@ -87,15 +88,17 @@ docker-env:
 	  open(sys.argv[2],'w').write(re.sub(r'(?m)^POSTGRES_PASSWORD=.*$$', 'POSTGRES_PASSWORD='+secrets.token_urlsafe(24), s))" \
 	  $(APP).env.example $(APP).env); echo "wrote .env with a random POSTGRES_PASSWORD"; fi
 
-docker-up up: docker-env
-	$(DC) up -d --build --wait db api worker web
+# Block D (2 Dec 2026): the standard local stack runs in the accounts mode (sign-in, roles, sharing; mail stays in the
+# outbox table). First administrator:
+#   docker compose exec api python -m api.admin_cli create-admin --email <addr> --display-name <name>
+# `make docker-up-local` starts the single-operator mode without sign-in (CON-8) for tests and development; the
+# accounts and owners stay in the database and are ignored there. `docker-up-accounts` is kept as an alias.
+docker-up up docker-up-accounts: docker-env
+	cd $(APP) && DF_AUTH_MODE=accounts DF_DEMO_TILES='$(or $(DEMO_TILES),["A6NMZ7:28"])' docker compose up -d --build --wait db api worker web
 	@$(DC) ps
 
-# Block D: the same local stack in the accounts mode (sign-in, roles, sharing; mail stays in the outbox table).
-# `make docker-up` returns to the local single-operator mode. First administrator:
-#   docker compose exec api python -m api.admin_cli create-admin --email <addr> --display-name <name>
-docker-up-accounts: docker-env
-	cd $(APP) && DF_AUTH_MODE=accounts DF_DEMO_TILES='$(or $(DEMO_TILES),["A6NMZ7:28"])' docker compose up -d --build --wait db api worker web
+docker-up-local: docker-env
+	cd $(APP) && DF_AUTH_MODE=local docker compose up -d --build --wait db api worker web
 	@$(DC) ps
 
 docker-down down:
@@ -122,8 +125,11 @@ docker-test: docker-env
 	$(DC_DEV) --profile tools run --rm test $(PYTEST_ARGS)
 
 E2E_BASE_URL ?= http://127.0.0.1:8080
+# In the accounts mode the suite signs in with E2E_EMAIL / E2E_PASSWORD (e2e/real-auth.ts). They are read from the
+# environment or from E2E_ENV_FILE (outside the repository, mode 600); never put them in the repository.
+E2E_ENV_FILE ?= $(HOME)/.config/degron-footprint/e2e.env
 docker-e2e:
-	cd $(APP)frontend && E2E_REAL=1 E2E_BASE_URL=$(E2E_BASE_URL) npx playwright test --project=chromium-desktop e2e/real.spec.ts
+	cd $(APP)frontend && if [ -f "$(E2E_ENV_FILE)" ]; then set -a; . "$(E2E_ENV_FILE)"; set +a; fi && E2E_REAL=1 E2E_BASE_URL=$(E2E_BASE_URL) npx playwright test --project=chromium-desktop e2e/real.spec.ts
 
 # LoRA-D serving bundle (plan 2.12). Reads the branch-1 artifacts read-only; writes data/processed/lora-d-serving-v1/.
 LORA_PY ?= $(APP).venv-lora/bin/python

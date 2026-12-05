@@ -111,3 +111,15 @@ def test_sec07_nginx_takes_the_client_address_only_from_the_docker_networks():
     trusted = re.findall(r'set_real_ip_from\s+([^;]+);', text)
     assert trusted and all(t.startswith(('172.16.', '10.', '192.168.')) for t in trusted)
     assert 'real_ip_header X-Forwarded-For;' in text
+
+
+def test_local_stack_defaults_to_accounts_and_keeps_the_local_switch(compose):
+    """2 Dec 2026 (Trọng): the standard local Docker stack runs in the accounts mode; the single-operator mode stays a
+    named switch for tests and development, and the code default (Settings) is unchanged."""
+    env = compose['x-backend-env']
+    assert env['DF_AUTH_MODE'] == '${DF_AUTH_MODE:-accounts}'
+    makefile = (APP / 'Makefile').read_text(encoding='utf-8')
+    up = re.search(r'^docker-up up docker-up-accounts:.*\n\t(.*)$', makefile, re.M)
+    assert up and 'DF_AUTH_MODE=accounts' in up.group(1)
+    local = re.search(r'^docker-up-local:.*\n\t(.*)$', makefile, re.M)
+    assert local and 'DF_AUTH_MODE=local' in local.group(1)

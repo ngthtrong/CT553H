@@ -133,7 +133,8 @@ Every result/export contains model and weight hash, event definition, developmen
 
 ## 8b. Accounts mode (block D, 29–30 Nov 2026)
 
-Only with `DF_AUTH_MODE=accounts` (the public demo, `app/compose.public.yml`); the default `local` mode is unchanged and
+Only with `DF_AUTH_MODE=accounts` (the public demo, `app/compose.public.yml`, and since 2 Dec 2026 the local Docker stack
+started by `make docker-up`); the `local` mode (code default, `make docker-up-local`) is unchanged and
 answers 404 for every route below except `GET /v1/auth/me` (the local operator) and `GET /v1/demo` (no tiles). The
 contract is `openapi.yaml`, tag `accounts`; the access table is SRS §3 "Access model"; the code is `api/access.py`.
 

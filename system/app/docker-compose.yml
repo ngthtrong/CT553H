@@ -20,11 +20,12 @@ x-backend-env: &backend-env
   # plan-system 2.5: the prepared AlphaFold models, mounted read-only below. Reaching AlphaFold stays off.
   DF_ALPHAFOLD_DIR: /srv/structures
   DF_ALPHAFOLD_FETCH: ${DF_ALPHAFOLD_FETCH:-0}
-  # Block D: `local` (default) is the single trusted operator of CON-8. `make docker-up-accounts` starts the same local
-  # stack in the accounts mode (sign-in, roles, sharing) for trying it on this computer; e-mail stays in the database
-  # outbox (nothing is sent) and cookies are not Secure because the site is plain http on 127.0.0.1. The internet-facing
-  # profile is compose.public.yml, which sets these values itself.
-  DF_AUTH_MODE: ${DF_AUTH_MODE:-local}
+  # Block D: since 2 Dec 2026 (Trọng) the local Docker stack runs in the accounts mode by default (sign-in, roles,
+  # sharing); e-mail stays in the database outbox (nothing is sent) and cookies are not Secure because the site is plain
+  # http on 127.0.0.1. `local` — the single trusted operator of CON-8, no sign-in — stays available for tests and
+  # development: `make docker-up-local` (DF_AUTH_MODE=local). The code default (Settings, pytest, host dev) is still
+  # `local`. The internet-facing profile is compose.public.yml, which sets these values itself.
+  DF_AUTH_MODE: ${DF_AUTH_MODE:-accounts}
   DF_PUBLIC_ORIGIN: ${DF_PUBLIC_ORIGIN:-http://127.0.0.1:8080}
   DF_DEMO_TILES: ${DF_DEMO_TILES:-[]}
 
