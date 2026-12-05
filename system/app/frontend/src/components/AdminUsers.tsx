@@ -103,7 +103,11 @@ export function AdminUsers() {
         {users.isPending ? <Skeleton lines={3} /> : users.isError ? <ErrorBanner error={users.error} /> : (
           <div className="ui-table__scroll"><table className="data"><caption className="visually-hidden">{t('Accounts')}</caption>
             <thead><tr><th scope="col">{t('Name')}</th><th scope="col">{t('State')}</th><th scope="col">{t('Role')}</th><th scope="col" className="num">{t('Projects')}</th><th scope="col" className="num">{t('Jobs today')}</th><th scope="col" className="num">{t('Stored files')}</th><th scope="col">{t('Last seen')}</th><th scope="col"><span className="visually-hidden">{t('Actions')}</span></th></tr></thead>
-            <tbody>{users.data.items.map((u) => (
+            <tbody>{users.data.items.map((u) => {
+              // A-1 (5 Dec 2026): the same four words on every row said nothing about whose row a button was in. The visible
+              // word stays the start of the name (WCAG 2.5.3), the account address follows it.
+              const named = (label: string) => t('{action}: {who}', { action: label, who: u.email });
+              return (
               <tr key={u.user_id}>
                 <th scope="row">{u.display_name}<br /><span className="muted">{u.email}</span></th>
                 <td><StatusPill status={u.state === 'active' ? 'completed' : u.state === 'locked' ? 'failed' : 'pending'} label={tx(STATE_LABEL[u.state] ?? u.state)} /></td>
@@ -113,14 +117,17 @@ export function AdminUsers() {
                 <td className="num">{MB(u.storage_bytes)}</td>
                 <td>{u.last_seen_at ? fmtDateTime(u.last_seen_at) : '—'}</td>
                 <td className="row">
-                  {u.state === 'active' && <Button variant="ghost" onClick={() => update.mutate({ uid: u.user_id, body: { state: 'locked' } })}>{t('Lock')}</Button>}
-                  {u.state === 'locked' && <Button variant="ghost" onClick={() => update.mutate({ uid: u.user_id, body: { state: 'active' } })}>{t('Unlock')}</Button>}
-                  {(u.state === 'active' || u.state === 'locked') && <Button variant="ghost" onClick={() => update.mutate({ uid: u.user_id, body: { role: u.role === 'admin' ? 'researcher' : 'admin' } })}>{u.role === 'admin' ? t('Make researcher') : t('Make administrator')}</Button>}
-                  <Button variant="ghost" onClick={() => setQuotaFor(u)}>{t('Limits')}</Button>
-                  {u.state === 'active' && <Button variant="ghost" onClick={() => code.mutate(u.user_id)}>{t('Reset code')}</Button>}
+                  {u.state === 'active' && <Button variant="ghost" aria-label={named(t('Lock'))} onClick={() => update.mutate({ uid: u.user_id, body: { state: 'locked' } })}>{t('Lock')}</Button>}
+                  {u.state === 'locked' && <Button variant="ghost" aria-label={named(t('Unlock'))} onClick={() => update.mutate({ uid: u.user_id, body: { state: 'active' } })}>{t('Unlock')}</Button>}
+                  {(u.state === 'active' || u.state === 'locked') && (() => {
+                    const label = u.role === 'admin' ? t('Make researcher') : t('Make administrator');
+                    return <Button variant="ghost" aria-label={named(label)} onClick={() => update.mutate({ uid: u.user_id, body: { role: u.role === 'admin' ? 'researcher' : 'admin' } })}>{label}</Button>;
+                  })()}
+                  <Button variant="ghost" aria-label={named(t('Limits'))} onClick={() => setQuotaFor(u)}>{t('Limits')}</Button>
+                  {u.state === 'active' && <Button variant="ghost" aria-label={named(t('Reset code'))} onClick={() => code.mutate(u.user_id)}>{t('Reset code')}</Button>}
                 </td>
               </tr>
-            ))}</tbody>
+            );})}</tbody>
           </table></div>
         )}
       </section>

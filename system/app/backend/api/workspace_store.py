@@ -71,10 +71,27 @@ def project_counts(s: Session, project_id: str) -> dict[str, int]:
             'datasets': n(ImportDataset, ImportDataset.project_id)}
 
 
-def project_dict(s: Session, p: Project) -> dict:
+def project_counts_many(s: Session, project_ids: list[str]) -> dict[str, dict[str, int]]:
+    """`project_counts` for a whole page in three grouped statements instead of three per project (5 Dec 2026).
+
+    On the project list a page of 25 projects made 75 small statements, about 100 ms whatever the number of projects
+    (system/app/manual-checks-2026-12-05.md); this is 3. The result is identical to calling `project_counts` for each
+    id: a project with no row of a kind gets 0.
+    """
+    out = {pid: {'analyses': 0, 'jobs': 0, 'datasets': 0} for pid in project_ids}
+    if not project_ids:
+        return out
+    for key, model in (('analyses', AnalysisRun), ('jobs', AnalysisJob), ('datasets', ImportDataset)):
+        for pid, n in s.execute(select(model.project_id, func.count()).where(model.project_id.in_(project_ids))
+                                .group_by(model.project_id)):
+            out[pid][key] = int(n)
+    return out
+
+
+def project_dict(s: Session, p: Project, counts: dict[str, int] | None = None) -> dict:
     out: dict[str, Any] = {'project_id': p.project_id, 'name': p.name, 'description': p.description or '',
                            'created_at': iso(p.created_at), 'updated_at': iso(p.updated_at),
-                           'counts': project_counts(s, p.project_id)}
+                           'counts': counts if counts is not None else project_counts(s, p.project_id)}
     if p.deletion_state == 'deleting':
         out['deletion_pending'] = True
     return out
@@ -141,7 +158,8 @@ def list_projects(s: Session, offset: int, limit: int, q: str | None = None, sor
         stmt = stmt.order_by(Project.updated_at.desc(), Project.project_id)
     total = int(s.scalar(count_stmt) or 0)
     rows = s.scalars(stmt.offset(offset).limit(limit)).all()
-    return page([project_dict(s, p) for p in rows], total, offset, limit)
+    counts = project_counts_many(s, [p.project_id for p in rows])
+    return page([project_dict(s, p, counts[p.project_id]) for p in rows], total, offset, limit)
 
 
 def create_project(s: Session, name: str, description: str) -> Project:

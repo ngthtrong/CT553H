@@ -3,7 +3,7 @@
  * the mock API in both modes. The access rules themselves are tested on the backend (RBAC-01); here hiding a control
  * is checked as the convenience it is, and every screen keeps errors at their field and passes axe.
  */
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'vitest-axe';
 import { describe, expect, it } from 'vitest';
@@ -216,12 +216,54 @@ describe('RBAC-13 members and administration', () => {
     const { container } = renderApp('/admin');
     const table = await screen.findByTestId('admin-users');
     const row = (await within(table).findByText('target@example.org')).closest('tr')!;
-    await user.click(within(row).getByRole('button', { name: 'Reset code' }));
+    // A-1 (5 Dec 2026): every row action names its account, and the visible word stays the start of the name
+    await user.click(within(row).getByRole('button', { name: 'Reset code: target@example.org' }));
     expect(await screen.findByTestId('reset-code')).toHaveTextContent(/^tok/);
-    await user.click(within(row).getByRole('button', { name: 'Lock' }));
-    await waitFor(() => expect(within(row).getByRole('button', { name: 'Unlock' })).toBeInTheDocument());
+    await user.click(within(row).getByRole('button', { name: 'Lock: target@example.org' }));
+    await waitFor(() => expect(within(row).getByRole('button', { name: 'Unlock: target@example.org' })).toBeInTheDocument());
     expect(screen.getByTestId('admin-settings')).toBeInTheDocument();
     expect(await axe(container, OPTIONS)).toHaveNoViolations();
+  });
+
+  it('A-1: no two action buttons of the accounts table share an accessible name', async () => {
+    mockAccounts();
+    await account.register('target@example.org', 'Target', PASSWORD);
+    await account.verify(mockAccountsState().lastLink!.split('#token=')[1]!);
+    mockAccounts({ signedInAs: 'admin' });
+    renderApp('/admin');
+    const table = await screen.findByTestId('admin-users');
+    await within(table).findByText('target@example.org');
+    const accounts = within(table).getByRole('table', { name: 'Accounts' });
+    const names = within(accounts).getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent ?? '');
+    expect(names.length).toBeGreaterThan(4);
+    expect(new Set(names).size).toBe(names.length);
+    for (const b of within(accounts).getAllByRole('button')) {
+      // WCAG 2.5.3: the visible text is contained in the accessible name
+      expect(b.getAttribute('aria-label') ?? '').toContain((b.textContent ?? '').trim());
+    }
+  });
+
+  it('A-2: closing the limits dialog (Escape, Cancel or Save) returns the focus to the button that opened it', async () => {
+    mockAccounts();
+    await account.register('target@example.org', 'Target', PASSWORD);
+    await account.verify(mockAccountsState().lastLink!.split('#token=')[1]!);
+    mockAccounts({ signedInAs: 'admin' });
+    const user = userEvent.setup();
+    renderApp('/admin');
+    const table = await screen.findByTestId('admin-users');
+    const row = (await within(table).findByText('target@example.org')).closest('tr')!;
+    const opener = within(row).getByRole('button', { name: 'Limits: target@example.org' });
+    for (const how of ['Escape', 'Cancel', 'Save limits'] as const) {
+      opener.focus();
+      await user.keyboard('{Enter}');
+      const dialog = await screen.findByRole('dialog');
+      expect(dialog.contains(document.activeElement)).toBe(true);
+      // jsdom has no native Escape handling; the browser's `cancel` event is what the Dialog listens for
+      if (how === 'Escape') fireEvent(dialog, new Event('cancel', { cancelable: true }));
+      else await user.click(within(dialog).getByRole('button', { name: how }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      expect(document.activeElement, `focus after ${how}`).toBe(opener);
+    }
   });
 });
 

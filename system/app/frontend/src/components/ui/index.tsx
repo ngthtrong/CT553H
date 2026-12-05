@@ -232,16 +232,27 @@ export function Banner({ tone = 'info', title, children, live = false, testId }:
 export function Dialog({ open, title, onClose, children, actions }: { open: boolean; title: string; onClose: () => void; children: ReactNode; actions?: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  // A-2 (5 Dec 2026): the control that opened the dialog gets the focus back when it closes, whether the dialog stays
+  // mounted and `open` turns false or the parent unmounts it (a native dialog restores focus only in the first case,
+  // and an unmounted one left it on <body>, at the top of the page: WCAG 2.4.3).
+  const opener = useRef<HTMLElement | null>(null);
+  const restoreFocus = () => {
+    const o = opener.current;
+    opener.current = null;
+    if (o && o.isConnected) o.focus({ preventScroll: true });
+  };
+  useEffect(() => () => restoreFocus(), []);   // unmounted while open
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
     if (open && !d.open) {
+      opener.current = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
       d.showModal?.();
       // Native dialogs focus their first focusable element, which is the close button in the header; put keyboard
       // users in the first field of the body instead (WCAG 2.4.3 focus order).
       d.querySelector<HTMLElement>('.ui-dialog__body :is(input, select, textarea)')?.focus();
     }
-    if (!open && d.open) d.close?.();
+    if (!open && d.open) { d.close?.(); restoreFocus(); }
   }, [open]);
   return (
     <dialog ref={ref} className="ui-dialog" aria-labelledby={titleId} onClose={onClose} onCancel={onClose}>

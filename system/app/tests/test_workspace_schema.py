@@ -13,9 +13,10 @@ from pathlib import Path
 import pytest
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import select, text
+from sqlalchemy import event, select, text
 from sqlalchemy.exc import IntegrityError
 
+from api import workspace_store as wstore
 from api.workspace import WorkspacePathError, dataset_relpath, project_dir, remove_project_dir, resolve_stored
 from db.models import (
     AnalysisCell,
@@ -688,3 +689,38 @@ def test_migration_0012_down_restores_the_0011_schema(tmp_path):
         if BACKEND == 'postgresql':
             pg_drop(pristine)
             pg_drop(roundtrip)
+
+
+def test_project_list_counts_a_page_in_three_statements_and_agrees_with_the_per_project_count(ws):
+    """5 Dec 2026: a page of the project list made three statements per project (75 for 25 projects, about 100 ms
+    whatever the number of projects). The grouped count must give the same numbers, 0 for a kind with no rows, and a
+    page must cost three counting statements, not 3 x page size."""
+    s, model_id, _ = ws
+    ids = [add_project(s, f'p{i}') for i in range(12)]
+    for i, pid in enumerate(ids):
+        for _ in range(i % 4):
+            s.add(run_row(pid, model_id))
+        if i % 3 == 0:
+            add_job(s, pid, model_id)
+        if i % 5 == 0:
+            s.add(dataset_row(pid))
+    s.flush()
+    assert wstore.project_counts_many(s, ids) == {pid: wstore.project_counts(s, pid) for pid in ids}
+    assert wstore.project_counts_many(s, []) == {}
+
+    statements: list[str] = []
+
+    def spy(conn, cursor, statement, parameters, context, executemany):
+        if 'count(' in statement.lower():
+            statements.append(statement)
+    engine = s.get_bind()
+    event.listen(engine, 'before_cursor_execute', spy)
+    try:
+        page = wstore.list_projects(s, 0, 10)
+    finally:
+        event.remove(engine, 'before_cursor_execute', spy)
+    assert len(page['items']) == 10
+    # one statement for the total, three for the page; before the change: one + 3 x 10
+    assert len(statements) == 4, statements
+    for item in page['items']:
+        assert item['counts'] == wstore.project_counts(s, item['project_id'])

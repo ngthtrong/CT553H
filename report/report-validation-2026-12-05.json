@@ -1,0 +1,49 @@
+{
+  "record": "report-validation-2026-12-05",
+  "scientific_status": "development_not_gate_closure",
+  "pages": {
+    "one_sided": 207,
+    "two_sided": 207,
+    "bibtex_fallback": 208
+  },
+  "floats": {
+    "figures": 51,
+    "tables": 75
+  },
+  "sha256": {
+    "one_sided": "205471dded4d926ef54dc7c8b05d9c11e7c638d7f6c60e8aec0216c97d04c793",
+    "two_sided": "6353065b0b5ee9aa18fa3ac67e7aacb6c547b537848f53b3269c2c12adeda2be"
+  },
+  "post_defence_switch_in_build": true,
+  "checks": {
+    "make_all": "exit 0, 0 overfull",
+    "make_check": "PASS",
+    "layout": {
+      "blocking": 0,
+      "warnings": 18
+    },
+    "submission_text": {
+      "blocking": 0,
+      "warnings": 57,
+      "exceptions": 97
+    },
+    "orphans": 0,
+    "snapshot": "0 macros and 0 citations lost"
+  },
+  "steps": {
+    "1": "acknowledgements rendered and checked, British spelling fixed",
+    "2a": "seed-spread caveat in conclusion",
+    "2b": "question-assessment table RQ5 cell; trace table unchanged",
+    "2c": "ddof 0 in both; ranking invariant",
+    "3": "waiting: ml-pipeline absent",
+    "4": "waiting: acceptance-system-2026-12-02.json absent",
+    "5": "unchanged; PostDefence mismatch noted",
+    "6a": "bibtex build ok",
+    "6b": "stale pdf untracked, unreferenced; deletion denied, file kept"
+  },
+  "open": [
+    "PostDefence choice",
+    "stale PDF deletion",
+    "steps 3 and 4 inputs"
+  ]
+}

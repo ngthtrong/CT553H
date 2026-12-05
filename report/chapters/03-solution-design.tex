@@ -23,20 +23,25 @@ the evidence boundaries of the model visible to its user.
 \input{chapters/sections/design-rationale}
 
 \section{Method and Model Design}\label{sec:method-design}
-Figure~\ref{fig:research-pipeline} gives the whole research pipeline in ten steps, from the public
-read counts to the model the application can serve. Steps 1--5 are the development work on the set W\@;
-steps 6--10 fix a protocol, refit the final models and score the held-out source T once. The input of
-every model is the reference peptide, the position and the replacement; the target is $\Delta$PSI, and
-measured PSI is never a predictor. Figure~\ref{fig:experiment-design} maps each research question to
-the comparison that answers it and to the section of Chapter~\ref{chap:evaluation} that reports it.
+Figure~\ref{fig:research-pipeline} gives the whole research pipeline in three phases, from the public
+read counts to the model the application can serve. In the first phase the reporter assay becomes a map of
+$\Delta$PSI over peptides, positions and replacements and is split into the development set W and the
+held-out source T. The second phase, nested development on W, compares the recipes with out-of-fold
+predictions. The third phase fixes a protocol, refits the final models on all of W and scores T once.
+The input of every model is the reference peptide, the position and the replacement; the target is
+$\Delta$PSI, and measured PSI is never a predictor. Figure~\ref{fig:experiment-design} maps each research
+question to the comparison that answers it and to the section of Chapter~\ref{chap:evaluation} that
+reports it.
 
 \begin{figure}[htbp]
   \centering
-  \input{assets/figures/research-pipeline}
-  \caption[The research pipeline from public reads to the served model]{The research pipeline from public reads to the served model. Steps 1--5 are development
-  on W with out-of-fold evaluation; step 6 fixes the transfer protocol before any LoRA prediction on
-  the held-out source T, which is scored once in step 8. Original schematic; the underlying protocols
-  are cited in the text.}
+  \includegraphics[width=\textwidth]{assets/figures/ml-pipeline/slide-0-overview.pdf}
+  \caption[The research pipeline from public reads to the served model]{The research pipeline from public reads to the served model, in three phases: data, nested development on W
+  with out-of-fold evaluation, and a final training whose protocol is locked before the held-out source T,
+  which is never used to fit or select, is scored once. The heat map, the histogram and the blocks are
+  illustrative drawings, not data; the counts of peptides and cells are those of the development set W and
+  of T reported in Chapter~\ref{chap:evaluation}. Original schematic; the underlying protocols are cited
+  in the text.}
   \label{fig:research-pipeline}
 \end{figure}
 
@@ -262,7 +267,7 @@ the evidence stated, never by a development ranking (Section~\ref{sec:local-exec
 presented as a feature.
 
 % FROZEN until plan-system G-SYS (plan-report 5.6): overall diagram/section, update once.
-\section{System Architecture}
+\needspace{8\baselineskip}\section{System Architecture}
 \subsection{Architectural Components}
 Figure~\ref{fig:app-architecture} shows the components that exist in the implementation and how
 they are packaged. In the standard configuration all listeners bind to the loopback interface;

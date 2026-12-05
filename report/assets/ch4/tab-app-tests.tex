@@ -5,6 +5,7 @@
 % acceptance: system/app/acceptance-2026-11-17.json sha256 50df68bf2cb791afe00871b8e64de8255360c9827bf9472a737450232a38a682
 % docker: system/app/docker-validation-2026-11-17.json sha256 78ff9329972d4f0a7324558c27133a13175281da9c140eea881b7081e2a22e5f
 % gate: system/app/acceptance-system-2026-11-30b.json sha256 d2956c4a84ee82e07799e54a48276312e1cd56f90b5c84eaffb9e2eb6208b336
+% accounts_run: system/app/acceptance-system-2026-12-02.json sha256 f45348d5553f4bfe1c4392becda18eb17a987835f7d77ab7dc56069d5e502da5
 % review: system/app/acceptance-system-2026-11-30.json sha256 6d844aae85bd41e7be302dd9b10ff6f8ed651435552c5e32bb1048e69a996169
 % sizing: system/app/tests/results/deploy-sizing-oracle-a1.json sha256 592c62775ddccf8938c7e1559e4726c7914282ad160dad86ca12578c721d4e03
 % public: system/app/tests/results/public-profile-local-2026-11-30.json sha256 d276b35eb010e9be9efb9716d99c70fe859323a21caeefbb9394210afc59c090
@@ -29,6 +30,10 @@ Interface unit & both modes & 319 of 319 passed \\
 Browser & mock interface, both modes, both themes & 50 of 50 passed \\
 Browser, real backend & copy of the data, adapted model as default & 17 passed, 1 skipped \\
 Browser, real backend & copy of the data, ridge as default, two cores, 12~GB & 18 of 18 passed \\
+\midrule\multicolumn{3}{@{}l}{\textit{Standard local stack in the accounts mode (separate run)}} \\
+Backend & host, full suite, local mode & 585 passed, 3 skipped \\
+Backend & host, full suite, accounts mode & 565 passed, 23 skipped \\
+Browser, real backend & containers, accounts mode, test account, adapted model as default & 16 passed, 2 skipped \\
 \midrule\multicolumn{3}{@{}l}{\textit{First release (not repeated later)}} \\
 Backend coverage & SQLite, host & 96\% of lines (292 cases) \\
 Adapted-model parity & environment with PyTorch & 9 passed \\

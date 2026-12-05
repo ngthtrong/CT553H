@@ -27,6 +27,7 @@ SOURCES = {
     'acceptance': APP / 'acceptance-2026-11-17.json',
     'docker': APP / 'docker-validation-2026-11-17.json',
     'gate': APP / 'acceptance-system-2026-11-30b.json',
+    'accounts_run': APP / 'acceptance-system-2026-12-02.json',
     'review': APP / 'acceptance-system-2026-11-30.json',
     'sizing': APP / 'tests/results/deploy-sizing-oracle-a1.json',
     'public': APP / 'tests/results/public-profile-local-2026-11-30.json',
@@ -44,6 +45,7 @@ D = json.loads(SOURCES['docker'].read_text(encoding='utf-8'))
 CONTRACT = json.loads(SOURCES['contract'].read_text(encoding='utf-8'))
 CONTRACT_FIRST = json.loads(SOURCES['contract_first'].read_text(encoding='utf-8'))
 G = json.loads(SOURCES['gate'].read_text(encoding='utf-8'))
+AR = json.loads(SOURCES['accounts_run'].read_text(encoding='utf-8'))  # runs of the accounts-mode standard stack
 R = json.loads(SOURCES['review'].read_text(encoding='utf-8'))
 Z = json.loads(SOURCES['sizing'].read_text(encoding='utf-8'))
 PUB = json.loads(SOURCES['public'].read_text(encoding='utf-8'))
@@ -193,6 +195,11 @@ rows = [
      pass_skip(GE['lora_d_default'])],
     ['Browser, real backend', 'copy of the data, ridge as default, two cores, 12~GB',
      f"{GE['npz_default_2core_12gb']['passed']} of {GE['npz_default_2core_12gb']['total']} passed"],
+    [r'\midrule\multicolumn{3}{@{}l}{\textit{Standard local stack in the accounts mode (separate run)}}'],
+    ['Backend', 'host, full suite, local mode', pass_skip(AR['backend']['host_local'])],
+    ['Backend', 'host, full suite, accounts mode', pass_skip(AR['backend']['host_accounts'])],
+    ['Browser, real backend', 'containers, accounts mode, test account, adapted model as default',
+     pass_skip(AR['e2e_real_accounts_docker_0013']['run_2'])],
     [r'\midrule\multicolumn{3}{@{}l}{\textit{First release (not repeated later)}}'],
     ['Backend coverage', 'SQLite, host',
      f"{T['backend_sqlite']['coverage_percent']}\\% of lines ({T['backend_sqlite']['passed']} cases)"],
