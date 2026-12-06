@@ -108,3 +108,7 @@ trang kết quả/Model 30/11 **nằm trong chính commit `1e3e113`** (cùng v�
 
 Chưa chạy: `npm audit` và quét phụ thuộc Python (cần mạng ra registry, ngoài phạm vi giao), Semgrep/CodeQL, kiểm thử
 xâm nhập. Ma trận RBAC 79 route × 7 actor vẫn là kết quả của 30/11 (`tests/test_rbac.py`), không đo lại ở đây.
+
+## 5. Sau khi sửa (05–06/12/2026)
+
+W-6 đã được Trọng duyệt; migration 0014 không tạo; A-3, A-4, A-5 và F2, F3 để nguyên. **A-1** (tên nút theo tài khoản) và **A-2** (trả focus khi đóng hộp thoại) đã sửa, xem DEVIATIONS §43; kiểm bằng Vitest (tên duy nhất, chữ hiển thị nằm trong tên, focus sau Escape/Cancel/Save) và axe trong jsdom — và **đã kiểm lại trong trình duyệt thật ngày 06/12** trên stack `accounts` (`web` build từ bản xuất sạch của HEAD `9003cf2`): `/admin` axe 0 vi phạm ở theme sáng và tối, 9 nút có tên duy nhất, chữ hiển thị nằm trong tên, focus về đúng nút `Limits: e2e@localhost` sau Escape, Cancel và Close dialog (12/12). Câu đếm danh sách dự án đã gộp: [projects-listing-perf-2026-12-05b](tests/results/projects-listing-perf-2026-12-05b.json) (77 → 5 câu/trang; 12 ms ở 113 dự án, 30 ms ở 20 000). pytest 06/12 tuần tự: `local` 587 pass/3 skip, `accounts` 567 pass/23 skip.

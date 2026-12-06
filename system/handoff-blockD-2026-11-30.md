@@ -95,3 +95,4 @@ Chi tiết: [app/manual-checks-2026-12-05.md](app/manual-checks-2026-12-05.md); 
 - **3D AlphaFold:** P04040 và O15050 đạt cả 20 kiểm; chưa thử ca chỉ có fragment.
 - **Bảo mật:** rà thủ công (kỹ năng `security-review` không còn trong danh mục phiên), không có lỗi cao; F1 đã sửa tối thiểu (`e2e/real-auth.ts`, chưa commit), F2/F3 chờ quyết định.
 - **Việc cần Trọng:** duyệt W-6 (ghi công nguồn dạng ngắn), duyệt/không duyệt 0014, chọn sửa A-1/A-2, commit `real-auth.ts` nếu đồng ý F1.
+- **Cập nhật 06/12:** W-6 **đã duyệt** (05/12); migration 0014 **không tạo**; A-1, A-2 đã sửa (commit `9003cf2`) và câu đếm trang dự án đã gộp (77 → 5 câu/trang, 108 → 12 ms ở 113 dự án). pytest tuần tự `local` 587/3 skip, `accounts` 567/23 skip. A-3, A-4, A-5 (P3) để nguyên. A-1/A-2 đã kiểm lại trong trình duyệt thật ngày 06/12 (stack `accounts`, `web` build từ HEAD sạch): axe 0 vi phạm ở hai theme, 12/12 kiểm đạt.
