@@ -5,7 +5,7 @@ import { workspace } from '../api/client';
 import { AMINO_ACIDS, type ModelComparison } from '../api/types';
 import { diffColor } from '../lib/colors';
 import { fmtProb, fmtScore } from '../lib/format';
-import { Banner } from './ui';
+import { Banner, TableScroll } from './ui';
 import { DownloadButton } from './workspace';
 import { prettyEvidence } from '../lib/labels';
 import { tx } from '../i18n';
@@ -33,7 +33,7 @@ function DiffHeatmap({ c }: { c: ModelComparison }) {
       <div className="row muted" style={{ justifyContent: 'space-between', width: 260, gap: 0 }}>
         <span>{(-limit).toFixed(2)}{' '}{tx('A higher')}</span><span>0</span><span>{limit.toFixed(2)}{' '}{tx('B higher')}</span>
       </div>
-      <div className="heatmap-scroll">
+      <div className="heatmap-scroll" tabIndex={0} role="region" aria-label={tx('Difference heatmap, scrollable')}>
         <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" className="heatmap"
           aria-label={tx('Difference of calibrated probability, model B minus model A, for each substitution; the table of largest disagreements lists the values.')}>
           <defs>
@@ -143,7 +143,7 @@ export function ModelComparisonView({ c }: { c: ModelComparison }) {
       </section>
       <section aria-labelledby="mc-dis-h">
         <h2 id="mc-dis-h">{tx('Largest disagreements')}</h2>
-        <div className="ui-table__scroll">
+        <TableScroll label={tx('{name}, scrollable', { name: tx('Largest disagreements') })}>
           <table className="data" data-testid="model-disagreements">
             <caption className="visually-hidden">{tx('Substitutions with the largest difference of probability between the two models')}</caption>
             <thead><tr><th scope="col">{tx('Substitution')}</th><th scope="col" className="num">{tx('P model A')}</th><th scope="col" className="num">{tx('P model B')}</th><th scope="col" className="num">B − A</th><th scope="col" className="num">{tx('Raw A')}</th><th scope="col" className="num">{tx('Raw B')}</th><th scope="col" className="num">{tx('Rank A')}</th><th scope="col" className="num">{tx('Rank B')}</th></tr></thead>
@@ -161,7 +161,7 @@ export function ModelComparisonView({ c }: { c: ModelComparison }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
       </section>
       {c.comparison_id && (
         <div className="row">

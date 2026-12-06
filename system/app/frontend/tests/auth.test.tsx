@@ -40,7 +40,8 @@ describe('AUTH-15 helpers', () => {
 describe('RBAC-13 local mode is unchanged', () => {
   it('shows no account block, keeps the Admin entry and sends the account pages home', async () => {
     renderApp('/sign-in');
-    await waitFor(() => expect(screen.getByLabelText(/Tile sequence/)).toBeInTheDocument());
+    // the redirect to the input page and its first render: the default 1 s of waitFor is too tight when the whole suite runs in parallel (flaked three times on 5-6 Dec 2026)
+    await waitFor(() => expect(screen.getByLabelText(/Tile sequence/)).toBeInTheDocument(), { timeout: 15_000 });
     expect(screen.queryByTestId('user-block')).toBeNull();
     expect(screen.getByRole('link', { name: 'Admin' })).toBeInTheDocument();
   });
