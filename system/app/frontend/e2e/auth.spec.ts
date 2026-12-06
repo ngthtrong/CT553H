@@ -67,6 +67,7 @@ test('AUTH-15 register, confirm, sign in, create a project, sign out', async ({ 
   await expect(page.getByTestId('members-panel')).toBeVisible();
   await axeClean(page);
 
+  await page.getByTestId('user-menu-button').click();
   await page.getByTestId('sign-out').click();
   await expect(page.getByTestId('guest-home')).toBeVisible();
   await page.goto('/projects');

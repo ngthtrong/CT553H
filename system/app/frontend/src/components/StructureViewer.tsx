@@ -188,7 +188,7 @@ export function StructureViewer({ uniprotId, tile, cells, mode, selectedPosition
       <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} data-testid="structure-toggle">
         {open ? t('Hide the predicted structure') : t('Show the predicted structure')}
       </button>
-      <p className="muted" style={{ margin: '0.25rem 0' }}>
+      <p className="muted" style={{ margin: 'var(--space-2) 0' }}>
         <Explain testId="structure-explain" label={t('Predicted model; below pLDDT 70 not reliable')}>
           {t('A model predicted by AlphaFold, not an experimental structure; a region with pLDDT below 70 is not reliable. Nothing is requested until this section is opened.')}
         </Explain>

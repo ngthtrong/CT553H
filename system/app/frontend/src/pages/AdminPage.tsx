@@ -6,7 +6,7 @@ import type { AdminStatus } from '../api/types';
 import { AdminUsers } from '../components/AdminUsers';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { isAccounts, useMe } from '../lib/auth';
-import { Banner, Button, Skeleton, StatusPill } from '../components/ui';
+import { Banner, Button, Skeleton, StatusPill, TableScroll } from '../components/ui';
 import { fmtDateTime } from '../lib/format';
 import { useDocumentTitle } from '../lib/hooks';
 import { msg, tx } from '../i18n';
@@ -49,12 +49,12 @@ export function AdminPage() {
       {workers.warning && <Banner tone="warn" title={tx('No worker')}>{workers.warning}</Banner>}
       <section aria-labelledby="adm-models"><h2 id="adm-models">{tx('Models')}</h2>
         <p>{tx('Default')}{' '}<code>{models.default_model_id ?? 'none'}</code> (source {models.default_source ?? '—'}) · gate <code>{models.gate_model_id ?? 'none'}</code></p>
-        <div className="ui-table__scroll"><table className="data" data-testid="admin-models"><caption className="visually-hidden">{tx('Models')}</caption>
+        <TableScroll label={tx('{name}, scrollable', { name: tx('Models') })}><table className="data" data-testid="admin-models"><caption className="visually-hidden">{tx('Models')}</caption>
           <thead><tr><th scope="col">{tx('Model')}</th><th scope="col">{tx('State')}</th><th scope="col">{tx('Kind')}</th><th scope="col" className="num">{tx('s per tile')}</th><th scope="col">{tx('Weights SHA-256')}</th></tr></thead>
           <tbody>
             {models.loaded.map((m) => <tr key={m.model_id}><th scope="row">{m.model_id}</th><td><StatusPill status="completed" label={tx('serving')} /></td><td>{m.kind}</td><td className="num">{m.expected_tile_seconds ?? '—'}</td><td className="mono">{m.weights_sha256.slice(0, 16)}…</td></tr>)}
             {models.not_loaded.map((m) => <tr key={m.model_id}><th scope="row">{m.model_id}</th><td><StatusPill status="failed" label={tx('not serving')} /></td><td colSpan={3}>{m.reason}</td></tr>)}
-          </tbody></table></div>
+          </tbody></table></TableScroll>
       </section>
       <section aria-labelledby="adm-work"><h2 id="adm-work">{tx('Workers and queue')}</h2>
         <dl className="kv panel" data-testid="admin-queue">
@@ -64,10 +64,10 @@ export function AdminPage() {
           <dt>{tx('Oldest open job')}</dt><dd>{queue.oldest_open_job_seconds === null ? '—' : `${queue.oldest_open_job_seconds} s`}</dd>
         </dl>
         {workers.recent.length > 0 && (
-          <div className="ui-table__scroll"><table className="data" data-testid="admin-workers"><caption className="visually-hidden">{tx('Recent workers')}</caption>
+          <TableScroll label={tx('{name}, scrollable', { name: tx('Recent workers') })}><table className="data" data-testid="admin-workers"><caption className="visually-hidden">{tx('Recent workers')}</caption>
             <thead><tr><th scope="col">{tx('Worker')}</th><th scope="col">{tx('State')}</th><th scope="col">{tx('Last report')}</th><th scope="col" className="num">{tx('Items done')}</th></tr></thead>
             <tbody>{workers.recent.map((w) => <tr key={w.owner}><td className="mono">{w.owner}</td><td><StatusPill status={w.alive ? 'running' : 'cancelled'} label={w.alive ? 'alive' : w.stopped_at ? 'stopped' : 'silent'} /></td><td>{w.last_seen_at ? fmtDateTime(w.last_seen_at) : '—'}</td><td className="num">{w.items_done}</td></tr>)}</tbody>
-          </table></div>
+          </table></TableScroll>
         )}
       </section>
       <section aria-labelledby="adm-store"><h2 id="adm-store">{tx('Cache, storage and reference data')}</h2>

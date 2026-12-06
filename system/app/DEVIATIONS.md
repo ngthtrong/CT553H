@@ -651,3 +651,17 @@ Từ [manual-checks-2026-12-05](manual-checks-2026-12-05.md). **W-6 (§40) đã 
 | Gộp câu đếm theo trang | `workspace_store.project_counts_many` (3 câu `GROUP BY` cho cả trang) dùng trong `list_projects`; `project_counts` và `project_dict(s, p)` giữ nguyên cho một dự án | `[ĐO]` bản sao cô lập: 77 → **5** câu lệnh mỗi trang; 113 dự án: 108 → **12 ms**; 5 000: 111 → 14 ms; 20 000: 162 → 30 ms (`sort=updated`); `sort=analyses` ở 20 000: 220 → 128 ms (còn lại là subquery sắp xếp, chưa đổi). Tệp [tests/results/projects-listing-perf-2026-12-05b.json](app/tests/results/projects-listing-perf-2026-12-05b.json); tệp 05/12 cũ giữ làm bản "trước". Test: `test_project_list_counts_a_page_in_three_statements_and_agrees_with_the_per_project_count` |
 | Ba điểm P3 (A-3, A-4, A-5) | Để nguyên | Quyết định của Trọng; còn trong danh sách chưa sửa ở manual-checks |
 | Vitest `a11y.test.tsx` | Không đổi | Ca "Result … every layer" mất 34 s và "typed sequence" 18,6 s trên máy rảnh, hạn 60 s: **hết giờ khi máy tải** (lượt toàn bộ 05/12 có 1–3 ca hỏng vì việc này, chạy lại riêng cả 3 tệp 32/32). Chưa sửa hạn |
+
+## 44. Kiểm lại giao diện sau khi Trọng sửa thanh điều hướng — 06/12/2026
+
+Navbar mới (thanh trên cùng: `AppShell.tsx`, `ShortcutHelp.tsx`, `ui.css`, `styles.css`, `shell.json`) do Trọng sửa ở phiên khác; lượt này chỉ kiểm và sửa các lỗi lộ ra.
+
+| Chủ đề | Đã làm | Vì sao / bằng chứng |
+| --- | --- | --- |
+| Tên nút ngôn ngữ | `aria-label` = `EN · Switch language to Vietnamese` (mã hiển thị nằm trong tên) | axe `label-content-name-mismatch` (WCAG 2.5.3) làm hỏng **22** ca Playwright (axe trên mọi trang, AUTH-15, UC-19, VIZ-03, CMP…); sau sửa chỉ còn 8 ca ảnh chuẩn |
+| Ảnh chuẩn UX-01 | Cập nhật có chủ đích 8 ảnh (`new-analysis`, `model-card`, `result-*`, `tile-picker`, `about`, `sign-in`) sau khi xem ảnh thực tế | Navbar đổi bố cục (thanh trên cùng thay cho thanh bên) |
+| Bảng quản trị ở 360 px | Thêm `TableScroll` (`components/ui/index.tsx`): vùng cuộn là `role="region"`, `tabIndex=0`, tên `"{bảng}, cuộn được"`; dùng cho 4 bảng ở `/admin` | Trên stack thật, axe `scrollable-region-focusable` ×2 ở 360 px (sáng và tối). 8 chỗ `ui-table__scroll` còn lại (Agreement, Job, AnalysisPanels ×2, ImportPages, BatchInput, Candidates, ModelComparisonView, Members, bảng dùng chung trong `ui/index.tsx`) **chưa đổi** — chưa đo ở 360 px, cùng nguy cơ |
+| Trang Model ở 360 px | `.card { overflow-wrap: break-word }` | Thẻ "Model card…" chứa chuỗi không ngắt (ví dụ tên `not_authorized_by_research_execution`) làm trang rộng 423 px; sau sửa `scrollWidth` = 360 |
+| Hạn thời gian `a11y.test.tsx` | Ba ca nặng 60 s → 180 s | 20, 36 và 18 s trên máy rảnh; hết hạn khi máy tải |
+
+Kiểm `[ĐO]`: `tsc`, ESLint sạch; Vitest **332/332** (thêm một ca `TableScroll`); Playwright mock **48/48** (desktop + 360 px, gồm axe), Firefox/WebKit matrix 2/2; stack thật `accounts` (web build từ cây làm việc): navbar ở 1440 và 360 px, theme sáng/tối, `/projects` `/admin` `/model` axe 0 vi phạm, không cuộn ngang, nút ngôn ngữ đổi `lang` bằng bàn phím, 0 lỗi console; A-1/A-2 12/12 đạt lại. Lượt toàn bộ có lúc 1 ca hết giờ hoặc chập chờn (`a11y.test.tsx` trước khi nâng hạn; `auth.test.tsx` "local mode is unchanged" một lần, chạy lại riêng và cả tệp 21/21, lượt toàn bộ kế tiếp sạch): chưa tìm ra nguyên nhân gốc của ca `auth` đó, nghi tải máy.

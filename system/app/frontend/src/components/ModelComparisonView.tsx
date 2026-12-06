@@ -131,7 +131,7 @@ export function ModelComparisonView({ c }: { c: ModelComparison }) {
       </section>
       <section aria-labelledby="mc-figs-h">
         <h2 id="mc-figs-h">{tx('Where they differ')}</h2>
-        <fieldset className="row" style={{ border: 0, padding: 0, margin: 0 }}>
+        <fieldset className="row" style={{ border: 0, padding: 0 }}>
           <legend className="visually-hidden">{tx('Quantity in the scatter')}</legend>
           <label><input type="radio" name="mc-mode" checked={mode === 'prob'} onChange={() => setMode('prob')} />{' '}{tx('Probability')}</label>
           <label><input type="radio" name="mc-mode" checked={mode === 'raw'} onChange={() => setMode('raw')} />{' '}{tx('Raw score')}</label>

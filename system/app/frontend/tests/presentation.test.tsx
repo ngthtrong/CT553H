@@ -21,6 +21,7 @@ describe('5.4 presentation mode', () => {
     await userEvent.click(screen.getByRole('button', { name: /Exit/ }));
     expect(document.documentElement.hasAttribute('data-presentation')).toBe(false);
     expect(window.sessionStorage.getItem('df-presentation')).toBeNull();
+    await userEvent.click(screen.getByTestId('tools-menu-button'));
     await userEvent.click(screen.getByTestId('presentation-toggle'));
     expect(screen.getByTestId('presentation-toggle')).toHaveAttribute('aria-pressed', 'true');
   });

@@ -14,9 +14,22 @@ const LIST: [string, string][] = [
 ];
 
 /** "?" opens the list of keyboard shortcuts (plan-system 5.2), where single-key shortcuts can be turned off. */
-export function ShortcutHelp() {
+export function ShortcutHelp({
+  open: controlledOpen,
+  onOpenChange,
+  hideTrigger = false,
+}: {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
+} = {}) {
   const t = useT();
-  const [open, setOpen] = useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const open = controlledOpen ?? uncontrolledOpen;
+  const setOpen = useMemo(
+    () => onOpenChange ?? setUncontrolledOpen,
+    [onOpenChange],
+  );
   const [on, setOn] = useState(shortcutsEnabled);
   useEffect(() => {
     const sync = () => setOn(shortcutsEnabled());
@@ -26,21 +39,23 @@ export function ShortcutHelp() {
   const map = useMemo(() => ({
     '?': () => setOpen(true),
     '/': () => document.querySelector<HTMLElement>('main [role="combobox"], main input[type="search"], main [data-shortcut-search]')?.focus(),
-  }), []);
+  }), [setOpen]);
   useShortcuts(map);
   return (
     <>
-      <button
-        type="button"
-        className="ui-icon-button"
-        onClick={() => setOpen(true)}
-        aria-keyshortcuts="?"
-        aria-label={t('Keyboard shortcuts')}
-        title={t('Keyboard shortcuts')}
-        data-testid="shortcut-help-button"
-      >
-        <Keyboard size={18} aria-hidden="true" />
-      </button>
+      {!hideTrigger && (
+        <button
+          type="button"
+          className="ui-icon-button"
+          onClick={() => setOpen(true)}
+          aria-keyshortcuts="?"
+          aria-label={t('Keyboard shortcuts')}
+          title={t('Keyboard shortcuts')}
+          data-testid="shortcut-help-button"
+        >
+          <Keyboard size={18} aria-hidden="true" />
+        </button>
+      )}
       <Dialog open={open} title={t('Keyboard shortcuts')} onClose={() => setOpen(false)} actions={<Button onClick={() => setOpen(false)}>{t('Close')}</Button>}>
         <label className="row">
           <input type="checkbox" checked={on} onChange={(e) => { setShortcutsEnabled(e.target.checked); setOn(e.target.checked); }} />

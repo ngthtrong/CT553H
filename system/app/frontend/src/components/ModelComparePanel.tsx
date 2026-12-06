@@ -36,12 +36,14 @@ export function ModelComparePanel({ analysisId, projectId, modelId, rerun }: { a
       {others.length === 0 ? (
         <EmptyState title={tx('No other model is serving')}>{tx('Only one effect model is available in this installation.')}</EmptyState>
       ) : (
-        <form className="panel row" onSubmit={(e) => { e.preventDefault(); if (picked) slow.run(1, () => run.mutate()); }}>
-          <Select label={tx('Other model')} value={picked?.model_id ?? ''} onChange={(e) => setChoice(e.target.value)} options={others.map((m) => ({ value: m.model_id, label: m.model_id }))} />
-          <Button type="submit" variant="primary" icon={GitCompareArrows} busy={run.isPending}>{tx('Compare with another model')}</Button>
+        <>
+          <form className="panel row" style={{ alignItems: 'flex-end' }} onSubmit={(e) => { e.preventDefault(); if (picked) slow.run(1, () => run.mutate()); }}>
+            <Select label={tx('Other model')} value={picked?.model_id ?? ''} onChange={(e) => setChoice(e.target.value)} options={others.map((m) => ({ value: m.model_id, label: m.model_id }))} />
+            <Button type="submit" variant="primary" icon={GitCompareArrows} busy={run.isPending}>{tx('Compare with another model')}</Button>
+            {slow.dialog}
+          </form>
           {run.isError && <ErrorBanner error={run.error} />}
-          {slow.dialog}
-        </form>
+        </>
       )}
       {saved.data && saved.data.items.length > 0 && (
         <section aria-labelledby="mc-saved-h">

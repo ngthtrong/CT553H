@@ -1,6 +1,23 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { BookOpenText, Database, FlaskConical, FolderKanban, Gauge, LogIn, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Presentation, Sun, UserRound, X } from 'lucide-react';
+import {
+  BookOpenText,
+  ChevronDown,
+  Database,
+  FlaskConical,
+  FolderKanban,
+  Gauge,
+  Keyboard,
+  LogIn,
+  LogOut,
+  Menu,
+  Moon,
+  Presentation,
+  SlidersHorizontal,
+  Sun,
+  UserRound,
+  X,
+} from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
 import { account } from '../api/client';
 import { isAccounts, isAdmin, isGuest, useMe, useResetSession } from '../lib/auth';
@@ -10,32 +27,13 @@ import { ShortcutHelp } from './ShortcutHelp';
 import { useTheme } from '../lib/theme';
 import { msg, useLang, useT } from '../i18n';
 
-const SIDEBAR_KEY = 'df-sidebar-hidden';
-
-function readSidebarHidden(): boolean {
-  try {
-    return window.localStorage.getItem(SIDEBAR_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-function FlagIcon({ lang }: { lang: 'en' | 'vi' }) {
-  if (lang === 'vi') {
-    return (
-      <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true" style={{ borderRadius: 2, display: 'block' }}>
-        <rect width="20" height="14" fill="#da251d" />
-        <polygon points="10,2.6 11.1,6 14.7,6 11.8,8.1 12.9,11.5 10,9.4 7.1,11.5 8.2,8.1 5.3,6 8.9,6" fill="#ff0" />
-      </svg>
-    );
-  }
+function BrandMark() {
   return (
-    <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true" style={{ borderRadius: 2, display: 'block' }}>
-      <rect width="20" height="14" fill="#012169" />
-      <path d="M0,0 L20,14 M20,0 L0,14" stroke="#fff" strokeWidth="2.4" />
-      <path d="M0,0 L20,14 M20,0 L0,14" stroke="#c8102e" strokeWidth="1.2" />
-      <path d="M10,0 V14 M0,7 H20" stroke="#fff" strokeWidth="4" />
-      <path d="M10,0 V14 M0,7 H20" stroke="#c8102e" strokeWidth="2.4" />
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" className="shell__brand-mark">
+      <rect x="2" y="2" width="7" height="7" rx="1.75" fill="var(--accent)" />
+      <rect x="11" y="2" width="7" height="7" rx="1.75" stroke="currentColor" strokeWidth="1.5" opacity="0.55" />
+      <rect x="2" y="11" width="7" height="7" rx="1.75" stroke="currentColor" strokeWidth="1.5" opacity="0.55" />
+      <rect x="11" y="11" width="7" height="7" rx="1.75" fill="var(--accent)" opacity="0.75" />
     </svg>
   );
 }
@@ -68,63 +66,100 @@ function LanguageSwitch() {
   return (
     <button
       type="button"
-      className="ui-icon-button"
+      className="shell__pill-btn"
       onClick={() => setLang(next)}
-      aria-label={label}
+      aria-label={`${lang.toUpperCase()} · ${label}`}   /* WCAG 2.5.3: the visible code ("EN") is part of the name */
       title={label}
       data-testid="language-toggle"
     >
-      <FlagIcon lang={lang} />
+      <span className="shell__lang-code" aria-hidden="true">{lang.toUpperCase()}</span>
     </button>
   );
 }
 
 /**
- * Sidebar navigation of ui-design §12.1. In the local mode there is no account menu. In the accounts mode (block D)
- * entries a role cannot use are hidden — a convenience only: the API refuses them itself (RBAC-01).
+ * Top bar navigation (Option A, reconciled with ui-design §12.1).
+ * Workspace items come first, separated from reference/admin pages. In accounts mode (block D), entries a role cannot
+ * use are hidden as a convenience only: the API enforces RBAC itself (RBAC-01).
  */
 const NAV = [
-  { to: '/projects', label: msg('Projects'), icon: FolderKanban, end: false, need: 'user' },
-  { to: '/', label: msg('New analysis'), icon: FlaskConical, end: true, need: 'user' },
-  { to: '/model', label: msg('Model & evidence'), icon: BookOpenText, end: false, need: 'any' },
-  { to: '/sources', label: msg('Data & sources'), icon: Database, end: false, need: 'any' },
-  { to: '/admin', label: msg('Admin'), icon: Gauge, end: false, need: 'admin' },
+  { to: '/projects', label: msg('Projects'), icon: FolderKanban, end: false, need: 'user', group: 'workspace' },
+  { to: '/', label: msg('New analysis'), icon: FlaskConical, end: true, need: 'user', group: 'workspace' },
+  { to: '/model', label: msg('Model & evidence'), icon: BookOpenText, end: false, need: 'any', group: 'reference' },
+  { to: '/sources', label: msg('Data & sources'), icon: Database, end: false, need: 'any', group: 'reference' },
+  { to: '/admin', label: msg('Admin'), icon: Gauge, end: false, need: 'admin', group: 'reference' },
 ] as const;
 
-/** Block D: who is signed in, with the account page and sign-out; for a guest, sign in and register. */
-function UserBlock() {
+/** Block D: who is signed in, with an account dropdown and separated sign-out; for a guest, sign in and register. */
+function UserBlock({
+  open,
+  onToggle,
+  onClose,
+  btnRef,
+}: {
+  open: boolean;
+  onToggle: () => void;
+  onClose: () => void;
+  btnRef: React.RefObject<HTMLButtonElement | null>;
+}) {
   const t = useT();
   const me = useMe();
   const navigate = useNavigate();
   const reset = useResetSession();
-  const out = useMutation({ mutationFn: () => account.logout(), onSettled: async () => { await reset(); navigate('/', { replace: true }); } });
+  const out = useMutation({
+    mutationFn: () => account.logout(),
+    onSettled: async () => {
+      onClose();
+      await reset();
+      navigate('/', { replace: true });
+    },
+  });
   if (!isAccounts(me.data)) return null;
   if (isGuest(me.data)) {
     return (
-      <div className="stack shell__user" data-testid="user-block">
-        <Link to="/sign-in" className="ui-button ui-button--primary"><LogIn size={18} aria-hidden="true" /> {t('Sign in')}</Link>
-        <Link to="/register">{t('Register')}</Link>
+      <div className="shell__guest" data-testid="user-block">
+        <Link to="/register" className="shell__guest-link">{t('Register')}</Link>
+        <Link to="/sign-in" className="ui-button ui-button--primary shell__signin">
+          <LogIn size={16} aria-hidden="true" />
+          <span>{t('Sign in')}</span>
+        </Link>
       </div>
     );
   }
   const name = me.data?.kind === 'user' ? me.data.me.display_name : '';
   return (
-    <div className="shell__user shell__user--signed" data-testid="user-block">
-      <Link to="/account" className="shell__account" title={name}>
-        <UserRound size={18} aria-hidden="true" />
-        <span>{name}</span>
-      </Link>
+    <div className="shell__dropdown" data-testid="user-block">
       <button
+        ref={btnRef}
         type="button"
-        className="ui-icon-button"
-        onClick={() => out.mutate()}
-        aria-busy={out.isPending || undefined}
-        aria-label={t('Sign out')}
-        title={t('Sign out')}
-        data-testid="sign-out"
+        className="shell__user-btn"
+        aria-expanded={open}
+        aria-controls="shell-user-menu"
+        onClick={onToggle}
+        title={name}
+        data-testid="user-menu-button"
       >
-        <LogOut size={18} aria-hidden="true" />
+        <UserRound size={17} aria-hidden="true" />
+        <span className="shell__user-name">{name}</span>
+        <ChevronDown size={14} aria-hidden="true" className="shell__chevron" />
       </button>
+      <div id="shell-user-menu" className="shell__menu" hidden={!open}>
+        <Link to="/account" className="shell__menu-item" onClick={onClose}>
+          <UserRound size={17} aria-hidden="true" />
+          <span>{t('Your account')}</span>
+        </Link>
+        <hr className="shell__menu-sep" />
+        <button
+          type="button"
+          className="shell__menu-item shell__menu-item--danger"
+          onClick={() => out.mutate()}
+          aria-busy={out.isPending || undefined}
+          data-testid="sign-out"
+        >
+          <LogOut size={17} aria-hidden="true" />
+          <span>{t('Sign out')}</span>
+        </button>
+      </div>
     </div>
   );
 }
@@ -132,28 +167,28 @@ function UserBlock() {
 export function AppShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const main = useRef<HTMLElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const toolsBtnRef = useRef<HTMLButtonElement>(null);
+  const userBtnRef = useRef<HTMLButtonElement>(null);
   const first = useRef(true);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [sidebarHidden, setSidebarHiddenState] = useState(readSidebarHidden);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [userOpen, setUserOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [presenting, togglePresenting] = usePresentation();
   const t = useT();
   const me = useMe();
   const accounts = isAccounts(me.data);
-  const visible = NAV.filter((n) => n.need === 'any' || (n.need === 'admin' ? isAdmin(me.data) : !isGuest(me.data)));
+  const guest = isGuest(me.data);
+  const visible = NAV.filter((n) => n.need === 'any' || (n.need === 'admin' ? isAdmin(me.data) : !guest));
+  const workspaceNav = visible.filter((n) => n.group === 'workspace');
+  const referenceNav = visible.filter((n) => n.group === 'reference');
 
-  const setSidebarHidden = (hidden: boolean) => {
-    setSidebarHiddenState(hidden);
-    try {
-      if (hidden) window.localStorage.setItem(SIDEBAR_KEY, '1');
-      else window.localStorage.removeItem(SIDEBAR_KEY);
-    } catch {
-      // Storage may be blocked; the choice then lasts for this page view only.
-    }
-  };
-
-  // After a route change, move focus to the main region so keyboard and screen-reader users start at the new page.
+  // Close menus and move focus to the main region after a route change so keyboard and screen-reader users start there.
   useEffect(() => {
     setMenuOpen(false);
+    setToolsOpen(false);
+    setUserOpen(false);
     if (first.current) {
       first.current = false;
       return;
@@ -161,92 +196,153 @@ export function AppShell({ children }: { children: ReactNode }) {
     main.current?.focus({ preventScroll: false });
   }, [pathname]);
 
+  // Dismiss open popovers on outside click or Escape, returning focus to the trigger on Escape.
+  useEffect(() => {
+    if (!toolsOpen && !userOpen) return undefined;
+    const onDocDown = (e: MouseEvent) => {
+      if (actionsRef.current && !actionsRef.current.contains(e.target as Node)) {
+        setToolsOpen(false);
+        setUserOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (toolsOpen) {
+        setToolsOpen(false);
+        toolsBtnRef.current?.focus();
+      } else if (userOpen) {
+        setUserOpen(false);
+        userBtnRef.current?.focus();
+      }
+    };
+    document.addEventListener('mousedown', onDocDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onDocDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [toolsOpen, userOpen]);
+
   return (
-    <div className={`shell${sidebarHidden && !presenting ? ' shell--collapsed' : ''}`}>
+    <div className="shell">
       <a className="skip-link" href="#main">
         {t('Skip to main content')}
       </a>
-      <aside id="app-sidebar" className={`shell__sidebar${menuOpen ? ' is-open' : ''}`} aria-label={t('Workspace')}>
-        <div className="shell__head">
-          <Link to="/projects" className="shell__brand">
-            Degron Footprint
+      <header className="shell__topbar">
+        <div className="shell__bar">
+          <Link to={guest ? '/' : '/projects'} className="shell__brand">
+            <BrandMark />
+            <span>Degron Footprint</span>
           </Link>
           <button
             type="button"
-            className="ui-icon-button shell__collapse"
-            aria-expanded={!sidebarHidden}
-            aria-controls="app-sidebar"
-            aria-label={t('Hide sidebar')}
-            title={t('Hide sidebar')}
-            data-testid="sidebar-collapse"
-            onClick={() => setSidebarHidden(true)}
-          >
-            <PanelLeftClose size={18} aria-hidden="true" />
-          </button>
-        </div>
-        <nav aria-label={t('Main')} className="shell__nav">
-          {visible.map(({ to, label, icon: Icon, end }) => (
-            <NavLink key={to} to={to} end={end}>
-              <Icon size={20} aria-hidden="true" />
-              {t(label)}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="shell__foot">
-          <UserBlock />
-          <div className="shell__tools">
-            <ThemeSwitch />
-            <LanguageSwitch />
-            <button
-              type="button"
-              className="ui-icon-button"
-              aria-pressed={presenting}
-              aria-label={t('Presentation mode')}
-              title={t('Presentation mode')}
-              onClick={togglePresenting}
-              aria-keyshortcuts={PRESENTATION_SHORTCUT}
-              data-testid="presentation-toggle"
-            >
-              <Presentation size={18} aria-hidden="true" />
-            </button>
-            <ShortcutHelp />
-          </div>
-        </div>
-      </aside>
-      <div className="shell__main">
-        {sidebarHidden && !presenting && (
-          <button
-            type="button"
-            className="ui-icon-button shell__reopen"
-            aria-expanded={false}
-            aria-controls="app-sidebar"
-            aria-label={t('Show sidebar')}
-            title={t('Show sidebar')}
-            data-testid="sidebar-expand"
-            onClick={() => setSidebarHidden(false)}
-          >
-            <PanelLeftOpen size={18} aria-hidden="true" />
-          </button>
-        )}
-        <header className="shell__topbar">
-          <Link to="/projects" className="shell__brand">
-            Degron Footprint
-          </Link>
-          <button
-            type="button"
-            className="ui-icon-button"
+            className="ui-icon-button shell__burger"
             aria-expanded={menuOpen}
-            aria-controls="app-sidebar"
+            aria-controls="app-nav-panel"
             aria-label={menuOpen ? t('Close menu') : t('Open menu')}
-            onClick={() => setMenuOpen((o) => !o)}
+            onClick={() => {
+              setMenuOpen((o) => !o);
+              setToolsOpen(false);
+              setUserOpen(false);
+            }}
           >
             {menuOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
           </button>
-        </header>
+          <div id="app-nav-panel" className={`shell__panel${menuOpen ? ' is-open' : ''}`}>
+            <nav aria-label={t('Main')} className="shell__nav">
+              {workspaceNav.map(({ to, label, icon: Icon, end }) => (
+                <NavLink key={to} to={to} end={end}>
+                  <Icon size={17} aria-hidden="true" />
+                  <span>{t(label)}</span>
+                </NavLink>
+              ))}
+              {workspaceNav.length > 0 && referenceNav.length > 0 && (
+                <span className="shell__sep" aria-hidden="true" />
+              )}
+              {referenceNav.map(({ to, label, icon: Icon, end }) => (
+                <NavLink key={to} to={to} end={end}>
+                  <Icon size={17} aria-hidden="true" />
+                  <span>{t(label)}</span>
+                </NavLink>
+              ))}
+            </nav>
+            <div className="shell__actions" ref={actionsRef}>
+              <LanguageSwitch />
+              <ThemeSwitch />
+              <div className="shell__dropdown">
+                <button
+                  ref={toolsBtnRef}
+                  type="button"
+                  className="shell__pill-btn"
+                  aria-expanded={toolsOpen}
+                  aria-controls="shell-tools-menu"
+                  aria-label={t('View and shortcuts')}
+                  title={t('View and shortcuts')}
+                  onClick={() => {
+                    setToolsOpen((o) => !o);
+                    setUserOpen(false);
+                  }}
+                  data-testid="tools-menu-button"
+                >
+                  <SlidersHorizontal size={17} aria-hidden="true" />
+                  <ChevronDown size={14} aria-hidden="true" className="shell__chevron" />
+                </button>
+                <div id="shell-tools-menu" className="shell__menu" hidden={!toolsOpen}>
+                  <button
+                    type="button"
+                    className="shell__menu-item"
+                    aria-pressed={presenting}
+                    aria-keyshortcuts={PRESENTATION_SHORTCUT}
+                    onClick={() => {
+                      setToolsOpen(false);
+                      setMenuOpen(false);
+                      togglePresenting();
+                    }}
+                    data-testid="presentation-toggle"
+                  >
+                    <Presentation size={17} aria-hidden="true" />
+                    <span>{t('Presentation mode')}</span>
+                    <kbd className="shell__kbd" aria-hidden="true">{PRESENTATION_SHORTCUT}</kbd>
+                  </button>
+                  <button
+                    type="button"
+                    className="shell__menu-item"
+                    aria-keyshortcuts="?"
+                    onClick={() => {
+                      toolsBtnRef.current?.focus();
+                      setToolsOpen(false);
+                      setMenuOpen(false);
+                      setShortcutsOpen(true);
+                    }}
+                    data-testid="shortcut-help-button"
+                  >
+                    <Keyboard size={17} aria-hidden="true" />
+                    <span>{t('Keyboard shortcuts')}</span>
+                    <kbd className="shell__kbd" aria-hidden="true">?</kbd>
+                  </button>
+                </div>
+              </div>
+              <UserBlock
+                open={userOpen}
+                onToggle={() => {
+                  setUserOpen((o) => !o);
+                  setToolsOpen(false);
+                }}
+                onClose={() => setUserOpen(false)}
+                btnRef={userBtnRef}
+              />
+            </div>
+          </div>
+        </div>
+      </header>
+      <ShortcutHelp open={shortcutsOpen} onOpenChange={setShortcutsOpen} hideTrigger />
+      <div className="shell__main">
         {presenting && (
           <div className="presentation-bar" role="status" data-testid="presentation-bar">
             <span>{t('Presentation mode: larger matrix, secondary tables hidden; warnings and limitations stay.')}</span>
-            <button type="button" onClick={togglePresenting} aria-keyshortcuts={PRESENTATION_SHORTCUT}>{t('Exit ({key})', { key: PRESENTATION_SHORTCUT })}</button>
+            <button type="button" onClick={togglePresenting} aria-keyshortcuts={PRESENTATION_SHORTCUT}>
+              {t('Exit ({key})', { key: PRESENTATION_SHORTCUT })}
+            </button>
           </div>
         )}
         <main id="main" ref={main} tabIndex={-1} className="shell__content">

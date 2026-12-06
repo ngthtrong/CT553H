@@ -275,3 +275,19 @@ describe('UX-07 for the account screens', () => {
     expect(screen.getByLabelText(/Địa chỉ email/)).toBeInTheDocument();
   });
 });
+
+describe('6 Dec 2026: scrollable tables of the administration screen are reachable by keyboard', () => {
+  it('every scrolling table box is a focusable, named region (WCAG 2.1.1)', async () => {
+    mockAccounts({ signedInAs: 'admin' });
+    const { container } = renderApp('/admin');
+    await screen.findByTestId('admin-users');
+    await screen.findByRole('table', { name: 'Accounts' });
+    const boxes = [...container.querySelectorAll('.ui-table__scroll')];
+    expect(boxes.length).toBeGreaterThanOrEqual(2);
+    for (const b of boxes) {
+      expect(b.getAttribute('tabindex'), b.textContent?.slice(0, 30)).toBe('0');
+      expect(b.getAttribute('role')).toBe('region');
+      expect(b.getAttribute('aria-label')).toBeTruthy();
+    }
+  });
+});

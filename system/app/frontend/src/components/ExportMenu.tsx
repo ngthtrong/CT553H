@@ -59,7 +59,7 @@ export function ExportMenu({ request, shared, saved, provenance, onError }: Prop
           </a>
         )}
       </div>
-      <p className="muted" style={{ margin: '0.25rem 0' }}>
+      <p className="muted" style={{ margin: 'var(--space-2) 0 0' }}>
         <Explain testId="export-explain" label={t('What a file contains')}>
           {t('Files contain the model version, data sources, domain status and the disclaimer.')}{' '}
           {saved ? t('They are written from the saved snapshot, not recomputed.') : t('Nothing is stored on the server for an export.')}

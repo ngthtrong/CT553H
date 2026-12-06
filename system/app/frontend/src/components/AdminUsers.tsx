@@ -5,7 +5,7 @@ import type { AdminUser, InstanceSettings, QuotaLimits } from '../api/types';
 import { fmtDateTime } from '../lib/format';
 import { msg, tx, useT } from '../i18n';
 import { ErrorBanner } from './ErrorBanner';
-import { Banner, Button, Dialog, Field, Skeleton, StatusPill } from './ui';
+import { Banner, Button, Dialog, Field, Skeleton, StatusPill, TableScroll } from './ui';
 
 /**
  * UC-16, UC-17, FR-85 (block D): user administration in the accounts mode. Counts and states only — never a
@@ -101,7 +101,7 @@ export function AdminUsers() {
           </Banner>
         )}
         {users.isPending ? <Skeleton lines={3} /> : users.isError ? <ErrorBanner error={users.error} /> : (
-          <div className="ui-table__scroll"><table className="data"><caption className="visually-hidden">{t('Accounts')}</caption>
+          <TableScroll label={t('{name}, scrollable', { name: t('Accounts') })}><table className="data"><caption className="visually-hidden">{t('Accounts')}</caption>
             <thead><tr><th scope="col">{t('Name')}</th><th scope="col">{t('State')}</th><th scope="col">{t('Role')}</th><th scope="col" className="num">{t('Projects')}</th><th scope="col" className="num">{t('Jobs today')}</th><th scope="col" className="num">{t('Stored files')}</th><th scope="col">{t('Last seen')}</th><th scope="col"><span className="visually-hidden">{t('Actions')}</span></th></tr></thead>
             <tbody>{users.data.items.map((u) => {
               // A-1 (5 Dec 2026): the same four words on every row said nothing about whose row a button was in. The visible
@@ -116,31 +116,33 @@ export function AdminUsers() {
                 <td className="num">{u.jobs_today}</td>
                 <td className="num">{MB(u.storage_bytes)}</td>
                 <td>{u.last_seen_at ? fmtDateTime(u.last_seen_at) : '—'}</td>
-                <td className="row">
-                  {u.state === 'active' && <Button variant="ghost" aria-label={named(t('Lock'))} onClick={() => update.mutate({ uid: u.user_id, body: { state: 'locked' } })}>{t('Lock')}</Button>}
-                  {u.state === 'locked' && <Button variant="ghost" aria-label={named(t('Unlock'))} onClick={() => update.mutate({ uid: u.user_id, body: { state: 'active' } })}>{t('Unlock')}</Button>}
-                  {(u.state === 'active' || u.state === 'locked') && (() => {
-                    const label = u.role === 'admin' ? t('Make researcher') : t('Make administrator');
-                    return <Button variant="ghost" aria-label={named(label)} onClick={() => update.mutate({ uid: u.user_id, body: { role: u.role === 'admin' ? 'researcher' : 'admin' } })}>{label}</Button>;
-                  })()}
-                  <Button variant="ghost" aria-label={named(t('Limits'))} onClick={() => setQuotaFor(u)}>{t('Limits')}</Button>
-                  {u.state === 'active' && <Button variant="ghost" aria-label={named(t('Reset code'))} onClick={() => code.mutate(u.user_id)}>{t('Reset code')}</Button>}
+                <td>
+                  <div className="row" style={{ gap: 'var(--space-2)' }}>
+                    {u.state === 'active' && <Button variant="ghost" aria-label={named(t('Lock'))} onClick={() => update.mutate({ uid: u.user_id, body: { state: 'locked' } })}>{t('Lock')}</Button>}
+                    {u.state === 'locked' && <Button variant="ghost" aria-label={named(t('Unlock'))} onClick={() => update.mutate({ uid: u.user_id, body: { state: 'active' } })}>{t('Unlock')}</Button>}
+                    {(u.state === 'active' || u.state === 'locked') && (() => {
+                      const label = u.role === 'admin' ? t('Make researcher') : t('Make administrator');
+                      return <Button variant="ghost" aria-label={named(label)} onClick={() => update.mutate({ uid: u.user_id, body: { role: u.role === 'admin' ? 'researcher' : 'admin' } })}>{label}</Button>;
+                    })()}
+                    <Button variant="ghost" aria-label={named(t('Limits'))} onClick={() => setQuotaFor(u)}>{t('Limits')}</Button>
+                    {u.state === 'active' && <Button variant="ghost" aria-label={named(t('Reset code'))} onClick={() => code.mutate(u.user_id)}>{t('Reset code')}</Button>}
+                  </div>
                 </td>
               </tr>
             );})}</tbody>
-          </table></div>
+          </table></TableScroll>
         )}
       </section>
       {quotaFor && <QuotaDialog user={quotaFor} onClose={() => setQuotaFor(null)} />}
       <section aria-labelledby="adm-settings"><h2 id="adm-settings">{t('Registration and default limits')}</h2><SettingsForm /></section>
       <section aria-labelledby="adm-audit"><h2 id="adm-audit">{t('Audit log')}</h2>
         {audit.isPending ? <Skeleton lines={3} /> : audit.isError ? <ErrorBanner error={audit.error} /> : (
-          <div className="ui-table__scroll"><table className="data" data-testid="admin-audit"><caption className="visually-hidden">{t('Audit log')}</caption>
+          <TableScroll label={t('{name}, scrollable', { name: t('Audit log') })}><table className="data" data-testid="admin-audit"><caption className="visually-hidden">{t('Audit log')}</caption>
             <thead><tr><th scope="col">{t('When')}</th><th scope="col">{t('Event')}</th><th scope="col">{t('By')}</th><th scope="col">{t('On')}</th></tr></thead>
             <tbody>{audit.data.items.map((e) => (
               <tr key={e.event_id}><td>{fmtDateTime(e.at)}</td><td><code>{e.action}</code></td><td className="mono">{e.actor_id ? e.actor_id.slice(0, 8) : '—'}</td><td className="mono">{e.target_id ? e.target_id.slice(0, 8) : '—'}</td></tr>
             ))}</tbody>
-          </table></div>
+          </table></TableScroll>
         )}
       </section>
     </div>

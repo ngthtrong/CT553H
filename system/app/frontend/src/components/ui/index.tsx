@@ -227,6 +227,15 @@ export function Banner({ tone = 'info', title, children, live = false, testId }:
   );
 }
 
+/**
+ * A table that scrolls sideways in its own box on a narrow screen. A scrollable region must be reachable from the
+ * keyboard (WCAG 2.1.1, axe `scrollable-region-focusable`), so it is a focusable region with a name (6 Dec 2026: found
+ * on the administration tables at 360 px).
+ */
+export function TableScroll({ label, children, style }: { label: string; children: ReactNode; style?: React.CSSProperties }) {
+  return <div className="ui-table__scroll" tabIndex={0} role="region" aria-label={label} style={style}>{children}</div>;
+}
+
 // --- Dialog (native <dialog>: focus trap, Escape, inert background come from the browser) -----------------------------
 
 export function Dialog({ open, title, onClose, children, actions }: { open: boolean; title: string; onClose: () => void; children: ReactNode; actions?: ReactNode }) {

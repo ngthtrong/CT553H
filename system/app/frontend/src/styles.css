@@ -1,6 +1,6 @@
 /* Tokens live in src/styles/tokens.css (three layers; checked by tests/contrast.test.ts). */
 * { box-sizing: border-box; }
-html { font-size: 100%; }
+html { font-size: 100%; scroll-padding-top: calc(var(--header-height) + var(--space-3)); }
 body {
   margin: 0;
   background: var(--bg);
@@ -42,16 +42,16 @@ button, select, input[type='text'], input[type='search'], input[type='number'], 
   transition: background-color var(--duration) var(--ease), border-color var(--duration) var(--ease);
 }
 button { cursor: pointer; font-weight: var(--weight-medium); }
-/* Ensure standalone buttons in block flow and adjacent buttons outside flex/grid rows have at least 8px spacing. */
-:where(main, section, form, .card, .panel, .secondary-panel) > button:not(.link):not(.term__button),
-:where(main, section, form, .card, .panel, .secondary-panel) > .ui-button {
+/* Ensure standalone buttons/button-links in block flow and adjacent buttons outside flex/grid rows have at least 8px spacing. */
+:where(main, section, form, fieldset, .card, .panel, .secondary-panel, [role='tabpanel']):not(.row):not(.stack)
+  > :is(button:not(.link):not(.term__button), .ui-button, .button-link) {
   margin-block: var(--space-2);
 }
-button:not(.link):not(.term__button) + button:not(.link):not(.term__button) {
+:is(button:not(.link):not(.term__button), .button-link) + :is(button:not(.link):not(.term__button), .button-link) {
   margin-inline-start: var(--space-2);
 }
-:where(.row, .stack, .tabs, .ui-tabs, .ui-dialog__actions, .ui-pager, .tilemap, .shell__foot, .shell__nav) > button + button,
-:where(.row, .stack, .tabs, .ui-tabs, .ui-dialog__actions, .ui-pager, .tilemap, .shell__foot, .shell__nav) > .ui-button + .ui-button {
+:where(.row, .stack, .tabs, .ui-tabs, .ui-dialog__actions, .ui-pager, .tilemap, .shell__bar, .shell__actions, .shell__menu, .shell__nav, .cell-details__actions)
+  > :is(button, .ui-button, .button-link) + :is(button, .ui-button, .button-link) {
   margin-inline-start: 0;
 }
 button:hover:not(:disabled):not([aria-disabled='true']) { background: var(--soft); }
@@ -70,13 +70,31 @@ button:disabled, button[aria-disabled='true'] {
 }
 button.primary:disabled, button.primary[aria-disabled='true'] { background: var(--subtle); border-color: var(--line); color: var(--muted); }
 .field { margin: 0.75rem 0; }
-.field > label { display: block; font-weight: var(--weight-semibold); margin-bottom: var(--space-1); }
+.field > label, .field__label { display: block; font-weight: var(--weight-semibold); margin-bottom: var(--space-1); }
 .field input[type='text'] { width: 100%; }
 .error-text { color: var(--danger-text); background: var(--danger-bg); border-left: 4px solid var(--danger-border); padding: 0.5rem 0.75rem; margin-top: 0.25rem; }
 .row { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; }
+/* Control rows and scroll tables in normal block flow need vertical clearance from sibling tables, canvases and text. */
+:where(main, section, form, fieldset, .card, .panel, .secondary-panel, [role='tabpanel']):not(.stack):not(.row):not(.matrix-toolbar)
+  > .row:not(.matrix-toolbar) {
+  margin-top: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+:where(main, section, form, fieldset, .card, .panel, .secondary-panel, [role='tabpanel']):not(.stack):not(.row):not(.matrix-toolbar)
+  > .row:not(.matrix-toolbar):first-child {
+  margin-top: 0;
+}
+:where(main, section, form, fieldset, .card, .panel, .secondary-panel, [role='tabpanel']):not(.stack):not(.row):not(.matrix-toolbar)
+  > .row:not(.matrix-toolbar):last-child {
+  margin-bottom: 0;
+}
+:where(main, section, form, .card, .panel, .secondary-panel, [role='tabpanel']):not(.stack):not(.row)
+  > :is(.table-wrap, .ui-table, .ui-table__scroll):not(:last-child) {
+  margin-bottom: var(--space-3);
+}
 .tabs { display: flex; gap: 0.5rem; margin: 1rem 0 0; }
 .tabs button[aria-selected='true'] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
-.card { border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-4); background: var(--surface); margin: var(--space-4) 0; }
+.card { overflow-wrap: break-word; border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-4); background: var(--surface); margin: var(--space-4) 0; }
 
 /* Banners. Severity is carried by words and a glyph first; the colour repeats it (skill rule: never colour alone). */
 .banner { border-left: 6px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); margin: var(--space-3) 0; background: var(--surface); }
@@ -159,7 +177,7 @@ table.data tbody tr { cursor: pointer; }
 .provenance dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.15rem 1rem; margin: 0.5rem 0; }
 .provenance dt { font-weight: var(--weight-semibold); color: var(--text); }
 .provenance dd { margin: 0; overflow-wrap: anywhere; }
-.skeleton { height: 18rem; border-radius: 8px; background: repeating-linear-gradient(90deg, var(--surface) 0 24px, var(--bg) 24px 28px); border: 1px solid var(--border); }
+.skeleton { height: 18rem; margin: var(--space-3) 0; border-radius: 8px; background: repeating-linear-gradient(90deg, var(--surface) 0 24px, var(--bg) 24px 28px); border: 1px solid var(--border); }
 .toast { position: fixed; bottom: 1rem; right: 1rem; max-width: 24rem; z-index: 20; }
 
 @media (max-width: 767px) {
@@ -178,6 +196,8 @@ label:has(> input[type='checkbox']), label:has(> input[type='radio']) {
   display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding-right: 0.5rem;
 }
 input[type='checkbox'], input[type='radio'] { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--accent); }
+fieldset { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); margin: var(--space-3) 0; min-width: 0; }
+.stack > fieldset { margin: 0; }
 legend { font-weight: var(--weight-semibold); padding: 0 var(--space-1); }
 
 /* Matrix toolbar: the quantity, the view and the overlay layers in one grouped control area (result view). */
@@ -190,5 +210,3 @@ legend { font-weight: var(--weight-semibold); padding: 0 var(--space-1); }
 .auth-card { max-width: 32rem; }
 .auth-card .ui-field input:not([type='checkbox']) { width: 100%; }
 .prose { max-width: 48rem; }
-.shell__user { gap: var(--space-2); padding-bottom: var(--space-2); border-bottom: 1px solid var(--border, var(--field-border)); }
-.shell__user a { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--target); }

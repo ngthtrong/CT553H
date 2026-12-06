@@ -41,7 +41,7 @@ describe('A11Y-01 axe on every page (jsdom, structure and ARIA rules)', () => {
     await user.click(screen.getByRole('button', { name: 'Predict' }));
     await screen.findByTestId('heatmap');
     expect(await axe(container, OPTIONS)).toHaveNoViolations();
-  }, 60_000);
+  }, 180_000);   // 20-36 s on an idle machine; the axe pass over a full result page is slow in jsdom, 60 s ran out under load
 
   it('Result for a stored tile with every layer on, and the table view', async () => {
     const user = userEvent.setup();
@@ -55,7 +55,7 @@ describe('A11Y-01 axe on every page (jsdom, structure and ARIA rules)', () => {
     expect(await axe(container, OPTIONS)).toHaveNoViolations();
     await user.click(screen.getByRole('button', { name: 'Show as a table' }));
     expect(await axe(container, OPTIONS)).toHaveNoViolations();
-  }, 60_000);
+  }, 180_000);   // 20-36 s on an idle machine; the axe pass over a full result page is slow in jsdom, 60 s ran out under load
 
   it('Refusal page and the page after the override', async () => {
     const user = userEvent.setup();
@@ -65,7 +65,7 @@ describe('A11Y-01 axe on every page (jsdom, structure and ARIA rules)', () => {
     await user.click(screen.getByRole('button', { name: 'Score anyway' }));
     await screen.findByTestId('override-banner');
     expect(await axe(container, OPTIONS)).toHaveNoViolations();
-  }, 60_000);
+  }, 180_000);   // 20-36 s on an idle machine; the axe pass over a full result page is slow in jsdom, 60 s ran out under load
 
   it('Model card, About, share error and not-found pages', async () => {
     for (const route of ['/model', '/about', '/shared/00000000-0000-4000-8000-000000000410#t=AAAAAAAAAAAAAAAAAAAAAAAA', '/nowhere']) {
@@ -74,5 +74,5 @@ describe('A11Y-01 axe on every page (jsdom, structure and ARIA rules)', () => {
       expect(await axe(container, OPTIONS), route).toHaveNoViolations();
       unmount();
     }
-  }, 60_000);
+  }, 180_000);   // 20-36 s on an idle machine; the axe pass over a full result page is slow in jsdom, 60 s ran out under load
 });
