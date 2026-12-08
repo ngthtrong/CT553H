@@ -46,10 +46,12 @@ export function ProjectsPage() {
           <h1>{tx('Projects')}</h1>
           <p>{tx('Saved analyses, jobs and imported data, kept on this computer until you delete them.')}</p>
         </div>
-        <Button variant="primary" icon={FolderPlus} onClick={() => { setName(''); setDescription(''); create.reset(); setOpen(true); }}>
-          {tx('New project')}
-        </Button>
-        <ImportProjectPackage />
+        <div className="page-head__actions">
+          <Button variant="primary" icon={FolderPlus} onClick={() => { setName(''); setDescription(''); create.reset(); setOpen(true); }}>
+            {tx('New project')}
+          </Button>
+          <ImportProjectPackage />
+        </div>
       </div>
       {/* No point offering a search on an empty workspace; it stays once a search is active, so the reader can
           always clear it. */}

@@ -94,6 +94,10 @@ RULES: dict[tuple[str, str], Rule] = {
     ('POST', '/v1/admin/users/{user_id}/reset-code'): ADMIN,
     ('GET', '/v1/admin/audit'): ADMIN,
     ('GET', '/v1/admin/settings'): ADMIN,
+    ('GET', '/v1/admin/sessions'): ADMIN,
+    ('DELETE', '/v1/admin/users/{user_id}/sessions'): ADMIN,
+    ('GET', '/v1/admin/usage'): ADMIN,
+    ('GET', '/v1/admin/mail'): ADMIN,
     ('PUT', '/v1/admin/settings'): ADMIN,
     # projects
     ('GET', '/v1/projects'): USER,                                  # filtered by membership in the query
@@ -265,7 +269,9 @@ def check_guest_predict(request: Request, uniprot_id: str | None, tile_index: in
     """FR-84: without an account, only a bundled sample tile with the serving model and no override."""
     if not accounts(request) or auth.principal(request) is not None:
         return
-    ok = (sequence is None and uniprot_id is not None and tile_index is not None and model_id is None
+    # The body is not validated yet here: a wrongly typed field (a list for the accession) must be refused as a
+    # guest request, not crash the access check with a 500 (found by the contract fuzzing, 6 Dec 2026).
+    ok = (sequence is None and isinstance(uniprot_id, str) and isinstance(tile_index, int) and model_id is None
           and not override_domain and (uniprot_id.upper(), int(tile_index)) in demo_tiles(request))
     if not ok:
         raise DomainError('AUTH_REQUIRED', 'Without an account only the sample tiles can be scored. Sign in to score '

@@ -89,8 +89,7 @@ the number of clusters''. Because the two fixed criteria disagree, the question 
 As a descriptive remark only, the successive increments of ridge are \nBStepsRidge, so roughly 90\%
 of the gain is reached at +50\%, and the 60\% threshold at +25\% was a poor operational choice; this
 does not overturn the verdict. Clusters from the region $3.0<\mathrm{PSI}_{\mathrm{WT}}\le4.0$ have a
-marginal value at least equal to that of old-region clusters, and for ridge the evidence suggests it
-is higher, but the gain cannot be attributed \emph{only} to wider coverage, because the 83 new
+marginal value at least equal to that of old-region clusters, and for ridge the evidence suggests it is higher. The gain cannot, however, be attributed \emph{only} to wider coverage, because the 83 new
 clusters differ from the old ones both in region and in protein.
 
 \subsection{Sensitivity to the Threshold}\label{sec:res-partc}
@@ -116,7 +115,7 @@ interpretation, not tested separately).
 
 The gain at 4.0 survives three definitions of a positive cell and a different assignment of folds
 (Table~\ref{tab:partcrobust}); all four intervals are above zero. The last condition tests a
-re-assignment of folds rather than coarser clustering: on this peptide set cov50 and cov80 give the
+re-assignment of folds rather than coarser clustering. On this peptide set cov50 and cov80 give the
 same number of clusters (\nCClusters{}) and, as found after the run, the same grouping of peptides, so
 only the assignment to folds changes (the benchmark score becomes \nCCoverFiftyBase{} instead of
 \nAucRidge{}). Clustering granularity is tested with genuinely different partitions in

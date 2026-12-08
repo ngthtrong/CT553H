@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1280 672" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="training-b-visual-title training-b-visual-desc">
+<title id="training-b-visual-title">B. Nested development on W</title>
+<desc id="training-b-visual-desc">Three panels: the nested split of seeds and outer folds, the forward pass of ESM-2 35M with LoRA adapters, and the recipe families with their validation curves, all feeding one out-of-fold prediction per cell of W.</desc>
+<defs>
+<marker id="training-b-visual-arrow" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="11" refX="11" refY="5.5" orient="auto"><polygon points="0 0, 11 5.5, 0 11" fill="#53625b"/></marker>
+</defs>
+<style>@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap');</style>
+<rect width="100%" height="100%" fill="#ffffff"/>
+
+<path d="M480.0,410.0 L480.0,440.0" fill="none" stroke="#53625b" stroke-width="2.5" marker-end="url(#training-b-visual-arrow)"/>
+<path d="M566.0,474.0 L582.0,474.0" fill="none" stroke="#53625b" stroke-width="2.5" marker-end="url(#training-b-visual-arrow)"/>
+<path d="M742.0,474.0 L758.0,474.0" fill="none" stroke="#53625b" stroke-width="2.5" marker-end="url(#training-b-visual-arrow)"/>
+<path d="M372.0,268.0 L396.0,268.0" fill="none" stroke="#53625b" stroke-width="2.5" marker-end="url(#training-b-visual-arrow)"/>
+<path d="M880.0,268.0 L904.0,268.0" fill="none" stroke="#53625b" stroke-width="2.5" marker-end="url(#training-b-visual-arrow)"/>
+<path d="M640.0,528.0 L640.0,556.0" fill="none" stroke="#53625b" stroke-width="2.5" marker-end="url(#training-b-visual-arrow)"/>
+<rect x="8.0" y="8.0" width="364.0" height="520.0" rx="8" fill="#ffffff"/>
+<rect x="8.0" y="8.0" width="364.0" height="520.0" rx="8" fill="#ffffff" stroke="#77877f" stroke-width="1.5"/>
+<circle cx="42.0" cy="40.0" r="17.0" fill="#192b23"/>
+<text x="42.0" y="46.5" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="70.0" y="49.0" font-family="'Roboto', system-ui, sans-serif" font-size="25" font-weight="700" fill="#192b23" text-anchor="start">Nested splits</text>
+<g transform="translate(322.0,24.0) scale(1.2500)" fill="none" stroke="#53625b" stroke-width="1.760" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></g>
+<text x="28.0" y="86.0" font-family="'Roboto', system-ui, sans-serif" font-size="20" font-weight="700" fill="#192b23" text-anchor="start">3 seeds × 5 outer folds</text>
+<text x="102.0" y="108.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="600" fill="#53625b" text-anchor="middle">k1</text>
+<text x="156.0" y="108.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="600" fill="#53625b" text-anchor="middle">k2</text>
+<text x="210.0" y="108.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="600" fill="#53625b" text-anchor="middle">k3</text>
+<text x="264.0" y="108.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="600" fill="#53625b" text-anchor="middle">k4</text>
+<text x="318.0" y="108.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="600" fill="#53625b" text-anchor="middle">k5</text>
+<text x="28.0" y="137.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="600" fill="#53625b" text-anchor="start">s17</text>
+<rect x="78.0" y="116.0" width="48.0" height="28.0" rx="5" fill="#2f5686" stroke="#2f5686" stroke-width="2"/>
+<rect x="132.0" y="116.0" width="48.0" height="28.0" rx="5" fill="#edf2fa" stroke="#2f5686" stroke-width="1"/>
+<rect x="186.0" y="116.0" width="48.0" height="28.0" rx="5" fill="#edf2fa" stroke="#2f5686" stroke-width="1"/>
+<rect x="240.0" y="116.0" width="48.0" height="28.0" rx="5" fill="#edf2fa" stroke="#2f5686" stroke-width="1"/>
+<rect x="294.0" y="116.0" width="48.0" height="28.0" rx="5" fill="#edf2fa" stroke="#2f5686" stroke-width="1"/>
+<text x="28.0" y="171.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="600" fill="#53625b" text-anchor="start">s29</text>
+<rect x="78.0" y="150.0" width="48.0" height="28.0" rx="5" fill="#edf2fa" stroke="#2f5686" stroke-width="1"/>
+<rect x="132.0" y="150.0" width="48.0" height="28.0" rx="5" fill="#edf2fa" stroke="#2f5686" stroke-width="1"/>
+<rect x="186.0" y="150.0" width="48.0" height="28.0" rx="5" fill="#edf2fa" stroke="#2f5686" stroke-width="1"/>
+<rect x="240.0" y="150.0" width="48.0" height="28.0" rx="5" fill="#edf2fa" stroke="#2f5686" stroke-width="1"/>
+<rect x="294.0" y="150.0" width="48.0" height="28.0" rx="5" fill="#edf2fa" stroke="#2f5686" stroke-width="1"/>
+<text x="28.0" y="205.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="600" fill="#53625b" text-anchor="start">s43</text>
+<rect x="78.0" y="184.0" width="48.0" height="28.0" rx="5" fill="#edf2fa" stroke="#2f5686" stroke-width="1"/>
+<rect x="132.0" y="184.0" width="48.0" height="28.0" rx="5" fill="#edf2fa" stroke="#2f5686" stroke-width="1"/>
+<rect x="186.0" y="184.0" width="48.0" height="28.0" rx="5" fill="#edf2fa" stroke="#2f5686" stroke-width="1"/>
+<rect x="240.0" y="184.0" width="48.0" height="28.0" rx="5" fill="#edf2fa" stroke="#2f5686" stroke-width="1"/>
+<rect x="294.0" y="184.0" width="48.0" height="28.0" rx="5" fill="#edf2fa" stroke="#2f5686" stroke-width="1"/>
+<text x="28.0" y="246.0" font-family="'Roboto', system-ui, sans-serif" font-size="20" font-weight="700" fill="#192b23" text-anchor="start">Inside one run</text>
+<rect x="28.0" y="258.0" width="207.2" height="36.0" rx="4" fill="#1d3557" stroke="#1d3557" stroke-width="1.5"/>
+<text x="131.6" y="282.0" font-family="'Roboto', system-ui, sans-serif" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">train</text>
+<rect x="237.2" y="258.0" width="46.8" height="36.0" rx="4" fill="#7b8a9e" stroke="#1d3557" stroke-width="1.5"/>
+<text x="260.6" y="282.0" font-family="'Roboto', system-ui, sans-serif" font-size="19" font-weight="700" fill="#192b23" text-anchor="middle">val</text>
+<rect x="286.0" y="258.0" width="64.0" height="36.0" rx="4" fill="#ffffff" stroke="#192b23" stroke-width="3"/>
+<text x="318.0" y="282.0" font-family="'Roboto', system-ui, sans-serif" font-size="19" font-weight="700" fill="#192b23" text-anchor="middle">test</text>
+<text x="28.0" y="320.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="500" fill="#53625b" text-anchor="start">79,050 · 18,443 · 24,919 cells</text>
+<text x="28.0" y="354.0" font-family="'Roboto', system-ui, sans-serif" font-size="20" font-weight="700" fill="#192b23" text-anchor="start">Training cells by arm</text>
+<rect x="28.0" y="366.0" width="209.2" height="28.0" rx="4" fill="#1d3557"/>
+<text x="38.0" y="386.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="start">D: all</text>
+<text x="247.2" y="386.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="600" fill="#192b23" text-anchor="start">79,050</text>
+<rect x="28.0" y="402.0" width="159.8" height="28.0" rx="4" fill="#7b8a9e"/>
+<text x="38.0" y="422.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="700" fill="#192b23" text-anchor="start">B: PSI ≤ 4</text>
+<text x="197.8" y="422.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="600" fill="#192b23" text-anchor="start">60,364</text>
+<text x="28.0" y="456.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="500" fill="#53625b" text-anchor="start">val and test keep the full range</text>
+<line x1="28.0" y1="474.0" x2="352.0" y2="474.0" stroke="#dce3e0" stroke-width="1.5"/>
+<g transform="translate(28.0,486.0) scale(1.0833)" fill="none" stroke="#2f5686" stroke-width="2.031" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3.5v5h-5"/></g>
+<text x="64.0" y="506.0" font-family="'Roboto', system-ui, sans-serif" font-size="20" font-weight="700" fill="#192b23" text-anchor="start">Refit, then score fold k</text>
+<rect x="28.0" y="518.0" width="60.0" height="26.0" rx="5" fill="#1d3557"/>
+<text x="58.0" y="537.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<rect x="94.0" y="518.0" width="60.0" height="26.0" rx="5" fill="#1d3557"/>
+<text x="124.0" y="537.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<rect x="160.0" y="518.0" width="60.0" height="26.0" rx="5" fill="#1d3557"/>
+<text x="190.0" y="537.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<rect x="226.0" y="518.0" width="60.0" height="26.0" rx="5" fill="#1d3557"/>
+<text x="256.0" y="537.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<rect x="292.0" y="518.0" width="60.0" height="26.0" rx="5" fill="#1d3557"/>
+<text x="322.0" y="537.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+<rect x="396.0" y="8.0" width="484.0" height="520.0" rx="8" fill="#ffffff"/>
+<rect x="396.0" y="8.0" width="484.0" height="520.0" rx="8" fill="#ffffff" stroke="#77877f" stroke-width="1.5"/>
+<circle cx="430.0" cy="40.0" r="17.0" fill="#192b23"/>
+<text x="430.0" y="46.5" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="458.0" y="49.0" font-family="'Roboto', system-ui, sans-serif" font-size="25" font-weight="700" fill="#192b23" text-anchor="start">One cell through LoRA</text>
+<g transform="translate(830.0,24.0) scale(1.2500)" fill="none" stroke="#53625b" stroke-width="1.760" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 4.5-9 4.5-9-4.5zM3 12l9 4.5 9-4.5M3 16.5L12 21l9-4.5"/></g>
+<text x="533.4" y="76.0" font-family="'Roboto', system-ui, sans-serif" font-size="19" font-weight="700" fill="#12634f" text-anchor="middle">L5 → D</text>
+<text x="416.0" y="102.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="700" fill="#192b23" text-anchor="start">WT</text>
+<rect x="472.0" y="84.0" width="12.0" height="24.0" rx="2" fill="#dfd6ca"/>
+<rect x="485.9" y="84.0" width="12.0" height="24.0" rx="2" fill="#d3dae1"/>
+<rect x="499.7" y="84.0" width="12.0" height="24.0" rx="2" fill="#d3dae1"/>
+<rect x="513.6" y="84.0" width="12.0" height="24.0" rx="2" fill="#b9c4cf"/>
+<rect x="527.4" y="84.0" width="12.0" height="24.0" rx="2" fill="#d3dae1" stroke="#12634f" stroke-width="2.5"/>
+<rect x="541.3" y="84.0" width="12.0" height="24.0" rx="2" fill="#d3dae1"/>
+<rect x="555.1" y="84.0" width="12.0" height="24.0" rx="2" fill="#dfd6ca"/>
+<rect x="569.0" y="84.0" width="12.0" height="24.0" rx="2" fill="#e6e9eb"/>
+<rect x="582.9" y="84.0" width="12.0" height="24.0" rx="2" fill="#e6e9eb"/>
+<rect x="596.7" y="84.0" width="12.0" height="24.0" rx="2" fill="#dcdfe0"/>
+<rect x="610.6" y="84.0" width="12.0" height="24.0" rx="2" fill="#e6e9eb"/>
+<rect x="624.4" y="84.0" width="12.0" height="24.0" rx="2" fill="#d3dae1"/>
+<rect x="638.3" y="84.0" width="12.0" height="24.0" rx="2" fill="#dcdfe0"/>
+<rect x="652.1" y="84.0" width="12.0" height="24.0" rx="2" fill="#dcdfe0"/>
+<rect x="666.0" y="84.0" width="12.0" height="24.0" rx="2" fill="#dfd6ca"/>
+<rect x="679.9" y="84.0" width="12.0" height="24.0" rx="2" fill="#e6e9eb"/>
+<rect x="693.7" y="84.0" width="12.0" height="24.0" rx="2" fill="#b9c4cf"/>
+<rect x="707.6" y="84.0" width="12.0" height="24.0" rx="2" fill="#e6e9eb"/>
+<rect x="721.4" y="84.0" width="12.0" height="24.0" rx="2" fill="#a2b1c0"/>
+<rect x="735.3" y="84.0" width="12.0" height="24.0" rx="2" fill="#d3dae1"/>
+<rect x="749.1" y="84.0" width="12.0" height="24.0" rx="2" fill="#a2b1c0"/>
+<rect x="763.0" y="84.0" width="12.0" height="24.0" rx="2" fill="#e6e9eb"/>
+<rect x="776.9" y="84.0" width="12.0" height="24.0" rx="2" fill="#b9c4cf"/>
+<rect x="790.7" y="84.0" width="12.0" height="24.0" rx="2" fill="#d3dae1"/>
+<rect x="804.6" y="84.0" width="12.0" height="24.0" rx="2" fill="#a2b1c0"/>
+<rect x="818.4" y="84.0" width="12.0" height="24.0" rx="2" fill="#e6e9eb"/>
+<rect x="832.3" y="84.0" width="12.0" height="24.0" rx="2" fill="#d3dae1"/>
+<rect x="846.1" y="84.0" width="12.0" height="24.0" rx="2" fill="#d3dae1"/>
+<text x="416.0" y="132.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="700" fill="#192b23" text-anchor="start">mut</text>
+<rect x="472.0" y="114.0" width="12.0" height="24.0" rx="2" fill="#dfd6ca"/>
+<rect x="485.9" y="114.0" width="12.0" height="24.0" rx="2" fill="#d3dae1"/>
+<rect x="499.7" y="114.0" width="12.0" height="24.0" rx="2" fill="#d3dae1"/>
+<rect x="513.6" y="114.0" width="12.0" height="24.0" rx="2" fill="#b9c4cf"/>
+<rect x="527.4" y="114.0" width="12.0" height="24.0" rx="2" fill="#12634f" stroke="#12634f" stroke-width="2.5"/>
+<rect x="541.3" y="114.0" width="12.0" height="24.0" rx="2" fill="#d3dae1"/>
+<rect x="555.1" y="114.0" width="12.0" height="24.0" rx="2" fill="#dfd6ca"/>
+<rect x="569.0" y="114.0" width="12.0" height="24.0" rx="2" fill="#e6e9eb"/>
+<rect x="582.9" y="114.0" width="12.0" height="24.0" rx="2" fill="#e6e9eb"/>
+<rect x="596.7" y="114.0" width="12.0" height="24.0" rx="2" fill="#dcdfe0"/>
+<rect x="610.6" y="114.0" width="12.0" height="24.0" rx="2" fill="#e6e9eb"/>
+<rect x="624.4" y="114.0" width="12.0" height="24.0" rx="2" fill="#d3dae1"/>
+<rect x="638.3" y="114.0" width="12.0" height="24.0" rx="2" fill="#dcdfe0"/>
+<rect x="652.1" y="114.0" width="12.0" height="24.0" rx="2" fill="#dcdfe0"/>
+<rect x="666.0" y="114.0" width="12.0" height="24.0" rx="2" fill="#dfd6ca"/>
+<rect x="679.9" y="114.0" width="12.0" height="24.0" rx="2" fill="#e6e9eb"/>
+<rect x="693.7" y="114.0" width="12.0" height="24.0" rx="2" fill="#b9c4cf"/>
+<rect x="707.6" y="114.0" width="12.0" height="24.0" rx="2" fill="#e6e9eb"/>
+<rect x="721.4" y="114.0" width="12.0" height="24.0" rx="2" fill="#a2b1c0"/>
+<rect x="735.3" y="114.0" width="12.0" height="24.0" rx="2" fill="#d3dae1"/>
+<rect x="749.1" y="114.0" width="12.0" height="24.0" rx="2" fill="#a2b1c0"/>
+<rect x="763.0" y="114.0" width="12.0" height="24.0" rx="2" fill="#e6e9eb"/>
+<rect x="776.9" y="114.0" width="12.0" height="24.0" rx="2" fill="#b9c4cf"/>
+<rect x="790.7" y="114.0" width="12.0" height="24.0" rx="2" fill="#d3dae1"/>
+<rect x="804.6" y="114.0" width="12.0" height="24.0" rx="2" fill="#a2b1c0"/>
+<rect x="818.4" y="114.0" width="12.0" height="24.0" rx="2" fill="#e6e9eb"/>
+<rect x="832.3" y="114.0" width="12.0" height="24.0" rx="2" fill="#d3dae1"/>
+<rect x="846.1" y="114.0" width="12.0" height="24.0" rx="2" fill="#d3dae1"/>
+<text x="416.0" y="164.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="500" fill="#53625b" text-anchor="start">Sequence only, never the measured PSI</text>
+<polygon points="480.0,408.0 428.0,378.0 428.0,368.0 480.0,398.0" stroke-linejoin="round" fill="#dde1e9" stroke="#192b23" stroke-width="1"/>
+<polygon points="480.0,408.0 575.3,353.0 575.3,343.0 480.0,398.0" stroke-linejoin="round" fill="#c9cfda" stroke="#192b23" stroke-width="1"/>
+<polygon points="480.0,398.0 575.3,343.0 523.3,313.0 428.0,368.0" stroke-linejoin="round" fill="#f6f7f9" stroke="#192b23" stroke-width="1"/>
+<circle cx="508.6" cy="386.5" r="3.6" fill="#12634f"/>
+<circle cx="546.7" cy="364.5" r="3.6" fill="#12634f"/>
+<polygon points="480.0,394.0 428.0,364.0 428.0,354.0 480.0,384.0" stroke-linejoin="round" fill="#dde1e9" stroke="#192b23" stroke-width="1"/>
+<polygon points="480.0,394.0 575.3,339.0 575.3,329.0 480.0,384.0" stroke-linejoin="round" fill="#c9cfda" stroke="#192b23" stroke-width="1"/>
+<polygon points="480.0,384.0 575.3,329.0 523.3,299.0 428.0,354.0" stroke-linejoin="round" fill="#f6f7f9" stroke="#192b23" stroke-width="1"/>
+<circle cx="508.6" cy="372.5" r="3.6" fill="#12634f"/>
+<circle cx="546.7" cy="350.5" r="3.6" fill="#12634f"/>
+<polygon points="480.0,380.0 428.0,350.0 428.0,340.0 480.0,370.0" stroke-linejoin="round" fill="#dde1e9" stroke="#192b23" stroke-width="1"/>
+<polygon points="480.0,380.0 575.3,325.0 575.3,315.0 480.0,370.0" stroke-linejoin="round" fill="#c9cfda" stroke="#192b23" stroke-width="1"/>
+<polygon points="480.0,370.0 575.3,315.0 523.3,285.0 428.0,340.0" stroke-linejoin="round" fill="#f6f7f9" stroke="#192b23" stroke-width="1"/>
+<circle cx="508.6" cy="358.5" r="3.6" fill="#12634f"/>
+<circle cx="546.7" cy="336.5" r="3.6" fill="#12634f"/>
+<polygon points="480.0,366.0 428.0,336.0 428.0,326.0 480.0,356.0" stroke-linejoin="round" fill="#dde1e9" stroke="#192b23" stroke-width="1"/>
+<polygon points="480.0,366.0 575.3,311.0 575.3,301.0 480.0,356.0" stroke-linejoin="round" fill="#c9cfda" stroke="#192b23" stroke-width="1"/>
+<polygon points="480.0,356.0 575.3,301.0 523.3,271.0 428.0,326.0" stroke-linejoin="round" fill="#f6f7f9" stroke="#192b23" stroke-width="1"/>
+<circle cx="508.6" cy="344.5" r="3.6" fill="#12634f"/>
+<circle cx="546.7" cy="322.5" r="3.6" fill="#12634f"/>
+<polygon points="480.0,352.0 428.0,322.0 428.0,312.0 480.0,342.0" stroke-linejoin="round" fill="#dde1e9" stroke="#192b23" stroke-width="1"/>
+<polygon points="480.0,352.0 575.3,297.0 575.3,287.0 480.0,342.0" stroke-linejoin="round" fill="#c9cfda" stroke="#192b23" stroke-width="1"/>
+<polygon points="480.0,342.0 575.3,287.0 523.3,257.0 428.0,312.0" stroke-linejoin="round" fill="#f6f7f9" stroke="#192b23" stroke-width="1"/>
+<circle cx="508.6" cy="330.5" r="3.6" fill="#12634f"/>
+<circle cx="546.7" cy="308.5" r="3.6" fill="#12634f"/>
+<polygon points="480.0,338.0 428.0,308.0 428.0,298.0 480.0,328.0" stroke-linejoin="round" fill="#dde1e9" stroke="#192b23" stroke-width="1"/>
+<polygon points="480.0,338.0 575.3,283.0 575.3,273.0 480.0,328.0" stroke-linejoin="round" fill="#c9cfda" stroke="#192b23" stroke-width="1"/>
+<polygon points="480.0,328.0 575.3,273.0 523.3,243.0 428.0,298.0" stroke-linejoin="round" fill="#f6f7f9" stroke="#192b23" stroke-width="1"/>
+<circle cx="508.6" cy="316.5" r="3.6" fill="#12634f"/>
+<circle cx="546.7" cy="294.5" r="3.6" fill="#12634f"/>
+<polygon points="480.0,324.0 428.0,294.0 428.0,284.0 480.0,314.0" stroke-linejoin="round" fill="#dde1e9" stroke="#192b23" stroke-width="1"/>
+<polygon points="480.0,324.0 575.3,269.0 575.3,259.0 480.0,314.0" stroke-linejoin="round" fill="#c9cfda" stroke="#192b23" stroke-width="1"/>
+<polygon points="480.0,314.0 575.3,259.0 523.3,229.0 428.0,284.0" stroke-linejoin="round" fill="#f6f7f9" stroke="#192b23" stroke-width="1"/>
+<circle cx="508.6" cy="302.5" r="3.6" fill="#12634f"/>
+<circle cx="546.7" cy="280.5" r="3.6" fill="#12634f"/>
+<polygon points="480.0,310.0 428.0,280.0 428.0,270.0 480.0,300.0" stroke-linejoin="round" fill="#dde1e9" stroke="#192b23" stroke-width="1"/>
+<polygon points="480.0,310.0 575.3,255.0 575.3,245.0 480.0,300.0" stroke-linejoin="round" fill="#c9cfda" stroke="#192b23" stroke-width="1"/>
+<polygon points="480.0,300.0 575.3,245.0 523.3,215.0 428.0,270.0" stroke-linejoin="round" fill="#f6f7f9" stroke="#192b23" stroke-width="1"/>
+<circle cx="508.6" cy="288.5" r="3.6" fill="#12634f"/>
+<circle cx="546.7" cy="266.5" r="3.6" fill="#12634f"/>
+<polygon points="480.0,296.0 428.0,266.0 428.0,256.0 480.0,286.0" stroke-linejoin="round" fill="#dde1e9" stroke="#192b23" stroke-width="1"/>
+<polygon points="480.0,296.0 575.3,241.0 575.3,231.0 480.0,286.0" stroke-linejoin="round" fill="#c9cfda" stroke="#192b23" stroke-width="1"/>
+<polygon points="480.0,286.0 575.3,231.0 523.3,201.0 428.0,256.0" stroke-linejoin="round" fill="#f6f7f9" stroke="#192b23" stroke-width="1"/>
+<circle cx="508.6" cy="274.5" r="3.6" fill="#12634f"/>
+<circle cx="546.7" cy="252.5" r="3.6" fill="#12634f"/>
+<polygon points="480.0,282.0 428.0,252.0 428.0,242.0 480.0,272.0" stroke-linejoin="round" fill="#dde1e9" stroke="#192b23" stroke-width="1"/>
+<polygon points="480.0,282.0 575.3,227.0 575.3,217.0 480.0,272.0" stroke-linejoin="round" fill="#c9cfda" stroke="#192b23" stroke-width="1"/>
+<polygon points="480.0,272.0 575.3,217.0 523.3,187.0 428.0,242.0" stroke-linejoin="round" fill="#f6f7f9" stroke="#192b23" stroke-width="1"/>
+<circle cx="508.6" cy="260.5" r="3.6" fill="#12634f"/>
+<circle cx="546.7" cy="238.5" r="3.6" fill="#12634f"/>
+<polygon points="480.0,268.0 428.0,238.0 428.0,228.0 480.0,258.0" stroke-linejoin="round" fill="#dde1e9" stroke="#192b23" stroke-width="1"/>
+<polygon points="480.0,268.0 575.3,213.0 575.3,203.0 480.0,258.0" stroke-linejoin="round" fill="#c9cfda" stroke="#192b23" stroke-width="1"/>
+<polygon points="480.0,258.0 575.3,203.0 523.3,173.0 428.0,228.0" stroke-linejoin="round" fill="#f6f7f9" stroke="#192b23" stroke-width="1"/>
+<circle cx="508.6" cy="246.5" r="3.6" fill="#12634f"/>
+<circle cx="546.7" cy="224.5" r="3.6" fill="#12634f"/>
+<polygon points="480.0,254.0 428.0,224.0 428.0,214.0 480.0,244.0" stroke-linejoin="round" fill="#dde1e9" stroke="#192b23" stroke-width="1"/>
+<polygon points="480.0,254.0 575.3,199.0 575.3,189.0 480.0,244.0" stroke-linejoin="round" fill="#c9cfda" stroke="#192b23" stroke-width="1"/>
+<polygon points="480.0,244.0 575.3,189.0 523.3,159.0 428.0,214.0" stroke-linejoin="round" fill="#f6f7f9" stroke="#192b23" stroke-width="1"/>
+<circle cx="508.6" cy="232.5" r="3.6" fill="#12634f"/>
+<circle cx="546.7" cy="210.5" r="3.6" fill="#12634f"/>
+<text x="600.0" y="248.0" font-family="'Roboto', system-ui, sans-serif" font-size="28" font-weight="700" fill="#192b23" text-anchor="start">ESM-2 35M</text>
+<text x="600.0" y="278.0" font-family="'Roboto', system-ui, sans-serif" font-size="19" font-weight="500" fill="#53625b" text-anchor="start">12 layers, frozen</text>
+<circle cx="607.0" cy="311.0" r="7.0" fill="#12634f"/>
+<text x="624.0" y="318.0" font-family="'Roboto', system-ui, sans-serif" font-size="21" font-weight="700" fill="#12634f" text-anchor="start">LoRA on query, value</text>
+<text x="600.0" y="346.0" font-family="'Roboto', system-ui, sans-serif" font-size="19" font-weight="500" fill="#53625b" text-anchor="start">rank 8, alpha 16</text>
+<text x="600.0" y="374.0" font-family="'Roboto', system-ui, sans-serif" font-size="19" font-weight="500" fill="#53625b" text-anchor="start">249,729 weights trained</text>
+<text x="600.0" y="402.0" font-family="'Roboto', system-ui, sans-serif" font-size="19" font-weight="700" fill="#12634f" text-anchor="start">0.74% of the encoder</text>
+<rect x="416.0" y="440.0" width="150.0" height="68.0" rx="8" fill="#ffffff"/>
+<rect x="416.0" y="440.0" width="150.0" height="68.0" rx="8" fill="#edf2fa" stroke="#2f5686" stroke-width="2"/>
+<text x="491.0" y="470.0" font-family="'Roboto', system-ui, sans-serif" font-size="20" font-weight="700" fill="#192b23" text-anchor="middle">mut − WT</text>
+<text x="491.0" y="496.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="500" fill="#53625b" text-anchor="middle">site + mean</text>
+<rect x="582.0" y="440.0" width="160.0" height="68.0" rx="8" fill="#ffffff"/>
+<rect x="582.0" y="440.0" width="160.0" height="68.0" rx="8" fill="#ffffff" stroke="#192b23" stroke-width="2.5"/>
+<text x="662.0" y="470.0" font-family="'Roboto', system-ui, sans-serif" font-size="20" font-weight="700" fill="#192b23" text-anchor="middle">Small head</text>
+<text x="662.0" y="496.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="500" fill="#53625b" text-anchor="middle">1020→64→1</text>
+<rect x="758.0" y="440.0" width="102.0" height="68.0" rx="8" fill="#ffffff"/>
+<rect x="758.0" y="440.0" width="102.0" height="68.0" rx="8" fill="#edf2fa" stroke="#2f5686" stroke-width="2"/>
+<text x="809.0" y="470.0" font-family="'Roboto', system-ui, sans-serif" font-size="20" font-weight="700" fill="#192b23" text-anchor="middle">ΔPSI</text>
+<text x="809.0" y="496.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="500" fill="#53625b" text-anchor="middle">score</text>
+<rect x="904.0" y="8.0" width="368.0" height="520.0" rx="8" fill="#ffffff"/>
+<rect x="904.0" y="8.0" width="368.0" height="520.0" rx="8" fill="#ffffff" stroke="#77877f" stroke-width="1.5"/>
+<circle cx="938.0" cy="40.0" r="17.0" fill="#192b23"/>
+<text x="938.0" y="46.5" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="966.0" y="49.0" font-family="'Roboto', system-ui, sans-serif" font-size="25" font-weight="700" fill="#192b23" text-anchor="start">Recipes compared</text>
+<g transform="translate(1222.0,24.0) scale(1.2500)" fill="none" stroke="#53625b" stroke-width="1.760" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M7 15c3 0 3-8 6-8s3 5 6 5"/></g>
+<g transform="translate(924.0,70.0) scale(1.0833)" fill="none" stroke="#2f5686" stroke-width="2.031" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9.3 4.2L12 6.6l2.7-2.4M9.3 19.8L12 17.4l2.7 2.4"/></g>
+<text x="960.0" y="90.0" font-family="'Roboto', system-ui, sans-serif" font-size="20" font-weight="700" fill="#192b23" text-anchor="start">9 frozen pLMs + ridge</text>
+<rect x="924.0" y="104.0" width="328.0" height="30.0" rx="5" fill="#edf2fa" stroke="#2f5686" stroke-width="1"/>
+<text x="1088.0" y="125.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="600" fill="#192b23" text-anchor="middle">ESM-2 8M · 35M · 150M · 650M</text>
+<rect x="924.0" y="140.0" width="328.0" height="30.0" rx="5" fill="#edf2fa" stroke="#2f5686" stroke-width="1"/>
+<text x="1088.0" y="161.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="600" fill="#192b23" text-anchor="middle">ESM-1b · ESM-1v · ESM C 300M</text>
+<rect x="924.0" y="176.0" width="328.0" height="30.0" rx="5" fill="#edf2fa" stroke="#2f5686" stroke-width="1"/>
+<text x="1088.0" y="197.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="600" fill="#192b23" text-anchor="middle">ProtT5 encoder · Ankh base</text>
+<line x1="924.0" y1="230.0" x2="1252.0" y2="230.0" stroke="#dce3e0" stroke-width="1.5"/>
+<text x="924.0" y="262.0" font-family="'Roboto', system-ui, sans-serif" font-size="20" font-weight="700" fill="#192b23" text-anchor="start">Frozen vs LoRA, same head</text>
+<text x="924.0" y="288.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="500" fill="#53625b" text-anchor="start">Validation error by epoch</text>
+<line x1="976.0" y1="414.5" x2="1252.0" y2="414.5" stroke="#dde1e9" stroke-width="1.5"/>
+<text x="966.0" y="420.5" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="500" fill="#53625b" text-anchor="end">0.24</text>
+<line x1="976.0" y1="363.6" x2="1252.0" y2="363.6" stroke="#dde1e9" stroke-width="1.5"/>
+<text x="966.0" y="369.6" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="500" fill="#53625b" text-anchor="end">0.26</text>
+<line x1="976.0" y1="312.7" x2="1252.0" y2="312.7" stroke="#dde1e9" stroke-width="1.5"/>
+<text x="966.0" y="318.7" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="500" fill="#53625b" text-anchor="end">0.28</text>
+<line x1="976.0" y1="440.0" x2="1252.0" y2="440.0" stroke="#192b23" stroke-width="2"/>
+<text x="984.0" y="466.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="500" fill="#53625b" text-anchor="middle">1</text>
+<text x="1035.2" y="466.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="500" fill="#53625b" text-anchor="middle">2</text>
+<text x="1086.4" y="466.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="500" fill="#53625b" text-anchor="middle">3</text>
+<text x="1137.6" y="466.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="500" fill="#53625b" text-anchor="middle">4</text>
+<text x="1188.8" y="466.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="500" fill="#53625b" text-anchor="middle">5</text>
+<text x="1240.0" y="466.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="500" fill="#53625b" text-anchor="middle">6</text>
+<polyline points="984.0,354.1 1035.2,340.4 1086.4,337.2 1137.6,322.5 1188.8,323.7" fill="none" stroke="#2f5686" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="984.0" cy="354.1" r="7.0" fill="#2f5686" stroke="#2f5686" stroke-width="2"/>
+<circle cx="1035.2" cy="340.4" r="3.5" fill="#ffffff" stroke="#2f5686" stroke-width="2"/>
+<circle cx="1086.4" cy="337.2" r="3.5" fill="#ffffff" stroke="#2f5686" stroke-width="2"/>
+<circle cx="1137.6" cy="322.5" r="3.5" fill="#ffffff" stroke="#2f5686" stroke-width="2"/>
+<circle cx="1188.8" cy="323.7" r="3.5" fill="#ffffff" stroke="#2f5686" stroke-width="2"/>
+<text x="1137.6" y="306.5" font-family="'Roboto', system-ui, sans-serif" font-size="20" font-weight="700" fill="#2f5686" text-anchor="middle">frozen</text>
+<polyline points="984.0,402.4 1035.2,416.6 1086.4,402.0 1137.6,396.6 1188.8,394.3 1240.0,387.4" fill="none" stroke="#12634f" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="984.0" cy="402.4" r="3.5" fill="#ffffff" stroke="#12634f" stroke-width="2"/>
+<circle cx="1035.2" cy="416.6" r="7.0" fill="#12634f" stroke="#12634f" stroke-width="2"/>
+<circle cx="1086.4" cy="402.0" r="3.5" fill="#ffffff" stroke="#12634f" stroke-width="2"/>
+<circle cx="1137.6" cy="396.6" r="3.5" fill="#ffffff" stroke="#12634f" stroke-width="2"/>
+<circle cx="1188.8" cy="394.3" r="3.5" fill="#ffffff" stroke="#12634f" stroke-width="2"/>
+<circle cx="1240.0" cy="387.4" r="3.5" fill="#ffffff" stroke="#12634f" stroke-width="2"/>
+<text x="1137.6" y="426.6" font-family="'Roboto', system-ui, sans-serif" font-size="20" font-weight="700" fill="#12634f" text-anchor="middle">LoRA</text>
+<text x="924.0" y="492.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="500" fill="#53625b" text-anchor="start">Epochs 1 to 6; big dot = chosen</text>
+<text x="924.0" y="518.0" font-family="'Roboto', system-ui, sans-serif" font-size="18" font-weight="500" fill="#53625b" text-anchor="start">One of the 15 runs per recipe</text>
+<rect x="8.0" y="556.0" width="1264.0" height="108.0" rx="8" fill="#ffffff"/>
+<rect x="8.0" y="556.0" width="1264.0" height="108.0" rx="8" fill="#edf2fa" stroke="#2f5686" stroke-width="2"/>
+<rect x="28.0" y="578.0" width="52.0" height="52.0" rx="8" fill="#ffffff" stroke="#dce3e0" stroke-width="1.5"/>
+<g transform="translate(37.9,587.9) scale(1.3433)" fill="none" stroke="#2f5686" stroke-width="1.638" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20.5h18M6.5 20v-7M12 20V5M17.5 20v-10"/></g>
+<text x="100.0" y="600.0" font-family="'Roboto', system-ui, sans-serif" font-size="26" font-weight="700" fill="#192b23" text-anchor="start">122,412 out-of-fold predictions</text>
+<text x="100.0" y="634.0" font-family="'Roboto', system-ui, sans-serif" font-size="19" font-weight="500" fill="#53625b" text-anchor="start">mean of 3 seeds · peptide-macro MAE · AUROC · protein-group bootstrap</text>
+</svg>

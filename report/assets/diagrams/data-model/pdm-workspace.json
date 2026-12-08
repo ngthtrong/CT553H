@@ -1,0 +1,632 @@
+{
+ "layer": "PDM",
+ "title": "PDM: projects, jobs and analyses",
+ "source": "report/assets/diagrams/data-model/pg-schema.json: PostgreSQL 16 after alembic upgrade head, migrations 0001-0013",
+ "entities": [
+  {
+   "name": "project",
+   "attrs": [
+    [
+     true,
+     "project_id",
+     "varchar(36)",
+     false
+    ],
+    [
+     false,
+     "name",
+     "text",
+     false
+    ],
+    [
+     false,
+     "description",
+     "text",
+     false
+    ],
+    [
+     false,
+     "deletion_state",
+     "text",
+     false
+    ],
+    [
+     false,
+     "created_at",
+     "timestamptz",
+     false
+    ],
+    [
+     false,
+     "updated_at",
+     "timestamptz",
+     false
+    ],
+    [
+     false,
+     "owner_id [FK app_user]",
+     "varchar(36)",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "analysis_job",
+   "attrs": [
+    [
+     true,
+     "job_id [U]",
+     "varchar(36)",
+     false
+    ],
+    [
+     false,
+     "project_id [FK, U]",
+     "varchar(36)",
+     false
+    ],
+    [
+     false,
+     "mode",
+     "text",
+     false
+    ],
+    [
+     false,
+     "state",
+     "text",
+     false
+    ],
+    [
+     false,
+     "total",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "input_snapshot",
+     "json",
+     false
+    ],
+    [
+     false,
+     "configuration_snapshot",
+     "json",
+     false
+    ],
+    [
+     false,
+     "coverage",
+     "json",
+     true
+    ],
+    [
+     false,
+     "model_id [FK model_version]",
+     "text",
+     false
+    ],
+    [
+     false,
+     "model_sha256",
+     "char(64)",
+     false
+    ],
+    [
+     false,
+     "calibrator",
+     "text",
+     false
+    ],
+    [
+     false,
+     "gate_model_id [FK model_version]",
+     "text",
+     true
+    ],
+    [
+     false,
+     "gate_sha256",
+     "char(64)",
+     true
+    ],
+    [
+     false,
+     "cancel_requested",
+     "boolean",
+     false
+    ],
+    [
+     false,
+     "created_at",
+     "timestamptz",
+     false
+    ],
+    [
+     false,
+     "updated_at",
+     "timestamptz",
+     false
+    ],
+    [
+     false,
+     "started_at",
+     "timestamptz",
+     true
+    ],
+    [
+     false,
+     "finished_at",
+     "timestamptz",
+     true
+    ],
+    [
+     false,
+     "priority",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "seq",
+     "bigint",
+     false
+    ],
+    [
+     false,
+     "submitted_by [FK app_user]",
+     "varchar(36)",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "job_item",
+   "attrs": [
+    [
+     true,
+     "job_id [FK, U]",
+     "varchar(36)",
+     false
+    ],
+    [
+     true,
+     "item_id",
+     "text",
+     false
+    ],
+    [
+     false,
+     "ordinal [U]",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "input_id",
+     "text",
+     false
+    ],
+    [
+     false,
+     "sequence",
+     "text",
+     true
+    ],
+    [
+     false,
+     "uniprot_acc",
+     "text",
+     true
+    ],
+    [
+     false,
+     "reference_release",
+     "text",
+     true
+    ],
+    [
+     false,
+     "tile_index",
+     "integer",
+     true
+    ],
+    [
+     false,
+     "start_pos",
+     "integer",
+     true
+    ],
+    [
+     false,
+     "end_pos",
+     "integer",
+     true
+    ],
+    [
+     false,
+     "state",
+     "text",
+     false
+    ],
+    [
+     false,
+     "domain_status",
+     "text",
+     true
+    ],
+    [
+     false,
+     "error",
+     "json",
+     true
+    ],
+    [
+     false,
+     "lease_owner",
+     "text",
+     true
+    ],
+    [
+     false,
+     "lease_expires_at",
+     "timestamptz",
+     true
+    ],
+    [
+     false,
+     "attempts",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "updated_at",
+     "timestamptz",
+     false
+    ],
+    [
+     false,
+     "duration_ms",
+     "double precision",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "analysis_run",
+   "attrs": [
+    [
+     true,
+     "analysis_id [U2]",
+     "varchar(36)",
+     false
+    ],
+    [
+     false,
+     "project_id [FK, U2]",
+     "varchar(36)",
+     false
+    ],
+    [
+     false,
+     "job_id [FK, U1]",
+     "varchar(36)",
+     true
+    ],
+    [
+     false,
+     "item_id [FK, U1]",
+     "text",
+     true
+    ],
+    [
+     false,
+     "parent_analysis_id",
+     "varchar(36)",
+     true
+    ],
+    [
+     false,
+     "model_id [FK model_version]",
+     "text",
+     false
+    ],
+    [
+     false,
+     "input_kind",
+     "text",
+     false
+    ],
+    [
+     false,
+     "input_sequence",
+     "char(28)",
+     false
+    ],
+    [
+     false,
+     "uniprot_acc",
+     "text",
+     true
+    ],
+    [
+     false,
+     "tile_index",
+     "integer",
+     true
+    ],
+    [
+     false,
+     "domain_status",
+     "text",
+     false
+    ],
+    [
+     false,
+     "snapshot_version",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "result",
+     "json",
+     false
+    ],
+    [
+     false,
+     "provenance",
+     "json",
+     false
+    ],
+    [
+     false,
+     "annotation_snapshot",
+     "json",
+     false
+    ],
+    [
+     false,
+     "created_at",
+     "timestamptz",
+     false
+    ],
+    [
+     false,
+     "seq",
+     "bigint",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "analysis_cell",
+   "attrs": [
+    [
+     true,
+     "analysis_id [FK]",
+     "varchar(36)",
+     false
+    ],
+    [
+     true,
+     "position",
+     "integer",
+     false
+    ],
+    [
+     true,
+     "mut_aa",
+     "char(1)",
+     false
+    ],
+    [
+     false,
+     "wt_aa",
+     "char(1)",
+     false
+    ],
+    [
+     false,
+     "score_raw",
+     "double precision",
+     false
+    ],
+    [
+     false,
+     "prob_calibrated",
+     "double precision",
+     false
+    ],
+    [
+     false,
+     "rank_in_tile",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "top10",
+     "boolean",
+     false
+    ],
+    [
+     false,
+     "score_seed_sd",
+     "double precision",
+     true
+    ],
+    [
+     false,
+     "score_seed_min",
+     "double precision",
+     true
+    ],
+    [
+     false,
+     "score_seed_max",
+     "double precision",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "model_comparison",
+   "attrs": [
+    [
+     true,
+     "comparison_id",
+     "varchar(36)",
+     false
+    ],
+    [
+     false,
+     "project_id [FK]",
+     "varchar(36)",
+     false
+    ],
+    [
+     false,
+     "analysis_a [FK]",
+     "varchar(36)",
+     false
+    ],
+    [
+     false,
+     "analysis_b [FK]",
+     "varchar(36)",
+     false
+    ],
+    [
+     false,
+     "sequence_sha256",
+     "char(64)",
+     false
+    ],
+    [
+     false,
+     "metrics",
+     "json",
+     false
+    ],
+    [
+     false,
+     "disagreements",
+     "json",
+     false
+    ],
+    [
+     false,
+     "provenance",
+     "json",
+     false
+    ],
+    [
+     false,
+     "created_at",
+     "timestamptz",
+     false
+    ],
+    [
+     false,
+     "seq",
+     "bigint",
+     false
+    ]
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "a": "analysis_run",
+   "b": "analysis_cell",
+   "label": "analysis_id",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": true
+  },
+  {
+   "a": "project",
+   "b": "analysis_job",
+   "label": "project_id",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "job_item",
+   "b": "analysis_run",
+   "label": "job_id, item_id",
+   "ca": "0..1",
+   "cb": "0..1",
+   "ident": false
+  },
+  {
+   "a": "project",
+   "b": "analysis_run",
+   "label": "project_id",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "analysis_job",
+   "b": "analysis_run",
+   "label": "project_id, job_id",
+   "ca": "0..1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "analysis_job",
+   "b": "job_item",
+   "label": "job_id",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": true
+  },
+  {
+   "a": "analysis_run",
+   "b": "model_comparison",
+   "label": "project_id, analysis_a",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "analysis_run",
+   "b": "model_comparison",
+   "label": "project_id, analysis_b",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "project",
+   "b": "model_comparison",
+   "label": "project_id",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  }
+ ],
+ "grid": [
+  [
+   "project",
+   "model_comparison"
+  ],
+  [
+   "analysis_job",
+   "analysis_run"
+  ],
+  [
+   "job_item",
+   "analysis_cell"
+  ]
+ ],
+ "colgap": 144,
+ "rowgap": 80,
+ "note": "U, U1, U2 = member of a unique constraint. CHECK constraints and indexes are not drawn. ON DELETE: see pg-schema.json. parent_analysis_id is a lineage pointer without a foreign key."
+}

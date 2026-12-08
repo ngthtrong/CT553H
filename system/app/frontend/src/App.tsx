@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
 import { AuthGate, GuestHome } from './components/AuthGate';
 import { isGuest, useMe } from './lib/auth';
@@ -7,7 +7,6 @@ import { AccountPage, ForgotPasswordPage, RegisterPage, ResetPasswordPage, SignI
 import { PrivacyPage, TermsPage } from './pages/PolicyPages';
 import { useLang } from './i18n';
 import { AboutPage } from './pages/AboutPage';
-import { AdminPage } from './pages/AdminPage';
 import { AnalysisPage } from './pages/AnalysisPage';
 import { DatasetPage, ImportPage } from './pages/ImportPages';
 import { JobPage } from './pages/JobPage';
@@ -22,6 +21,9 @@ import { SharedPage } from './pages/SharedPage';
 import { TilePickerPage } from './pages/TilePickerPage';
 
 // Development-only review page (WP1.8); the import is dropped from production builds.
+// The administration console is its own chunk: its code and styles are fetched only when someone opens /admin.
+const AdminApp = lazy(() => import('./admin/AdminApp'));
+
 const StyleguidePage = import.meta.env.DEV ? lazy(() => import('./pages/StyleguidePage').then((m) => ({ default: m.StyleguidePage }))) : null;
 
 /** "/" is the analysis input; for a guest of the accounts mode it is the demo page (UC-19). */
@@ -34,6 +36,10 @@ export function App() {
   // plan-system 5.3: the whole tree renders again when the language changes, so texts translated with `tx()`
   // during render (outside a hook) follow the choice too.
   useLang();
+  const { pathname } = useLocation();
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+    return <Suspense fallback={null}><AdminApp /></Suspense>;
+  }
   return (
     <AppShell>
       <AuthGate>
@@ -54,7 +60,6 @@ export function App() {
         <Route path="/model" element={<ModelCardPage />} />
         <Route path="/model/:id" element={<ModelCardPage />} />
         <Route path="/about" element={<AboutPage />} />
-        <Route path="/admin" element={<AdminPage />} />
         <Route path="/sources" element={<AboutPage />} />
         <Route path="/sign-in" element={<SignInPage />} />
         <Route path="/register" element={<RegisterPage />} />

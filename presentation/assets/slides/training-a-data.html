@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Training pipeline, A: data collection and processing</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --color-paper: #f5f5f5; --color-ink: #2d3142; --color-muted: #4f5d75; --color-accent: #bf4520;
+      --font-sans: 'Geist', system-ui, sans-serif; --font-serif: 'Instrument Serif', 'Noto Serif', serif; --font-mono: 'Geist Mono', ui-monospace, monospace; }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); min-height: 100vh;
+      display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1000px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--color-muted); margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-serif); font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400; letter-spacing: -0.02em;
+      line-height: 1.15; color: var(--color-ink); margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 1000px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Flowchart · Diagram Design</p>
+    <h1>Training pipeline, A: data collection and processing</h1>
+    <div class="diagram-container">
+<svg viewBox="0 0 1000 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="training-a-data-title training-a-data-desc">
+<title id="training-a-data-title">Training pipeline, A: data collection and processing</title>
+<desc id="training-a-data-desc">Five stages from the public GPS assay to the development set W and the held-out source T: assay, read counts to PSI, the delta PSI label, protein groups and splits, then W and T.</desc>
+<defs>
+<marker id="training-a-data-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+<marker id="training-a-data-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+<marker id="training-a-data-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#f5f5f5"/>
+
+<path d="M186,96 L214,96" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#training-a-data-arrow)"/>
+<path d="M386,96 L414,96" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#training-a-data-arrow)"/>
+<path d="M586,96 L614,96" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#training-a-data-arrow)"/>
+<path d="M786,96 L814,96" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#training-a-data-arrow)"/>
+<path d="M786,166 L792,166 A8,8 0 0 1 800,174 L800,300 A8,8 0 0 0 808,308 L814,308" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#training-a-data-arrow)"/>
+<rect x="14" y="16" width="172" height="344" rx="6" fill="#f5f5f5"/>
+<rect x="14" y="16" width="172" height="344" rx="6" fill="rgba(79,93,117,0.12)" stroke="#5a6580" stroke-width="1"/>
+<text x="26" y="46" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Public GPS</text>
+<text x="26" y="66" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">assay (Zhang et</text>
+<text x="26" y="86" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">al. 2023)</text>
+<text x="26" y="110" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Saturation library:</text>
+<text x="26" y="128" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">two halves a, b</text>
+<text x="26" y="150" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Scanning library:</text>
+<text x="26" y="168" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">replicates rep1,</text>
+<text x="26" y="186" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">rep2</text>
+<text x="26" y="208" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">UniProt proteome</text>
+<text x="26" y="226" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">for sequences</text>
+<text x="26" y="248" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Six sorting bins by</text>
+<text x="26" y="266" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">GFP/DsRed ratio</text>
+<rect x="26" y="284" width="20" height="20" rx="6" fill="#f5f5f5"/>
+<rect x="26" y="284" width="20" height="20" rx="6" fill="rgba(79,93,117,0.12)" stroke="#5a6580" stroke-width="1"/>
+<text x="36.0" y="298.0" fill="#2d3142" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">1</text>
+<rect x="50" y="284" width="20" height="20" rx="6" fill="#f5f5f5"/>
+<rect x="50" y="284" width="20" height="20" rx="6" fill="rgba(79,93,117,0.12)" stroke="#5a6580" stroke-width="1"/>
+<text x="60.0" y="298.0" fill="#2d3142" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">2</text>
+<rect x="74" y="284" width="20" height="20" rx="6" fill="#f5f5f5"/>
+<rect x="74" y="284" width="20" height="20" rx="6" fill="rgba(79,93,117,0.12)" stroke="#5a6580" stroke-width="1"/>
+<text x="84.0" y="298.0" fill="#2d3142" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">3</text>
+<rect x="98" y="284" width="20" height="20" rx="6" fill="#f5f5f5"/>
+<rect x="98" y="284" width="20" height="20" rx="6" fill="rgba(79,93,117,0.12)" stroke="#5a6580" stroke-width="1"/>
+<text x="108.0" y="298.0" fill="#2d3142" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">4</text>
+<rect x="122" y="284" width="20" height="20" rx="6" fill="#f5f5f5"/>
+<rect x="122" y="284" width="20" height="20" rx="6" fill="rgba(79,93,117,0.12)" stroke="#5a6580" stroke-width="1"/>
+<text x="132.0" y="298.0" fill="#2d3142" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">5</text>
+<rect x="146" y="284" width="20" height="20" rx="6" fill="#f5f5f5"/>
+<rect x="146" y="284" width="20" height="20" rx="6" fill="rgba(79,93,117,0.12)" stroke="#5a6580" stroke-width="1"/>
+<text x="156.0" y="298.0" fill="#2d3142" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">6</text>
+<text x="26" y="322" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">1 = unstable, 6 =</text>
+<text x="26" y="340" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">stable</text>
+<rect x="214" y="16" width="172" height="272" rx="6" fill="#f5f5f5"/>
+<rect x="214" y="16" width="172" height="272" rx="6" fill="rgba(79,93,117,0.12)" stroke="#5a6580" stroke-width="1"/>
+<text x="226" y="46" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Read counts to</text>
+<text x="226" y="66" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">PSI per variant</text>
+<text x="226" y="90" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">PSI = read-weighted</text>
+<text x="226" y="108" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">mean of bins 1–6</text>
+<text x="226" y="130" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Reads ≥ 10 per cell</text>
+<text x="226" y="152" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">≥ 10 valid</text>
+<text x="226" y="170" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">synonymous cells</text>
+<text x="226" y="188" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">per half</text>
+<text x="226" y="210" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">QC only: no PSI</text>
+<text x="226" y="228" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">threshold</text>
+<text x="226" y="250" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">No peptide removed</text>
+<text x="226" y="268" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">by WT stability</text>
+<rect x="414" y="16" width="172" height="290" rx="6" fill="#f5f5f5"/>
+<rect x="414" y="16" width="172" height="290" rx="6" fill="rgba(79,93,117,0.12)" stroke="#5a6580" stroke-width="1"/>
+<text x="426" y="46" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Label: ΔPSI per</text>
+<text x="426" y="66" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">mutation cell</text>
+<text x="426" y="90" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">ΔPSI = PSI(mutant)</text>
+<text x="426" y="108" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">− PSI(WT)</text>
+<text x="426" y="130" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">PSI(WT) = median of</text>
+<text x="426" y="148" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">synonymous cells</text>
+<text x="426" y="170" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Saturation label =</text>
+<text x="426" y="188" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">mean of halves a, b</text>
+<text x="426" y="210" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Up to 28 × 19 = 532</text>
+<text x="426" y="228" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">cells per peptide</text>
+<text x="426" y="250" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Events: ΔPSI ≥ 1</text>
+<text x="426" y="268" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">positive, ≤ −1</text>
+<text x="426" y="286" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">negative</text>
+<rect x="614" y="16" width="172" height="360" rx="6" fill="#f5f5f5"/>
+<rect x="614" y="16" width="172" height="360" rx="6" fill="rgba(79,93,117,0.12)" stroke="#5a6580" stroke-width="1"/>
+<text x="626" y="46" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Protein groups</text>
+<text x="626" y="66" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">and splits</text>
+<text x="626" y="90" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">MMseqs2 clusters</text>
+<text x="626" y="108" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">(cov80) on UniProt</text>
+<text x="626" y="130" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">plus cov50</text>
+<text x="626" y="148" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">similarity hits and</text>
+<text x="626" y="166" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">exact-sequence</text>
+<text x="626" y="184" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">unions</text>
+<text x="626" y="206" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">5 outer folds by</text>
+<text x="626" y="224" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">group, shared by</text>
+<text x="626" y="242" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">all recipes</text>
+<rect x="626" y="260" width="25" height="20" rx="6" fill="#f5f5f5"/>
+<rect x="626" y="260" width="25" height="20" rx="6" fill="rgba(79,93,117,0.12)" stroke="#5a6580" stroke-width="1"/>
+<text x="638.5" y="274.0" fill="#2d3142" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">1</text>
+<rect x="655" y="260" width="25" height="20" rx="6" fill="#f5f5f5"/>
+<rect x="655" y="260" width="25" height="20" rx="6" fill="rgba(79,93,117,0.12)" stroke="#5a6580" stroke-width="1"/>
+<text x="667.5" y="274.0" fill="#2d3142" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">2</text>
+<rect x="684" y="260" width="25" height="20" rx="6" fill="#f5f5f5"/>
+<rect x="684" y="260" width="25" height="20" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="2"/>
+<text x="696.5" y="274.0" fill="#2d3142" font-size="11" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">3</text>
+<rect x="713" y="260" width="25" height="20" rx="6" fill="#f5f5f5"/>
+<rect x="713" y="260" width="25" height="20" rx="6" fill="rgba(79,93,117,0.12)" stroke="#5a6580" stroke-width="1"/>
+<text x="725.5" y="274.0" fill="#2d3142" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">4</text>
+<rect x="742" y="260" width="25" height="20" rx="6" fill="#f5f5f5"/>
+<rect x="742" y="260" width="25" height="20" rx="6" fill="rgba(79,93,117,0.12)" stroke="#5a6580" stroke-width="1"/>
+<text x="754.5" y="274.0" fill="#2d3142" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">5</text>
+<text x="626" y="298" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">outer test fold k</text>
+<text x="626" y="316" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">rotates</text>
+<text x="626" y="338" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Inner group split</text>
+<text x="626" y="356" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">per seed 17, 29, 43</text>
+<rect x="814" y="16" width="172" height="220" rx="6" fill="#f5f5f5"/>
+<rect x="814" y="16" width="172" height="220" rx="6" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.55)" stroke-width="1.2" stroke-dasharray="5,4"/>
+<text x="826" y="46" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">T · held-out</text>
+<text x="826" y="70" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Scanning rep1,</text>
+<text x="826" y="88" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">scan_T</text>
+<text x="826" y="110" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">R/A/S substitutions</text>
+<text x="826" y="132" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">1,410 peptides</text>
+<text x="826" y="154" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">39,234 cells</text>
+<text x="826" y="176" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">730 groups</text>
+<text x="826" y="198" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Examined in earlier</text>
+<text x="826" y="216" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">work</text>
+<rect x="814" y="252" width="172" height="198" rx="6" fill="#f5f5f5"/>
+<rect x="814" y="252" width="172" height="198" rx="6" fill="rgba(46,90,168,0.10)" stroke="#2e5aa8" stroke-width="1.2"/>
+<text x="826" y="282" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">W · development</text>
+<text x="826" y="306" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Saturation, full</text>
+<text x="826" y="324" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">PSI</text>
+<text x="826" y="346" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">235 peptides</text>
+<text x="826" y="368" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">122,412 cells</text>
+<text x="826" y="390" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">221 groups</text>
+<text x="826" y="412" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">No protein group</text>
+<text x="826" y="430" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">shared with T</text>
+<line x1="14" y1="472" x2="986" y2="472" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<rect x="14" y="484" width="32" height="16" rx="3" fill="rgba(79,93,117,0.12)" stroke="#5a6580" stroke-width="1"/>
+<text x="56" y="497" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">data</text>
+<rect x="119" y="484" width="32" height="16" rx="3" fill="rgba(46,90,168,0.10)" stroke="#2e5aa8" stroke-width="1.2"/>
+<text x="161" y="497" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">development / OOF</text>
+<rect x="314" y="484" width="32" height="16" rx="3" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.55)" stroke-width="1.2" stroke-dasharray="5,4"/>
+<text x="356" y="497" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">held-out source T</text>
+</svg>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,6 +1,9 @@
 import { ApiError, type ClientErrorCode } from './errors';
 import type {
+  AdminMail,
+  AdminSessionPage,
   AdminStatus,
+  AdminUsage,
   AdminUser,
   AdminUserPage,
   AuditPage,
@@ -121,6 +124,9 @@ function jsonBody(method: string, body: unknown): RequestInit {
 
 const id = (v: string) => encodeURIComponent(v);
 const pageQuery = (offset = 0, limit = 50) => `offset=${offset}&limit=${limit}`;
+/** `&key=value` for each filter that is set; an empty or undefined one is left out. */
+const filterQuery = (f: Record<string, string | number | undefined>) =>
+  Object.entries(f).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => `&${k}=${encodeURIComponent(String(v))}`).join('');
 
 /** Workspace operations (projects, analyses, jobs, datasets, comparisons). Ids only in URLs, never sequences. */
 export const workspace = {
@@ -307,15 +313,20 @@ export const account = {
     await send(`/v1/projects/${id(pid)}/members/${id(uid)}`, { method: 'DELETE' });
   },
 
-  adminUsers: (offset = 0, limit = 50, signal?: AbortSignal) =>
-    json<AdminUserPage>(`/v1/admin/users?${pageQuery(offset, limit)}`, { signal }),
+  adminUsers: (offset = 0, limit = 50, signal?: AbortSignal, filter: { q?: string; state?: string; role?: string } = {}) =>
+    json<AdminUserPage>(`/v1/admin/users?${pageQuery(offset, limit)}${filterQuery(filter)}`, { signal }),
   adminUpdateUser: (uid: string, body: { state?: 'active' | 'locked'; role?: 'researcher' | 'admin' }) =>
     json<AdminUser>(`/v1/admin/users/${id(uid)}`, jsonBody('PATCH', body)),
   adminSetQuota: (uid: string, limits: QuotaLimits) =>
     json<QuotaUsage>(`/v1/admin/users/${id(uid)}/quota`, jsonBody('PUT', limits)),
   adminResetCode: (uid: string) => json<ResetCode>(`/v1/admin/users/${id(uid)}/reset-code`, { method: 'POST' }),
-  adminAudit: (offset = 0, limit = 50, signal?: AbortSignal) =>
-    json<AuditPage>(`/v1/admin/audit?${pageQuery(offset, limit)}`, { signal }),
+  adminAudit: (offset = 0, limit = 50, signal?: AbortSignal, filter: { action?: string; days?: number } = {}) =>
+    json<AuditPage>(`/v1/admin/audit?${pageQuery(offset, limit)}${filterQuery(filter)}`, { signal }),
+  adminSessions: (offset = 0, limit = 50, signal?: AbortSignal) =>
+    json<AdminSessionPage>(`/v1/admin/sessions?${pageQuery(offset, limit)}`, { signal }),
+  adminRevokeSessions: (uid: string) => json<{ revoked: number }>(`/v1/admin/users/${id(uid)}/sessions`, { method: 'DELETE' }),
+  adminUsage: (days = 14, signal?: AbortSignal) => json<AdminUsage>(`/v1/admin/usage?days=${days}`, { signal }),
+  adminMail: (signal?: AbortSignal) => json<AdminMail>('/v1/admin/mail', { signal }),
   adminSettings: (signal?: AbortSignal) => json<InstanceSettings>('/v1/admin/settings', { signal }),
   adminSetSettings: (body: InstanceSettings) => json<InstanceSettings>('/v1/admin/settings', jsonBody('PUT', body)),
 };

@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "layer": "LDM",
+  "title": "LDM: annotation releases",
+  "source": "report/assets/diagrams/data-model/pg-schema.json: PostgreSQL 16 after alembic upgrade head, migrations 0001-0013",
+  "model_sha256": "496c98e78122daf3f2e1340b2fe1f910a86f2e9faa60f464aebe5402c117518b",
+  "entities": 7,
+  "relations": 10,
+  "geometry_errors": 0,
+  "metrics": {
+    "bends": 10,
+    "length": 2032,
+    "cross": 1,
+    "labels": 0,
+    "area": 594688
+  },
+  "font_family": "Times New Roman",
+  "font_files": {
+    "regular": "/mnt/c/Windows/Fonts/times.ttf",
+    "bold": "/mnt/c/Windows/Fonts/timesbd.ttf",
+    "italic": "/mnt/c/Windows/Fonts/timesi.ttf",
+    "bolditalic": "/mnt/c/Windows/Fonts/timesbi.ttf"
+  },
+  "scope": "Geometry only; verify semantics, coverage and final document visually."
+}

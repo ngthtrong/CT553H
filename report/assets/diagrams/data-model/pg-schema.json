@@ -1,0 +1,3444 @@
+{
+ "source": "PostgreSQL 16 (throwaway container) after `alembic upgrade head`; read from pg_catalog",
+ "migrations": {
+  "0001_initial_schema.py": "91db8c28ae5fc8a6d7b800ec7d3d4104e19d50cfe3f0d0a09a9ce43ad779e2c1",
+  "0002_workspace.py": "3268963a6e3bb5f3584372acff4e264795e0a64a938f209ffae2060e23f5896b",
+  "0003_domain_borderline.py": "beb4427c61d76c49cccd098741802832947aba1449e89fd2391ac164b7ba5df7",
+  "0004_clinvar_file_date_index.py": "bc90590af316f6b767d16f41682896f48f85ca6a31e756ef493889f852d240af",
+  "0005_seed_spread_item_duration.py": "c30257c33240a7f968aef9d1be882c0cfdcdfafed1f1e5ec90a032e66b70e421",
+  "0006_model_comparison.py": "7b859e9051dc6fdeb9a8ca7416773927d4d5b89fc295a3104b25eda50eee042f",
+  "0007_worker_heartbeat.py": "157b7e3c02e887568a525960e06b8419c5b748b84ec8aef92778c6bc30a7f8e3",
+  "0008_job_priority.py": "8a20656306c84d57baff7749583483e12eb19080d01ae2bacd82c99cfdf66047",
+  "0009_clinvar_snapshots.py": "4a039bbecae695c74a2520ee33c2d52ccf5ff38109ed656f83c3b0d2838e0cd7",
+  "0010_uniprot_features.py": "7900f359ac6bbf3222e12b7451ef386e6ca0d2de3bbbc19c4cf76aac550abf4d",
+  "0011_insertion_order.py": "2708d82bad8d43ed7a6f7d844a0d5eef594c119a74e4923b2d017ccd9d13dd47",
+  "0012_accounts.py": "b23ce8e5ebe81ca571b92b667a76ac80e0d4ead4135bedf826d7c41bb4e3e72a",
+  "0013_insertion_order_comparisons.py": "3ac474de3daacafbc5f0bf2d96635a1d7e6ea79a7a7f4ca5c0e7b8d50237c0be"
+ },
+ "orm_sha256": "86086ac710cfc30d92abd04ebc47fe5cb0a961bf4cce838b6190c2e813ee9bee",
+ "tables": {
+  "analysis_cell": {
+   "columns": [
+    [
+     "analysis_id",
+     "character varying(36)",
+     true
+    ],
+    [
+     "position",
+     "integer",
+     true
+    ],
+    [
+     "mut_aa",
+     "character(1)",
+     true
+    ],
+    [
+     "wt_aa",
+     "character(1)",
+     true
+    ],
+    [
+     "score_raw",
+     "double precision",
+     true
+    ],
+    [
+     "prob_calibrated",
+     "double precision",
+     true
+    ],
+    [
+     "rank_in_tile",
+     "integer",
+     true
+    ],
+    [
+     "top10",
+     "boolean",
+     true
+    ],
+    [
+     "score_seed_sd",
+     "double precision",
+     false
+    ],
+    [
+     "score_seed_min",
+     "double precision",
+     false
+    ],
+    [
+     "score_seed_max",
+     "double precision",
+     false
+    ]
+   ],
+   "pk": [
+    "analysis_id",
+    "position",
+    "mut_aa"
+   ],
+   "unique": [],
+   "fks": [
+    {
+     "name": "fk_analysis_cell_analysis_id_analysis_run",
+     "columns": [
+      "analysis_id"
+     ],
+     "target": "analysis_run",
+     "target_columns": [
+      "analysis_id"
+     ],
+     "ondelete": "CASCADE"
+    }
+   ],
+   "checks": [
+    {
+     "name": "ck_analysis_cell_mut_aa",
+     "definition": "CHECK ((mut_aa = ANY (ARRAY['A'::bpchar, 'C'::bpchar, 'D'::bpchar, 'E'::bpchar, 'F'::bpchar, 'G'::bpchar, 'H'::bpchar, 'I'::bpchar, 'K'::bpchar, 'L'::bpchar, 'M'::bpchar, 'N'::bpchar, 'P'::bpchar, 'Q'::bpchar, 'R'::bpchar, 'S'::bpchar, 'T'::bpchar, 'V'::bpchar, 'W'::bpchar, 'Y'::bpchar])))"
+    },
+    {
+     "name": "ck_analysis_cell_mut_ne_wt",
+     "definition": "CHECK ((mut_aa <> wt_aa))"
+    },
+    {
+     "name": "ck_analysis_cell_position_range",
+     "definition": "CHECK (((\"position\" >= 1) AND (\"position\" <= 28)))"
+    },
+    {
+     "name": "ck_analysis_cell_prob_range",
+     "definition": "CHECK (((prob_calibrated >= (0)::double precision) AND (prob_calibrated <= (1)::double precision)))"
+    },
+    {
+     "name": "ck_analysis_cell_rank_range",
+     "definition": "CHECK (((rank_in_tile >= 1) AND (rank_in_tile <= 532)))"
+    },
+    {
+     "name": "ck_analysis_cell_wt_aa",
+     "definition": "CHECK ((wt_aa = ANY (ARRAY['A'::bpchar, 'C'::bpchar, 'D'::bpchar, 'E'::bpchar, 'F'::bpchar, 'G'::bpchar, 'H'::bpchar, 'I'::bpchar, 'K'::bpchar, 'L'::bpchar, 'M'::bpchar, 'N'::bpchar, 'P'::bpchar, 'Q'::bpchar, 'R'::bpchar, 'S'::bpchar, 'T'::bpchar, 'V'::bpchar, 'W'::bpchar, 'Y'::bpchar])))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "pk_analysis_cell",
+     "definition": "CREATE UNIQUE INDEX pk_analysis_cell ON public.analysis_cell USING btree (analysis_id, \"position\", mut_aa)"
+    }
+   ]
+  },
+  "analysis_job": {
+   "columns": [
+    [
+     "job_id",
+     "character varying(36)",
+     true
+    ],
+    [
+     "project_id",
+     "character varying(36)",
+     true
+    ],
+    [
+     "mode",
+     "text",
+     true
+    ],
+    [
+     "state",
+     "text",
+     true
+    ],
+    [
+     "total",
+     "integer",
+     true
+    ],
+    [
+     "input_snapshot",
+     "json",
+     true
+    ],
+    [
+     "configuration_snapshot",
+     "json",
+     true
+    ],
+    [
+     "coverage",
+     "json",
+     false
+    ],
+    [
+     "model_id",
+     "text",
+     true
+    ],
+    [
+     "model_sha256",
+     "character(64)",
+     true
+    ],
+    [
+     "calibrator",
+     "text",
+     true
+    ],
+    [
+     "gate_model_id",
+     "text",
+     false
+    ],
+    [
+     "gate_sha256",
+     "character(64)",
+     false
+    ],
+    [
+     "cancel_requested",
+     "boolean",
+     true
+    ],
+    [
+     "created_at",
+     "timestamp with time zone",
+     true
+    ],
+    [
+     "updated_at",
+     "timestamp with time zone",
+     true
+    ],
+    [
+     "started_at",
+     "timestamp with time zone",
+     false
+    ],
+    [
+     "finished_at",
+     "timestamp with time zone",
+     false
+    ],
+    [
+     "priority",
+     "integer",
+     true
+    ],
+    [
+     "seq",
+     "bigint",
+     true
+    ],
+    [
+     "submitted_by",
+     "character varying(36)",
+     false
+    ]
+   ],
+   "pk": [
+    "job_id"
+   ],
+   "unique": [
+    {
+     "name": "uq_analysis_job_project_job",
+     "columns": [
+      "project_id",
+      "job_id"
+     ]
+    }
+   ],
+   "fks": [
+    {
+     "name": "fk_analysis_job_gate_model_id_model_version",
+     "columns": [
+      "gate_model_id"
+     ],
+     "target": "model_version",
+     "target_columns": [
+      "model_id"
+     ],
+     "ondelete": null
+    },
+    {
+     "name": "fk_analysis_job_model_id_model_version",
+     "columns": [
+      "model_id"
+     ],
+     "target": "model_version",
+     "target_columns": [
+      "model_id"
+     ],
+     "ondelete": null
+    },
+    {
+     "name": "fk_analysis_job_project_id_project",
+     "columns": [
+      "project_id"
+     ],
+     "target": "project",
+     "target_columns": [
+      "project_id"
+     ],
+     "ondelete": "CASCADE"
+    },
+    {
+     "name": "fk_analysis_job_submitted_by_app_user",
+     "columns": [
+      "submitted_by"
+     ],
+     "target": "app_user",
+     "target_columns": [
+      "user_id"
+     ],
+     "ondelete": "SET NULL"
+    }
+   ],
+   "checks": [
+    {
+     "name": "ck_analysis_job_mode",
+     "definition": "CHECK ((mode = ANY (ARRAY['peptides'::text, 'protein'::text])))"
+    },
+    {
+     "name": "ck_analysis_job_state",
+     "definition": "CHECK ((state = ANY (ARRAY['pending'::text, 'running'::text, 'completed'::text, 'partial'::text, 'failed'::text, 'cancelled'::text])))"
+    },
+    {
+     "name": "ck_analysis_job_total_nonneg",
+     "definition": "CHECK ((total >= 0))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "analysis_job_project_idx",
+     "definition": "CREATE INDEX analysis_job_project_idx ON public.analysis_job USING btree (project_id, seq, job_id)"
+    },
+    {
+     "name": "analysis_job_state_idx",
+     "definition": "CREATE INDEX analysis_job_state_idx ON public.analysis_job USING btree (state, created_at)"
+    },
+    {
+     "name": "pk_analysis_job",
+     "definition": "CREATE UNIQUE INDEX pk_analysis_job ON public.analysis_job USING btree (job_id)"
+    },
+    {
+     "name": "uq_analysis_job_project_job",
+     "definition": "CREATE UNIQUE INDEX uq_analysis_job_project_job ON public.analysis_job USING btree (project_id, job_id)"
+    }
+   ]
+  },
+  "analysis_run": {
+   "columns": [
+    [
+     "analysis_id",
+     "character varying(36)",
+     true
+    ],
+    [
+     "project_id",
+     "character varying(36)",
+     true
+    ],
+    [
+     "job_id",
+     "character varying(36)",
+     false
+    ],
+    [
+     "item_id",
+     "text",
+     false
+    ],
+    [
+     "parent_analysis_id",
+     "character varying(36)",
+     false
+    ],
+    [
+     "model_id",
+     "text",
+     true
+    ],
+    [
+     "input_kind",
+     "text",
+     true
+    ],
+    [
+     "input_sequence",
+     "character(28)",
+     true
+    ],
+    [
+     "uniprot_acc",
+     "text",
+     false
+    ],
+    [
+     "tile_index",
+     "integer",
+     false
+    ],
+    [
+     "domain_status",
+     "text",
+     true
+    ],
+    [
+     "snapshot_version",
+     "integer",
+     true
+    ],
+    [
+     "result",
+     "json",
+     true
+    ],
+    [
+     "provenance",
+     "json",
+     true
+    ],
+    [
+     "annotation_snapshot",
+     "json",
+     true
+    ],
+    [
+     "created_at",
+     "timestamp with time zone",
+     true
+    ],
+    [
+     "seq",
+     "bigint",
+     true
+    ]
+   ],
+   "pk": [
+    "analysis_id"
+   ],
+   "unique": [
+    {
+     "name": "uq_analysis_run_job_item",
+     "columns": [
+      "job_id",
+      "item_id"
+     ]
+    },
+    {
+     "name": "uq_analysis_run_project_analysis",
+     "columns": [
+      "project_id",
+      "analysis_id"
+     ]
+    }
+   ],
+   "fks": [
+    {
+     "name": "fk_analysis_run_job_item",
+     "columns": [
+      "job_id",
+      "item_id"
+     ],
+     "target": "job_item",
+     "target_columns": [
+      "job_id",
+      "item_id"
+     ],
+     "ondelete": "CASCADE"
+    },
+    {
+     "name": "fk_analysis_run_model_id_model_version",
+     "columns": [
+      "model_id"
+     ],
+     "target": "model_version",
+     "target_columns": [
+      "model_id"
+     ],
+     "ondelete": null
+    },
+    {
+     "name": "fk_analysis_run_project_id_project",
+     "columns": [
+      "project_id"
+     ],
+     "target": "project",
+     "target_columns": [
+      "project_id"
+     ],
+     "ondelete": "CASCADE"
+    },
+    {
+     "name": "fk_analysis_run_project_job",
+     "columns": [
+      "project_id",
+      "job_id"
+     ],
+     "target": "analysis_job",
+     "target_columns": [
+      "project_id",
+      "job_id"
+     ],
+     "ondelete": "CASCADE"
+    }
+   ],
+   "checks": [
+    {
+     "name": "ck_analysis_run_domain_status",
+     "definition": "CHECK ((domain_status = ANY (ARRAY['measured_in_domain'::text, 'measured_out_of_domain'::text, 'measured_unreliable'::text, 'measured_borderline'::text, 'predicted_in_domain'::text, 'predicted_out_of_domain'::text, 'predicted_borderline'::text, 'unknown'::text])))"
+    },
+    {
+     "name": "ck_analysis_run_input_kind",
+     "definition": "CHECK ((input_kind = ANY (ARRAY['sequence'::text, 'uniprot_tile'::text])))"
+    },
+    {
+     "name": "ck_analysis_run_job_item_pair",
+     "definition": "CHECK (((job_id IS NULL) = (item_id IS NULL)))"
+    },
+    {
+     "name": "ck_analysis_run_len28",
+     "definition": "CHECK ((length(input_sequence) = 28))"
+    },
+    {
+     "name": "ck_analysis_run_snapshot_version_pos",
+     "definition": "CHECK ((snapshot_version >= 1))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "analysis_run_project_idx",
+     "definition": "CREATE INDEX analysis_run_project_idx ON public.analysis_run USING btree (project_id, seq, analysis_id)"
+    },
+    {
+     "name": "pk_analysis_run",
+     "definition": "CREATE UNIQUE INDEX pk_analysis_run ON public.analysis_run USING btree (analysis_id)"
+    },
+    {
+     "name": "uq_analysis_run_job_item",
+     "definition": "CREATE UNIQUE INDEX uq_analysis_run_job_item ON public.analysis_run USING btree (job_id, item_id)"
+    },
+    {
+     "name": "uq_analysis_run_project_analysis",
+     "definition": "CREATE UNIQUE INDEX uq_analysis_run_project_analysis ON public.analysis_run USING btree (project_id, analysis_id)"
+    }
+   ]
+  },
+  "app_setting": {
+   "columns": [
+    [
+     "key",
+     "text",
+     true
+    ],
+    [
+     "value",
+     "json",
+     true
+    ],
+    [
+     "updated_at",
+     "timestamp with time zone",
+     true
+    ]
+   ],
+   "pk": [
+    "key"
+   ],
+   "unique": [],
+   "fks": [],
+   "checks": [
+    {
+     "name": "ck_app_setting_key_length",
+     "definition": "CHECK (((length(key) >= 1) AND (length(key) <= 100)))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "pk_app_setting",
+     "definition": "CREATE UNIQUE INDEX pk_app_setting ON public.app_setting USING btree (key)"
+    }
+   ]
+  },
+  "app_user": {
+   "columns": [
+    [
+     "user_id",
+     "character varying(36)",
+     true
+    ],
+    [
+     "email",
+     "text",
+     true
+    ],
+    [
+     "display_name",
+     "text",
+     true
+    ],
+    [
+     "password_hash",
+     "text",
+     true
+    ],
+    [
+     "role",
+     "text",
+     true
+    ],
+    [
+     "state",
+     "text",
+     true
+    ],
+    [
+     "created_at",
+     "timestamp with time zone",
+     true
+    ],
+    [
+     "last_seen_at",
+     "timestamp with time zone",
+     false
+    ],
+    [
+     "failed_logins",
+     "integer",
+     true
+    ],
+    [
+     "locked_until",
+     "timestamp with time zone",
+     false
+    ],
+    [
+     "deletion_notice_at",
+     "timestamp with time zone",
+     false
+    ]
+   ],
+   "pk": [
+    "user_id"
+   ],
+   "unique": [
+    {
+     "name": "uq_app_user_email",
+     "columns": [
+      "email"
+     ]
+    }
+   ],
+   "fks": [],
+   "checks": [
+    {
+     "name": "ck_app_user_display_name_length",
+     "definition": "CHECK (((length(display_name) >= 1) AND (length(display_name) <= 100)))"
+    },
+    {
+     "name": "ck_app_user_email_length",
+     "definition": "CHECK (((length(email) >= 3) AND (length(email) <= 254)))"
+    },
+    {
+     "name": "ck_app_user_failed_logins_nonneg",
+     "definition": "CHECK ((failed_logins >= 0))"
+    },
+    {
+     "name": "ck_app_user_role",
+     "definition": "CHECK ((role = ANY (ARRAY['researcher'::text, 'admin'::text])))"
+    },
+    {
+     "name": "ck_app_user_state",
+     "definition": "CHECK ((state = ANY (ARRAY['pending'::text, 'active'::text, 'locked'::text, 'deleting'::text])))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "pk_app_user",
+     "definition": "CREATE UNIQUE INDEX pk_app_user ON public.app_user USING btree (user_id)"
+    },
+    {
+     "name": "uq_app_user_email",
+     "definition": "CREATE UNIQUE INDEX uq_app_user_email ON public.app_user USING btree (email)"
+    }
+   ]
+  },
+  "audit_log": {
+   "columns": [
+    [
+     "event_id",
+     "bigint",
+     true
+    ],
+    [
+     "at",
+     "timestamp with time zone",
+     true
+    ],
+    [
+     "actor_id",
+     "character varying(36)",
+     false
+    ],
+    [
+     "action",
+     "text",
+     true
+    ],
+    [
+     "target_id",
+     "text",
+     false
+    ],
+    [
+     "detail",
+     "json",
+     false
+    ]
+   ],
+   "pk": [
+    "event_id"
+   ],
+   "unique": [],
+   "fks": [],
+   "checks": [
+    {
+     "name": "ck_audit_log_action_length",
+     "definition": "CHECK (((length(action) >= 1) AND (length(action) <= 64)))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "audit_log_actor_idx",
+     "definition": "CREATE INDEX audit_log_actor_idx ON public.audit_log USING btree (actor_id, at)"
+    },
+    {
+     "name": "audit_log_at_idx",
+     "definition": "CREATE INDEX audit_log_at_idx ON public.audit_log USING btree (at)"
+    },
+    {
+     "name": "pk_audit_log",
+     "definition": "CREATE UNIQUE INDEX pk_audit_log ON public.audit_log USING btree (event_id)"
+    }
+   ]
+  },
+  "clinvar_snapshot": {
+   "columns": [
+    [
+     "snapshot_id",
+     "character varying(36)",
+     true
+    ],
+    [
+     "clinvar_file_date",
+     "date",
+     true
+    ],
+    [
+     "source_id",
+     "text",
+     true
+    ],
+    [
+     "scope",
+     "text",
+     true
+    ],
+    [
+     "state",
+     "text",
+     true
+    ],
+    [
+     "loaded_at",
+     "timestamp with time zone",
+     true
+    ],
+    [
+     "variant_count",
+     "integer",
+     true
+    ],
+    [
+     "notes",
+     "json",
+     false
+    ]
+   ],
+   "pk": [
+    "snapshot_id"
+   ],
+   "unique": [],
+   "fks": [
+    {
+     "name": "fk_clinvar_snapshot_source",
+     "columns": [
+      "source_id"
+     ],
+     "target": "data_source",
+     "target_columns": [
+      "source_id"
+     ],
+     "ondelete": null
+    }
+   ],
+   "checks": [
+    {
+     "name": "ck_clinvar_snapshot_state",
+     "definition": "CHECK ((state = ANY (ARRAY['active'::text, 'available'::text])))"
+    },
+    {
+     "name": "ck_clinvar_snapshot_variant_count_nonneg",
+     "definition": "CHECK ((variant_count >= 0))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "clinvar_snapshot_date_idx",
+     "definition": "CREATE INDEX clinvar_snapshot_date_idx ON public.clinvar_snapshot USING btree (clinvar_file_date)"
+    },
+    {
+     "name": "clinvar_snapshot_one_active",
+     "definition": "CREATE UNIQUE INDEX clinvar_snapshot_one_active ON public.clinvar_snapshot USING btree (state) WHERE (state = 'active'::text)"
+    },
+    {
+     "name": "pk_clinvar_snapshot",
+     "definition": "CREATE UNIQUE INDEX pk_clinvar_snapshot ON public.clinvar_snapshot USING btree (snapshot_id)"
+    }
+   ]
+  },
+  "clinvar_variant": {
+   "columns": [
+    [
+     "variation_id",
+     "integer",
+     true
+    ],
+    [
+     "uniprot_acc",
+     "text",
+     true
+    ],
+    [
+     "protein_pos",
+     "integer",
+     true
+    ],
+    [
+     "ref_aa",
+     "character(1)",
+     true
+    ],
+    [
+     "alt_aa",
+     "character(1)",
+     true
+    ],
+    [
+     "clinsig",
+     "text",
+     true
+    ],
+    [
+     "review_status",
+     "text",
+     false
+    ],
+    [
+     "last_evaluated",
+     "date",
+     false
+    ],
+    [
+     "clinvar_file_date",
+     "date",
+     true
+    ],
+    [
+     "source_id",
+     "text",
+     true
+    ],
+    [
+     "snapshot_id",
+     "character varying(36)",
+     true
+    ]
+   ],
+   "pk": [
+    "snapshot_id",
+    "variation_id"
+   ],
+   "unique": [],
+   "fks": [
+    {
+     "name": "fk_clinvar_variant_snapshot",
+     "columns": [
+      "snapshot_id"
+     ],
+     "target": "clinvar_snapshot",
+     "target_columns": [
+      "snapshot_id"
+     ],
+     "ondelete": "CASCADE"
+    },
+    {
+     "name": "fk_clinvar_variant_source_id_data_source",
+     "columns": [
+      "source_id"
+     ],
+     "target": "data_source",
+     "target_columns": [
+      "source_id"
+     ],
+     "ondelete": null
+    },
+    {
+     "name": "fk_clinvar_variant_uniprot_acc_protein",
+     "columns": [
+      "uniprot_acc"
+     ],
+     "target": "protein",
+     "target_columns": [
+      "uniprot_acc"
+     ],
+     "ondelete": "CASCADE"
+    }
+   ],
+   "checks": [
+    {
+     "name": "ck_clinvar_variant_clinsig",
+     "definition": "CHECK ((clinsig = ANY (ARRAY['pathogenic'::text, 'likely_pathogenic'::text, 'vus'::text, 'likely_benign'::text, 'benign'::text, 'conflicting'::text, 'other'::text])))"
+    },
+    {
+     "name": "ck_clinvar_variant_pos_pos",
+     "definition": "CHECK ((protein_pos >= 1))"
+    },
+    {
+     "name": "ck_clinvar_variant_ref_ne_alt",
+     "definition": "CHECK ((ref_aa <> alt_aa))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "clinvar_file_date_idx",
+     "definition": "CREATE INDEX clinvar_file_date_idx ON public.clinvar_variant USING btree (clinvar_file_date)"
+    },
+    {
+     "name": "clinvar_pos_idx",
+     "definition": "CREATE INDEX clinvar_pos_idx ON public.clinvar_variant USING btree (uniprot_acc, protein_pos)"
+    },
+    {
+     "name": "pk_clinvar_variant",
+     "definition": "CREATE UNIQUE INDEX pk_clinvar_variant ON public.clinvar_variant USING btree (snapshot_id, variation_id)"
+    }
+   ]
+  },
+  "comparison": {
+   "columns": [
+    [
+     "comparison_id",
+     "character varying(36)",
+     true
+    ],
+    [
+     "project_id",
+     "character varying(36)",
+     true
+    ],
+    [
+     "analysis_id",
+     "character varying(36)",
+     true
+    ],
+    [
+     "dataset_id",
+     "character varying(36)",
+     true
+    ],
+    [
+     "replicate_id",
+     "text",
+     false
+    ],
+    [
+     "aggregation",
+     "text",
+     false
+    ],
+    [
+     "compatible",
+     "boolean",
+     true
+    ],
+    [
+     "matched",
+     "integer",
+     true
+    ],
+    [
+     "counts",
+     "json",
+     true
+    ],
+    [
+     "mae",
+     "double precision",
+     false
+    ],
+    [
+     "spearman",
+     "double precision",
+     false
+    ],
+    [
+     "metric_unavailable_reason",
+     "text",
+     false
+    ],
+    [
+     "rows",
+     "json",
+     true
+    ],
+    [
+     "provenance",
+     "json",
+     true
+    ],
+    [
+     "created_at",
+     "timestamp with time zone",
+     true
+    ],
+    [
+     "seq",
+     "bigint",
+     true
+    ]
+   ],
+   "pk": [
+    "comparison_id"
+   ],
+   "unique": [],
+   "fks": [
+    {
+     "name": "fk_comparison_project_analysis",
+     "columns": [
+      "project_id",
+      "analysis_id"
+     ],
+     "target": "analysis_run",
+     "target_columns": [
+      "project_id",
+      "analysis_id"
+     ],
+     "ondelete": "CASCADE"
+    },
+    {
+     "name": "fk_comparison_project_dataset",
+     "columns": [
+      "project_id",
+      "dataset_id"
+     ],
+     "target": "import_dataset",
+     "target_columns": [
+      "project_id",
+      "dataset_id"
+     ],
+     "ondelete": "CASCADE"
+    },
+    {
+     "name": "fk_comparison_project_id_project",
+     "columns": [
+      "project_id"
+     ],
+     "target": "project",
+     "target_columns": [
+      "project_id"
+     ],
+     "ondelete": "CASCADE"
+    }
+   ],
+   "checks": [
+    {
+     "name": "ck_comparison_aggregation",
+     "definition": "CHECK (((aggregation IS NULL) OR (aggregation = ANY (ARRAY['mean'::text, 'median'::text]))))"
+    },
+    {
+     "name": "ck_comparison_matched_nonneg",
+     "definition": "CHECK ((matched >= 0))"
+    },
+    {
+     "name": "ck_comparison_replicate_or_aggregation",
+     "definition": "CHECK (((replicate_id IS NULL) <> (aggregation IS NULL)))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "comparison_analysis_idx",
+     "definition": "CREATE INDEX comparison_analysis_idx ON public.comparison USING btree (analysis_id, seq, comparison_id)"
+    },
+    {
+     "name": "comparison_dataset_idx",
+     "definition": "CREATE INDEX comparison_dataset_idx ON public.comparison USING btree (dataset_id)"
+    },
+    {
+     "name": "pk_comparison",
+     "definition": "CREATE UNIQUE INDEX pk_comparison ON public.comparison USING btree (comparison_id)"
+    }
+   ]
+  },
+  "data_source": {
+   "columns": [
+    [
+     "source_id",
+     "text",
+     true
+    ],
+    [
+     "name",
+     "text",
+     true
+    ],
+    [
+     "version",
+     "text",
+     true
+    ],
+    [
+     "citation",
+     "text",
+     true
+    ],
+    [
+     "url",
+     "text",
+     false
+    ],
+    [
+     "license_name",
+     "text",
+     true
+    ],
+    [
+     "license_class",
+     "text",
+     true
+    ],
+    [
+     "redistribution_ok",
+     "boolean",
+     true
+    ],
+    [
+     "attribution_text",
+     "text",
+     true
+    ],
+    [
+     "disclaimer_text",
+     "text",
+     false
+    ],
+    [
+     "sha256",
+     "character(64)",
+     false
+    ],
+    [
+     "retrieved_on",
+     "date",
+     false
+    ]
+   ],
+   "pk": [
+    "source_id"
+   ],
+   "unique": [],
+   "fks": [],
+   "checks": [
+    {
+     "name": "ck_data_source_license_class",
+     "definition": "CHECK ((license_class = ANY (ARRAY['open'::text, 'attribution_required'::text, 'internal_only'::text, 'unknown'::text])))"
+    },
+    {
+     "name": "ck_data_source_servable",
+     "definition": "CHECK ((redistribution_ok OR (license_class = ANY (ARRAY['internal_only'::text, 'unknown'::text]))))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "pk_data_source",
+     "definition": "CREATE UNIQUE INDEX pk_data_source ON public.data_source USING btree (source_id)"
+    }
+   ]
+  },
+  "email_outbox": {
+   "columns": [
+    [
+     "message_id",
+     "character varying(36)",
+     true
+    ],
+    [
+     "to_address",
+     "text",
+     true
+    ],
+    [
+     "template",
+     "text",
+     true
+    ],
+    [
+     "body",
+     "text",
+     false
+    ],
+    [
+     "created_at",
+     "timestamp with time zone",
+     true
+    ],
+    [
+     "sent_at",
+     "timestamp with time zone",
+     false
+    ],
+    [
+     "attempts",
+     "integer",
+     true
+    ],
+    [
+     "last_error",
+     "text",
+     false
+    ]
+   ],
+   "pk": [
+    "message_id"
+   ],
+   "unique": [],
+   "fks": [],
+   "checks": [
+    {
+     "name": "ck_email_outbox_attempts_nonneg",
+     "definition": "CHECK ((attempts >= 0))"
+    },
+    {
+     "name": "ck_email_outbox_template",
+     "definition": "CHECK ((template = ANY (ARRAY['verify'::text, 'reset'::text, 'invitation'::text, 'deletion_notice'::text, 'member_notice'::text, 'ownership_transfer'::text])))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "email_outbox_pending_idx",
+     "definition": "CREATE INDEX email_outbox_pending_idx ON public.email_outbox USING btree (sent_at, created_at)"
+    },
+    {
+     "name": "pk_email_outbox",
+     "definition": "CREATE UNIQUE INDEX pk_email_outbox ON public.email_outbox USING btree (message_id)"
+    }
+   ]
+  },
+  "email_token": {
+   "columns": [
+    [
+     "token_hash",
+     "character(64)",
+     true
+    ],
+    [
+     "purpose",
+     "text",
+     true
+    ],
+    [
+     "user_id",
+     "character varying(36)",
+     true
+    ],
+    [
+     "created_at",
+     "timestamp with time zone",
+     true
+    ],
+    [
+     "expires_at",
+     "timestamp with time zone",
+     true
+    ],
+    [
+     "used_at",
+     "timestamp with time zone",
+     false
+    ],
+    [
+     "password_hash",
+     "text",
+     false
+    ],
+    [
+     "display_name",
+     "text",
+     false
+    ]
+   ],
+   "pk": [
+    "token_hash"
+   ],
+   "unique": [],
+   "fks": [
+    {
+     "name": "fk_email_token_user_id_app_user",
+     "columns": [
+      "user_id"
+     ],
+     "target": "app_user",
+     "target_columns": [
+      "user_id"
+     ],
+     "ondelete": "CASCADE"
+    }
+   ],
+   "checks": [
+    {
+     "name": "ck_email_token_expiry_after_creation",
+     "definition": "CHECK ((expires_at > created_at))"
+    },
+    {
+     "name": "ck_email_token_purpose",
+     "definition": "CHECK ((purpose = ANY (ARRAY['verify'::text, 'reset'::text])))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "email_token_user_idx",
+     "definition": "CREATE INDEX email_token_user_idx ON public.email_token USING btree (user_id, purpose)"
+    },
+    {
+     "name": "pk_email_token",
+     "definition": "CREATE UNIQUE INDEX pk_email_token ON public.email_token USING btree (token_hash)"
+    }
+   ]
+  },
+  "etl_input": {
+   "columns": [
+    [
+     "etl_run_id",
+     "bigint",
+     true
+    ],
+    [
+     "source_id",
+     "text",
+     true
+    ],
+    [
+     "file_path",
+     "text",
+     true
+    ],
+    [
+     "sha256_expected",
+     "character(64)",
+     true
+    ],
+    [
+     "sha256_actual",
+     "character(64)",
+     true
+    ]
+   ],
+   "pk": [
+    "etl_run_id",
+    "source_id",
+    "file_path"
+   ],
+   "unique": [],
+   "fks": [
+    {
+     "name": "fk_etl_input_etl_run_id_etl_run",
+     "columns": [
+      "etl_run_id"
+     ],
+     "target": "etl_run",
+     "target_columns": [
+      "etl_run_id"
+     ],
+     "ondelete": "CASCADE"
+    },
+    {
+     "name": "fk_etl_input_source_id_data_source",
+     "columns": [
+      "source_id"
+     ],
+     "target": "data_source",
+     "target_columns": [
+      "source_id"
+     ],
+     "ondelete": null
+    }
+   ],
+   "checks": [],
+   "indexes": [
+    {
+     "name": "pk_etl_input",
+     "definition": "CREATE UNIQUE INDEX pk_etl_input ON public.etl_input USING btree (etl_run_id, source_id, file_path)"
+    }
+   ]
+  },
+  "etl_run": {
+   "columns": [
+    [
+     "etl_run_id",
+     "bigint",
+     true
+    ],
+    [
+     "started_at",
+     "timestamp with time zone",
+     true
+    ],
+    [
+     "finished_at",
+     "timestamp with time zone",
+     false
+    ],
+    [
+     "git_commit",
+     "text",
+     true
+    ],
+    [
+     "status",
+     "text",
+     true
+    ],
+    [
+     "report",
+     "json",
+     true
+    ]
+   ],
+   "pk": [
+    "etl_run_id"
+   ],
+   "unique": [],
+   "fks": [],
+   "checks": [
+    {
+     "name": "ck_etl_run_status",
+     "definition": "CHECK ((status = ANY (ARRAY['running'::text, 'succeeded'::text, 'failed'::text])))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "pk_etl_run",
+     "definition": "CREATE UNIQUE INDEX pk_etl_run ON public.etl_run USING btree (etl_run_id)"
+    }
+   ]
+  },
+  "feature_protein_excluded": {
+   "columns": [
+    [
+     "snapshot_id",
+     "character varying(36)",
+     true
+    ],
+    [
+     "uniprot_acc",
+     "text",
+     true
+    ],
+    [
+     "reason",
+     "text",
+     true
+    ]
+   ],
+   "pk": [
+    "snapshot_id",
+    "uniprot_acc"
+   ],
+   "unique": [],
+   "fks": [
+    {
+     "name": "fk_feature_protein_excluded_protein",
+     "columns": [
+      "uniprot_acc"
+     ],
+     "target": "protein",
+     "target_columns": [
+      "uniprot_acc"
+     ],
+     "ondelete": "CASCADE"
+    },
+    {
+     "name": "fk_feature_protein_excluded_snapshot",
+     "columns": [
+      "snapshot_id"
+     ],
+     "target": "feature_snapshot",
+     "target_columns": [
+      "snapshot_id"
+     ],
+     "ondelete": "CASCADE"
+    }
+   ],
+   "checks": [
+    {
+     "name": "ck_feature_protein_excluded_reason",
+     "definition": "CHECK ((reason = ANY (ARRAY['sequence_changed'::text, 'absent_from_feature_release'::text])))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "pk_feature_protein_excluded",
+     "definition": "CREATE UNIQUE INDEX pk_feature_protein_excluded ON public.feature_protein_excluded USING btree (snapshot_id, uniprot_acc)"
+    }
+   ]
+  },
+  "feature_snapshot": {
+   "columns": [
+    [
+     "snapshot_id",
+     "character varying(36)",
+     true
+    ],
+    [
+     "source_id",
+     "text",
+     true
+    ],
+    [
+     "feature_release",
+     "text",
+     true
+    ],
+    [
+     "reference_release",
+     "text",
+     true
+    ],
+    [
+     "kinds",
+     "json",
+     true
+    ],
+    [
+     "state",
+     "text",
+     true
+    ],
+    [
+     "loaded_at",
+     "timestamp with time zone",
+     true
+    ],
+    [
+     "feature_count",
+     "integer",
+     true
+    ],
+    [
+     "protein_comparable",
+     "integer",
+     true
+    ],
+    [
+     "protein_not_comparable",
+     "integer",
+     true
+    ],
+    [
+     "notes",
+     "json",
+     false
+    ]
+   ],
+   "pk": [
+    "snapshot_id"
+   ],
+   "unique": [],
+   "fks": [
+    {
+     "name": "fk_feature_snapshot_source",
+     "columns": [
+      "source_id"
+     ],
+     "target": "data_source",
+     "target_columns": [
+      "source_id"
+     ],
+     "ondelete": null
+    }
+   ],
+   "checks": [
+    {
+     "name": "ck_feature_snapshot_feature_count_nonneg",
+     "definition": "CHECK ((feature_count >= 0))"
+    },
+    {
+     "name": "ck_feature_snapshot_protein_counts_nonneg",
+     "definition": "CHECK (((protein_comparable >= 0) AND (protein_not_comparable >= 0)))"
+    },
+    {
+     "name": "ck_feature_snapshot_state",
+     "definition": "CHECK ((state = ANY (ARRAY['active'::text, 'available'::text])))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "feature_snapshot_one_active",
+     "definition": "CREATE UNIQUE INDEX feature_snapshot_one_active ON public.feature_snapshot USING btree (state) WHERE (state = 'active'::text)"
+    },
+    {
+     "name": "feature_snapshot_release_idx",
+     "definition": "CREATE INDEX feature_snapshot_release_idx ON public.feature_snapshot USING btree (feature_release)"
+    },
+    {
+     "name": "pk_feature_snapshot",
+     "definition": "CREATE UNIQUE INDEX pk_feature_snapshot ON public.feature_snapshot USING btree (snapshot_id)"
+    }
+   ]
+  },
+  "import_dataset": {
+   "columns": [
+    [
+     "dataset_id",
+     "character varying(36)",
+     true
+    ],
+    [
+     "project_id",
+     "character varying(36)",
+     true
+    ],
+    [
+     "name",
+     "text",
+     true
+    ],
+    [
+     "revision",
+     "integer",
+     true
+    ],
+    [
+     "state",
+     "text",
+     true
+    ],
+    [
+     "file_path",
+     "text",
+     true
+    ],
+    [
+     "sha256",
+     "character(64)",
+     true
+    ],
+    [
+     "assay",
+     "text",
+     true
+    ],
+    [
+     "assay_version",
+     "text",
+     false
+    ],
+    [
+     "endpoint",
+     "text",
+     true
+    ],
+    [
+     "units",
+     "text",
+     true
+    ],
+    [
+     "source",
+     "text",
+     true
+    ],
+    [
+     "reference_description",
+     "text",
+     true
+    ],
+    [
+     "compatibility",
+     "text",
+     true
+    ],
+    [
+     "rights_note",
+     "text",
+     false
+    ],
+    [
+     "committable",
+     "boolean",
+     true
+    ],
+    [
+     "counts",
+     "json",
+     true
+    ],
+    [
+     "validation_report",
+     "json",
+     true
+    ],
+    [
+     "created_at",
+     "timestamp with time zone",
+     true
+    ],
+    [
+     "committed_at",
+     "timestamp with time zone",
+     false
+    ],
+    [
+     "expires_at",
+     "timestamp with time zone",
+     false
+    ],
+    [
+     "seq",
+     "bigint",
+     true
+    ]
+   ],
+   "pk": [
+    "dataset_id"
+   ],
+   "unique": [
+    {
+     "name": "uq_import_dataset_project_dataset",
+     "columns": [
+      "project_id",
+      "dataset_id"
+     ]
+    },
+    {
+     "name": "uq_import_dataset_revision",
+     "columns": [
+      "project_id",
+      "name",
+      "revision"
+     ]
+    }
+   ],
+   "fks": [
+    {
+     "name": "fk_import_dataset_project_id_project",
+     "columns": [
+      "project_id"
+     ],
+     "target": "project",
+     "target_columns": [
+      "project_id"
+     ],
+     "ondelete": "CASCADE"
+    }
+   ],
+   "checks": [
+    {
+     "name": "ck_import_dataset_committed_has_date",
+     "definition": "CHECK (((state <> 'committed'::text) OR (committed_at IS NOT NULL)))"
+    },
+    {
+     "name": "ck_import_dataset_compatibility",
+     "definition": "CHECK ((compatibility = ANY (ARRAY['zhang_gps_dpsi'::text, 'other'::text])))"
+    },
+    {
+     "name": "ck_import_dataset_name_length",
+     "definition": "CHECK (((length(name) >= 1) AND (length(name) <= 200)))"
+    },
+    {
+     "name": "ck_import_dataset_revision_pos",
+     "definition": "CHECK ((revision >= 1))"
+    },
+    {
+     "name": "ck_import_dataset_staged_expires",
+     "definition": "CHECK (((state <> 'staged'::text) OR (expires_at IS NOT NULL)))"
+    },
+    {
+     "name": "ck_import_dataset_state",
+     "definition": "CHECK ((state = ANY (ARRAY['staged'::text, 'committed'::text, 'expired'::text])))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "import_dataset_project_idx",
+     "definition": "CREATE INDEX import_dataset_project_idx ON public.import_dataset USING btree (project_id, state)"
+    },
+    {
+     "name": "pk_import_dataset",
+     "definition": "CREATE UNIQUE INDEX pk_import_dataset ON public.import_dataset USING btree (dataset_id)"
+    },
+    {
+     "name": "uq_import_dataset_project_dataset",
+     "definition": "CREATE UNIQUE INDEX uq_import_dataset_project_dataset ON public.import_dataset USING btree (project_id, dataset_id)"
+    },
+    {
+     "name": "uq_import_dataset_revision",
+     "definition": "CREATE UNIQUE INDEX uq_import_dataset_revision ON public.import_dataset USING btree (project_id, name, revision)"
+    }
+   ]
+  },
+  "import_observation": {
+   "columns": [
+    [
+     "observation_id",
+     "character varying(36)",
+     true
+    ],
+    [
+     "dataset_id",
+     "character varying(36)",
+     true
+    ],
+    [
+     "row_number",
+     "integer",
+     true
+    ],
+    [
+     "peptide_id",
+     "text",
+     true
+    ],
+    [
+     "wt_sequence",
+     "character(28)",
+     true
+    ],
+    [
+     "position",
+     "integer",
+     true
+    ],
+    [
+     "wt_aa",
+     "character(1)",
+     true
+    ],
+    [
+     "mut_aa",
+     "character(1)",
+     true
+    ],
+    [
+     "replicate_id",
+     "text",
+     true
+    ],
+    [
+     "observed_value",
+     "double precision",
+     false
+    ],
+    [
+     "missing_reason",
+     "text",
+     false
+    ],
+    [
+     "uniprot_acc",
+     "text",
+     false
+    ],
+    [
+     "reference_release",
+     "text",
+     false
+    ],
+    [
+     "start_pos",
+     "integer",
+     false
+    ]
+   ],
+   "pk": [
+    "observation_id"
+   ],
+   "unique": [
+    {
+     "name": "uq_import_observation_key",
+     "columns": [
+      "dataset_id",
+      "wt_sequence",
+      "position",
+      "mut_aa",
+      "replicate_id"
+     ]
+    }
+   ],
+   "fks": [
+    {
+     "name": "fk_import_observation_dataset_id_import_dataset",
+     "columns": [
+      "dataset_id"
+     ],
+     "target": "import_dataset",
+     "target_columns": [
+      "dataset_id"
+     ],
+     "ondelete": "CASCADE"
+    }
+   ],
+   "checks": [
+    {
+     "name": "ck_import_observation_len28",
+     "definition": "CHECK ((length(wt_sequence) = 28))"
+    },
+    {
+     "name": "ck_import_observation_mut_aa",
+     "definition": "CHECK ((mut_aa = ANY (ARRAY['A'::bpchar, 'C'::bpchar, 'D'::bpchar, 'E'::bpchar, 'F'::bpchar, 'G'::bpchar, 'H'::bpchar, 'I'::bpchar, 'K'::bpchar, 'L'::bpchar, 'M'::bpchar, 'N'::bpchar, 'P'::bpchar, 'Q'::bpchar, 'R'::bpchar, 'S'::bpchar, 'T'::bpchar, 'V'::bpchar, 'W'::bpchar, 'Y'::bpchar])))"
+    },
+    {
+     "name": "ck_import_observation_mut_ne_wt",
+     "definition": "CHECK ((mut_aa <> wt_aa))"
+    },
+    {
+     "name": "ck_import_observation_position_range",
+     "definition": "CHECK (((\"position\" >= 1) AND (\"position\" <= 28)))"
+    },
+    {
+     "name": "ck_import_observation_replicate_present",
+     "definition": "CHECK ((length(replicate_id) >= 1))"
+    },
+    {
+     "name": "ck_import_observation_row_pos",
+     "definition": "CHECK ((row_number >= 1))"
+    },
+    {
+     "name": "ck_import_observation_start_pos",
+     "definition": "CHECK (((start_pos IS NULL) OR (start_pos >= 1)))"
+    },
+    {
+     "name": "ck_import_observation_value_or_reason",
+     "definition": "CHECK (((observed_value IS NULL) <> (missing_reason IS NULL)))"
+    },
+    {
+     "name": "ck_import_observation_wt_aa",
+     "definition": "CHECK ((wt_aa = ANY (ARRAY['A'::bpchar, 'C'::bpchar, 'D'::bpchar, 'E'::bpchar, 'F'::bpchar, 'G'::bpchar, 'H'::bpchar, 'I'::bpchar, 'K'::bpchar, 'L'::bpchar, 'M'::bpchar, 'N'::bpchar, 'P'::bpchar, 'Q'::bpchar, 'R'::bpchar, 'S'::bpchar, 'T'::bpchar, 'V'::bpchar, 'W'::bpchar, 'Y'::bpchar])))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "pk_import_observation",
+     "definition": "CREATE UNIQUE INDEX pk_import_observation ON public.import_observation USING btree (observation_id)"
+    },
+    {
+     "name": "uq_import_observation_key",
+     "definition": "CREATE UNIQUE INDEX uq_import_observation_key ON public.import_observation USING btree (dataset_id, wt_sequence, \"position\", mut_aa, replicate_id)"
+    }
+   ]
+  },
+  "job_item": {
+   "columns": [
+    [
+     "job_id",
+     "character varying(36)",
+     true
+    ],
+    [
+     "item_id",
+     "text",
+     true
+    ],
+    [
+     "ordinal",
+     "integer",
+     true
+    ],
+    [
+     "input_id",
+     "text",
+     true
+    ],
+    [
+     "sequence",
+     "text",
+     false
+    ],
+    [
+     "uniprot_acc",
+     "text",
+     false
+    ],
+    [
+     "reference_release",
+     "text",
+     false
+    ],
+    [
+     "tile_index",
+     "integer",
+     false
+    ],
+    [
+     "start_pos",
+     "integer",
+     false
+    ],
+    [
+     "end_pos",
+     "integer",
+     false
+    ],
+    [
+     "state",
+     "text",
+     true
+    ],
+    [
+     "domain_status",
+     "text",
+     false
+    ],
+    [
+     "error",
+     "json",
+     false
+    ],
+    [
+     "lease_owner",
+     "text",
+     false
+    ],
+    [
+     "lease_expires_at",
+     "timestamp with time zone",
+     false
+    ],
+    [
+     "attempts",
+     "integer",
+     true
+    ],
+    [
+     "updated_at",
+     "timestamp with time zone",
+     true
+    ],
+    [
+     "duration_ms",
+     "double precision",
+     false
+    ]
+   ],
+   "pk": [
+    "job_id",
+    "item_id"
+   ],
+   "unique": [
+    {
+     "name": "uq_job_item_job_ordinal",
+     "columns": [
+      "job_id",
+      "ordinal"
+     ]
+    }
+   ],
+   "fks": [
+    {
+     "name": "fk_job_item_job_id_analysis_job",
+     "columns": [
+      "job_id"
+     ],
+     "target": "analysis_job",
+     "target_columns": [
+      "job_id"
+     ],
+     "ondelete": "CASCADE"
+    }
+   ],
+   "checks": [
+    {
+     "name": "ck_job_item_attempts_nonneg",
+     "definition": "CHECK ((attempts >= 0))"
+    },
+    {
+     "name": "ck_job_item_domain_status",
+     "definition": "CHECK (((domain_status IS NULL) OR (domain_status = ANY (ARRAY['measured_in_domain'::text, 'measured_out_of_domain'::text, 'measured_unreliable'::text, 'measured_borderline'::text, 'predicted_in_domain'::text, 'predicted_out_of_domain'::text, 'predicted_borderline'::text, 'unknown'::text]))))"
+    },
+    {
+     "name": "ck_job_item_ordinal_pos",
+     "definition": "CHECK ((ordinal >= 1))"
+    },
+    {
+     "name": "ck_job_item_running_has_lease",
+     "definition": "CHECK (((state <> 'running'::text) OR ((lease_owner IS NOT NULL) AND (lease_expires_at IS NOT NULL))))"
+    },
+    {
+     "name": "ck_job_item_state",
+     "definition": "CHECK ((state = ANY (ARRAY['pending'::text, 'running'::text, 'succeeded'::text, 'refused'::text, 'failed'::text, 'cancelled'::text])))"
+    },
+    {
+     "name": "ck_job_item_tile_formula",
+     "definition": "CHECK (((tile_index IS NULL) OR ((tile_index >= 1) AND (start_pos = (((tile_index - 1) * 23) + 1)) AND (end_pos = (start_pos + 27)))))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "job_item_lease_idx",
+     "definition": "CREATE INDEX job_item_lease_idx ON public.job_item USING btree (lease_expires_at)"
+    },
+    {
+     "name": "job_item_state_idx",
+     "definition": "CREATE INDEX job_item_state_idx ON public.job_item USING btree (job_id, state)"
+    },
+    {
+     "name": "pk_job_item",
+     "definition": "CREATE UNIQUE INDEX pk_job_item ON public.job_item USING btree (job_id, item_id)"
+    },
+    {
+     "name": "uq_job_item_job_ordinal",
+     "definition": "CREATE UNIQUE INDEX uq_job_item_job_ordinal ON public.job_item USING btree (job_id, ordinal)"
+    }
+   ]
+  },
+  "measured_cell": {
+   "columns": [
+    [
+     "tile_id",
+     "bigint",
+     true
+    ],
+    [
+     "position",
+     "integer",
+     true
+    ],
+    [
+     "mut_aa",
+     "character(1)",
+     true
+    ],
+    [
+     "delta_psi",
+     "double precision",
+     true
+    ],
+    [
+     "in_training_set",
+     "boolean",
+     true
+    ],
+    [
+     "source_id",
+     "text",
+     true
+    ]
+   ],
+   "pk": [
+    "tile_id",
+    "position",
+    "mut_aa"
+   ],
+   "unique": [],
+   "fks": [
+    {
+     "name": "fk_measured_cell_source_id_data_source",
+     "columns": [
+      "source_id"
+     ],
+     "target": "data_source",
+     "target_columns": [
+      "source_id"
+     ],
+     "ondelete": null
+    },
+    {
+     "name": "fk_measured_cell_tile_id_tile",
+     "columns": [
+      "tile_id"
+     ],
+     "target": "tile",
+     "target_columns": [
+      "tile_id"
+     ],
+     "ondelete": "CASCADE"
+    }
+   ],
+   "checks": [
+    {
+     "name": "ck_measured_cell_mut_aa",
+     "definition": "CHECK ((mut_aa = ANY (ARRAY['A'::bpchar, 'C'::bpchar, 'D'::bpchar, 'E'::bpchar, 'F'::bpchar, 'G'::bpchar, 'H'::bpchar, 'I'::bpchar, 'K'::bpchar, 'L'::bpchar, 'M'::bpchar, 'N'::bpchar, 'P'::bpchar, 'Q'::bpchar, 'R'::bpchar, 'S'::bpchar, 'T'::bpchar, 'V'::bpchar, 'W'::bpchar, 'Y'::bpchar])))"
+    },
+    {
+     "name": "ck_measured_cell_position_range",
+     "definition": "CHECK (((\"position\" >= 1) AND (\"position\" <= 28)))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "pk_measured_cell",
+     "definition": "CREATE UNIQUE INDEX pk_measured_cell ON public.measured_cell USING btree (tile_id, \"position\", mut_aa)"
+    }
+   ]
+  },
+  "model_comparison": {
+   "columns": [
+    [
+     "comparison_id",
+     "character varying(36)",
+     true
+    ],
+    [
+     "project_id",
+     "character varying(36)",
+     true
+    ],
+    [
+     "analysis_a",
+     "character varying(36)",
+     true
+    ],
+    [
+     "analysis_b",
+     "character varying(36)",
+     true
+    ],
+    [
+     "sequence_sha256",
+     "character(64)",
+     true
+    ],
+    [
+     "metrics",
+     "json",
+     true
+    ],
+    [
+     "disagreements",
+     "json",
+     true
+    ],
+    [
+     "provenance",
+     "json",
+     true
+    ],
+    [
+     "created_at",
+     "timestamp with time zone",
+     true
+    ],
+    [
+     "seq",
+     "bigint",
+     true
+    ]
+   ],
+   "pk": [
+    "comparison_id"
+   ],
+   "unique": [],
+   "fks": [
+    {
+     "name": "fk_model_comparison_project_analysis_a",
+     "columns": [
+      "project_id",
+      "analysis_a"
+     ],
+     "target": "analysis_run",
+     "target_columns": [
+      "project_id",
+      "analysis_id"
+     ],
+     "ondelete": "CASCADE"
+    },
+    {
+     "name": "fk_model_comparison_project_analysis_b",
+     "columns": [
+      "project_id",
+      "analysis_b"
+     ],
+     "target": "analysis_run",
+     "target_columns": [
+      "project_id",
+      "analysis_id"
+     ],
+     "ondelete": "CASCADE"
+    },
+    {
+     "name": "fk_model_comparison_project_id_project",
+     "columns": [
+      "project_id"
+     ],
+     "target": "project",
+     "target_columns": [
+      "project_id"
+     ],
+     "ondelete": "CASCADE"
+    }
+   ],
+   "checks": [
+    {
+     "name": "ck_model_comparison_distinct_analyses",
+     "definition": "CHECK (((analysis_a)::text <> (analysis_b)::text))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "model_comparison_a_idx",
+     "definition": "CREATE INDEX model_comparison_a_idx ON public.model_comparison USING btree (analysis_a)"
+    },
+    {
+     "name": "model_comparison_b_idx",
+     "definition": "CREATE INDEX model_comparison_b_idx ON public.model_comparison USING btree (analysis_b)"
+    },
+    {
+     "name": "model_comparison_project_idx",
+     "definition": "CREATE INDEX model_comparison_project_idx ON public.model_comparison USING btree (project_id, seq, comparison_id)"
+    },
+    {
+     "name": "pk_model_comparison",
+     "definition": "CREATE UNIQUE INDEX pk_model_comparison ON public.model_comparison USING btree (comparison_id)"
+    }
+   ]
+  },
+  "model_version": {
+   "columns": [
+    [
+     "model_id",
+     "text",
+     true
+    ],
+    [
+     "role",
+     "text",
+     true
+    ],
+    [
+     "kind",
+     "text",
+     true
+    ],
+    [
+     "status",
+     "text",
+     true
+    ],
+    [
+     "is_default",
+     "boolean",
+     true
+    ],
+    [
+     "tile_length",
+     "integer",
+     true
+    ],
+    [
+     "feature_spec",
+     "text",
+     true
+    ],
+    [
+     "weights_path",
+     "text",
+     true
+    ],
+    [
+     "weights_sha256",
+     "character(64)",
+     true
+    ],
+    [
+     "event_definition",
+     "text",
+     true
+    ],
+    [
+     "domain_description",
+     "text",
+     true
+    ],
+    [
+     "metrics",
+     "json",
+     true
+    ],
+    [
+     "calibration",
+     "json",
+     false
+    ],
+    [
+     "trained_on_sources",
+     "json",
+     true
+    ],
+    [
+     "evidence_label",
+     "text",
+     true
+    ],
+    [
+     "card_markdown",
+     "text",
+     true
+    ],
+    [
+     "created_at",
+     "timestamp with time zone",
+     true
+    ],
+    [
+     "frozen_at",
+     "timestamp with time zone",
+     false
+    ]
+   ],
+   "pk": [
+    "model_id"
+   ],
+   "unique": [],
+   "fks": [],
+   "checks": [
+    {
+     "name": "ck_model_version_default_is_frozen",
+     "definition": "CHECK (((NOT is_default) OR (status = 'frozen'::text)))"
+    },
+    {
+     "name": "ck_model_version_frozen_has_date",
+     "definition": "CHECK (((status <> 'frozen'::text) OR (frozen_at IS NOT NULL)))"
+    },
+    {
+     "name": "ck_model_version_role",
+     "definition": "CHECK ((role = ANY (ARRAY['effect'::text, 'gate'::text])))"
+    },
+    {
+     "name": "ck_model_version_status",
+     "definition": "CHECK ((status = ANY (ARRAY['candidate'::text, 'frozen'::text, 'retired'::text])))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "model_default_idx",
+     "definition": "CREATE UNIQUE INDEX model_default_idx ON public.model_version USING btree (role) WHERE is_default"
+    },
+    {
+     "name": "pk_model_version",
+     "definition": "CREATE UNIQUE INDEX pk_model_version ON public.model_version USING btree (model_id)"
+    }
+   ]
+  },
+  "prediction_cell": {
+   "columns": [
+    [
+     "run_id",
+     "character varying(36)",
+     true
+    ],
+    [
+     "position",
+     "integer",
+     true
+    ],
+    [
+     "mut_aa",
+     "character(1)",
+     true
+    ],
+    [
+     "score_raw",
+     "double precision",
+     true
+    ],
+    [
+     "prob_calibrated",
+     "double precision",
+     true
+    ],
+    [
+     "rank_in_tile",
+     "integer",
+     true
+    ],
+    [
+     "score_seed_sd",
+     "double precision",
+     false
+    ],
+    [
+     "score_seed_min",
+     "double precision",
+     false
+    ],
+    [
+     "score_seed_max",
+     "double precision",
+     false
+    ]
+   ],
+   "pk": [
+    "run_id",
+    "position",
+    "mut_aa"
+   ],
+   "unique": [],
+   "fks": [
+    {
+     "name": "fk_prediction_cell_run_id_prediction_run",
+     "columns": [
+      "run_id"
+     ],
+     "target": "prediction_run",
+     "target_columns": [
+      "run_id"
+     ],
+     "ondelete": "CASCADE"
+    }
+   ],
+   "checks": [
+    {
+     "name": "ck_prediction_cell_position_range",
+     "definition": "CHECK (((\"position\" >= 1) AND (\"position\" <= 28)))"
+    },
+    {
+     "name": "ck_prediction_cell_prob_range",
+     "definition": "CHECK (((prob_calibrated >= (0)::double precision) AND (prob_calibrated <= (1)::double precision)))"
+    },
+    {
+     "name": "ck_prediction_cell_rank_range",
+     "definition": "CHECK (((rank_in_tile >= 1) AND (rank_in_tile <= 532)))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "pk_prediction_cell",
+     "definition": "CREATE UNIQUE INDEX pk_prediction_cell ON public.prediction_cell USING btree (run_id, \"position\", mut_aa)"
+    }
+   ]
+  },
+  "prediction_run": {
+   "columns": [
+    [
+     "run_id",
+     "character varying(36)",
+     true
+    ],
+    [
+     "input_kind",
+     "text",
+     true
+    ],
+    [
+     "tile_id",
+     "bigint",
+     false
+    ],
+    [
+     "input_sequence",
+     "character(28)",
+     true
+    ],
+    [
+     "model_id",
+     "text",
+     true
+    ],
+    [
+     "gate_model_id",
+     "text",
+     false
+    ],
+    [
+     "domain_status",
+     "text",
+     true
+    ],
+    [
+     "warnings",
+     "json",
+     true
+    ],
+    [
+     "share_token_hash",
+     "character(64)",
+     true
+    ],
+    [
+     "created_at",
+     "timestamp with time zone",
+     true
+    ],
+    [
+     "expires_at",
+     "timestamp with time zone",
+     true
+    ]
+   ],
+   "pk": [
+    "run_id"
+   ],
+   "unique": [
+    {
+     "name": "uq_prediction_run_share_token_hash",
+     "columns": [
+      "share_token_hash"
+     ]
+    }
+   ],
+   "fks": [
+    {
+     "name": "fk_prediction_run_gate_model_id_model_version",
+     "columns": [
+      "gate_model_id"
+     ],
+     "target": "model_version",
+     "target_columns": [
+      "model_id"
+     ],
+     "ondelete": null
+    },
+    {
+     "name": "fk_prediction_run_model_id_model_version",
+     "columns": [
+      "model_id"
+     ],
+     "target": "model_version",
+     "target_columns": [
+      "model_id"
+     ],
+     "ondelete": null
+    },
+    {
+     "name": "fk_prediction_run_tile_id_tile",
+     "columns": [
+      "tile_id"
+     ],
+     "target": "tile",
+     "target_columns": [
+      "tile_id"
+     ],
+     "ondelete": null
+    }
+   ],
+   "checks": [
+    {
+     "name": "ck_prediction_run_expiry_after_creation",
+     "definition": "CHECK ((expires_at > created_at))"
+    },
+    {
+     "name": "ck_prediction_run_input_kind",
+     "definition": "CHECK ((input_kind = ANY (ARRAY['sequence'::text, 'uniprot_tile'::text])))"
+    },
+    {
+     "name": "ck_prediction_run_len28",
+     "definition": "CHECK ((length(input_sequence) = 28))"
+    },
+    {
+     "name": "ck_prediction_run_ttl_30d",
+     "definition": "CHECK ((expires_at <= (created_at + '30 days'::interval)))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "pk_prediction_run",
+     "definition": "CREATE UNIQUE INDEX pk_prediction_run ON public.prediction_run USING btree (run_id)"
+    },
+    {
+     "name": "prediction_run_expiry_idx",
+     "definition": "CREATE INDEX prediction_run_expiry_idx ON public.prediction_run USING btree (expires_at)"
+    },
+    {
+     "name": "uq_prediction_run_share_token_hash",
+     "definition": "CREATE UNIQUE INDEX uq_prediction_run_share_token_hash ON public.prediction_run USING btree (share_token_hash)"
+    }
+   ]
+  },
+  "project": {
+   "columns": [
+    [
+     "project_id",
+     "character varying(36)",
+     true
+    ],
+    [
+     "name",
+     "text",
+     true
+    ],
+    [
+     "description",
+     "text",
+     true
+    ],
+    [
+     "deletion_state",
+     "text",
+     true
+    ],
+    [
+     "created_at",
+     "timestamp with time zone",
+     true
+    ],
+    [
+     "updated_at",
+     "timestamp with time zone",
+     true
+    ],
+    [
+     "owner_id",
+     "character varying(36)",
+     false
+    ]
+   ],
+   "pk": [
+    "project_id"
+   ],
+   "unique": [],
+   "fks": [
+    {
+     "name": "fk_project_owner_id_app_user",
+     "columns": [
+      "owner_id"
+     ],
+     "target": "app_user",
+     "target_columns": [
+      "user_id"
+     ],
+     "ondelete": null
+    }
+   ],
+   "checks": [
+    {
+     "name": "ck_project_deletion_state",
+     "definition": "CHECK ((deletion_state = ANY (ARRAY['active'::text, 'deleting'::text])))"
+    },
+    {
+     "name": "ck_project_name_length",
+     "definition": "CHECK (((length(name) >= 1) AND (length(name) <= 200)))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "pk_project",
+     "definition": "CREATE UNIQUE INDEX pk_project ON public.project USING btree (project_id)"
+    },
+    {
+     "name": "project_owner_idx",
+     "definition": "CREATE INDEX project_owner_idx ON public.project USING btree (owner_id, updated_at)"
+    },
+    {
+     "name": "project_updated_idx",
+     "definition": "CREATE INDEX project_updated_idx ON public.project USING btree (updated_at, project_id)"
+    }
+   ]
+  },
+  "project_member": {
+   "columns": [
+    [
+     "project_id",
+     "character varying(36)",
+     true
+    ],
+    [
+     "user_id",
+     "character varying(36)",
+     true
+    ],
+    [
+     "role",
+     "text",
+     true
+    ],
+    [
+     "state",
+     "text",
+     true
+    ],
+    [
+     "invited_by",
+     "character varying(36)",
+     false
+    ],
+    [
+     "created_at",
+     "timestamp with time zone",
+     true
+    ],
+    [
+     "accepted_at",
+     "timestamp with time zone",
+     false
+    ]
+   ],
+   "pk": [
+    "project_id",
+    "user_id"
+   ],
+   "unique": [],
+   "fks": [
+    {
+     "name": "fk_project_member_invited_by_app_user",
+     "columns": [
+      "invited_by"
+     ],
+     "target": "app_user",
+     "target_columns": [
+      "user_id"
+     ],
+     "ondelete": "SET NULL"
+    },
+    {
+     "name": "fk_project_member_project_id_project",
+     "columns": [
+      "project_id"
+     ],
+     "target": "project",
+     "target_columns": [
+      "project_id"
+     ],
+     "ondelete": "CASCADE"
+    },
+    {
+     "name": "fk_project_member_user_id_app_user",
+     "columns": [
+      "user_id"
+     ],
+     "target": "app_user",
+     "target_columns": [
+      "user_id"
+     ],
+     "ondelete": "CASCADE"
+    }
+   ],
+   "checks": [
+    {
+     "name": "ck_project_member_accepted_when_active",
+     "definition": "CHECK (((state = 'active'::text) = (accepted_at IS NOT NULL)))"
+    },
+    {
+     "name": "ck_project_member_role",
+     "definition": "CHECK ((role = ANY (ARRAY['editor'::text, 'viewer'::text])))"
+    },
+    {
+     "name": "ck_project_member_state",
+     "definition": "CHECK ((state = ANY (ARRAY['pending'::text, 'active'::text])))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "pk_project_member",
+     "definition": "CREATE UNIQUE INDEX pk_project_member ON public.project_member USING btree (project_id, user_id)"
+    },
+    {
+     "name": "project_member_user_idx",
+     "definition": "CREATE INDEX project_member_user_idx ON public.project_member USING btree (user_id, state)"
+    }
+   ]
+  },
+  "protein": {
+   "columns": [
+    [
+     "uniprot_acc",
+     "text",
+     true
+    ],
+    [
+     "gene_symbol",
+     "text",
+     false
+    ],
+    [
+     "protein_name",
+     "text",
+     false
+    ],
+    [
+     "length",
+     "integer",
+     true
+    ],
+    [
+     "sequence",
+     "text",
+     true
+    ],
+    [
+     "uniprot_release",
+     "text",
+     true
+    ],
+    [
+     "source_id",
+     "text",
+     true
+    ]
+   ],
+   "pk": [
+    "uniprot_acc"
+   ],
+   "unique": [],
+   "fks": [
+    {
+     "name": "fk_protein_source_id_data_source",
+     "columns": [
+      "source_id"
+     ],
+     "target": "data_source",
+     "target_columns": [
+      "source_id"
+     ],
+     "ondelete": null
+    }
+   ],
+   "checks": [
+    {
+     "name": "ck_protein_length_matches",
+     "definition": "CHECK ((length = length(sequence)))"
+    },
+    {
+     "name": "ck_protein_length_pos",
+     "definition": "CHECK ((length > 0))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "pk_protein",
+     "definition": "CREATE UNIQUE INDEX pk_protein ON public.protein USING btree (uniprot_acc)"
+    },
+    {
+     "name": "protein_gene_idx",
+     "definition": "CREATE INDEX protein_gene_idx ON public.protein USING btree (gene_symbol)"
+    }
+   ]
+  },
+  "tile": {
+   "columns": [
+    [
+     "tile_id",
+     "bigint",
+     true
+    ],
+    [
+     "uniprot_acc",
+     "text",
+     true
+    ],
+    [
+     "tile_index",
+     "integer",
+     true
+    ],
+    [
+     "start_pos",
+     "integer",
+     true
+    ],
+    [
+     "end_pos",
+     "integer",
+     true
+    ],
+    [
+     "sequence",
+     "character(28)",
+     true
+    ],
+    [
+     "scorable",
+     "boolean",
+     true
+    ],
+    [
+     "screen_peptide_id",
+     "text",
+     false
+    ],
+    [
+     "psi_wt_measured",
+     "double precision",
+     false
+    ],
+    [
+     "reads_measured",
+     "double precision",
+     false
+    ],
+    [
+     "psi_wt_predicted",
+     "double precision",
+     false
+    ],
+    [
+     "psi_wt_predicted_by",
+     "text",
+     false
+    ],
+    [
+     "domain_status",
+     "text",
+     true
+    ],
+    [
+     "source_id",
+     "text",
+     true
+    ]
+   ],
+   "pk": [
+    "tile_id"
+   ],
+   "unique": [
+    {
+     "name": "uq_tile_uniprot_acc",
+     "columns": [
+      "uniprot_acc",
+      "tile_index"
+     ]
+    }
+   ],
+   "fks": [
+    {
+     "name": "fk_tile_psi_wt_predicted_by_model_version",
+     "columns": [
+      "psi_wt_predicted_by"
+     ],
+     "target": "model_version",
+     "target_columns": [
+      "model_id"
+     ],
+     "ondelete": null
+    },
+    {
+     "name": "fk_tile_source_id_data_source",
+     "columns": [
+      "source_id"
+     ],
+     "target": "data_source",
+     "target_columns": [
+      "source_id"
+     ],
+     "ondelete": null
+    },
+    {
+     "name": "fk_tile_uniprot_acc_protein",
+     "columns": [
+      "uniprot_acc"
+     ],
+     "target": "protein",
+     "target_columns": [
+      "uniprot_acc"
+     ],
+     "ondelete": "CASCADE"
+    }
+   ],
+   "checks": [
+    {
+     "name": "ck_tile_domain_status",
+     "definition": "CHECK ((domain_status = ANY (ARRAY['measured_in_domain'::text, 'measured_out_of_domain'::text, 'measured_unreliable'::text, 'measured_borderline'::text, 'predicted_in_domain'::text, 'predicted_out_of_domain'::text, 'predicted_borderline'::text, 'unknown'::text])))"
+    },
+    {
+     "name": "ck_tile_end_formula",
+     "definition": "CHECK ((end_pos = (start_pos + 27)))"
+    },
+    {
+     "name": "ck_tile_index_pos",
+     "definition": "CHECK ((tile_index >= 1))"
+    },
+    {
+     "name": "ck_tile_len28",
+     "definition": "CHECK ((length(sequence) = 28))"
+    },
+    {
+     "name": "ck_tile_measured_backed",
+     "definition": "CHECK (((domain_status !~~ 'measured_%'::text) OR (psi_wt_measured IS NOT NULL) OR (domain_status = 'measured_unreliable'::text)))"
+    },
+    {
+     "name": "ck_tile_predicted_backed",
+     "definition": "CHECK (((domain_status !~~ 'predicted_%'::text) OR ((psi_wt_predicted IS NOT NULL) AND (psi_wt_predicted_by IS NOT NULL))))"
+    },
+    {
+     "name": "ck_tile_reads_nonneg",
+     "definition": "CHECK (((reads_measured IS NULL) OR (reads_measured >= (0)::double precision)))"
+    },
+    {
+     "name": "ck_tile_scorable_or_unknown",
+     "definition": "CHECK ((scorable OR (domain_status = 'unknown'::text)))"
+    },
+    {
+     "name": "ck_tile_start_formula",
+     "definition": "CHECK ((start_pos = (((tile_index - 1) * 23) + 1)))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "pk_tile",
+     "definition": "CREATE UNIQUE INDEX pk_tile ON public.tile USING btree (tile_id)"
+    },
+    {
+     "name": "tile_domain_idx",
+     "definition": "CREATE INDEX tile_domain_idx ON public.tile USING btree (uniprot_acc, domain_status)"
+    },
+    {
+     "name": "tile_screen_idx",
+     "definition": "CREATE INDEX tile_screen_idx ON public.tile USING btree (screen_peptide_id) WHERE (screen_peptide_id IS NOT NULL)"
+    },
+    {
+     "name": "uq_tile_uniprot_acc",
+     "definition": "CREATE UNIQUE INDEX uq_tile_uniprot_acc ON public.tile USING btree (uniprot_acc, tile_index)"
+    }
+   ]
+  },
+  "uniprot_feature": {
+   "columns": [
+    [
+     "snapshot_id",
+     "character varying(36)",
+     true
+    ],
+    [
+     "uniprot_acc",
+     "text",
+     true
+    ],
+    [
+     "feature_index",
+     "integer",
+     true
+    ],
+    [
+     "kind",
+     "text",
+     true
+    ],
+    [
+     "start_pos",
+     "integer",
+     true
+    ],
+    [
+     "end_pos",
+     "integer",
+     true
+    ],
+    [
+     "note",
+     "text",
+     false
+    ],
+    [
+     "evidence",
+     "text",
+     false
+    ],
+    [
+     "source_id",
+     "text",
+     true
+    ]
+   ],
+   "pk": [
+    "snapshot_id",
+    "uniprot_acc",
+    "feature_index"
+   ],
+   "unique": [],
+   "fks": [
+    {
+     "name": "fk_uniprot_feature_protein",
+     "columns": [
+      "uniprot_acc"
+     ],
+     "target": "protein",
+     "target_columns": [
+      "uniprot_acc"
+     ],
+     "ondelete": "CASCADE"
+    },
+    {
+     "name": "fk_uniprot_feature_snapshot",
+     "columns": [
+      "snapshot_id"
+     ],
+     "target": "feature_snapshot",
+     "target_columns": [
+      "snapshot_id"
+     ],
+     "ondelete": "CASCADE"
+    },
+    {
+     "name": "fk_uniprot_feature_source",
+     "columns": [
+      "source_id"
+     ],
+     "target": "data_source",
+     "target_columns": [
+      "source_id"
+     ],
+     "ondelete": null
+    }
+   ],
+   "checks": [
+    {
+     "name": "ck_uniprot_feature_end_after_start",
+     "definition": "CHECK ((end_pos >= start_pos))"
+    },
+    {
+     "name": "ck_uniprot_feature_index_pos",
+     "definition": "CHECK ((feature_index >= 1))"
+    },
+    {
+     "name": "ck_uniprot_feature_kind",
+     "definition": "CHECK ((kind = ANY (ARRAY['Modified residue'::text, 'Cross-link'::text, 'Region'::text, 'Motif'::text, 'Domain'::text, 'Compositional bias'::text])))"
+    },
+    {
+     "name": "ck_uniprot_feature_start_pos_pos",
+     "definition": "CHECK ((start_pos >= 1))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "pk_uniprot_feature",
+     "definition": "CREATE UNIQUE INDEX pk_uniprot_feature ON public.uniprot_feature USING btree (snapshot_id, uniprot_acc, feature_index)"
+    },
+    {
+     "name": "uniprot_feature_pos_idx",
+     "definition": "CREATE INDEX uniprot_feature_pos_idx ON public.uniprot_feature USING btree (uniprot_acc, start_pos)"
+    }
+   ]
+  },
+  "usage_daily": {
+   "columns": [
+    [
+     "day",
+     "date",
+     true
+    ],
+    [
+     "endpoint",
+     "text",
+     true
+    ],
+    [
+     "model_id",
+     "text",
+     true
+    ],
+    [
+     "n_requests",
+     "integer",
+     true
+    ],
+    [
+     "n_errors",
+     "integer",
+     true
+    ]
+   ],
+   "pk": [
+    "day",
+    "endpoint",
+    "model_id"
+   ],
+   "unique": [],
+   "fks": [],
+   "checks": [],
+   "indexes": [
+    {
+     "name": "pk_usage_daily",
+     "definition": "CREATE UNIQUE INDEX pk_usage_daily ON public.usage_daily USING btree (day, endpoint, model_id)"
+    }
+   ]
+  },
+  "user_quota": {
+   "columns": [
+    [
+     "user_id",
+     "character varying(36)",
+     true
+    ],
+    [
+     "max_projects",
+     "integer",
+     false
+    ],
+    [
+     "max_jobs_per_day",
+     "integer",
+     false
+    ],
+    [
+     "max_items_per_job",
+     "integer",
+     false
+    ],
+    [
+     "max_storage_bytes",
+     "bigint",
+     false
+    ],
+    [
+     "updated_at",
+     "timestamp with time zone",
+     true
+    ]
+   ],
+   "pk": [
+    "user_id"
+   ],
+   "unique": [],
+   "fks": [
+    {
+     "name": "fk_user_quota_user_id_app_user",
+     "columns": [
+      "user_id"
+     ],
+     "target": "app_user",
+     "target_columns": [
+      "user_id"
+     ],
+     "ondelete": "CASCADE"
+    }
+   ],
+   "checks": [
+    {
+     "name": "ck_user_quota_limits_nonneg",
+     "definition": "CHECK ((((max_projects IS NULL) OR (max_projects >= 0)) AND ((max_jobs_per_day IS NULL) OR (max_jobs_per_day >= 0)) AND ((max_items_per_job IS NULL) OR (max_items_per_job >= 0)) AND ((max_storage_bytes IS NULL) OR (max_storage_bytes >= 0))))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "pk_user_quota",
+     "definition": "CREATE UNIQUE INDEX pk_user_quota ON public.user_quota USING btree (user_id)"
+    }
+   ]
+  },
+  "user_session": {
+   "columns": [
+    [
+     "session_id_hash",
+     "character(64)",
+     true
+    ],
+    [
+     "user_id",
+     "character varying(36)",
+     true
+    ],
+    [
+     "created_at",
+     "timestamp with time zone",
+     true
+    ],
+    [
+     "expires_at",
+     "timestamp with time zone",
+     true
+    ],
+    [
+     "last_seen_at",
+     "timestamp with time zone",
+     true
+    ],
+    [
+     "user_agent_hash",
+     "character(64)",
+     false
+    ]
+   ],
+   "pk": [
+    "session_id_hash"
+   ],
+   "unique": [],
+   "fks": [
+    {
+     "name": "fk_user_session_user_id_app_user",
+     "columns": [
+      "user_id"
+     ],
+     "target": "app_user",
+     "target_columns": [
+      "user_id"
+     ],
+     "ondelete": "CASCADE"
+    }
+   ],
+   "checks": [
+    {
+     "name": "ck_user_session_expiry_after_creation",
+     "definition": "CHECK ((expires_at > created_at))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "pk_user_session",
+     "definition": "CREATE UNIQUE INDEX pk_user_session ON public.user_session USING btree (session_id_hash)"
+    },
+    {
+     "name": "user_session_expiry_idx",
+     "definition": "CREATE INDEX user_session_expiry_idx ON public.user_session USING btree (expires_at)"
+    },
+    {
+     "name": "user_session_user_idx",
+     "definition": "CREATE INDEX user_session_user_idx ON public.user_session USING btree (user_id)"
+    }
+   ]
+  },
+  "worker_heartbeat": {
+   "columns": [
+    [
+     "owner",
+     "text",
+     true
+    ],
+    [
+     "started_at",
+     "timestamp with time zone",
+     true
+    ],
+    [
+     "last_seen_at",
+     "timestamp with time zone",
+     true
+    ],
+    [
+     "stopped_at",
+     "timestamp with time zone",
+     false
+    ],
+    [
+     "items_done",
+     "integer",
+     true
+    ]
+   ],
+   "pk": [
+    "owner"
+   ],
+   "unique": [],
+   "fks": [],
+   "checks": [
+    {
+     "name": "ck_worker_heartbeat_items_nonneg",
+     "definition": "CHECK ((items_done >= 0))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "pk_worker_heartbeat",
+     "definition": "CREATE UNIQUE INDEX pk_worker_heartbeat ON public.worker_heartbeat USING btree (owner)"
+    }
+   ]
+  }
+ }
+}

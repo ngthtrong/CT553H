@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1000 568" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="training-c-final-title training-c-final-desc" id="training-c-final-root">
+<title id="training-c-final-title">Training pipeline, C: final training once on all of W</title>
+<desc id="training-c-final-desc">Six steps: protocol locked first, final refit on all of W, seed ensemble, three-class calibrator, final model, and the held-out source T scored once after training.</desc>
+<defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #training-c-final-root { --color-paper: #f5f5f5; --color-ink: #2d3142; --color-muted: #4f5d75; --color-accent: #bf4520;
+      --font-sans: 'Geist', system-ui, sans-serif; --font-serif: 'Instrument Serif', 'Noto Serif', serif; --font-mono: 'Geist Mono', ui-monospace, monospace; }
+      #training-c-final-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #training-c-final-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#training-c-final-root .diagram-container { overflow-x: visible; }
+}</style>
+<marker id="training-c-final-training-c-final-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+<marker id="training-c-final-training-c-final-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+<marker id="training-c-final-training-c-final-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#f5f5f5"/>
+
+<path d="M342,86 L370,86" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#training-c-final-training-c-final-arrow)"/>
+<path d="M700,86 L728,86" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#training-c-final-training-c-final-arrow)"/>
+<path d="M858.0,166 L858.0,276" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#training-c-final-training-c-final-arrow)"/>
+<path d="M728,336 L700,336" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#training-c-final-training-c-final-arrow)"/>
+<path d="M370,336 L342,336" fill="none" stroke="#4f5d75" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#training-c-final-training-c-final-arrow)"/>
+<rect x="12" y="16" width="330" height="154" rx="6" fill="#f5f5f5"/>
+<rect x="12" y="16" width="330" height="154" rx="6" fill="#bf4520" stroke="#bf4520" stroke-width="1.4" fill-opacity="0.08"/>
+<text x="24" y="46" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">1 · Protocol locked first</text>
+<text x="24" y="70" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Recipes, endpoint and two contrasts fixed</text>
+<text x="24" y="88" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">before any LoRA prediction on T</text>
+<text x="24" y="110" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">The plan is recorded with its own hash</text>
+<text x="24" y="132" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Arm D chosen after development results,</text>
+<text x="24" y="150" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">before any transfer result</text>
+<rect x="370" y="16" width="330" height="216" rx="6" fill="#f5f5f5"/>
+<rect x="370" y="16" width="330" height="216" rx="6" fill="#2d3142" stroke="#2d3142" stroke-width="1.2" fill-opacity="0.05"/>
+<rect x="374" y="20" width="322" height="208" rx="3" fill="none" stroke="#4f5d75" stroke-width="0.7"/>
+<text x="382" y="46" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">2 · Final refit on all of W</text>
+<text x="382" y="70" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">LoRA-D and frozen-D, seeds 17, 29, 43</text>
+<text x="382" y="92" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Fresh start from pinned ESM-2 35M</text>
+<text x="382" y="110" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">(revision 6fbf070e65b0)</text>
+<text x="382" y="132" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">LoRA rank 8, alpha 16, on attention query</text>
+<text x="382" y="150" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">and value</text>
+<text x="382" y="172" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Epochs = median over development folds:</text>
+<text x="382" y="190" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">LoRA 2/2/2, frozen 1/2/2</text>
+<text x="382" y="212" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">No early stopping, no validation frame</text>
+<rect x="728" y="16" width="260" height="150" rx="6" fill="#f5f5f5"/>
+<rect x="728" y="16" width="260" height="150" rx="6" fill="#2d3142" stroke="#2d3142" stroke-width="1.2" fill-opacity="0.05"/>
+<rect x="732" y="20" width="252" height="142" rx="3" fill="none" stroke="#4f5d75" stroke-width="0.7"/>
+<text x="740" y="46" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">3 · Seed ensemble</text>
+<text x="740" y="70" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Mean of the 3 raw ΔPSI</text>
+<text x="740" y="88" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">predictions</text>
+<text x="740" y="110" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">One raw score per seed; the</text>
+<text x="740" y="128" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">mean score goes to the</text>
+<text x="740" y="146" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">calibrator</text>
+<rect x="728" y="276" width="260" height="214" rx="6" fill="#f5f5f5"/>
+<rect x="728" y="276" width="260" height="214" rx="6" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="1.2" fill-opacity="0.10"/>
+<text x="740" y="306" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">4 · Three-class</text>
+<text x="740" y="326" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">calibrator</text>
+<text x="740" y="350" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Multinomial logistic fit on the</text>
+<text x="740" y="368" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">3-seed OOF of W</text>
+<text x="740" y="390" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Classes: ΔPSI ≤ −1, (−1, 1),</text>
+<text x="740" y="408" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">≥ 1</text>
+<text x="740" y="430" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Applied once to the ensemble</text>
+<text x="740" y="452" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Fit population recorded; zero T</text>
+<text x="740" y="470" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">cells asserted in every fit</text>
+<rect x="370" y="276" width="330" height="176" rx="6" fill="#f5f5f5"/>
+<rect x="370" y="276" width="330" height="176" rx="6" fill="#bf4520" stroke="#bf4520" stroke-width="1.4" fill-opacity="0.08"/>
+<text x="382" y="306" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">5 · Final model</text>
+<text x="382" y="330" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">ΔPSI estimate + class probabilities</text>
+<text x="382" y="352" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Model card: IDs, hashes, base revision, 3</text>
+<text x="382" y="370" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">LoRA-D checkpoints</text>
+<text x="382" y="392" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Checkpoint reload parity check</text>
+<text x="382" y="414" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Parity across runtimes: max difference</text>
+<text x="382" y="432" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">3.0e-06 (tolerance 1e-5)</text>
+<rect x="12" y="276" width="330" height="232" rx="6" fill="#f5f5f5"/>
+<rect x="12" y="276" width="330" height="232" rx="6" fill="#2d3142" stroke="#2d3142" stroke-width="1.2" stroke-dasharray="5,4" fill-opacity="0.02" stroke-opacity="0.55"/>
+<text x="24" y="306" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">6 · After training: T scored</text>
+<text x="24" y="326" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">once</text>
+<text x="24" y="350" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Evaluation only; T never fits or tunes</text>
+<text x="24" y="368" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">anything</text>
+<text x="24" y="390" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">T: 1,410 peptides, 39,234 cells, 730</text>
+<text x="24" y="408" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">groups</text>
+<text x="24" y="430" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Two prespecified contrasts: LoRA-D vs</text>
+<text x="24" y="448" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">frozen-D, and vs the locked ridge W5-D</text>
+<text x="24" y="470" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">T was examined in earlier work: post-hoc</text>
+<text x="24" y="488" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">transfer</text>
+<line x1="14" y1="528" x2="986" y2="528" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.10"/>
+<rect x="14" y="540" width="32" height="16" rx="3" fill="#bf4520" stroke="#bf4520" stroke-width="1.4" fill-opacity="0.08"/>
+<text x="56" y="553" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">locked decision, final output</text>
+<rect x="292" y="540" width="32" height="16" rx="3" fill="#2d3142" stroke="#2d3142" stroke-width="1.2" fill-opacity="0.05"/>
+<rect x="295" y="543" width="26" height="10" rx="2" fill="none" stroke="#4f5d75" stroke-width="0.7"/>
+<text x="334" y="553" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">trained weights</text>
+<rect x="473" y="540" width="32" height="16" rx="3" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="1.2" fill-opacity="0.10"/>
+<text x="515" y="553" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">development / OOF</text>
+<rect x="668" y="540" width="32" height="16" rx="3" fill="#2d3142" stroke="#2d3142" stroke-width="1.2" stroke-dasharray="5,4" fill-opacity="0.02" stroke-opacity="0.55"/>
+<text x="710" y="553" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">held-out source T</text>
+</svg>

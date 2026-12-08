@@ -28,7 +28,8 @@ saturation-overlap subsets; overlapping scanning groups do not supply transfer-t
 Five outer folds and seeds 17, 29 and 43 share the evaluation cells. Training is either restricted
 to $\mathrm{PSI}_{\mathrm{WT}}\le4$, uses the full range, or uses the full range balanced first by
 WT-PSI stratum and then by peptide. Inner validation covers the full range in all three arms;
-therefore the restricted arm is not entirely unexposed to high-PSI labels during model selection.
+therefore the restricted arm is not entirely unexposed to high-PSI labels during model selection:
+\nInnerHighLow{} to \nInnerHighHigh{}\% of the peptide-fold pairs that serve as inner validation have a WT PSI above 4.
 Scaling, PCA and hyperparameter selection remain inside the applicable training split. This protocol
 was designed after earlier results were known and is an extension for development, not an independent
 preregistration. It defines a new evaluation population rather than expanding the old 91-peptide test.

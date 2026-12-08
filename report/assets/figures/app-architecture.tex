@@ -14,43 +14,45 @@
            svctitle/.style={font=\footnotesize\bfseries, anchor=north west, inner sep=1pt},
            svctext/.style={font=\scriptsize, align=left, anchor=north west, inner sep=1pt},
            vol/.style={cylinder, shape border rotate=90, aspect=0.25, draw=oiGrey, fill=oiGrey!12,
-                       minimum width=2.2cm, minimum height=0.9cm, align=center, font=\scriptsize},
+                       minimum width=2.0cm, minimum height=0.9cm, align=center, font=\scriptsize},
            lbl/.style={font=\scriptsize, fill=white, inner sep=1.2pt},
            sm/.style={scale=0.8}}
+  % Layout (redrawn for legibility): one row of services on top, the worker below the API, the volumes
+  % in a group below the worker, the one-off ETL in the left column. Every arrow has at least 1 cm.
   % ---------------- boundaries
-  \draw[oiGrey, rounded corners=8pt, line width=0.8pt] (-0.4,1.6) rectangle (15.05,-8.0);
-  \node[font=\scriptsize\bfseries, text=oiGrey, anchor=north west] at (-0.3,1.55) {one local computer};
-  \draw[oiBlue, dashed, rounded corners=8pt, line width=0.7pt] (3.05,1.15) rectangle (14.9,-7.85);
-  \pic[scale=0.9] at (3.55,0.82) {logo-docker};
-  \node[font=\scriptsize\bfseries, text=oiBlue, anchor=west] at (3.85,0.82) {Docker Compose, network \texttt{internal}};
+  \draw[oiGrey, rounded corners=8pt, line width=0.8pt] (-0.2,1.6) rectangle (15.15,-10.5);
+  \node[font=\scriptsize\bfseries, text=oiGrey, anchor=north west] at (-0.1,1.55) {one local computer};
+  \draw[oiBlue, dashed, rounded corners=8pt, line width=0.7pt] (2.65,1.15) rectangle (15.0,-10.25);
+  \pic[scale=0.9] at (3.15,0.82) {logo-docker};
+  \node[font=\scriptsize\bfseries, text=oiBlue, anchor=west] at (3.45,0.82) {Docker Compose, network \texttt{internal}};
 
   % ---------------- browser
-  \node[svc, minimum width=2.6cm, minimum height=3.0cm] (browser) at (1.2,-1.3) {};
+  \node[svc, minimum width=2.0cm, minimum height=3.0cm] (browser) at (1.0,-1.3) {};
   \node[svctitle] at ($(browser.north west)+(0.1,-0.1)$) {Browser};
-  \node[svctext, text width=2.35cm] at ($(browser.north west)+(0.1,-0.55)$)
+  \node[svctext, text width=1.75cm] at ($(browser.north west)+(0.1,-0.55)$)
        {interface built with React, TypeScript and Vite};
   \foreach \l [count=\k] in {react,typescript,vite} \pic[sm] at ($(browser.south west)+(-0.15+0.6*\k,0.38)$) {logo-\l};
 
   % ---------------- web
-  \node[svc, minimum width=2.5cm, minimum height=3.0cm] (web) at (4.9,-1.3) {};
+  \node[svc, minimum width=2.0cm, minimum height=3.0cm] (web) at (4.3,-1.3) {};
   \node[svctitle] at ($(web.north west)+(0.1,-0.1)$) {web};
-  \node[svctext, text width=2.25cm] at ($(web.north west)+(0.1,-0.55)$)
+  \node[svctext, text width=1.75cm] at ($(web.north west)+(0.1,-0.55)$)
        {nginx: built interface, CSP headers, proxy for \texttt{/v1}};
   \pic[sm] at ($(web.south east)+(-0.42,0.38)$) {logo-nginx};
   \draw[<->, line width=0.8pt] (browser.east) -- node[lbl, above=3pt] {HTTP} (web.west);
-  \node[font=\tiny, text=oiBlue, fill=white, inner sep=1pt, rotate=90] at (3.05,-2.3) {only port: 127.0.0.1:8080};
+  \node[font=\tiny, text=oiBlue, fill=white, inner sep=1pt, rotate=90] at (2.65,-3.0) {only port: 127.0.0.1:8080};
 
   % ---------------- api
-  \node[svc, minimum width=4.7cm, minimum height=3.75cm] (api) at (8.95,-1.3) {};
+  \node[svc, minimum width=4.8cm, minimum height=3.75cm] (api) at (8.9,-1.3) {};
   \node[svctitle] at ($(api.north west)+(0.1,-0.1)$) {api};
   \pic[sm] at ($(api.north east)+(-0.98,-0.33)$) {logo-fastapi};
   \pic[sm] at ($(api.north east)+(-0.38,-0.33)$) {logo-python};
   \node[draw, fill=oiGreen!18, rounded corners=1pt, anchor=north west, minimum width=0.42cm, minimum height=2.75cm,
         inner sep=0pt] (rules) at ($(api.north west)+(0.1,-0.7)$) {};
   \node[rotate=90, font=\scriptsize] at (rules.center) {access rules};
-  \node[block, anchor=north west, text width=1.75cm, align=left, fill=oiSky!12] (routers) at ($(api.north west)+(0.62,-0.7)$)
+  \node[block, anchor=north west, text width=1.6cm, align=left, fill=oiSky!12] (routers) at ($(api.north west)+(0.62,-0.7)$)
        {routers:\\predict, jobs,\\projects,\\datasets,\\exports,\\models,\\accounts,\\admin};
-  \node[block, anchor=north west, text width=1.95cm, align=left, fill=oiOrange!12] (infer) at ($(api.north west)+(2.62,-0.7)$)
+  \node[block, anchor=north west, text width=1.85cm, align=left, fill=oiOrange!12] (infer) at ($(api.north west)+(2.55,-0.7)$)
        {inference:\\ridge and LoRA-D,\\calibrators,\\domain gate,\\score cache};
   \pic[sm] at ($(infer.south west)+(0.35,-0.32)$) {logo-numpy};
   \pic[sm] at ($(infer.south west)+(0.95,-0.32)$) {logo-pytorch};
@@ -58,40 +60,42 @@
   \draw[->] (routers) -- (infer);
   \draw[<->, line width=0.8pt] (web.east) -- node[lbl, above=3pt] {proxy} (web.east -| rules.west);
 
-  % ---------------- worker
-  \node[svc, minimum width=4.7cm, minimum height=1.75cm] (worker2) at (9.07,-4.72) {};
-  \node[svc, minimum width=4.7cm, minimum height=1.75cm] (worker) at (8.95,-4.6) {};
+  % ---------------- database (right column)
+  \node[cylinder, shape border rotate=90, aspect=0.18, draw=oiBlue, fill=oiSky!20, minimum width=2.0cm,
+        minimum height=3.4cm, align=center, font=\scriptsize] (db) at (13.4,-3.1)
+       {\textbf{db}\\[2pt]PostgreSQL 16\\[2pt]reference,\\workspace,\\import tables\\[2pt]SQLite:\\tests, dev};
+  \pic[sm] at ($(db.north)+(-0.35,0.4)$) {logo-postgresql};
+  \pic[sm] at ($(db.north)+(0.35,0.4)$) {logo-sqlite};
+  \draw[<->, line width=0.8pt] (11.3,-2.1) -- node[lbl, above=3pt] {SQL} (db.west |- 0,-2.1);
+
+  % ---------------- worker (below the api)
+  \node[svc, minimum width=4.8cm, minimum height=2.0cm] (worker2) at (9.02,-5.32) {};
+  \node[svc, minimum width=4.8cm, minimum height=2.0cm] (worker) at (8.9,-5.2) {};
   \node[svctitle] at ($(worker.north west)+(0.1,-0.1)$) {worker \textnormal{(one or more)}};
   \node[svctext, text width=3.75cm] at ($(worker.north west)+(0.1,-0.42)$)
        {same image as api;\\leases items, reports a\\heartbeat, writes each\\result once};
   \pic[sm] at ($(worker.south east)+(-0.4,0.35)$) {logo-python};
-  \draw[dashed, oiGrey] (api.south) -- node[lbl, right=2pt, font=\tiny] {no direct call} (worker.north);
+  \draw[dashed, oiGrey] (api.south) -- node[lbl, right=3pt, font=\tiny] {no direct call} (worker.north);
+  \draw[<->, line width=0.8pt] (11.3,-4.4) -- node[lbl, above=3pt] {queue} (db.west |- 0,-4.4);
 
-  % ---------------- database
-  \node[cylinder, shape border rotate=90, aspect=0.18, draw=oiBlue, fill=oiSky!20, minimum width=2.5cm,
-        minimum height=3.2cm, align=center, font=\scriptsize] (db) at (13.55,-2.6)
-       {\textbf{db}\\[2pt]PostgreSQL 16\\[2pt]reference,\\workspace,\\import tables\\[2pt]SQLite:\\tests, dev};
-  \pic[sm] at ($(db.north)+(-0.35,0.4)$) {logo-postgresql};
-  \pic[sm] at ($(db.north)+(0.35,0.4)$) {logo-sqlite};
-  \draw[<->, line width=0.8pt] (api.east) -- node[lbl, above=3pt] {SQL} (api.east -| db.west);
-  \draw[<->, line width=0.8pt] (worker.east) -- node[lbl, above=3pt] {queue} (worker.east -| db.west);
-
-  % ---------------- volumes
-  \node[vol] (vmodels) at (7.75,-6.35) {models\\weights, gate};
-  \node[vol] (vwork) at (10.1,-6.35) {workspace\\uploaded files};
-  \node[vol] (vdb) at (13.55,-5.75) {dbdata};
+  % ---------------- volumes (grouped, below the worker)
+  \draw[oiGrey, dashed, rounded corners=3pt] (6.6,-7.05) rectangle (11.2,-8.95);
+  \node[font=\tiny, text=oiGrey, anchor=north west] at (6.65,-7.07) {volumes};
+  \node[vol] (vmodels) at (7.75,-8.0) {models\\weights, gate};
+  \node[vol] (vwork) at (10.05,-8.0) {workspace\\uploaded files};
+  \node[vol] (vdb) at (13.4,-6.9) {dbdata};
   \draw (db.south) -- (vdb.north);
-  \draw[->] ($(worker.south west)+(1.05,0)$) -- (vmodels.north);
-  \draw[->] ($(api.west)+(0,-1.1)$) -- ++(-0.25,0) |- (vmodels.west);
-  \draw[->] ($(api.east)+(0,-1.2)$) -- ++(0.35,0) |- node[lbl, pos=0.4, right=1pt, font=\tiny] {imports} (vwork.east);
+  \draw[->] (worker.south) -- node[lbl, right=3pt, font=\tiny] {read, write} (8.9,-7.05);
+  \draw[->] (api.west |- 0,-2.4) -- (6.15,-2.4) -- (6.15,-8.0) -- (6.6,-8.0);
+  \node[lbl, rotate=90, font=\tiny] at (6.15,-5.2) {weights, imports};
 
   % ---------------- ETL and research checkout
-  \node[svc, minimum width=2.5cm, minimum height=1.6cm, dashed] (etl) at (4.9,-5.35) {};
+  \node[svc, minimum width=2.0cm, minimum height=1.95cm, dashed] (etl) at (4.3,-6.2) {};
   \node[svctitle] at ($(etl.north west)+(0.1,-0.1)$) {etl \textnormal{(one-off)}};
-  \node[svctext, text width=2.25cm] at ($(etl.north west)+(0.1,-0.5)$) {loads reference data, copies verified weights};
-  \draw[->] ($(etl.south)+(-0.4,0)$) |- node[lbl, pos=0.75, below=1pt, font=\tiny] {weights} (vmodels.south);
-  \draw[->] ($(etl.south)+(0.4,0)$) -- ++(0,-1.2) -| node[lbl, pos=0.25, below=1pt, font=\tiny] {reference rows} ($(db.east)+(0,-1.05)$);
-  \node[draw, fill=oiYellow!20, rounded corners=2pt, align=center, font=\scriptsize, text width=2.4cm] (topic) at (1.2,-5.35)
+  \node[svctext, text width=1.75cm] at ($(etl.north west)+(0.1,-0.5)$) {loads reference data, copies verified weights};
+  \node[draw, fill=oiYellow!20, rounded corners=2pt, align=center, font=\scriptsize, text width=1.8cm] (topic) at (1.0,-6.2)
        {research checkout: \texttt{data/}, models, domain gate (hash-checked)};
   \draw[->] (topic) -- node[lbl, above=2pt, font=\tiny] {read-only} (etl);
+  \draw[->] ($(etl.south)+(0.6,0)$) -- (4.9,-9.3) -- node[lbl, above=1pt, font=\tiny] {weights} (8.9,-9.3) -- (8.9,-8.95);
+  \draw[->] ($(etl.south)+(-0.6,0)$) -- (3.7,-9.9) -- node[lbl, above=1pt, font=\tiny] {reference rows} (14.8,-9.9) -- (14.8,-3.9) -- (db.east |- 0,-3.9);
 \end{tikzpicture}

@@ -1,0 +1,464 @@
+{
+ "layer": "LDM",
+ "title": "LDM: accounts and access",
+ "source": "report/assets/diagrams/data-model/pg-schema.json: PostgreSQL 16 after alembic upgrade head, migrations 0001-0013",
+ "entities": [
+  {
+   "name": "User account",
+   "attrs": [
+    [
+     true,
+     "user id",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "email [AK]",
+     "text",
+     false
+    ],
+    [
+     false,
+     "display name",
+     "text",
+     false
+    ],
+    [
+     false,
+     "password hash",
+     "text",
+     false
+    ],
+    [
+     false,
+     "role",
+     "text",
+     false
+    ],
+    [
+     false,
+     "state",
+     "text",
+     false
+    ],
+    [
+     false,
+     "created at",
+     "timestamp",
+     false
+    ],
+    [
+     false,
+     "last seen at",
+     "timestamp",
+     true
+    ],
+    [
+     false,
+     "failed logins",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "locked until",
+     "timestamp",
+     true
+    ],
+    [
+     false,
+     "deletion notice at",
+     "timestamp",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "Session",
+   "attrs": [
+    [
+     true,
+     "session id hash",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "user id [FK]",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "created at",
+     "timestamp",
+     false
+    ],
+    [
+     false,
+     "expires at",
+     "timestamp",
+     false
+    ],
+    [
+     false,
+     "last seen at",
+     "timestamp",
+     false
+    ],
+    [
+     false,
+     "user agent hash",
+     "text",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "E-mail link",
+   "attrs": [
+    [
+     true,
+     "token hash",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "purpose",
+     "text",
+     false
+    ],
+    [
+     false,
+     "user id [FK]",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "created at",
+     "timestamp",
+     false
+    ],
+    [
+     false,
+     "expires at",
+     "timestamp",
+     false
+    ],
+    [
+     false,
+     "used at",
+     "timestamp",
+     true
+    ],
+    [
+     false,
+     "password hash",
+     "text",
+     true
+    ],
+    [
+     false,
+     "display name",
+     "text",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "Quota override",
+   "attrs": [
+    [
+     true,
+     "user id [FK]",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "max projects",
+     "integer",
+     true
+    ],
+    [
+     false,
+     "max jobs per day",
+     "integer",
+     true
+    ],
+    [
+     false,
+     "max items per job",
+     "integer",
+     true
+    ],
+    [
+     false,
+     "max storage bytes",
+     "integer",
+     true
+    ],
+    [
+     false,
+     "updated at",
+     "timestamp",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "Membership",
+   "attrs": [
+    [
+     true,
+     "project id [FK]",
+     "identifier",
+     false
+    ],
+    [
+     true,
+     "user id [FK]",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "role",
+     "text",
+     false
+    ],
+    [
+     false,
+     "state",
+     "text",
+     false
+    ],
+    [
+     false,
+     "invited by [FK]",
+     "identifier",
+     true
+    ],
+    [
+     false,
+     "created at",
+     "timestamp",
+     false
+    ],
+    [
+     false,
+     "accepted at",
+     "timestamp",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "Outbox message",
+   "attrs": [
+    [
+     true,
+     "message id",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "to address",
+     "text",
+     false
+    ],
+    [
+     false,
+     "template",
+     "text",
+     false
+    ],
+    [
+     false,
+     "body",
+     "text",
+     true
+    ],
+    [
+     false,
+     "created at",
+     "timestamp",
+     false
+    ],
+    [
+     false,
+     "sent at",
+     "timestamp",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "Audit event",
+   "attrs": [
+    [
+     true,
+     "event id",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "at",
+     "timestamp",
+     false
+    ],
+    [
+     false,
+     "actor id",
+     "identifier",
+     true
+    ],
+    [
+     false,
+     "action",
+     "text",
+     false
+    ],
+    [
+     false,
+     "target id",
+     "identifier",
+     true
+    ],
+    [
+     false,
+     "detail",
+     "document",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "Instance setting",
+   "attrs": [
+    [
+     true,
+     "key",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "value",
+     "document",
+     false
+    ],
+    [
+     false,
+     "updated at",
+     "timestamp",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "Project",
+   "context": true
+  },
+  {
+   "name": "Analysis job",
+   "context": true
+  }
+ ],
+ "relations": [
+  {
+   "a": "User account",
+   "b": "E-mail link",
+   "label": "receives",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "User account",
+   "b": "Membership",
+   "label": "invites",
+   "ca": "0..1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "Project",
+   "b": "Membership",
+   "label": "has",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": true
+  },
+  {
+   "a": "User account",
+   "b": "Membership",
+   "label": "holds",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": true
+  },
+  {
+   "a": "User account",
+   "b": "Quota override",
+   "label": "is limited by",
+   "ca": "1",
+   "cb": "0..1",
+   "ident": true
+  },
+  {
+   "a": "User account",
+   "b": "Session",
+   "label": "opens",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "User account",
+   "b": "Project",
+   "label": "owns",
+   "ca": "0..1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "User account",
+   "b": "Analysis job",
+   "label": "submits",
+   "ca": "0..1",
+   "cb": "0..N",
+   "ident": false
+  }
+ ],
+ "grid": [
+  [
+   "Session",
+   "E-mail link",
+   "Quota override"
+  ],
+  [
+   null,
+   "User account",
+   "Audit event"
+  ],
+  [
+   "Project",
+   "Membership",
+   "Outbox message"
+  ],
+  [
+   "Analysis job",
+   null,
+   "Instance setting"
+  ]
+ ],
+ "colgap": 80,
+ "rowgap": 80,
+ "note": "AK = part of an alternate key. Logical attributes only: queue, ordering and storage columns are left to the physical model. An audit event keeps identifiers without a reference, so it outlives the account."
+}

@@ -1,0 +1,287 @@
+{
+ "layer": "LDM",
+ "title": "LDM: tiles, measured effects and model versions",
+ "source": "report/assets/diagrams/data-model/pg-schema.json: PostgreSQL 16 after alembic upgrade head, migrations 0001-0013",
+ "entities": [
+  {
+   "name": "Tile",
+   "attrs": [
+    [
+     true,
+     "tile id",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "uniprot acc [FK, AK]",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "tile index [AK]",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "start pos",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "end pos",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "sequence",
+     "text",
+     false
+    ],
+    [
+     false,
+     "scorable",
+     "boolean",
+     false
+    ],
+    [
+     false,
+     "screen peptide id",
+     "identifier",
+     true
+    ],
+    [
+     false,
+     "psi wt measured",
+     "number",
+     true
+    ],
+    [
+     false,
+     "reads measured",
+     "number",
+     true
+    ],
+    [
+     false,
+     "psi wt predicted",
+     "number",
+     true
+    ],
+    [
+     false,
+     "psi wt predicted by [FK]",
+     "identifier",
+     true
+    ],
+    [
+     false,
+     "domain status",
+     "text",
+     false
+    ],
+    [
+     false,
+     "source id [FK Data source]",
+     "identifier",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "Measured effect",
+   "attrs": [
+    [
+     true,
+     "tile id [FK]",
+     "identifier",
+     false
+    ],
+    [
+     true,
+     "position",
+     "integer",
+     false
+    ],
+    [
+     true,
+     "mut aa",
+     "text",
+     false
+    ],
+    [
+     false,
+     "delta psi",
+     "number",
+     false
+    ],
+    [
+     false,
+     "in training set",
+     "boolean",
+     false
+    ],
+    [
+     false,
+     "source id [FK Data source]",
+     "identifier",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "Model version",
+   "attrs": [
+    [
+     true,
+     "model id",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "role",
+     "text",
+     false
+    ],
+    [
+     false,
+     "kind",
+     "text",
+     false
+    ],
+    [
+     false,
+     "status",
+     "text",
+     false
+    ],
+    [
+     false,
+     "is default",
+     "boolean",
+     false
+    ],
+    [
+     false,
+     "tile length",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "feature spec",
+     "text",
+     false
+    ],
+    [
+     false,
+     "weights sha256",
+     "text",
+     false
+    ],
+    [
+     false,
+     "event definition",
+     "text",
+     false
+    ],
+    [
+     false,
+     "domain description",
+     "text",
+     false
+    ],
+    [
+     false,
+     "metrics",
+     "document",
+     false
+    ],
+    [
+     false,
+     "calibration",
+     "document",
+     true
+    ],
+    [
+     false,
+     "trained on sources",
+     "document",
+     false
+    ],
+    [
+     false,
+     "evidence label",
+     "text",
+     false
+    ],
+    [
+     false,
+     "card markdown",
+     "text",
+     false
+    ],
+    [
+     false,
+     "created at",
+     "timestamp",
+     false
+    ],
+    [
+     false,
+     "frozen at",
+     "timestamp",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "Protein",
+   "context": true
+  }
+ ],
+ "relations": [
+  {
+   "a": "Tile",
+   "b": "Measured effect",
+   "label": "has",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": true
+  },
+  {
+   "a": "Model version",
+   "b": "Tile",
+   "label": "labels domain of",
+   "ca": "0..1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "Protein",
+   "b": "Tile",
+   "label": "is cut into",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  }
+ ],
+ "grid": [
+  [
+   "Protein",
+   "Tile"
+  ],
+  [
+   "Model version",
+   "Measured effect"
+  ]
+ ],
+ "colgap": 80,
+ "rowgap": 80,
+ "note": "AK = part of an alternate key. Logical attributes only: queue, ordering and storage columns are left to the physical model."
+}

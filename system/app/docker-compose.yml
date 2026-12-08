@@ -28,6 +28,14 @@ x-backend-env: &backend-env
   DF_AUTH_MODE: ${DF_AUTH_MODE:-accounts}
   DF_PUBLIC_ORIGIN: ${DF_PUBLIC_ORIGIN:-http://127.0.0.1:8080}
   DF_DEMO_TILES: ${DF_DEMO_TILES:-[]}
+  # E-mail: `outbox` (default) sends nothing; DF_MAIL_BACKEND=smtp with the DF_SMTP_* values in .env sends for real.
+  DF_MAIL_BACKEND: ${DF_MAIL_BACKEND:-outbox}
+  DF_MAIL_FROM: ${DF_MAIL_FROM:-Degron Footprint <no-reply@localhost>}
+  DF_SMTP_HOST: ${DF_SMTP_HOST:-}
+  DF_SMTP_PORT: ${DF_SMTP_PORT:-587}
+  DF_SMTP_USERNAME: ${DF_SMTP_USERNAME:-}
+  DF_SMTP_PASSWORD: ${DF_SMTP_PASSWORD:-}
+  DF_SMTP_STARTTLS: ${DF_SMTP_STARTTLS:-true}
 
 x-backend-build: &backend-build
   context: ../

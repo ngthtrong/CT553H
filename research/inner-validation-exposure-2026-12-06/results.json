@@ -1,0 +1,27 @@
+{
+  "package_sha256": "f4a6542f3786de420108861975eae0c58534e5f60a529bce315de9d00bd872a8",
+  "threshold": 4.0,
+  "per_seed": [
+    {
+      "seed": 17,
+      "validation_peptide_fold_pairs": 178,
+      "pairs_with_wt_psi_above_4": 41,
+      "share": 0.2303
+    },
+    {
+      "seed": 29,
+      "validation_peptide_fold_pairs": 187,
+      "pairs_with_wt_psi_above_4": 44,
+      "share": 0.2353
+    },
+    {
+      "seed": 43,
+      "validation_peptide_fold_pairs": 185,
+      "pairs_with_wt_psi_above_4": 49,
+      "share": 0.2649
+    }
+  ],
+  "share_min_percent": 23,
+  "share_max_percent": 26,
+  "note": "descriptive; inner validation of the restricted arm covers the full WT-PSI range"
+}

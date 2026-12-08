@@ -21,7 +21,11 @@ if (typeof HTMLDialogElement !== 'undefined' && typeof HTMLDialogElement.prototy
   };
 }
 
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+beforeAll(async () => {
+  server.listen({ onUnhandledRequest: 'error' });
+  // The console is a lazy chunk in the app (its own bundle); load it once here so no test spends its timeout on the first import.
+  await import('../src/admin/AdminApp');
+}, 60_000);
 // The first-visit guide (plan-system 5.1) is tested on its own; elsewhere it is marked as seen.
 beforeEach(() => window.localStorage.setItem('df-onboarding-done', '1'));
 afterEach(() => {

@@ -177,7 +177,7 @@ def pass_skip(d):
 
 
 rows = [
-    [r'\multicolumn{3}{@{}l}{\textit{Application frozen for this thesis (final acceptance gate)}}'],
+    [r'\multicolumn{3}{@{}l}{\textit{Final application (final acceptance gate)}}'],
     ['Static checks', 'linters, type check, contract and generated client',
      f"clean ({G['static']['mypy_files']} type-checked modules)"],
     ['Backend', 'PostgreSQL~16, container, local mode', pass_skip(GB['docker_postgres_local'])],

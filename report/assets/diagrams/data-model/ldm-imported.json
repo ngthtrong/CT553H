@@ -1,0 +1,383 @@
+{
+ "layer": "LDM",
+ "title": "LDM: imported measurements and comparisons",
+ "source": "report/assets/diagrams/data-model/pg-schema.json: PostgreSQL 16 after alembic upgrade head, migrations 0001-0013",
+ "entities": [
+  {
+   "name": "Imported dataset",
+   "attrs": [
+    [
+     true,
+     "dataset id",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "project id [FK, AK]",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "name [AK]",
+     "text",
+     false
+    ],
+    [
+     false,
+     "revision [AK]",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "state",
+     "text",
+     false
+    ],
+    [
+     false,
+     "sha256",
+     "text",
+     false
+    ],
+    [
+     false,
+     "assay",
+     "text",
+     false
+    ],
+    [
+     false,
+     "assay version",
+     "text",
+     true
+    ],
+    [
+     false,
+     "endpoint",
+     "text",
+     false
+    ],
+    [
+     false,
+     "units",
+     "text",
+     false
+    ],
+    [
+     false,
+     "source",
+     "text",
+     false
+    ],
+    [
+     false,
+     "reference description",
+     "text",
+     false
+    ],
+    [
+     false,
+     "compatibility",
+     "text",
+     false
+    ],
+    [
+     false,
+     "rights note",
+     "text",
+     true
+    ],
+    [
+     false,
+     "committable",
+     "boolean",
+     false
+    ],
+    [
+     false,
+     "counts",
+     "document",
+     false
+    ],
+    [
+     false,
+     "validation report",
+     "document",
+     false
+    ],
+    [
+     false,
+     "created at",
+     "timestamp",
+     false
+    ],
+    [
+     false,
+     "committed at",
+     "timestamp",
+     true
+    ],
+    [
+     false,
+     "expires at",
+     "timestamp",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "Observation",
+   "attrs": [
+    [
+     true,
+     "observation id",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "dataset id [FK, AK]",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "row number",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "peptide id",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "wt sequence [AK]",
+     "text",
+     false
+    ],
+    [
+     false,
+     "position [AK]",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "wt aa",
+     "text",
+     false
+    ],
+    [
+     false,
+     "mut aa [AK]",
+     "text",
+     false
+    ],
+    [
+     false,
+     "replicate id [AK]",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "observed value",
+     "number",
+     true
+    ],
+    [
+     false,
+     "missing reason",
+     "text",
+     true
+    ],
+    [
+     false,
+     "uniprot acc",
+     "identifier",
+     true
+    ],
+    [
+     false,
+     "reference release",
+     "text",
+     true
+    ],
+    [
+     false,
+     "start pos",
+     "integer",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "Measurement comparison",
+   "attrs": [
+    [
+     true,
+     "comparison id",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "project id [FK]",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "analysis id [FK]",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "dataset id [FK]",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "replicate id",
+     "identifier",
+     true
+    ],
+    [
+     false,
+     "aggregation",
+     "text",
+     true
+    ],
+    [
+     false,
+     "compatible",
+     "boolean",
+     false
+    ],
+    [
+     false,
+     "matched",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "counts",
+     "document",
+     false
+    ],
+    [
+     false,
+     "mae",
+     "number",
+     true
+    ],
+    [
+     false,
+     "spearman",
+     "number",
+     true
+    ],
+    [
+     false,
+     "metric unavailable reason",
+     "text",
+     true
+    ],
+    [
+     false,
+     "rows",
+     "document",
+     false
+    ],
+    [
+     false,
+     "provenance",
+     "document",
+     false
+    ],
+    [
+     false,
+     "created at",
+     "timestamp",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "Project",
+   "context": true
+  },
+  {
+   "name": "Analysis",
+   "context": true
+  }
+ ],
+ "relations": [
+  {
+   "a": "Analysis",
+   "b": "Measurement comparison",
+   "label": "predicts for",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "Imported dataset",
+   "b": "Measurement comparison",
+   "label": "measures for",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "Project",
+   "b": "Measurement comparison",
+   "label": "keeps",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "Project",
+   "b": "Imported dataset",
+   "label": "owns",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "Imported dataset",
+   "b": "Observation",
+   "label": "contains",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  }
+ ],
+ "grid": [
+  [
+   "Project",
+   "Analysis"
+  ],
+  [
+   "Imported dataset",
+   "Measurement comparison"
+  ],
+  [
+   "Observation",
+   null
+  ]
+ ],
+ "colgap": 144,
+ "rowgap": 80,
+ "note": "AK = part of an alternate key. Logical attributes only: queue, ordering and storage columns are left to the physical model."
+}

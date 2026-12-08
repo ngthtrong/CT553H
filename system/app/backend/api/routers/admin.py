@@ -2,14 +2,15 @@
 from __future__ import annotations
 
 import logging
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 from sqlalchemy import delete, func, select
 
-from db.models import AppSetting, AppUser, AuditLog, ProjectMember, UserQuota, UserSession
+from db.models import (AnalysisJob, AppSetting, AppUser, AuditLog, EmailOutbox, ProjectMember, UserQuota,
+                       UserSession)
 from degron_footprint.errors import DomainError
 
 from .. import admin, auth, quota
@@ -74,12 +75,28 @@ def _user(s, user_id: str, *, lock: bool = False) -> AppUser:
 
 
 @router.get('/v1/admin/users')
-def list_users(request: Request, offset: int = Query(0), limit: int = Query(50)):
+def list_users(request: Request, offset: int = Query(0), limit: int = Query(50), q: str = Query('', max_length=100),
+               state: str | None = Query(None), role: str | None = Query(None)):
+    """Accounts, oldest first. `q` is a case-insensitive part of the name or address; `state` and `role` are exact."""
     core, _me = _accounts_admin(request)
     ws.check_page(offset, limit)
+    if state is not None and state not in ('pending', 'active', 'locked', 'deleting'):
+        raise DomainError('INVALID_REQUEST', 'state must be pending, active, locked or deleting.', 422, 'state')
+    if role is not None and role not in USER_ROLES:
+        raise DomainError('INVALID_REQUEST', 'role must be "researcher" or "admin".', 422, 'role')
+    where = []
+    needle = q.strip().lower()
+    if needle:
+        like = '%' + needle.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_') + '%'
+        where.append(func.lower(AppUser.email).like(like, escape='\\') | func.lower(AppUser.display_name).like(like, escape='\\'))
+    if state is not None:
+        where.append(AppUser.state == state)
+    if role is not None:
+        where.append(AppUser.role == role)
     with core.factory() as s:
-        total = s.scalar(select(func.count()).select_from(AppUser)) or 0
-        rows = s.scalars(select(AppUser).order_by(AppUser.created_at, AppUser.user_id).offset(offset).limit(limit))
+        total = s.scalar(select(func.count()).select_from(AppUser).where(*where)) or 0
+        rows = s.scalars(select(AppUser).where(*where).order_by(AppUser.created_at, AppUser.user_id)
+                         .offset(offset).limit(limit))
         return JSONResponse(ws.page([_admin_user(s, core.settings, u) for u in rows], int(total), offset, limit),
                             headers=NO_STORE)
 
@@ -148,12 +165,21 @@ def reset_code(request: Request, user_id: str):
 
 
 @router.get('/v1/admin/audit')
-def audit_log(request: Request, offset: int = Query(0), limit: int = Query(50)):
+def audit_log(request: Request, offset: int = Query(0), limit: int = Query(50), action: str | None = Query(None, max_length=64),
+              days: int | None = Query(None)):
+    """The audit log, newest first. `action` is exact; `days` keeps the entries of the last N days (1 to 365)."""
     core, _me = _accounts_admin(request)
     ws.check_page(offset, limit)
+    if days is not None and not 1 <= days <= 365:
+        raise DomainError('INVALID_REQUEST', 'days must be between 1 and 365.', 422, 'days')
+    where = []
+    if action:
+        where.append(AuditLog.action == action)
+    if days is not None:
+        where.append(AuditLog.at >= datetime.now(UTC) - timedelta(days=days))
     with core.factory() as s:
-        total = s.scalar(select(func.count()).select_from(AuditLog)) or 0
-        rows = s.scalars(select(AuditLog).order_by(AuditLog.event_id.desc()).offset(offset).limit(limit))
+        total = s.scalar(select(func.count()).select_from(AuditLog).where(*where)) or 0
+        rows = s.scalars(select(AuditLog).where(*where).order_by(AuditLog.event_id.desc()).offset(offset).limit(limit))
         items = [{'event_id': e.event_id, 'at': ws.iso(e.at), 'actor_id': e.actor_id, 'action': e.action,
                   'target_id': e.target_id, 'detail': e.detail} for e in rows]
     return JSONResponse(ws.page(items, int(total), offset, limit), headers=NO_STORE)
@@ -190,3 +216,108 @@ async def put_settings(request: Request):
         auth.audit(s, 'setting_changed', me.user_id, None)
         s.flush()
         return JSONResponse(_settings(s, core.settings), headers=NO_STORE)
+
+
+# --- sessions, usage and mail: counts and states only (D3-C of plan-admin-console-2026-12-06) ----------------------
+
+def _live_sessions(settings, t: datetime):
+    """A session counts while both its absolute and its sliding limit are in the future (the rule of auth.resolve)."""
+    return (UserSession.expires_at > t,
+            UserSession.last_seen_at > t - timedelta(days=settings.session_sliding_days))
+
+
+@router.get('/v1/admin/sessions')
+def list_sessions(request: Request, offset: int = Query(0), limit: int = Query(50)):
+    """Accounts that hold a live session, with how many. Never a token, a client address or a browser string."""
+    core, _me = _accounts_admin(request)
+    ws.check_page(offset, limit)
+    t = datetime.now(UTC)
+    live = _live_sessions(core.settings, t)
+    with core.factory() as s:
+        grouped = (select(UserSession.user_id, func.count().label('n'), func.min(UserSession.created_at).label('first'),
+                          func.max(UserSession.last_seen_at).label('last'))
+                   .where(*live).group_by(UserSession.user_id).subquery())
+        total = s.scalar(select(func.count()).select_from(grouped)) or 0
+        sessions_total = s.scalar(select(func.coalesce(func.sum(grouped.c.n), 0))) or 0
+        rows = s.execute(select(AppUser, grouped.c.n, grouped.c.first, grouped.c.last)
+                         .join(grouped, grouped.c.user_id == AppUser.user_id)
+                         .order_by(grouped.c.last.desc(), AppUser.user_id).offset(offset).limit(limit)).all()
+        items = [{'user_id': u.user_id, 'email': u.email, 'display_name': u.display_name, 'sessions': int(n),
+                  'oldest_created_at': ws.iso(first), 'last_seen_at': ws.iso(last)} for u, n, first, last in rows]
+    return JSONResponse({**ws.page(items, int(total), offset, limit), 'sessions_total': int(sessions_total)},
+                        headers=NO_STORE)
+
+
+@router.delete('/v1/admin/users/{user_id}/sessions')
+def revoke_sessions(request: Request, user_id: str):
+    """Sign an account out everywhere. Not one's own: the administrator would cut the very session doing it."""
+    core, me = _accounts_admin(request)
+    with core.factory() as s, s.begin():
+        u = _user(s, user_id, lock=True)
+        if u.user_id == me.user_id:
+            raise DomainError('INVALID_REQUEST', 'An administrator cannot revoke their own sessions here; sign out instead.',
+                              409)
+        n = s.execute(delete(UserSession).where(UserSession.user_id == u.user_id)).rowcount or 0
+        auth.audit(s, 'sessions_revoked', me.user_id, u.user_id, count=int(n))
+    return JSONResponse({'revoked': int(n)}, headers=NO_STORE)
+
+
+USAGE_EVENTS = {'registered': 'registrations', 'email_verified': 'verified', 'login': 'logins',
+                'login_failed': 'failed_logins', 'login_locked': 'lockouts', 'account_deleted': 'deletions'}
+
+
+@router.get('/v1/admin/usage')
+def usage_stats(request: Request, days: int = Query(14)):
+    """Per-day counts of account events and submitted jobs, plus the accounts by state. A count, never a name."""
+    core, _me = _accounts_admin(request)
+    if not 1 <= days <= 90:
+        raise DomainError('INVALID_REQUEST', 'days must be between 1 and 90.', 422, 'days')
+    today = datetime.now(UTC).date()
+    first = today - timedelta(days=days - 1)
+    start = datetime.combine(first, datetime.min.time(), tzinfo=UTC)
+    series = {first + timedelta(days=i): dict.fromkeys(['jobs', *USAGE_EVENTS.values()], 0) for i in range(days)}
+    with core.factory() as s:
+        for at, action in s.execute(select(AuditLog.at, AuditLog.action)
+                                    .where(AuditLog.at >= start, AuditLog.action.in_(list(USAGE_EVENTS)))):
+            series[at.astimezone(UTC).date()][USAGE_EVENTS[action]] += 1
+        for (at,) in s.execute(select(AnalysisJob.created_at).where(AnalysisJob.created_at >= start)):
+            series[at.astimezone(UTC).date()]['jobs'] += 1
+        states = dict(s.execute(select(AppUser.state, func.count()).group_by(AppUser.state)).all())
+        admins = s.scalar(select(func.count()).select_from(AppUser).where(AppUser.role == 'admin')) or 0
+        cap = auth.account_cap(s, core.settings)
+    return JSONResponse({
+        'days': [{'date': d.isoformat(), **v} for d, v in series.items()],
+        'accounts': {'by_state': {k: int(v) for k, v in states.items()}, 'administrators': int(admins), 'cap': int(cap)},
+    }, headers=NO_STORE)
+
+
+MAIL_STUCK_ATTEMPTS = 5                    # the sender stops after this many tries (mail.deliver_pending)
+
+
+@router.get('/v1/admin/mail')
+def mail_status(request: Request):
+    """The e-mail queue by number: what waits, what failed and how. Never an address, a link or a body."""
+    core, _me = _accounts_admin(request)
+    t = datetime.now(UTC)
+    waiting = EmailOutbox.sent_at.is_(None)
+    with core.factory() as s:
+        def count(*where) -> int:
+            return int(s.scalar(select(func.count()).select_from(EmailOutbox).where(*where)) or 0)
+        oldest = s.scalar(select(func.min(EmailOutbox.created_at)).where(waiting))
+        by_template = dict(s.execute(select(EmailOutbox.template, func.count()).where(waiting)
+                                     .group_by(EmailOutbox.template)).all())
+        errors = dict(s.execute(select(EmailOutbox.last_error, func.count())
+                                .where(waiting, EmailOutbox.last_error.is_not(None))
+                                .group_by(EmailOutbox.last_error)).all())
+        out = {
+            'backend': core.settings.mail_backend,
+            'smtp_configured': bool(core.settings.smtp_host),
+            'waiting': count(waiting),
+            'retrying': count(waiting, EmailOutbox.attempts > 0, EmailOutbox.attempts < MAIL_STUCK_ATTEMPTS),
+            'stuck': count(waiting, EmailOutbox.attempts >= MAIL_STUCK_ATTEMPTS),
+            'sent_24h': count(EmailOutbox.sent_at >= t - timedelta(hours=24)),
+            'oldest_waiting_seconds': None if oldest is None else max(0, int((t - oldest.astimezone(UTC)).total_seconds())),
+            'waiting_by_template': {k: int(v) for k, v in by_template.items()},
+            'errors': {k: int(v) for k, v in errors.items()},
+        }
+    return JSONResponse(out, headers=NO_STORE)

@@ -1,0 +1,45 @@
+{
+  "record": "report-validation-2026-12-06",
+  "scientific_status": "development_not_gate_closure",
+  "pages": {
+    "one_sided": 207,
+    "two_sided": 207
+  },
+  "floats": {
+    "figures": 51,
+    "tables": 75
+  },
+  "sha256": {
+    "one_sided": "0b362d7d76b0903496589be3e94f6d652c5b737f78db4773310c1349bd8425d4",
+    "two_sided": "d5953d1284786923431f70a16a78c3ba8c44a7401e782e1fe8c90466a84ad1c9"
+  },
+  "post_defence": "true (decided by the author on 06/12)",
+  "checks": {
+    "make_all": "exit 0, 0 overfull",
+    "make_check": "PASS",
+    "layout": {
+      "blocking": 0,
+      "warnings": 18
+    },
+    "submission_text": {
+      "blocking": 0,
+      "warnings": 57,
+      "exceptions": 97
+    },
+    "orphans": 0,
+    "snapshot": "0 macros and 0 citations lost"
+  },
+  "items": {
+    "2": "partial",
+    "4": "done",
+    "5": "appendix A 7->6 pages, appendix B stays 11",
+    "6": "done",
+    "7": "done",
+    "8": "done: research/inner-validation-exposure-2026-12-06, 23 to 26 percent",
+    "9": "kept",
+    "10": "true",
+    "11": "options given",
+    "12": "options given"
+  },
+  "new_research_folder": "research/inner-validation-exposure-2026-12-06"
+}

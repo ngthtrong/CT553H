@@ -6,7 +6,7 @@ import { account } from '../api/client';
 import { ApiError } from '../api/errors';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { Banner, Button, Field, Skeleton } from '../components/ui';
-import { safeReturnPath, tokenFromHash, useMe, useResetSession } from '../lib/auth';
+import { homeForRole, rememberLanding, safeReturnPath, tokenFromHash, useMe, useResetSession } from '../lib/auth';
 import { fmtDateTime } from '../lib/format';
 import { useDocumentTitle } from '../lib/hooks';
 import { msg, tx, useT } from '../i18n';
@@ -68,7 +68,12 @@ export function SignInPage() {
   useFocusFirstError(errors, form);
   const login = useMutation({
     mutationFn: () => account.login(email.trim(), password),
-    onSuccess: async () => { await reset(); navigate(next, { replace: true }); },
+    onSuccess: async (me) => {
+      rememberLanding('console');          // a new session starts on the console again (plan-admin-console D2-A)
+      await reset();
+      // A return path the person came with wins; otherwise an administrator lands on the console.
+      navigate(params.get('next') && next !== '/' ? next : homeForRole(me.mode, me.role), { replace: true });
+    },
     onError: (e) => { setPassword(''); setErrors(split(e, ['email', 'password']).field); },
   });
   const submit = (ev: FormEvent) => {

@@ -1,0 +1,474 @@
+{
+ "layer": "CDM",
+ "title": "CDM: whole application",
+ "source": "report/assets/diagrams/data-model/pg-schema.json: PostgreSQL 16 after alembic upgrade head, migrations 0001-0013",
+ "entities": [
+  {
+   "name": "Data source",
+   "compact": true,
+   "color": "#7F7F7F",
+   "fill": "#E6E6E6"
+  },
+  {
+   "name": "Load run",
+   "compact": true,
+   "color": "#7F7F7F",
+   "fill": "#E6E6E6"
+  },
+  {
+   "name": "Protein",
+   "compact": true,
+   "color": "#7F7F7F",
+   "fill": "#E6E6E6"
+  },
+  {
+   "name": "Tile",
+   "compact": true,
+   "color": "#7F7F7F",
+   "fill": "#E6E6E6",
+   "tags": [
+    "S"
+   ]
+  },
+  {
+   "name": "Measured effect",
+   "compact": true,
+   "color": "#7F7F7F",
+   "fill": "#E6E6E6",
+   "tags": [
+    "S"
+   ]
+  },
+  {
+   "name": "Model version",
+   "compact": true,
+   "color": "#7F7F7F",
+   "fill": "#E6E6E6"
+  },
+  {
+   "name": "ClinVar release",
+   "compact": true,
+   "color": "#7F7F7F",
+   "fill": "#E6E6E6"
+  },
+  {
+   "name": "Clinical variant",
+   "compact": true,
+   "color": "#7F7F7F",
+   "fill": "#E6E6E6",
+   "tags": [
+    "S"
+   ]
+  },
+  {
+   "name": "Feature release",
+   "compact": true,
+   "color": "#7F7F7F",
+   "fill": "#E6E6E6"
+  },
+  {
+   "name": "Sequence feature",
+   "compact": true,
+   "color": "#7F7F7F",
+   "fill": "#E6E6E6",
+   "tags": [
+    "S"
+   ]
+  },
+  {
+   "name": "Project",
+   "compact": true,
+   "color": "#0057B8",
+   "fill": "#DCE6F2"
+  },
+  {
+   "name": "Analysis job",
+   "compact": true,
+   "color": "#0057B8",
+   "fill": "#DCE6F2"
+  },
+  {
+   "name": "Job item",
+   "compact": true,
+   "color": "#0057B8",
+   "fill": "#DCE6F2"
+  },
+  {
+   "name": "Analysis",
+   "compact": true,
+   "color": "#0057B8",
+   "fill": "#DCE6F2"
+  },
+  {
+   "name": "Predicted effect",
+   "compact": true,
+   "color": "#0057B8",
+   "fill": "#DCE6F2"
+  },
+  {
+   "name": "Model comparison",
+   "compact": true,
+   "color": "#0057B8",
+   "fill": "#DCE6F2"
+  },
+  {
+   "name": "Imported dataset",
+   "compact": true,
+   "color": "#D55E00",
+   "fill": "#FCEBD0"
+  },
+  {
+   "name": "Observation",
+   "compact": true,
+   "color": "#D55E00",
+   "fill": "#FCEBD0"
+  },
+  {
+   "name": "Measurement comparison",
+   "compact": true,
+   "color": "#D55E00",
+   "fill": "#FCEBD0"
+  },
+  {
+   "name": "User account",
+   "compact": true,
+   "color": "#9B2D9B",
+   "fill": "#EBDDF1"
+  },
+  {
+   "name": "Session",
+   "compact": true,
+   "color": "#9B2D9B",
+   "fill": "#EBDDF1"
+  },
+  {
+   "name": "E-mail link",
+   "compact": true,
+   "color": "#9B2D9B",
+   "fill": "#EBDDF1"
+  },
+  {
+   "name": "Quota override",
+   "compact": true,
+   "color": "#9B2D9B",
+   "fill": "#EBDDF1"
+  },
+  {
+   "name": "Membership",
+   "compact": true,
+   "color": "#9B2D9B",
+   "fill": "#EBDDF1"
+  },
+  {
+   "name": "Outbox message",
+   "compact": true,
+   "color": "#9B2D9B",
+   "fill": "#EBDDF1"
+  },
+  {
+   "name": "Audit event",
+   "compact": true,
+   "color": "#9B2D9B",
+   "fill": "#EBDDF1"
+  },
+  {
+   "name": "Instance setting",
+   "compact": true,
+   "color": "#9B2D9B",
+   "fill": "#EBDDF1"
+  }
+ ],
+ "relations": [
+  {
+   "a": "Analysis",
+   "b": "Predicted effect",
+   "label": "has",
+   "ca": "1",
+   "cb": "0..N"
+  },
+  {
+   "a": "Model version",
+   "b": "Analysis job",
+   "label": "gates",
+   "ca": "0..1",
+   "cb": "0..N"
+  },
+  {
+   "a": "Model version",
+   "b": "Analysis job",
+   "label": "scores",
+   "ca": "1",
+   "cb": "0..N"
+  },
+  {
+   "a": "Project",
+   "b": "Analysis job",
+   "label": "owns",
+   "ca": "1",
+   "cb": "0..N"
+  },
+  {
+   "a": "User account",
+   "b": "Analysis job",
+   "label": "submits",
+   "ca": "0..1",
+   "cb": "0..N"
+  },
+  {
+   "a": "Job item",
+   "b": "Analysis",
+   "label": "produces",
+   "ca": "0..1",
+   "cb": "0..1"
+  },
+  {
+   "a": "Model version",
+   "b": "Analysis",
+   "label": "scores",
+   "ca": "1",
+   "cb": "0..N"
+  },
+  {
+   "a": "Project",
+   "b": "Analysis",
+   "label": "keeps",
+   "ca": "1",
+   "cb": "0..N"
+  },
+  {
+   "a": "Data source",
+   "b": "ClinVar release",
+   "label": "provides",
+   "ca": "1",
+   "cb": "0..N"
+  },
+  {
+   "a": "ClinVar release",
+   "b": "Clinical variant",
+   "label": "lists",
+   "ca": "1",
+   "cb": "0..N"
+  },
+  {
+   "a": "Protein",
+   "b": "Clinical variant",
+   "label": "carries",
+   "ca": "1",
+   "cb": "0..N"
+  },
+  {
+   "a": "Analysis",
+   "b": "Measurement comparison",
+   "label": "predicts for",
+   "ca": "1",
+   "cb": "0..N"
+  },
+  {
+   "a": "Imported dataset",
+   "b": "Measurement comparison",
+   "label": "measures for",
+   "ca": "1",
+   "cb": "0..N"
+  },
+  {
+   "a": "User account",
+   "b": "E-mail link",
+   "label": "receives",
+   "ca": "1",
+   "cb": "0..N"
+  },
+  {
+   "a": "Data source",
+   "b": "Feature release",
+   "label": "provides",
+   "ca": "1",
+   "cb": "0..N"
+  },
+  {
+   "a": "Project",
+   "b": "Imported dataset",
+   "label": "owns",
+   "ca": "1",
+   "cb": "0..N"
+  },
+  {
+   "a": "Imported dataset",
+   "b": "Observation",
+   "label": "contains",
+   "ca": "1",
+   "cb": "0..N"
+  },
+  {
+   "a": "Analysis job",
+   "b": "Job item",
+   "label": "consists of",
+   "ca": "1",
+   "cb": "0..N"
+  },
+  {
+   "a": "Tile",
+   "b": "Measured effect",
+   "label": "has",
+   "ca": "1",
+   "cb": "0..N"
+  },
+  {
+   "a": "Analysis",
+   "b": "Model comparison",
+   "label": "side A of",
+   "ca": "1",
+   "cb": "0..N"
+  },
+  {
+   "a": "Analysis",
+   "b": "Model comparison",
+   "label": "side B of",
+   "ca": "1",
+   "cb": "0..N"
+  },
+  {
+   "a": "User account",
+   "b": "Project",
+   "label": "owns",
+   "ca": "0..1",
+   "cb": "0..N"
+  },
+  {
+   "a": "User account",
+   "b": "Membership",
+   "label": "invites",
+   "ca": "0..1",
+   "cb": "0..N"
+  },
+  {
+   "a": "Project",
+   "b": "Membership",
+   "label": "has",
+   "ca": "1",
+   "cb": "0..N"
+  },
+  {
+   "a": "User account",
+   "b": "Membership",
+   "label": "holds",
+   "ca": "1",
+   "cb": "0..N"
+  },
+  {
+   "a": "Data source",
+   "b": "Protein",
+   "label": "provides",
+   "ca": "1",
+   "cb": "0..N"
+  },
+  {
+   "a": "Model version",
+   "b": "Tile",
+   "label": "labels domain of",
+   "ca": "0..1",
+   "cb": "0..N"
+  },
+  {
+   "a": "Protein",
+   "b": "Tile",
+   "label": "is cut into",
+   "ca": "1",
+   "cb": "0..N"
+  },
+  {
+   "a": "Protein",
+   "b": "Sequence feature",
+   "label": "carries",
+   "ca": "1",
+   "cb": "0..N"
+  },
+  {
+   "a": "Feature release",
+   "b": "Sequence feature",
+   "label": "lists",
+   "ca": "1",
+   "cb": "0..N"
+  },
+  {
+   "a": "User account",
+   "b": "Quota override",
+   "label": "is limited by",
+   "ca": "1",
+   "cb": "0..1"
+  },
+  {
+   "a": "User account",
+   "b": "Session",
+   "label": "opens",
+   "ca": "1",
+   "cb": "0..N"
+  },
+  {
+   "a": "Load run",
+   "b": "Data source",
+   "label": "reads",
+   "ca": "0..N",
+   "cb": "0..N"
+  },
+  {
+   "a": "Feature release",
+   "b": "Protein",
+   "label": "excludes",
+   "ca": "0..N",
+   "cb": "0..N"
+  }
+ ],
+ "grid": [
+  [
+   "ClinVar release",
+   "Clinical variant",
+   null,
+   "Session",
+   "E-mail link",
+   "Quota override"
+  ],
+  [
+   "Load run",
+   "Data source",
+   "Protein",
+   null,
+   "User account",
+   "Audit event"
+  ],
+  [
+   "Feature release",
+   "Sequence feature",
+   "Tile",
+   "Membership",
+   "Project",
+   "Outbox message"
+  ],
+  [
+   null,
+   "Measured effect",
+   "Model version",
+   "Analysis job",
+   "Imported dataset",
+   "Observation"
+  ],
+  [
+   null,
+   null,
+   "Job item",
+   "Analysis",
+   "Measurement comparison",
+   "Instance setting"
+  ],
+  [
+   null,
+   null,
+   "Predicted effect",
+   "Model comparison",
+   null,
+   null
+  ]
+ ],
+ "colgap": 112,
+ "rowgap": 96,
+ "note": "Grey: shared reference data. Blue: project work. Orange: imported measurements. Purple: accounts. Tag S: the item also records the Data source it came from. Audit event, Outbox message and Instance setting hold no reference to other concepts."
+}

@@ -18,10 +18,9 @@ outer-test cells (\nNPep{} peptides, \nCalNClu{} clusters). Calibrators were fit
 outer-training pool: the pool was split again into five inner folds by cluster, the ridge model was refitted on four of them,
 and the scores of the fifth were kept; the outer-test cells never entered a calibrator. Three conversions were fixed in
 advance: the \emph{raw} score clipped to $[0,1]$, Platt scaling (a logistic regression on the score) and isotonic regression, with a constant
-forecast of the base rate of the training pool as a reference for skill. The criteria were also fixed in advance: a conversion is
+forecast of the base rate of the training pool as a reference for skill. The criteria were also fixed in advance. A conversion is
 \emph{calibrated} if the bootstrap interval of $\mathrm{Brier}(\text{raw})-\mathrm{Brier}(c)$ is above zero and the difference is positive in
-every seed; it has \emph{skill over the base rate} if the interval of $\mathrm{Brier}(\text{constant})-\mathrm{Brier}(c)$ is above zero; Platt
-is used in the prototype unless isotonic regression is better with an interval above zero; and the ranking is \emph{enriching} if the
+every seed; it has \emph{skill over the base rate} if the interval of $\mathrm{Brier}(\text{constant})-\mathrm{Brier}(c)$ is above zero. Platt scaling is used in the prototype unless isotonic regression is better with an interval above zero. The ranking is \emph{enriching} if the
 interval of the enrichment at 10\% is above 1. The raw scores of the three seeds reproduce the earlier AUROC values (gate passed).
 
 \begin{table}[htbp]
@@ -107,8 +106,7 @@ groups (\nFpBootstrap{} resamples).
 
 \begin{table}[htbp]
   \centering
-  \caption[Position-level footprint agreement]{Position-level footprint agreement of the out-of-fold predictions, post hoc
-  and descriptive. Spearman is taken across the positions of each peptide and averaged over the
+  \caption[Position-level footprint agreement]{Position-level footprint agreement of the out-of-fold predictions. Spearman is taken across the positions of each peptide and averaged over the
   \nFpScored{} scored peptides (\nFpProbScored{} for the probability footprint); the last row gives
   the chance level of the top-3 overlap and the ceiling implied by the two experimental halves of
   the label. ``$\geq1$ of 3'' is the share of peptides with at least one shared position.}

@@ -214,6 +214,7 @@ macros = {
     'TWfiveBrier': f(R['probability_metrics'][W5]['brier_three_class']),
     'TLoraEce': f(R['probability_metrics'][LORA]['plus']['ece']),
     'TWfiveEce': f(R['probability_metrics'][W5]['plus']['ece']),
+    'TFrozenEce': f(R['probability_metrics'][FROZEN]['plus']['ece']),
     'TDeltaFrozen': f(cf['delta']),
     'TDeltaFrozenCI': ci(cf['ci_adjusted']),
     'TDeltaWfive': f(cw['delta']),

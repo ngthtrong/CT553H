@@ -54,7 +54,7 @@ Figure~\ref{fig:ups-concept} illustrates this route; it is a possible route rath
 \subsection{How a Substitution Can Change a Degradation Signal}
 A replacement can remove a favourable recognition residue, create a new recognition sequence,
 alter local chemistry or change how a region is exposed. These are alternative mechanisms, not
-mechanistic labels supplied by the current model. Degron annotations and experimentally investigated
+mechanistic labels supplied by the model. Degron annotations and experimentally investigated
 variant effects support the relevance of both sequence and structural context
 \citep{degronopedia,degronmd,voutsinos2026}. Conversely, a mutation can alter catalytic activity,
 localisation or binding without acting through a degron. A measured reporter effect therefore warrants
@@ -69,7 +69,7 @@ out of its native context, and fixes the sign convention used for the label.
   E3 ligase recognises a degron on the substrate and transfers ubiquitin to it; repeated transfer
   builds a poly-ubiquitin chain that the 26S proteasome engages, removing the ubiquitin for reuse and
   degrading the substrate into short peptides. Original conceptual schematic, informed by
-  \citep{varshavsky2019,koren2018}; it is not an observed CT553H mechanism, and individual signals can
+  \citep{varshavsky2019,koren2018}; it is not a mechanism observed in this work, and individual signals can
   require additional conditions.}
   \label{fig:ups-concept}
 \end{figure}
@@ -135,6 +135,11 @@ obtained as the median of at least ten measured entries encoding the WT amino ac
 cells, as opposed to the nonsynonymous cells that carry a substitution). The final label
 averages the two within-half differences. Scanning uses the directly measured WT construct for its
 condition. An unrelated BAG6-WT condition is not substituted for these references.
+
+Two wild-type PSI values of a tile must not be confused: the \emph{intrinsic} WT PSI of this definition,
+the reference of a saturation or scanning experiment, and the \emph{screen} PSI of the same tile in the
+proteome-wide peptide screen. They are strongly correlated but differ by a nearly constant offset of about
+0.9 PSI, so a threshold on one scale cannot be used on the other (Section~\ref{sec:res-domain}).
 \begin{equation}
  \Delta\mathrm{PSI}_{p,i,a}
  =\frac{1}{2}\sum_{r\in\{A,B\}}
@@ -229,17 +234,10 @@ outer-test observations.
 
 \subsection{Protein Language Models and Embeddings}
 A pLM learns sequence regularities from protein corpora. ESM-2 uses a transformer to learn contextual
-residue representations \citep{lin2023esm,vaswani2017}. Related families differ in corpus, training
-objective and size. Unsupervised learning on hundreds of millions of sequences was shown to yield
-representations that carry structural and functional information \citep{rives2021}; one variant of that
-family scores mutations directly from masked-language probabilities, without supervised training on
-assay labels \citep{meier2021}; ProtT5 is an encoder--decoder model trained with a span-corruption
-objective \citep{elnaggar2022}; and Ankh reports competitive accuracy with fewer parameters through a
-deliberate design search \citep{elnaggar2023ankh}. This thesis uses such checkpoints as interchangeable
-feature sources for one endpoint and does not repeat their original evaluations.
+residue representations \citep{lin2023esm,vaswani2017}. Related families differ in corpus, training objective and size (Section~\ref{sec:related-work}); here they serve as interchangeable feature sources.
 An \emph{embedding} is a vector representation,
 not a directly measured biological property. A residue vector can depend on the rest of the input
-sequence. The current frozen-feature design combines the change in the substituted-site vector and
+sequence. The frozen-feature design combines the change in the substituted-site vector and
 the change in mean sequence vectors, optionally with ordered context. An ordered context of $\pm w$
 residues around the substituted position is written W$w$, so W3 and W5 denote the two widths used
 here. A trained head maps these
@@ -255,7 +253,7 @@ are derived from a tile.
   \label{fig:plm-embedding}
 \end{figure}
 
-Pretraining can provide useful regularities when endpoint labels are limited, but usefulness must be
+Pre-training can provide useful regularities when endpoint labels are limited, but usefulness must be
 measured against simple controls. Larger embeddings or checkpoints need not improve this endpoint.
 The labelled-train/test separation also does not certify that sequences or homologs were absent from
 the original pLM corpus. Sequence pre-training and supervised endpoint-label leakage require separate
@@ -319,8 +317,7 @@ Leakage occurs when information unavailable in the intended prediction setting i
 selection, yielding misleading evaluation \citep{bernett2024}. Randomly splitting mutation cells can
 put nearly identical mutants and shared WT sequences on both sides. Protein-group-aware splitting
 keeps related source proteins together; MMseqs2 supports the sequence comparisons
-\citep{steinegger2017}. The historical cov80/cov50 definitions and the unions used here are described separately
-in the methods. A heuristic similarity threshold reduces specified overlap but does not prove complete
+\citep{steinegger2017}. The cov80 and cov50 definitions and the unions used here are described in the methods. A heuristic similarity threshold reduces specified overlap but does not prove complete
 biological independence, especially for short shared motifs or remote homology.
 Figure~\ref{fig:group-split} contrasts a random split by cell with the protein-group design used here.
 
@@ -365,7 +362,7 @@ scored. Peptides
 without sufficient examples of both classes are excluded from the reported AUROC and average-precision
 summaries but remain eligible for regression. Fixed-budget precision remains defined for peptides
 without hits; recall and enrichment require at least one hit. These denominators are distinct
-(Section~\ref{sec:priority-methods}). The earlier restricted benchmark keeps its own macro-AUROC rules.
+(Section~\ref{sec:priority-methods}). The restricted benchmark keeps its own macro-AUROC rules.
 
 A regression score is not a probability. Calibration learns event probabilities using permitted
 validation predictions. The Brier score, a proper score for probabilistic forecasts, measures squared
@@ -403,5 +400,4 @@ unless those differences have been reconciled explicitly.
 Python, NumPy, pandas, scikit-learn and PyTorch implement the research pipeline. Pinned revisions,
 configuration, manifests and prediction artefacts support reconstruction. React/TypeScript, FastAPI,
 local persistence and an inference worker implement the application design. Software test success
-checks a stated behaviour; it does not supply biological validation, independent model generalisation
-or proof of wet-lab utility.
+checks a stated behaviour; it does not supply biological validation or wet-lab utility.

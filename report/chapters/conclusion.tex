@@ -13,7 +13,7 @@ with a $\pm5$-residue context on the full WT-PSI range rather than on the restri
 macro MAE from \nVthreeRidgeB{} to \nVthreeRidgeD{} PSI on the shared evaluation population of
 \nVthreeNPeptides{} peptides in \nVthreeNGroups{} protein groups. Both arms select hyperparameters on
 validation data that cover the full range, so the restricted arm is not entirely unexposed to
-high-PSI labels. The benefit is uneven across PSI
+high-PSI labels (\nInnerHighLow{} to \nInnerHighHigh{}\% of its inner validation pairs have WT PSI above 4). The benefit is uneven across PSI
 strata, and the evidence does not separate the effect of the WT-PSI region from the effect of the
 protein that carries it.
 
@@ -40,9 +40,7 @@ not evaluated. The remaining error is the model's, not the labels': their error 
 A favourable development ranking does not establish robust transfer. Scored once on a locked
 same-laboratory source, the adapted recipe reaches MAE \nTLoraMae{} and wins both prespecified
 contrasts, \nTDeltaFrozen{} against its matched frozen control and \nTDeltaWfive{} against the locked
-ridge reference. Two results bound that statement: in the most stable WT-PSI stratum predicting no
-effect is better by \nTGtFiveDelta{}, with an adjusted interval \nTGtFiveCI{} entirely above zero and
-no resolved mechanism, and a test fixed in advance rejected sequence similarity to the training
+ridge reference. Two results bound that statement. In the most stable WT-PSI stratum, predicting no effect is better by \nTGtFiveDelta{}, with an adjusted interval \nTGtFiveCI{} entirely above zero and no resolved mechanism. A test fixed in advance rejected sequence similarity to the training
 peptides as the explanation of the advantage, within the narrow identity range the cohort offers
 (\nTIdentityMin{}--\nTIdentityMax{}) and for local identity only. The source had been examined in earlier analyses, which
 makes this post-hoc transfer rather than independent validation.
@@ -56,26 +54,25 @@ Under one fixed budget of \nPrioritySelections{} selections, the adapted ranking
 reference and \nPriorityRandomHits{} expected by chance. That is a retrospective result on a
 repeatedly examined cohort, not a measured laboratory saving.
 
-The work also required skills that outlast these numbers: turning published read counts into
-endpoint-specific labels whose provenance, quality control and transformations stay auditable;
-designing an evaluation in which protein groups define the splits and the bootstrap unit, so that
-sequence relatedness cannot inflate an estimate; constructing matched controls and fixing an analysis
-plan before the outcome is inspected, including the discipline of reporting a control that fails; and
-building, documenting and testing a web application, down to an access matrix over its routes and
-actors, as engineering that is verified separately from the science it presents.
+The work also required skills that outlast these numbers. It turned published read counts into
+endpoint-specific labels whose provenance, quality control and transformations stay auditable. It
+designed an evaluation in which protein groups define the splits and the bootstrap unit, so that
+sequence relatedness cannot inflate an estimate. It built matched controls and fixed an analysis plan
+before the outcome was inspected, including the discipline of reporting a control that fails. Finally, it
+built, documented and tested a web application, down to an access matrix over its routes and actors, as
+engineering that is verified separately from the science it presents.
 
 \subsection{Program and Practical Application Potential}
 Two configurations of one application carry these results into use, and both were tested on the local
 computer. The local configuration runs in the accounts mode, with sign-in, in its standard stack and
-without sign-in in the one-user mode used for tests and development, and provides single-peptide and tiled-protein
+without sign-in in the one-user mode used for tests and development. It provides single-peptide and tiled-protein
 scoring, model choice and comparison, the seed spread of the ensemble, reference and clinical
 annotation, comparison against imported measurements, a protein-level footprint, a candidate list and
 report, persistent projects with durable jobs, a two-tier domain gate, administration, backup and
 restore, and provenance-carrying export over \nAppTables{} tables and \nAppOperations{} interface
 operations in English and Vietnamese. Its backend suite passes \nAppCurPgLocalPassed{} cases on
 PostgreSQL and \nAppCurSqliteLocalPassed{} on SQLite, with \nAppCurVitest{} interface cases and
-\nAppCurRealLoraPassed{} browser cases against the real service on a copy of the data, the latter
-without the response-time cases; the same browser suite also ran in the accounts mode with a dedicated
+\nAppCurRealLoraPassed{} browser cases against the real service on a copy of the data, the latter without the response-time cases. The same browser suite also ran in the accounts mode with a dedicated
 test account, apart from the cases that do not apply there. A job survives both processes being
 killed. The accounts mode adds accounts, project roles and quotas, and the public configuration built
 on it a guest demonstration; the access rules were tested as a matrix of \nAppMatrixRoutes{} routes
@@ -86,8 +83,7 @@ and the security review and the real-backend run of the account work found and f
 The intended use is to shortlist substitutions for experimental follow-up, with the model, the source
 of every annotation and the domain evidence visible beside each prediction, so that a researcher can
 judge whether a number applies to the case at hand. The adapted model serves with exact parity to the
-research code, but at \nAppLoraLatPfive{}~s per tile on a processor it misses the proposed latency
-target; the author configured the local installation to serve it, while the public configuration uses
+research code, but at \nAppLoraLatPfive{}~s per tile on a processor it misses the proposed latency target. The author configured the local installation to serve it, while the public configuration uses
 the calibrated ridge because of its run time on a small server. Acceptance of the software is not
 acceptance of the science, and neither serving choice ranks the two models. The seed spread is a weak, uncalibrated flag of large errors, not an interval.
 
@@ -123,9 +119,7 @@ same runtime measures adaptation; comparing it with ridge also changes the model
 so the two contrasts answer different questions.
 
 \section{Future Work}
-The scientific priority is an evaluation on labels that take no part in any design decision. Such an
-evaluation needs a compatible endpoint, an audited protein and sequence overlap, an explicit source
-history and terms of use that permit the comparison; the one candidate audited here did not meet the
+The scientific priority is an evaluation on labels that take no part in any design decision. Such an evaluation needs a compatible endpoint, an audited protein and sequence overlap, an explicit source history and terms of use that permit the comparison. The one candidate audited here did not meet the
 first of those conditions, and the remaining candidates, including C-terminal degron data and
 transcription-factor peptide sets, have not been audited. The analysis plan should be fixed before the
 outcome is inspected, as it was for the refit, and the already inspected transfer set should not be

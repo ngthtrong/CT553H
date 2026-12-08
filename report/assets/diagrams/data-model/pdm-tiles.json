@@ -1,0 +1,293 @@
+{
+ "layer": "PDM",
+ "title": "PDM: tiles, measured effects and model versions",
+ "source": "report/assets/diagrams/data-model/pg-schema.json: PostgreSQL 16 after alembic upgrade head, migrations 0001-0013",
+ "entities": [
+  {
+   "name": "tile",
+   "attrs": [
+    [
+     true,
+     "tile_id",
+     "bigint",
+     false
+    ],
+    [
+     false,
+     "uniprot_acc [FK, U]",
+     "text",
+     false
+    ],
+    [
+     false,
+     "tile_index [U]",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "start_pos",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "end_pos",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "sequence",
+     "char(28)",
+     false
+    ],
+    [
+     false,
+     "scorable",
+     "boolean",
+     false
+    ],
+    [
+     false,
+     "screen_peptide_id",
+     "text",
+     true
+    ],
+    [
+     false,
+     "psi_wt_measured",
+     "double precision",
+     true
+    ],
+    [
+     false,
+     "reads_measured",
+     "double precision",
+     true
+    ],
+    [
+     false,
+     "psi_wt_predicted",
+     "double precision",
+     true
+    ],
+    [
+     false,
+     "psi_wt_predicted_by [FK]",
+     "text",
+     true
+    ],
+    [
+     false,
+     "domain_status",
+     "text",
+     false
+    ],
+    [
+     false,
+     "source_id [FK data_source]",
+     "text",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "measured_cell",
+   "attrs": [
+    [
+     true,
+     "tile_id [FK]",
+     "bigint",
+     false
+    ],
+    [
+     true,
+     "position",
+     "integer",
+     false
+    ],
+    [
+     true,
+     "mut_aa",
+     "char(1)",
+     false
+    ],
+    [
+     false,
+     "delta_psi",
+     "double precision",
+     false
+    ],
+    [
+     false,
+     "in_training_set",
+     "boolean",
+     false
+    ],
+    [
+     false,
+     "source_id [FK data_source]",
+     "text",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "model_version",
+   "attrs": [
+    [
+     true,
+     "model_id",
+     "text",
+     false
+    ],
+    [
+     false,
+     "role",
+     "text",
+     false
+    ],
+    [
+     false,
+     "kind",
+     "text",
+     false
+    ],
+    [
+     false,
+     "status",
+     "text",
+     false
+    ],
+    [
+     false,
+     "is_default",
+     "boolean",
+     false
+    ],
+    [
+     false,
+     "tile_length",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "feature_spec",
+     "text",
+     false
+    ],
+    [
+     false,
+     "weights_path",
+     "text",
+     false
+    ],
+    [
+     false,
+     "weights_sha256",
+     "char(64)",
+     false
+    ],
+    [
+     false,
+     "event_definition",
+     "text",
+     false
+    ],
+    [
+     false,
+     "domain_description",
+     "text",
+     false
+    ],
+    [
+     false,
+     "metrics",
+     "json",
+     false
+    ],
+    [
+     false,
+     "calibration",
+     "json",
+     true
+    ],
+    [
+     false,
+     "trained_on_sources",
+     "json",
+     false
+    ],
+    [
+     false,
+     "evidence_label",
+     "text",
+     false
+    ],
+    [
+     false,
+     "card_markdown",
+     "text",
+     false
+    ],
+    [
+     false,
+     "created_at",
+     "timestamptz",
+     false
+    ],
+    [
+     false,
+     "frozen_at",
+     "timestamptz",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "protein",
+   "context": true
+  }
+ ],
+ "relations": [
+  {
+   "a": "tile",
+   "b": "measured_cell",
+   "label": "tile_id",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": true
+  },
+  {
+   "a": "model_version",
+   "b": "tile",
+   "label": "psi_wt_predicted_by",
+   "ca": "0..1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "protein",
+   "b": "tile",
+   "label": "uniprot_acc",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  }
+ ],
+ "grid": [
+  [
+   "protein",
+   "tile"
+  ],
+  [
+   "model_version",
+   "measured_cell"
+  ]
+ ],
+ "colgap": 80,
+ "rowgap": 80,
+ "note": "U, U1, U2 = member of a unique constraint. CHECK constraints and indexes are not drawn. ON DELETE: see pg-schema.json."
+}

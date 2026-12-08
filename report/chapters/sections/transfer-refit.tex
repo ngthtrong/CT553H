@@ -5,7 +5,7 @@
 The locked transfer above evaluates only the W5-D ridge, so it cannot say whether the adaptation
 gain survives a change of population. Answering that required final models rather than fold models:
 the matched comparison of Section~\ref{sec:lora-results} produces five outer-fold fits per seed,
-none of which is a deployable model. A separate campaign therefore refitted both recipes on all
+none of which is a deployable model. The campaign designed in Section~\ref{sec:refit-protocol} therefore refitted both recipes on all
 permitted W data and scored the held-out source once.
 
 \paragraph{Protocol.}
@@ -148,7 +148,8 @@ few new protein clusters.
 \paragraph{Probabilities.}
 Calibration again improves and degrades at the same time. The three-class Brier score falls from
 \nTWfiveBrier{} for the locked ridge to \nTLoraBrier{} for the adapted model, while the
-positive-event calibration error rises from \nTWfiveEce{} to \nTLoraEce{}. The negative
+positive-event calibration error rises from \nTWfiveEce{} to \nTLoraEce{}. The frozen ESM-2 control has \nTFrozenEce{}, so on this cohort the rise accompanies the ESM-2 representation rather than the adapter
+(descriptive, without an interval; on W the LoRA arms raise this error above their frozen controls, Section~\ref{sec:campaign-calibration-transfer}). The negative
 direction stays weak, with AUROC \nTLoraAucMinus{} on the \nTMinusEligible{} peptides that are
 eligible for it. A single summary score is therefore not sufficient evidence that the
 probabilities are usable.
@@ -179,13 +180,13 @@ Serving cost, however, is what keeps the adapted model from being promoted. In o
 against the running service, through the same web-server and API containers on the same computer,
 with the same protein and the same ten tiles, the
 ridge service answers a tile in \nTLatRidge{}~ms at the 95th percentile, whereas the adapted model
-needs \nTLatLora{}~s, about \nTLatRatio{} times longer, because each tile requires three seeds of forward
+needs \nTLatLora{}~s, about \nTLatRatio{} times longer. The difference arises because each tile requires three seeds of forward
 passes over all 532 substitutions on a processor without acceleration. That misses the proposed
 local target of \nTLatTarget{}~ms by two orders of magnitude and would make whole-protein jobs
 impractical. The adapted model is therefore registered beside the calibrated ridge, which remains
 the built-in default of the application. Which model serves on a given installation is a separate
 configuration choice, made with this evidence and its limits in view: the adapted model
 serves on the author's local installation, where the interface states the expected time before a
-long job, and the ridge serves in the public configuration because of its run time on a small server.
+long job. The ridge serves in the public configuration because of its run time on a small server.
 Keeping that decision apart from the research result means that neither choice changes the status of
 any result in this section.

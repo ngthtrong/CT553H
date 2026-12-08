@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1240 564" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="training-b-illustrated-title training-b-illustrated-desc" id="training-b-illustrated-root">
+<title id="training-b-illustrated-title">Training pipeline, B: nested development on W (illustrated)</title>
+<desc id="training-b-illustrated-desc">Nested development on W: the nested split of one run, the model input and forward pass of the LoRA-adapted ESM-2 35M encoder, the frozen-feature recipes, validation curves and loss traces from the training logs, and the out-of-fold output.</desc>
+<defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #training-b-illustrated-root { --color-paper: #f5f5f5; --color-ink: #2d3142; --color-muted: #4f5d75; --color-accent: #bf4520;
+      --font-sans: 'Geist', system-ui, sans-serif; --font-serif: 'Instrument Serif', 'Noto Serif', serif; --font-mono: 'Geist Mono', ui-monospace, monospace; }
+      #training-b-illustrated-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #training-b-illustrated-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#training-b-illustrated-root .diagram-container { overflow-x: visible; }
+}</style>
+<marker id="training-b-illustrated-training-b-illustrated-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+<marker id="training-b-illustrated-training-b-illustrated-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+<marker id="training-b-illustrated-training-b-illustrated-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#f5f5f5"/>
+<rect x="12" y="12" width="300" height="492" rx="6" fill="#ececec" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+<rect x="26" y="24" width="16" height="16" rx="2" fill="none" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="34" y="36" fill="#2d3142" font-size="9" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">1</text>
+<text x="52" y="38" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Nested splits and output</text>
+<rect x="332" y="12" width="480" height="492" rx="6" fill="#ececec" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+<rect x="346" y="24" width="16" height="16" rx="2" fill="none" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="354" y="36" fill="#2d3142" font-size="9" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">2</text>
+<text x="372" y="38" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Input and forward pass (LoRA-D)</text>
+<rect x="832" y="12" width="396" height="492" rx="6" fill="#ececec" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+<rect x="846" y="24" width="16" height="16" rx="2" fill="none" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="854" y="36" fill="#2d3142" font-size="9" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">3</text>
+<text x="872" y="38" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Recipes and training behaviour</text>
+<path d="M528,282 L568,282" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#training-b-illustrated-training-b-illustrated-arrow)"/>
+<path d="M528,338 L568,338" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#training-b-illustrated-training-b-illustrated-arrow)"/>
+<path d="M662,272 L716,272 A8,8 0 0 1 724,280 L724,304" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#training-b-illustrated-training-b-illustrated-arrow)"/>
+<path d="M662,332 L678,332 A8,8 0 0 0 686,324 L686,324 A8,8 0 0 1 694,316 L712,316" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#training-b-illustrated-training-b-illustrated-arrow)"/>
+<path d="M724,328 L724,392" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#training-b-illustrated-training-b-illustrated-arrow)"/>
+<path d="M482,112 L482,132" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#training-b-illustrated-training-b-illustrated-arrow)"/>
+<path d="M312,250 L332,250" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#training-b-illustrated-training-b-illustrated-arrow)"/>
+<path d="M812,250 L832,250" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#training-b-illustrated-training-b-illustrated-arrow)"/>
+<text x="26" y="58" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Repeated for each seed s ∈ {17, 29, 43}</text>
+<text x="26" y="74" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">× outer fold k ∈ {1, …, 5}</text>
+<text x="81" y="96" fill="#4f5d75" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">k1</text>
+<text x="125" y="96" fill="#4f5d75" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">k2</text>
+<text x="169" y="96" fill="#4f5d75" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">k3</text>
+<text x="213" y="96" fill="#4f5d75" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">k4</text>
+<text x="257" y="96" fill="#4f5d75" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">k5</text>
+<text x="26" y="114" fill="#4f5d75" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">s17</text>
+<rect x="62.0" y="102.0" width="38.0" height="20.0" rx="3" fill="#ffffff" stroke="#2d3142" stroke-width="2"/>
+<rect x="106.0" y="102.0" width="38.0" height="20.0" rx="3" fill="#4f5d75" stroke="#5a6580" stroke-width="0.8" fill-opacity="0.12"/>
+<rect x="150.0" y="102.0" width="38.0" height="20.0" rx="3" fill="#4f5d75" stroke="#5a6580" stroke-width="0.8" fill-opacity="0.12"/>
+<rect x="194.0" y="102.0" width="38.0" height="20.0" rx="3" fill="#4f5d75" stroke="#5a6580" stroke-width="0.8" fill-opacity="0.12"/>
+<rect x="238.0" y="102.0" width="38.0" height="20.0" rx="3" fill="#4f5d75" stroke="#5a6580" stroke-width="0.8" fill-opacity="0.12"/>
+<text x="26" y="140" fill="#4f5d75" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">s29</text>
+<rect x="62.0" y="128.0" width="38.0" height="20.0" rx="3" fill="#4f5d75" stroke="#5a6580" stroke-width="0.8" fill-opacity="0.12"/>
+<rect x="106.0" y="128.0" width="38.0" height="20.0" rx="3" fill="#4f5d75" stroke="#5a6580" stroke-width="0.8" fill-opacity="0.12"/>
+<rect x="150.0" y="128.0" width="38.0" height="20.0" rx="3" fill="#4f5d75" stroke="#5a6580" stroke-width="0.8" fill-opacity="0.12"/>
+<rect x="194.0" y="128.0" width="38.0" height="20.0" rx="3" fill="#4f5d75" stroke="#5a6580" stroke-width="0.8" fill-opacity="0.12"/>
+<rect x="238.0" y="128.0" width="38.0" height="20.0" rx="3" fill="#4f5d75" stroke="#5a6580" stroke-width="0.8" fill-opacity="0.12"/>
+<text x="26" y="166" fill="#4f5d75" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">s43</text>
+<rect x="62.0" y="154.0" width="38.0" height="20.0" rx="3" fill="#4f5d75" stroke="#5a6580" stroke-width="0.8" fill-opacity="0.12"/>
+<rect x="106.0" y="154.0" width="38.0" height="20.0" rx="3" fill="#4f5d75" stroke="#5a6580" stroke-width="0.8" fill-opacity="0.12"/>
+<rect x="150.0" y="154.0" width="38.0" height="20.0" rx="3" fill="#4f5d75" stroke="#5a6580" stroke-width="0.8" fill-opacity="0.12"/>
+<rect x="194.0" y="154.0" width="38.0" height="20.0" rx="3" fill="#4f5d75" stroke="#5a6580" stroke-width="0.8" fill-opacity="0.12"/>
+<rect x="238.0" y="154.0" width="38.0" height="20.0" rx="3" fill="#4f5d75" stroke="#5a6580" stroke-width="0.8" fill-opacity="0.12"/>
+<text x="26" y="196" fill="#5a6580" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">one run: seed 17, outer fold 1 (cells)</text>
+<rect x="26.0" y="204.0" width="175.6" height="20.0" rx="2" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="1.2" fill-opacity="0.25"/>
+<rect x="201.6" y="204.0" width="41.0" height="20.0" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="242.6" y="204.0" width="55.4" height="20.0" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="2.4"/>
+<rect x="26.0" y="236.0" width="10.0" height="10.0" rx="2" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="1.2" fill-opacity="0.25"/>
+<text x="42" y="245" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">inner train 79,050, 142 groups</text>
+<rect x="26.0" y="252.0" width="10.0" height="10.0" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="42" y="261" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">inner validation 18,443, 35 groups</text>
+<rect x="26.0" y="268.0" width="10.0" height="10.0" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="2.4"/>
+<text x="42" y="277" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">outer test 24,919, 44 groups</text>
+<text x="26" y="296" fill="#5a6580" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">training cells by arm</text>
+<rect x="26.0" y="304.0" width="175.6" height="10.0" rx="0" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="1" fill-opacity="0.25"/>
+<rect x="26.0" y="320.0" width="134.1" height="10.0" rx="0" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="1" fill-opacity="0.55"/>
+<text x="207.6" y="313" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">D 79,050</text>
+<text x="166.1" y="329" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">B 60,364</text>
+<text x="26" y="348" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">arm B: WT PSI ≤ 4; inner validation and</text>
+<text x="26" y="362" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">outer test stay full range in both arms</text>
+<line x1="26.0" y1="376.0" x2="298.0" y2="376.0" stroke="rgba(45,49,66,0.2)" stroke-width="1"/>
+<text x="26" y="396" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Refit chosen setting on all</text>
+<text x="26" y="414" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">outer-training groups</text>
+<text x="26" y="432" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">predict the untouched outer fold k</text>
+<rect x="26.0" y="442.0" width="53.4" height="18.0" rx="2" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="0.8" fill-opacity="0.28"/>
+<text x="52.7" y="455" fill="#2d3142" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">1</text>
+<rect x="81.4" y="442.0" width="50.9" height="18.0" rx="2" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="0.8" fill-opacity="0.12"/>
+<text x="106.8" y="455" fill="#2d3142" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">2</text>
+<rect x="134.3" y="442.0" width="52.5" height="18.0" rx="2" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="0.8" fill-opacity="0.28"/>
+<text x="160.5" y="455" fill="#2d3142" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">3</text>
+<rect x="188.8" y="442.0" width="52.8" height="18.0" rx="2" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="0.8" fill-opacity="0.12"/>
+<text x="215.2" y="455" fill="#2d3142" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">4</text>
+<rect x="243.6" y="442.0" width="52.4" height="18.0" rx="2" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="0.8" fill-opacity="0.28"/>
+<text x="269.8" y="455" fill="#2d3142" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">5</text>
+<text x="26" y="474" fill="#4f5d75" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">OOF: every W cell, mean of 3 seeds</text>
+<text x="26" y="488" fill="#4f5d75" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">peptide-macro MAE, AUROC, group bootstrap</text>
+<text x="348" y="69" fill="#4f5d75" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">WT</text>
+<text x="348" y="87" fill="#4f5d75" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">mut</text>
+<rect x="384.0" y="58.0" width="12.0" height="12.0" rx="2" fill="#e2b9aa"/>
+<rect x="384.0" y="76.0" width="12.0" height="12.0" rx="2" fill="#e2b9aa"/>
+<rect x="398.0" y="58.0" width="12.0" height="12.0" rx="2" fill="#cfd8e8"/>
+<rect x="398.0" y="76.0" width="12.0" height="12.0" rx="2" fill="#cfd8e8"/>
+<rect x="412.0" y="58.0" width="12.0" height="12.0" rx="2" fill="#cfd8e8"/>
+<rect x="412.0" y="76.0" width="12.0" height="12.0" rx="2" fill="#cfd8e8"/>
+<rect x="426.0" y="58.0" width="12.0" height="12.0" rx="2" fill="#b4c3df"/>
+<rect x="426.0" y="76.0" width="12.0" height="12.0" rx="2" fill="#b4c3df"/>
+<rect x="440.0" y="58.0" width="12.0" height="12.0" rx="2" fill="#cfd8e8" stroke="#bf4520" stroke-width="1.6"/>
+<rect x="440.0" y="76.0" width="12.0" height="12.0" rx="2" fill="#e2b9aa" stroke="#bf4520" stroke-width="1.6"/>
+<rect x="454.0" y="58.0" width="12.0" height="12.0" rx="2" fill="#cfd8e8"/>
+<rect x="454.0" y="76.0" width="12.0" height="12.0" rx="2" fill="#cfd8e8"/>
+<rect x="468.0" y="58.0" width="12.0" height="12.0" rx="2" fill="#e2b9aa"/>
+<rect x="468.0" y="76.0" width="12.0" height="12.0" rx="2" fill="#e2b9aa"/>
+<rect x="482.0" y="58.0" width="12.0" height="12.0" rx="2" fill="#e3e3e3"/>
+<rect x="482.0" y="76.0" width="12.0" height="12.0" rx="2" fill="#e3e3e3"/>
+<rect x="496.0" y="58.0" width="12.0" height="12.0" rx="2" fill="#e3e3e3"/>
+<rect x="496.0" y="76.0" width="12.0" height="12.0" rx="2" fill="#e3e3e3"/>
+<rect x="510.0" y="58.0" width="12.0" height="12.0" rx="2" fill="#d2d2d2"/>
+<rect x="510.0" y="76.0" width="12.0" height="12.0" rx="2" fill="#d2d2d2"/>
+<rect x="524.0" y="58.0" width="12.0" height="12.0" rx="2" fill="#e3e3e3"/>
+<rect x="524.0" y="76.0" width="12.0" height="12.0" rx="2" fill="#e3e3e3"/>
+<rect x="538.0" y="58.0" width="12.0" height="12.0" rx="2" fill="#cfd8e8"/>
+<rect x="538.0" y="76.0" width="12.0" height="12.0" rx="2" fill="#cfd8e8"/>
+<rect x="552.0" y="58.0" width="12.0" height="12.0" rx="2" fill="#d2d2d2"/>
+<rect x="552.0" y="76.0" width="12.0" height="12.0" rx="2" fill="#d2d2d2"/>
+<rect x="566.0" y="58.0" width="12.0" height="12.0" rx="2" fill="#d2d2d2"/>
+<rect x="566.0" y="76.0" width="12.0" height="12.0" rx="2" fill="#d2d2d2"/>
+<rect x="580.0" y="58.0" width="12.0" height="12.0" rx="2" fill="#e2b9aa"/>
+<rect x="580.0" y="76.0" width="12.0" height="12.0" rx="2" fill="#e2b9aa"/>
+<rect x="594.0" y="58.0" width="12.0" height="12.0" rx="2" fill="#e3e3e3"/>
+<rect x="594.0" y="76.0" width="12.0" height="12.0" rx="2" fill="#e3e3e3"/>
+<rect x="608.0" y="58.0" width="12.0" height="12.0" rx="2" fill="#b4c3df"/>
+<rect x="608.0" y="76.0" width="12.0" height="12.0" rx="2" fill="#b4c3df"/>
+<rect x="622.0" y="58.0" width="12.0" height="12.0" rx="2" fill="#e3e3e3"/>
+<rect x="622.0" y="76.0" width="12.0" height="12.0" rx="2" fill="#e3e3e3"/>
+<rect x="636.0" y="58.0" width="12.0" height="12.0" rx="2" fill="#9fb4d6"/>
+<rect x="636.0" y="76.0" width="12.0" height="12.0" rx="2" fill="#9fb4d6"/>
+<rect x="650.0" y="58.0" width="12.0" height="12.0" rx="2" fill="#cfd8e8"/>
+<rect x="650.0" y="76.0" width="12.0" height="12.0" rx="2" fill="#cfd8e8"/>
+<rect x="664.0" y="58.0" width="12.0" height="12.0" rx="2" fill="#9fb4d6"/>
+<rect x="664.0" y="76.0" width="12.0" height="12.0" rx="2" fill="#9fb4d6"/>
+<rect x="678.0" y="58.0" width="12.0" height="12.0" rx="2" fill="#e3e3e3"/>
+<rect x="678.0" y="76.0" width="12.0" height="12.0" rx="2" fill="#e3e3e3"/>
+<rect x="692.0" y="58.0" width="12.0" height="12.0" rx="2" fill="#b4c3df"/>
+<rect x="692.0" y="76.0" width="12.0" height="12.0" rx="2" fill="#b4c3df"/>
+<rect x="706.0" y="58.0" width="12.0" height="12.0" rx="2" fill="#cfd8e8"/>
+<rect x="706.0" y="76.0" width="12.0" height="12.0" rx="2" fill="#cfd8e8"/>
+<rect x="720.0" y="58.0" width="12.0" height="12.0" rx="2" fill="#9fb4d6"/>
+<rect x="720.0" y="76.0" width="12.0" height="12.0" rx="2" fill="#9fb4d6"/>
+<rect x="734.0" y="58.0" width="12.0" height="12.0" rx="2" fill="#e3e3e3"/>
+<rect x="734.0" y="76.0" width="12.0" height="12.0" rx="2" fill="#e3e3e3"/>
+<rect x="748.0" y="58.0" width="12.0" height="12.0" rx="2" fill="#cfd8e8"/>
+<rect x="748.0" y="76.0" width="12.0" height="12.0" rx="2" fill="#cfd8e8"/>
+<rect x="762.0" y="58.0" width="12.0" height="12.0" rx="2" fill="#cfd8e8"/>
+<rect x="762.0" y="76.0" width="12.0" height="12.0" rx="2" fill="#cfd8e8"/>
+<text x="446" y="52" fill="#bf4520" font-size="10" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">L5→D</text>
+<text x="348" y="106" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Never an input: measured PSI, read counts, group or fold IDs</text>
+<polygon points="452.0,372.0 407.0,346.0 407.0,337.0 452.0,363.0" fill="#e0e0e0" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<polygon points="452.0,372.0 535.1,324.0 535.1,315.0 452.0,363.0" fill="#cfcfcf" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<polygon points="452.0,363.0 535.1,315.0 490.1,289.0 407.0,337.0" fill="#f4f4f4" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<circle cx="475.3" cy="354.1" r="2.3" fill="#bf4520" stroke="none" stroke-width="0"/>
+<circle cx="508.5" cy="334.9" r="2.3" fill="#bf4520" stroke="none" stroke-width="0"/>
+<polygon points="452.0,358.0 407.0,332.0 407.0,323.0 452.0,349.0" fill="#e0e0e0" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<polygon points="452.0,358.0 535.1,310.0 535.1,301.0 452.0,349.0" fill="#cfcfcf" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<polygon points="452.0,349.0 535.1,301.0 490.1,275.0 407.0,323.0" fill="#f4f4f4" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<circle cx="475.3" cy="340.1" r="2.3" fill="#bf4520" stroke="none" stroke-width="0"/>
+<circle cx="508.5" cy="320.9" r="2.3" fill="#bf4520" stroke="none" stroke-width="0"/>
+<polygon points="452.0,344.0 407.0,318.0 407.0,309.0 452.0,335.0" fill="#e0e0e0" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<polygon points="452.0,344.0 535.1,296.0 535.1,287.0 452.0,335.0" fill="#cfcfcf" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<polygon points="452.0,335.0 535.1,287.0 490.1,261.0 407.0,309.0" fill="#f4f4f4" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<circle cx="475.3" cy="326.1" r="2.3" fill="#bf4520" stroke="none" stroke-width="0"/>
+<circle cx="508.5" cy="306.9" r="2.3" fill="#bf4520" stroke="none" stroke-width="0"/>
+<polygon points="452.0,330.0 407.0,304.0 407.0,295.0 452.0,321.0" fill="#e0e0e0" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<polygon points="452.0,330.0 535.1,282.0 535.1,273.0 452.0,321.0" fill="#cfcfcf" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<polygon points="452.0,321.0 535.1,273.0 490.1,247.0 407.0,295.0" fill="#f4f4f4" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<circle cx="475.3" cy="312.1" r="2.3" fill="#bf4520" stroke="none" stroke-width="0"/>
+<circle cx="508.5" cy="292.9" r="2.3" fill="#bf4520" stroke="none" stroke-width="0"/>
+<polygon points="452.0,316.0 407.0,290.0 407.0,281.0 452.0,307.0" fill="#e0e0e0" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<polygon points="452.0,316.0 535.1,268.0 535.1,259.0 452.0,307.0" fill="#cfcfcf" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<polygon points="452.0,307.0 535.1,259.0 490.1,233.0 407.0,281.0" fill="#f4f4f4" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<circle cx="475.3" cy="298.1" r="2.3" fill="#bf4520" stroke="none" stroke-width="0"/>
+<circle cx="508.5" cy="278.9" r="2.3" fill="#bf4520" stroke="none" stroke-width="0"/>
+<polygon points="452.0,302.0 407.0,276.0 407.0,267.0 452.0,293.0" fill="#e0e0e0" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<polygon points="452.0,302.0 535.1,254.0 535.1,245.0 452.0,293.0" fill="#cfcfcf" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<polygon points="452.0,293.0 535.1,245.0 490.1,219.0 407.0,267.0" fill="#f4f4f4" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<circle cx="475.3" cy="284.1" r="2.3" fill="#bf4520" stroke="none" stroke-width="0"/>
+<circle cx="508.5" cy="264.9" r="2.3" fill="#bf4520" stroke="none" stroke-width="0"/>
+<polygon points="452.0,288.0 407.0,262.0 407.0,253.0 452.0,279.0" fill="#e0e0e0" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<polygon points="452.0,288.0 535.1,240.0 535.1,231.0 452.0,279.0" fill="#cfcfcf" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<polygon points="452.0,279.0 535.1,231.0 490.1,205.0 407.0,253.0" fill="#f4f4f4" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<circle cx="475.3" cy="270.1" r="2.3" fill="#bf4520" stroke="none" stroke-width="0"/>
+<circle cx="508.5" cy="250.9" r="2.3" fill="#bf4520" stroke="none" stroke-width="0"/>
+<polygon points="452.0,274.0 407.0,248.0 407.0,239.0 452.0,265.0" fill="#e0e0e0" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<polygon points="452.0,274.0 535.1,226.0 535.1,217.0 452.0,265.0" fill="#cfcfcf" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<polygon points="452.0,265.0 535.1,217.0 490.1,191.0 407.0,239.0" fill="#f4f4f4" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<circle cx="475.3" cy="256.1" r="2.3" fill="#bf4520" stroke="none" stroke-width="0"/>
+<circle cx="508.5" cy="236.9" r="2.3" fill="#bf4520" stroke="none" stroke-width="0"/>
+<polygon points="452.0,260.0 407.0,234.0 407.0,225.0 452.0,251.0" fill="#e0e0e0" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<polygon points="452.0,260.0 535.1,212.0 535.1,203.0 452.0,251.0" fill="#cfcfcf" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<polygon points="452.0,251.0 535.1,203.0 490.1,177.0 407.0,225.0" fill="#f4f4f4" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<circle cx="475.3" cy="242.1" r="2.3" fill="#bf4520" stroke="none" stroke-width="0"/>
+<circle cx="508.5" cy="222.9" r="2.3" fill="#bf4520" stroke="none" stroke-width="0"/>
+<polygon points="452.0,246.0 407.0,220.0 407.0,211.0 452.0,237.0" fill="#e0e0e0" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<polygon points="452.0,246.0 535.1,198.0 535.1,189.0 452.0,237.0" fill="#cfcfcf" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<polygon points="452.0,237.0 535.1,189.0 490.1,163.0 407.0,211.0" fill="#f4f4f4" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<circle cx="475.3" cy="228.1" r="2.3" fill="#bf4520" stroke="none" stroke-width="0"/>
+<circle cx="508.5" cy="208.9" r="2.3" fill="#bf4520" stroke="none" stroke-width="0"/>
+<polygon points="452.0,232.0 407.0,206.0 407.0,197.0 452.0,223.0" fill="#e0e0e0" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<polygon points="452.0,232.0 535.1,184.0 535.1,175.0 452.0,223.0" fill="#cfcfcf" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<polygon points="452.0,223.0 535.1,175.0 490.1,149.0 407.0,197.0" fill="#f4f4f4" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<circle cx="475.3" cy="214.1" r="2.3" fill="#bf4520" stroke="none" stroke-width="0"/>
+<circle cx="508.5" cy="194.9" r="2.3" fill="#bf4520" stroke="none" stroke-width="0"/>
+<polygon points="452.0,218.0 407.0,192.0 407.0,183.0 452.0,209.0" fill="#e0e0e0" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<polygon points="452.0,218.0 535.1,170.0 535.1,161.0 452.0,209.0" fill="#cfcfcf" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<polygon points="452.0,209.0 535.1,161.0 490.1,135.0 407.0,183.0" fill="#f4f4f4" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round"/>
+<circle cx="475.3" cy="200.1" r="2.3" fill="#bf4520" stroke="none" stroke-width="0"/>
+<circle cx="508.5" cy="180.9" r="2.3" fill="#bf4520" stroke="none" stroke-width="0"/>
+<text x="548" y="158" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">ESM-2 35M encoder (frozen)</text>
+<text x="548" y="174" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">12 layers · hidden 480 · 20 heads</text>
+<text x="548" y="190" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">33.8M weights, shared by WT and mut</text>
+<circle cx="554.0" cy="214.0" r="3" fill="#bf4520" stroke="none" stroke-width="0"/>
+<text x="564" y="218" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">LoRA on query and value</text>
+<text x="564" y="234" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">rank 8, alpha 16: 184,320 weights</text>
+<polygon points="608.0,286.0 585.5,273.0 585.5,268.0 608.0,281.0" fill="#e6ecf6" stroke="#2e5aa8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="608.0,286.0 649.6,262.0 649.6,257.0 608.0,281.0" fill="#cbd6ea" stroke="#2e5aa8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="608.0,281.0 649.6,257.0 627.1,244.0 585.5,268.0" fill="#ffffff" stroke="#2e5aa8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="564" y="302" fill="#4f5d75" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">WT 28×480</text>
+<polygon points="608.0,342.0 585.5,329.0 585.5,324.0 608.0,337.0" fill="#e6ecf6" stroke="#2e5aa8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="608.0,342.0 649.6,318.0 649.6,313.0 608.0,337.0" fill="#cbd6ea" stroke="#2e5aa8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="608.0,337.0 649.6,313.0 627.1,300.0 585.5,324.0" fill="#ffffff" stroke="#2e5aa8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="564" y="358" fill="#4f5d75" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">mut 28×480</text>
+<circle cx="724.0" cy="316.0" r="12" fill="#ffffff" stroke="#2d3142" stroke-width="1.2"/>
+<text x="724" y="321" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Δ</text>
+<text x="740" y="296" fill="#4f5d75" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">mut − WT</text>
+<rect x="568.0" y="392.0" width="96.0" height="16.0" rx="2" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="1" fill-opacity="0.35"/>
+<text x="616.0" y="422" fill="#4f5d75" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">site 480</text>
+<rect x="667.0" y="392.0" width="96.0" height="16.0" rx="2" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="1" fill-opacity="0.15"/>
+<text x="715.0" y="422" fill="#4f5d75" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">mean 480</text>
+<rect x="766.0" y="392.0" width="12.0" height="16.0" rx="2" fill="#4f5d75" stroke="#5a6580" stroke-width="1" fill-opacity="0.3"/>
+<text x="772.0" y="422" fill="#4f5d75" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">60</text>
+<text x="568" y="386" fill="#5a6580" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">pooled input: 1020 values</text>
+<text x="348" y="442" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">head: Linear 1020→64, ReLU, dropout 0.2, Linear 64→1</text>
+<text x="348" y="460" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">trainable 249,729 of 33,763,171 encoder weights</text>
+<rect x="348.0" y="468.0" width="448.0" height="8.0" rx="2" fill="#2d3142" fill-opacity="0.08"/>
+<rect x="348.0" y="468.0" width="3.3" height="8.0" rx="2" fill="#bf4520"/>
+<text x="796" y="488" fill="#bf4520" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">0.74%</text>
+<rect x="848.0" y="58.0" width="118.0" height="22.0" rx="3" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="1" fill-opacity="0.10"/>
+<text x="907" y="73" fill="#2d3142" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ESM-2 8M</text>
+<rect x="974.0" y="58.0" width="118.0" height="22.0" rx="3" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="1" fill-opacity="0.10"/>
+<text x="1033" y="73" fill="#2d3142" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ESM-2 35M</text>
+<rect x="1100.0" y="58.0" width="118.0" height="22.0" rx="3" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="1" fill-opacity="0.10"/>
+<text x="1159" y="73" fill="#2d3142" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ESM-2 150M</text>
+<rect x="848.0" y="86.0" width="118.0" height="22.0" rx="3" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="1" fill-opacity="0.10"/>
+<text x="907" y="101" fill="#2d3142" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ESM-2 650M</text>
+<rect x="974.0" y="86.0" width="118.0" height="22.0" rx="3" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="1" fill-opacity="0.10"/>
+<text x="1033" y="101" fill="#2d3142" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ESM-1b 650M</text>
+<rect x="1100.0" y="86.0" width="118.0" height="22.0" rx="3" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="1" fill-opacity="0.10"/>
+<text x="1159" y="101" fill="#2d3142" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ESM-1v 650M</text>
+<rect x="848.0" y="114.0" width="118.0" height="22.0" rx="3" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="1" fill-opacity="0.10"/>
+<text x="907" y="129" fill="#2d3142" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ESM C 300M</text>
+<rect x="974.0" y="114.0" width="118.0" height="22.0" rx="3" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="1" fill-opacity="0.10"/>
+<text x="1033" y="129" fill="#2d3142" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ProtT5 encoder</text>
+<rect x="1100.0" y="114.0" width="118.0" height="22.0" rx="3" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="1" fill-opacity="0.10"/>
+<text x="1159" y="129" fill="#2d3142" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Ankh base</text>
+<text x="848" y="160" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">9 frozen pLMs: Δsite + Δmean embedding</text>
+<text x="848" y="176" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">PCA-64 + 60 sequence inputs, ± W5 context</text>
+<text x="848" y="192" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">ridge λ ∈ {0.1, …, 1000} by inner MSE</text>
+<text x="848" y="208" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">9 × 2 × 2 arms × 3 seeds × 5 folds = 540 fits</text>
+<text x="848" y="232" fill="#5a6580" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">inner validation MSE by epoch (seed 17, fold 1)</text>
+<line x1="878.0" y1="332.0" x2="1178.0" y2="332.0" stroke="#2d3142" stroke-width="1"/>
+<line x1="878.0" y1="244.0" x2="878.0" y2="332.0" stroke="#2d3142" stroke-width="1"/>
+<line x1="875.0" y1="312.4" x2="1178.0" y2="312.4" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+<text x="872" y="315.4" fill="#4f5d75" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">0.24</text>
+<line x1="875.0" y1="273.3" x2="1178.0" y2="273.3" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+<text x="872" y="276.3" fill="#4f5d75" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">0.26</text>
+<text x="878.0" y="344" fill="#4f5d75" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">1</text>
+<text x="938.0" y="344" fill="#4f5d75" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">2</text>
+<text x="998.0" y="344" fill="#4f5d75" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">3</text>
+<text x="1058.0" y="344" fill="#4f5d75" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">4</text>
+<text x="1118.0" y="344" fill="#4f5d75" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">5</text>
+<text x="1178.0" y="344" fill="#4f5d75" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">6</text>
+<polyline points="878.0,303.1 938.0,314.0 998.0,302.8 1058.0,298.7 1118.0,296.9 1178.0,291.6" fill="none" stroke="#bf4520" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="878.0" cy="303.1" r="2.2" fill="#ffffff" stroke="#bf4520" stroke-width="1.2"/>
+<circle cx="938.0" cy="314.0" r="4" fill="#bf4520" stroke="#bf4520" stroke-width="1.2"/>
+<circle cx="998.0" cy="302.8" r="2.2" fill="#ffffff" stroke="#bf4520" stroke-width="1.2"/>
+<circle cx="1058.0" cy="298.7" r="2.2" fill="#ffffff" stroke="#bf4520" stroke-width="1.2"/>
+<circle cx="1118.0" cy="296.9" r="2.2" fill="#ffffff" stroke="#bf4520" stroke-width="1.2"/>
+<circle cx="1178.0" cy="291.6" r="2.2" fill="#ffffff" stroke="#bf4520" stroke-width="1.2"/>
+<text x="1178.0" y="305.6" fill="#bf4520" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">LoRA-D</text>
+<polyline points="878.0,266.0 938.0,255.5 998.0,253.0 1058.0,241.7 1118.0,242.7" fill="none" stroke="#2e5aa8" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="878.0" cy="266.0" r="4" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="1.2"/>
+<circle cx="938.0" cy="255.5" r="2.2" fill="#ffffff" stroke="#2e5aa8" stroke-width="1.2"/>
+<circle cx="998.0" cy="253.0" r="2.2" fill="#ffffff" stroke="#2e5aa8" stroke-width="1.2"/>
+<circle cx="1058.0" cy="241.7" r="2.2" fill="#ffffff" stroke="#2e5aa8" stroke-width="1.2"/>
+<circle cx="1118.0" cy="242.7" r="2.2" fill="#ffffff" stroke="#2e5aa8" stroke-width="1.2"/>
+<text x="1118.0" y="256.7" fill="#2e5aa8" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">frozen-D</text>
+<text x="938.0" y="329.0" fill="#bf4520" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">best 2</text>
+<text x="880.0" y="258.0" fill="#2e5aa8" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">best 1</text>
+<text x="848" y="358" fill="#4f5d75" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">stop after 4 epochs without improvement</text>
+<text x="848" y="384" fill="#5a6580" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">LoRA-D loss per batch of 8 cells (log)</text>
+<line x1="878.0" y1="426.0" x2="1178.0" y2="426.0" stroke="#2d3142" stroke-width="1"/>
+<line x1="878.0" y1="392.0" x2="878.0" y2="426.0" stroke="rgba(45,49,66,0.15)" stroke-width="0.8"/>
+<line x1="928.0" y1="392.0" x2="928.0" y2="426.0" stroke="rgba(45,49,66,0.15)" stroke-width="0.8"/>
+<line x1="978.0" y1="392.0" x2="978.0" y2="426.0" stroke="rgba(45,49,66,0.15)" stroke-width="0.8"/>
+<line x1="1028.0" y1="392.0" x2="1028.0" y2="426.0" stroke="rgba(45,49,66,0.15)" stroke-width="0.8"/>
+<line x1="1078.0" y1="392.0" x2="1078.0" y2="426.0" stroke="rgba(45,49,66,0.15)" stroke-width="0.8"/>
+<line x1="1128.0" y1="392.0" x2="1128.0" y2="426.0" stroke="rgba(45,49,66,0.15)" stroke-width="0.8"/>
+<polyline points="879.6,392.0 881.5,399.9 883.3,400.1 885.2,421.8 887.2,421.3 891.4,420.8 893.5,417.8 895.7,414.2 897.8,411.4 900.0,409.8 904.3,421.9 906.5,423.4 908.6,419.0 910.8,416.1 912.9,418.4 916.9,423.4 918.8,421.1 920.6,400.7 922.5,417.1 924.3,419.4 930.2,423.7 932.3,421.5 934.5,421.6 936.6,413.3 938.8,418.4 943.0,421.7 945.1,408.1 947.3,414.6 949.4,423.6 951.2,421.0 955.0,421.3 956.6,408.1 958.6,415.2 960.8,403.3 962.9,422.8 967.2,415.7 969.1,424.7 970.8,423.2 972.6,422.3 974.4,421.0 978.0,424.0 979.9,422.3 981.9,418.7 983.8,423.8 985.6,416.8 987.3,417.4 991.1,419.1 993.0,421.8 994.9,422.3 996.6,418.2 998.1,408.9 1001.8,417.9 1003.7,416.1 1005.4,422.5 1007.2,421.1 1009.2,423.2 1013.0,418.1 1015.0,423.2 1016.9,409.4 1018.7,415.8 1020.4,417.3 1024.0,423.2 1025.7,420.9 1027.1,420.0 1030.1,393.7 1032.3,419.5 1034.4,422.6 1036.5,418.7 1038.3,421.8 1042.2,420.1 1043.5,421.9 1044.7,423.1 1045.9,419.2 1048.1,414.3 1052.3,421.6 1054.5,417.2 1056.6,423.8 1058.8,419.8 1060.8,401.3 1065.0,420.9 1067.2,421.8 1069.3,415.3 1071.4,421.5 1073.6,420.9 1077.8,411.5 1080.1,412.3 1082.3,411.8 1084.4,410.5 1086.5,418.1 1088.6,421.2 1092.9,421.7 1095.0,423.7 1097.2,423.9 1099.3,420.1 1101.3,421.3 1103.5,419.6 1105.6,420.8 1107.7,414.7 1109.8,406.9 1111.7,405.2 1113.8,424.5 1118.1,417.8 1120.2,421.0 1122.3,393.1 1124.4,422.7 1126.5,421.9 1130.1,413.1 1132.3,419.3 1134.4,417.6 1136.5,414.7 1138.7,416.9 1142.7,424.2 1144.7,423.5 1145.9,416.0 1147.1,425.3 1148.5,422.8 1152.4,416.5 1154.5,419.6 1156.6,412.3 1158.8,417.8 1160.9,423.0 1165.2,424.8 1167.3,413.1 1169.4,422.8 1171.6,425.3 1173.7,420.3 1175.9,418.5 1177.8,413.0" fill="none" stroke="#5a6580" stroke-width="1" stroke-linejoin="round"/>
+<text x="848" y="440" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">AdamW 1e-4, wd 0.01, batch 8, FP32, clip 1</text>
+<text x="848" y="454" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">9,882 batches per epoch: about 9 min (LoRA),</text>
+<text x="848" y="468" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">4 min (frozen) on one RTX 5060 Laptop GPU</text>
+<text x="848" y="482" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">30 outer fits per branch</text>
+<line x1="14" y1="524" x2="1226" y2="524" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<rect x="14" y="536" width="32" height="16" rx="3" fill="#4f5d75" stroke="#5a6580" stroke-width="1" fill-opacity="0.12"/>
+<text x="56" y="549" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">data</text>
+<rect x="111" y="536" width="32" height="16" rx="3" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="1.2" fill-opacity="0.10"/>
+<text x="153" y="549" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">development / OOF</text>
+</svg>

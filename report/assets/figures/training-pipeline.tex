@@ -1,0 +1,122 @@
+% Training pipeline from public reads to the final calibrated model, three panels a, b, c.
+% Set on a sideways page at about 22.3 cm x 12.2 cm; labels \scriptsize at print size.
+% Drawn 1-2 Dec 2026 in a session scratchpad (sha256 a140c88c...), recovered byte for byte from
+% the session log on 7 Dec 2026; only these header lines differ from that copy.
+% Sources: research/kaggle-roadmap-2026-10-31/DATASET.md (QC rules, W/T counts, splits),
+% research/kaggle-roadmap-2026-10-31/EXECUTION-PROTOCOL.md (arms, ridge family, LoRA branch),
+% research/lora-refit-transfer-2026-11-16/PROTOCOL.md (lock, refit epochs, calibrator, T scoring),
+% chapters/sections/campaign-methods.tex (540 = 9 x 2 x 2 x 3 x 5 fits, 30 fits per branch).
+% Counts come from generated macros (numbers.tex, transfer-numbers.tex); design constants
+% (seeds, thresholds, hyperparameters) are protocol values, not results.
+\begin{tikzpicture}[fig, node distance=4mm,
+  bx/.style={block, align=left, text width=#1, inner sep=3pt},
+  bx/.default=5.4cm,
+  hd/.style={font=\footnotesize\bfseries, anchor=south west, inner sep=0pt},
+  bar/.style={draw, rounded corners=1pt, minimum height=0.4cm, inner sep=0pt, font=\scriptsize,
+              anchor=north west}]
+  \def\xb{6.41}\def\xc{17.02}
+  % ---------------------------------------------------------------- a: data
+  \node[bx, fill=oiGrey!10, anchor=north west] (a1) at (0,0)
+    {\textbf{Public GPS assay (Zhang et al.\ 2023)}\\ saturation library: halves a, b\\
+     scanning library: replicates rep1, rep2\\ UniProt proteome sequences};
+  \node[bx, fill=oiGrey!10, below=of a1] (a2)
+    {\textbf{Read counts to PSI per variant}\\ reads $\ge 10$ per cell\\
+     $\ge 10$ valid synonymous cells per half\\ QC only, no PSI threshold};
+  \node[bx, fill=oiGrey!10, below=of a2] (a3)
+    {\textbf{Label: $\Delta$PSI per mutation cell}\\
+     $\Delta\mathrm{PSI}=\mathrm{PSI}_{\mathrm{mut}}-\mathrm{PSI}_{\mathrm{WT}}$\\
+     $\mathrm{PSI}_{\mathrm{WT}}$: median of synonymous cells\\ saturation label: mean of halves a, b};
+  \node[bx, fill=oiGrey!10, below=of a3] (a4)
+    {\textbf{Protein groups and splits}\\ MMseqs2 clusters (cov80) on UniProt\\
+     5 outer folds by group\\ inner split per seed 17, 29, 43\\ W and T share no protein group};
+  \node[bx=2.5cm, dashed, fill=oiGrey!5, minimum height=1.5cm, anchor=north west] (aT)
+    at ($(a4.south west)+(0,-0.55)$)
+    {\textbf{T $\cdot$ held-out}\\ scan\_T, rep1\\ \nTPeptides{} peptides\\ \nTCells{} cells\\ \nTGroups{} groups};
+  \node[bx=2.5cm, fill=oiSky!18, minimum height=1.5cm, anchor=north east] (aW)
+    at ($(a4.south east)+(0,-0.55)$)
+    {\textbf{W $\cdot$ development}\\ saturation, full PSI\\ \nVthreeNPeptides{} peptides\\ \nVthreeNCells{} cells\\ \nVthreeNGroups{} groups};
+  \foreach \p/\q in {a1/a2, a2/a3, a3/a4} \draw[flow] (\p) -- (\q);
+  \draw[flow] (aT.north |- a4.south) -- (aT.north);
+  \draw[flow] (aW.north |- a4.south) -- (aW.north);
+
+  % ---------------------------------------------------------------- b: nested development
+  \node[bx=9.4cm, anchor=north west] (b0) at (\xb,0)
+    {\textbf{Model:} WT 28-aa tile + position $i$ + replacement $a$ \;$\to$\; $\Delta$PSI\\
+     \textcolor{oiVermillion}{never an input: measured PSI, read counts, group or fold IDs}};
+  \draw[flow] (aW.east) -- ++(0.32,0) |- (b0.west);
+  \node[anchor=north west, font=\scriptsize\bfseries, inner sep=0pt] (pl) at ($(b0.south west)+(0.3,-0.62)$)
+    {Repeated for each seed $s\in\{17,29,43\}$ $\times$ outer fold $k\in\{1,\dots,5\}$};
+  \foreach \k in {1,...,4}
+    \node[bar, fill=oiGrey!12, minimum width=1.6cm] (f\k) at ($(pl.south west)+({(\k-1)*1.7},-0.16)$) {outer train};
+  \node[bar, fill=oiVermillion!22, minimum width=1.6cm] (f5) at ($(pl.south west)+(6.8,-0.16)$) {outer test $k$};
+  \node[bar, fill=oiSky!22, minimum width=5.0cm] (in1) at ($(f1.south west)+(0,-0.1)$) {inner train};
+  \node[bar, fill=oiYellow!35, minimum width=1.6cm] (in2) at ($(f4.south west)+(0,-0.1)$) {inner val.};
+  \node[note, anchor=north west, text width=1.95cm, align=left, inner sep=0pt] at ($(f5.south west)+(0,-0.08)$)
+    {split by group, not by cell};
+  \node[bx=8.75cm, anchor=north west] (b1) at ($(in1.south west)+(0,-0.46)$)
+    {\textbf{Arms:} B trains on cells with WT PSI $\le 4$, D on all cells\\
+     inner validation and outer test are full range in both arms};
+  \draw[flow] (b1.north |- in1.south) -- (b1.north);
+  \node[bx=4.15cm, fill=oiSky!16, minimum height=2.62cm, anchor=north west] (bL) at ($(b1.south west)+(0,-0.5)$)
+    {\textbf{Frozen-feature family (ridge)}\\ 9 frozen pLMs: $\Delta$site + $\Delta$mean\\
+     PCA-64 + 60 inputs, $\pm$ W5\\ $\lambda\in\{0.1,\dots,10^3\}$, inner MSE\\
+     $9\times2\times2\times3\times5=540$ fits};
+  \node[bx=4.15cm, fill=oiOrange!18, minimum height=2.62cm, anchor=north east] (bR) at ($(b1.south east)+(0,-0.5)$)
+    {\textbf{ESM-2 35M: frozen vs LoRA}\\ LoRA $r{=}\nTAdapterRank$, $\alpha{=}\nTAdapterAlpha$ on q/v\\
+     MLP head 64, dropout 0.2\\ AdamW $10^{-4}$, batch 8, FP32\\ $\le 20$ epochs, patience 4\\
+     30 fits per branch};
+  \draw[flow] (bL.north |- b1.south) -- (bL.north);
+  \draw[flow] (bR.north |- b1.south) -- (bR.north);
+  \node[bx=8.75cm, anchor=north west] (b3) at ($(bL.west |- bR.south)+(0,-0.5)$)
+    {\textbf{Refit the chosen setting on all outer-training groups}\\
+     predict the untouched fold $k$ $\to$ out-of-fold (OOF) prediction};
+  \draw[flow] (bL.south) -- (bL.south |- b3.north);
+  \draw[flow] (bR.south) -- (bR.south |- b3.north);
+  \draw[group] ($(b0.south west)+(0,-0.42)$) coordinate (plnw) rectangle ($(b0.east |- b3.south)+(0,-0.25)$) coordinate (plse);
+  \draw[flow] (b0.south) -- (b0.south |- plnw);
+  \node[bx=9.4cm, fill=oiSky!16, anchor=north west] (b4) at ($(b0.west |- plse)+(0,-0.45)$)
+    {\textbf{OOF for every W cell:} seed mean $\to$ peptide-macro MAE, AUROC\\
+     paired group bootstrap, 5\,000 resamples};
+  \draw[flow] (b3.south) -- (b3.south |- b4.north);
+
+  % ---------------------------------------------------------------- c: final training
+  \node[bx=5.9cm, fill=oiYellow!30, anchor=north west] (c1) at (\xc,0)
+    {\textbf{Protocol locked first}\\ recipes, endpoint and contrasts fixed before any LoRA prediction on T};
+  \node[bx=5.9cm, fill=oiOrange!18, below=of c1] (c2)
+    {\textbf{Final refit on all of W}\\ LoRA-D and frozen-D, seeds 17, 29, 43\\
+     fresh start from the pinned ESM-2 35M\\
+     epochs = median of development folds:\\ LoRA 2/2/2, frozen 1/2/2\\
+     no early stopping, no validation frame};
+  \node[bx=5.9cm, fill=oiOrange!10, below=of c2] (c3)
+    {\textbf{Seed ensemble:} raw mean of the 3 seeds};
+  \node[bx=5.9cm, fill=oiSky!16, below=of c3] (c4)
+    {\textbf{Three-class calibrator, applied once}\\ multinomial logistic fit on 3-seed OOF of W\\
+     classes $\Delta\mathrm{PSI}\le-1$, $(-1,1)$, $\ge 1$};
+  \node[bx=5.9cm, fill=oiGreen!16, below=of c4] (c5)
+    {\textbf{Final model}\\ $\Delta$PSI estimate + class probabilities\\
+     model card: IDs, hashes, base revision\\ checkpoint reload parity};
+  \node[bx=5.9cm, dashed, fill=oiGrey!5, below=of c5] (c6)
+    {\textbf{After training: T scored once}\\ evaluation only; T fits or tunes nothing};
+  \foreach \p/\q in {c1/c2, c2/c3, c3/c4, c4/c5} \draw[flow] (\p) -- (\q);
+  \draw[dashedflow, oiGrey] (c5) -- (c6);
+
+  % ---------------------------------------------------------------- cross-panel links
+  \draw[flow] (b4.east) -- ++(0.62,0) |- (c4.west);
+  \draw[flow] (bR.east) -- (bR.east -| plse) -- ++(0.3,0) |- (c2.west);
+  \path let \p1=(aT.south), \p2=(b4.south), \p3=(c6.south) in
+    coordinate (bot) at (0,{min(\y1,\y2,\y3)-0.48cm});
+  \draw[dashedflow, oiGrey] (aT.south) -- (aT.south |- bot) -- (c6.south |- bot) -- (c6.south);
+  \node[note, above=1pt] at (b4.south |- bot) {T is set aside here and enters no fit, selection or calibration};
+
+  % ---------------------------------------------------------------- headers and legend
+  \node[hd] at (0,0.15) {a\quad Data collection and processing};
+  \node[hd] at (\xb,0.15) {b\quad Nested development on W (out-of-fold)};
+  \node[hd] at (\xc,0.15) {c\quad Final training, once on all of W};
+  \begin{scope}[shift={($(0,0 |- bot)+(0,-0.38)$)}, font=\scriptsize]
+    \foreach \f/\l/\x in {oiGrey!10/{data}/0, oiSky!18/{development, OOF}/2.0, oiOrange!18/trained weights/5.6,
+                          oiYellow!30/locked decision/8.6, oiGreen!16/final output/11.6}
+      {\draw[fill=\f] (\x,-0.12) rectangle ++(0.5,0.26); \node[anchor=west] at (\x+0.55,0) {\l};}
+    \draw[dashed, fill=oiGrey!5] (14.3,-0.12) rectangle ++(0.5,0.26); \node[anchor=west] at (14.85,0) {held-out source T};
+    \draw[flow] (18.0,0) -- ++(0.6,0); \node[anchor=west] at (18.65,0) {data or model flow};
+  \end{scope}
+\end{tikzpicture}

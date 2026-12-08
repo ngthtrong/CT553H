@@ -1,0 +1,65 @@
+{
+ "date": "2026-12-06",
+ "kind": "formatting and editing check, not research acceptance",
+ "pages": {
+  "one_sided": 209,
+  "two_sided": 209,
+  "previous": 208
+ },
+ "sha256": {
+  "one_sided": "1af9ca9a7b4d1464223f416eee7e39da715ae531c5792dca1780fb19455e57f2",
+  "two_sided": "fa91cd837ce9a727044706dc953ece36be7e967992d69ce33eed5d50fa4cbd0c"
+ },
+ "floats": {
+  "figures": 53,
+  "tables": 75
+ },
+ "checks": {
+  "make_all": "exit 0",
+  "make_check": "PASS",
+  "float_references": "PASS",
+  "layout": {
+   "blocking": 0,
+   "warnings": 16
+  },
+  "submission_text_pdf": {
+   "blocking": 0,
+   "warnings": 56,
+   "approved_exceptions": 97
+  },
+  "orphan_headings": 0
+ },
+ "screenshots": [
+  {
+   "file": "assets/screenshots/17-admin-accounts.png",
+   "where": "Figure 3.18, fig:app-admin-accounts",
+   "new": true
+  },
+  {
+   "file": "assets/screenshots/03b-new-analysis-protein-detail.png",
+   "where": "Figure A.1",
+   "replaces": "03-new-analysis-protein.png"
+  },
+  {
+   "file": "assets/screenshots/10b-import-form-detail.png",
+   "where": "Figure A.4",
+   "replaces": "10-import.png"
+  },
+  {
+   "file": "assets/screenshots/05d-result-matrix-full.png",
+   "where": "Figure 3.11, fig:app-matrix",
+   "replaces": "05-result-matrix.png"
+  }
+ ],
+ "copy_database": {
+  "project": "degron-shots",
+  "port": 8090,
+  "torn_down": true,
+  "dump_deleted": true,
+  "real_stack_untouched": true
+ },
+ "editing": {
+  "long_sentences_split": 37,
+  "full_linear_read_done": false
+ }
+}

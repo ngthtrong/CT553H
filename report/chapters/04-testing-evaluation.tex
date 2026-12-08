@@ -110,7 +110,8 @@ The later equal-budget replay has its own primary endpoint, positive Precision@1
 Section~\ref{sec:regression-diagnostics} adds two quantities used only for diagnosis: the
 calibration slope of the regression output, and the measurement floor implied by the two
 experimental halves that each label averages.
-Table~\ref{tab:metric-summary} lists the regression measures and the unit over which each is averaged.
+Table~\ref{tab:metric-summary} lists every measure of the chapter, the direction in which a value is better and the unit over which it is averaged;
+Table~\ref{tab:question-assessment} at the end of the chapter sets out, for each research question, the evidence obtained and its boundaries.
 
 Probabilities are assessed with the Brier score (the mean squared difference between the predicted
 probability and the 0/1 label over the cells), the Brier skill score against a constant forecast of the base rate,
@@ -122,22 +123,34 @@ that have both classes; a random ranking has enrichment 1.
 
 \begin{table}[htbp]
   \centering
-  \caption[Regression and footprint measures of the evaluation]{Regression and footprint measures used in this chapter. ``Peptide'' means that the
-  measure is computed inside each peptide and then averaged over peptides; ``cell'' means that all cells are pooled.}
+  \caption[Measures of the evaluation]{Measures used in this chapter, with the direction in which a value is better. ``Peptide'' means that the
+  measure is computed inside each peptide and then averaged over peptides; ``cell'' means that all cells are pooled; a measure that appears at
+  both levels in different sections is marked ``either''.}
   \label{tab:metric-summary}
   {\small\setlength{\tabcolsep}{4pt}
-  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}Xl}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}Xcl}
     \toprule
-    Measure & Definition & Unit \\ \midrule
-    Peptide-macro MAE & Mean absolute error of a peptide's cells, averaged over peptides; the primary full-PSI measure & Peptide \\
-    Skill against zero & $1-\mathrm{MAE}/\mathrm{MAE}_0$, where $\mathrm{MAE}_0$ is the error of predicting no effect & Peptide \\
-    RMSE & Root mean squared error of a peptide's cells, averaged over peptides & Peptide \\
-    Spearman & Rank correlation between predicted and measured cells inside a peptide & Peptide \\
-    Signed bias & Mean of prediction minus measurement over the cells & Cell \\
-    Calibration slope & Least-squares slope of the measured effect on the predicted effect & Cell \\
-    Measurement floor & Half the mean absolute difference between the two experimental halves of the label & Peptide \\
-    Footprint Spearman & Rank correlation across positions of the per-position mean of predicted and measured effects & Peptide \\
-    Top-3 overlap & Number of the three highest predicted positions among the three highest measured & Peptide \\
+    Measure & Definition & Better & Unit \\ \midrule
+    \multicolumn{4}{@{}l}{\emph{Regression and footprint}} \\
+    Peptide-macro MAE & Mean absolute error of a peptide's cells, averaged over peptides; the primary full-PSI measure & lower & Peptide \\
+    Skill against zero & $1-\mathrm{MAE}/\mathrm{MAE}_0$, where $\mathrm{MAE}_0$ is the error of predicting no effect & higher & Peptide \\
+    RMSE & Root mean squared error of a peptide's cells, averaged over peptides & lower & Peptide \\
+    Spearman & Rank correlation between predicted and measured cells inside a peptide & higher & Peptide \\
+    Signed bias & Mean of prediction minus measurement over the cells & near 0 & Cell \\
+    Calibration slope & Least-squares slope of the measured effect on the predicted effect & near 1 & Cell \\
+    Measurement floor & Half the mean absolute difference between the two experimental halves of the label & reference & Peptide \\
+    Footprint Spearman & Rank correlation across positions of the per-position mean of predicted and measured effects & higher & Peptide \\
+    Top-3 overlap & Number of the three highest predicted positions among the three highest measured & higher & Peptide \\
+    \midrule
+    \multicolumn{4}{@{}l}{\emph{Ranking and probability}} \\
+    AUROC$+$, AUROC$-$ & Probability that a cell with $\Delta\mathrm{PSI}\ge1$ ($\le-1$ for AUROC$-$) is scored above one without; needs at least three cells per class & higher & Peptide \\
+    Brier score and BSS & Mean squared difference between predicted probability and the 0/1 label; BSS is $1-\mathrm{Brier}/\mathrm{Brier}_{\mathrm{const}}$ against the base rate & lower; higher & Either \\
+    ECE & Expected calibration error of the positive event over ten bins & lower & Cell \\
+    \midrule
+    \multicolumn{4}{@{}l}{\emph{Prioritisation}} \\
+    Enrichment at $k\%$ & Precision of the top $k\%$ divided by the peptide's share of positive cells; random ranking gives 1 & higher & Peptide \\
+    Precision@10 & Share of the ten selected substitutions that are positive hits; the primary endpoint of the equal-budget replay & higher & Peptide \\
+    Budget-to-recall & Selections needed to reach 50\% or 80\% of a peptide's hits & lower & Peptide \\
     \bottomrule
   \end{tabularx}}
 \end{table}
@@ -191,15 +204,14 @@ threats qualify them.
 
 \paragraph{Coverage of the training labels (RQ1).} The most consistent gains in this thesis come from
 what the model is trained on rather than from how large it is. On the restricted benchmark, adding
-peptides just above the degron threshold raised the out-of-fold AUROC on unchanged test cells; the
-gain was not caused by an obvious collapse of the label, and it stayed above zero under every
+peptides just above the degron threshold raised the out-of-fold AUROC on unchanged test cells. The gain was not caused by an obvious collapse of the label, and it stayed above zero under every
 informative protein partition tried, including grouping by accession. On the full-PSI population,
 training the ridge reference on the whole stability range lowered its MAE from \nVthreeRidgeB{} to
 \nVthreeRidgeD{}. The gain is not proportional to the number of clusters, but the data cannot yet
 separate wider coverage from more clusters, and it is not uniform across WT-PSI strata.
 
 \paragraph{Representation and head (RQ2, RQ3).} A ridge regression on 180 one-hot and context
-features is a strong baseline: it is above the frozen $\Delta$PAP reference \citep{voutsinos2026}
+features is a strong baseline. It is above the frozen $\Delta$PAP reference \citep{voutsinos2026}
 with an interval that excludes zero, and none of the five larger designs tried (the sigmoid-gated
 networks, FiLM, the bilinear form, the cross-product ridge and the retrained transformer
 architecture) beat it under the fixed criteria. Wider ordered context improves ridge on the original
@@ -221,8 +233,7 @@ the calibrated ridge. Full fine-tuning was not evaluated and cannot be inferred 
 
 \paragraph{Generalisation to a held-out source (RQ5).} Scored once on a previously examined
 same-laboratory set, the refitted adapted model lowers the error against both prespecified
-references (MAE \nTLoraMae{} against \nTFrozenMae{} and \nTWfiveMae{}), and a test fixed in advance
-found that sequence similarity to the training peptides does not explain the gain within the narrow
+references (MAE \nTLoraMae{} against \nTFrozenMae{} and \nTWfiveMae{}). A test fixed in advance found that sequence similarity to the training peptides does not explain the gain within the narrow
 identity range available. The same evaluation shows where the advantage ends: among the most stable
 peptides, predicting no effect is better than the adapted model by \nTGtFiveDelta{} with adjusted
 interval \nTGtFiveCI{}, and the mechanism of that reversal is not resolved. The fixed ridge recipe,
@@ -230,10 +241,8 @@ evaluated on the same set, ranks well but does not beat predicting no effect on 
 regression therefore have to be reported separately, and a favourable ranking does not establish
 accurate effect sizes.
 
-\paragraph{Calibration and decision utility (RQ6).} On the restricted benchmark, the score of the
-benchmark ridge can be turned into a probability that is better than both the raw score and a constant forecast (Brier score
-\nCalBrierPlatt{} against \nCalBrierRaw{} and \nCalBrierConst{}), and the top 10\% of the
-substitutions of a peptide contains about four times more positive cells than a random choice.
+\paragraph{Calibration and decision utility (RQ6).} The results are in Sections~\ref{sec:res-calibration}, \ref{sec:campaign-calibration-transfer} and~\ref{sec:res-prioritization}. On the restricted benchmark, the score of the
+benchmark ridge can be turned into a probability that is better than both the raw score and a constant forecast (Brier score \nCalBrierPlatt{} against \nCalBrierRaw{} and \nCalBrierConst{}). The top 10\% of the substitutions of a peptide contain about four times more positive cells than a random choice.
 Calibration nevertheless remains locally biased, and the positive-event calibration error of the
 adapted model is worse than that of the ridge it beats on the Brier score. Under an equal selection
 budget the adapted model recovers more measured stabilising substitutions than the ridge reference
@@ -323,9 +332,8 @@ jobs; and experimental import and comparison. They also include persistent proje
 model choice and comparison, reports and candidate lists; operation of the instance; and, in the
 public configuration, accounts, roles, sharing, quotas and the guest demonstration. The recorded CLI
 verification below covers numerical consistency for the original scoring and export path. The
-application suites were run for the first release and again, extended, for the application frozen
-for this thesis; both are reported in Section~\ref{sec:app-evaluation}, and the expanded acceptance
-scenarios are listed later in this chapter.
+application suites were run for the first release and again, extended, for the final application; both are reported in Section~\ref{sec:app-evaluation}, and Table~\ref{tab:app-trace} traces each
+use case to the scenarios that verify it.
 \subsection{Approach}
 The application is a thin layer over a research model, so the main risk is that it computes something different from what was
 evaluated in Section~\ref{sec:experiments}. The approach is therefore \emph{back-to-back testing}: the serving path is compared with the
@@ -351,7 +359,7 @@ release adds the functional, recovery and resource-use reports of its acceptance
 \subsection{Test Activities}
 Executed: building the model and the caches, running the verification script (\nVerNChecks{}
 checks), and for the first release the backend, contract, interface and browser suites, resource
-measurements, a clean installation and a forced restart (Section~\ref{sec:app-evaluation}). For the frozen application the same suites were run in both configurations and on both databases.
+measurements, a clean installation and a forced restart (Section~\ref{sec:app-evaluation}). For the final application the same suites were run in both configurations and on both databases.
 Added to them were the access matrix, a security review of the account code, the real-backend
 browser suite on a copy of the data and a scripted check of the public configuration on the local
 computer.
@@ -361,6 +369,14 @@ Linux under WSL2 on one development computer, CPU only; Python 3.12.3 and NumPy 
 the scripts and are not stored in the repository.
 \subsection{Resources and Allocation}
 One tester, the author of the thesis, who is also the developer; there is no independent tester.
+\subsection{Communication Among Stakeholders}
+The project has one developer and tester, so no communication between test roles is needed. The results of
+each acceptance run are kept in a dated record, which is the material the supervisor reviews; a test
+that fails is reported there together with its fix, not only the final pass.
+\subsection{Training}
+No training of testers was needed, because the author wrote and ran every test. The only training material for
+a user is the user guide of Appendix~\ref{app:installation}; whether it is sufficient for a researcher other
+than the author has not been tested (Section~\ref{sec:app-evaluation}).
 \subsection{Risks}
 \begin{itemize}
   \item Back-to-back tests show agreement with the research code, not that the science is right: an error shared by both paths (for example in the definition of the label) would not be found.
@@ -413,15 +429,14 @@ usability. Those properties were measured separately, in the acceptance run repo
 The application described in Chapter~\ref{chap:design} was accepted against the criteria of
 Section~\ref{sec:testplan} at two points. The acceptance of the first release, on the development
 host and again after the application had been moved into containers, supplies the response-time,
-resource, recovery and installation measurements of this section. The final acceptance gate
-of the application frozen for this thesis, after the account work, supplies the test counts. All
+resource, recovery and installation measurements of this section. The final acceptance gate, after the account work, supplies the test counts. All
 runs used one machine: \nAppHost{}, with Python \nAppPython{}, Node \nAppNode{} and \nAppPostgres{}
 for the database suite. Figures measured on one developer machine are not a benchmark of the software
 on other hardware, and software acceptance does not alter any scientific status in this chapter.
 
 \subsection{Executed Test Suites}
 Table~\ref{tab:app-tests} lists what was run and what it reported. In the local configuration the
-backend suite of the frozen application passes \nAppCurPgLocalPassed{} cases on PostgreSQL~16 and
+backend suite of the final application passes \nAppCurPgLocalPassed{} cases on PostgreSQL~16 and
 \nAppCurSqliteLocalPassed{} on SQLite inside the containers, and in the accounts mode it passes
 \nAppCurPgAccountsPassed{} on PostgreSQL~16; none fails. The skipped cases are of two kinds: cases that
 apply to one database only, and, in the accounts mode, the local-only cases of the legacy share links
@@ -563,7 +578,7 @@ has not been performed. The command-line interface and the Python client cannot 
 configuration, and the Vietnamese wording of some new limitation labels still awaits the author's
 review. The response-time, resource, recovery and installation figures of
 Table~\ref{tab:app-nonfunctional} were measured on the first release, which served the calibrated
-ridge; they were not repeated for the frozen application, whose default model, workers and score
+ridge; they were not repeated for the final application, whose default model, workers and score
 cache differ, so they do not describe its performance. All performance figures come from one
 developer machine, and the containers were run only under Docker Engine in WSL2, not under Docker
 Desktop on Windows or macOS\@. Coverage was measured in the first-release host run and not repeated. Finally, the adapted model's serving latency is two orders of

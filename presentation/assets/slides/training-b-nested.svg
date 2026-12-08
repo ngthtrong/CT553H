@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1240 576" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="training-b-nested-title training-b-nested-desc" id="training-b-nested-root">
+<title id="training-b-nested-title">Training pipeline, B: nested development on W</title>
+<desc id="training-b-nested-desc">Nested development on W: a model input is scored by two families of recipes inside a loop over seeds and outer folds, with training eligibility by arm, an inner split to choose settings, a refit, and out-of-fold predictions for every W cell.</desc>
+<defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #training-b-nested-root { --color-paper: #f5f5f5; --color-ink: #2d3142; --color-muted: #4f5d75; --color-accent: #bf4520;
+      --font-sans: 'Geist', system-ui, sans-serif; --font-serif: 'Instrument Serif', 'Noto Serif', serif; --font-mono: 'Geist Mono', ui-monospace, monospace; }
+      #training-b-nested-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #training-b-nested-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#training-b-nested-root .diagram-container { overflow-x: visible; }
+}</style>
+<marker id="training-b-nested-training-b-nested-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+<marker id="training-b-nested-training-b-nested-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+<marker id="training-b-nested-training-b-nested-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#f5f5f5"/>
+<rect x="236" y="12" width="770" height="520" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.2" stroke-dasharray="6,4" fill-opacity="0.55" stroke-opacity="0.45"/>
+<path d="M212,250 L236,250" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#training-b-nested-training-b-nested-arrow)"/>
+<path d="M342,118 L342,140" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#training-b-nested-training-b-nested-arrow)"/>
+<path d="M432,212 L456,212" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#training-b-nested-training-b-nested-arrow)"/>
+<path d="M432,380 L456,380" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#training-b-nested-training-b-nested-arrow)"/>
+<path d="M786,194 L810,194" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#training-b-nested-training-b-nested-arrow)"/>
+<path d="M786,380 L810,380" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#training-b-nested-training-b-nested-arrow)"/>
+<path d="M990,290 L1030,290" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#training-b-nested-training-b-nested-arrow)"/>
+<path d="M1180,290 L1224,290" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#training-b-nested-training-b-nested-arrow)"/>
+<rect x="1186.0" y="266" width="44" height="16" rx="2" fill="#f5f5f5"/>
+<text letter-spacing="0.06em" x="1208" y="278" fill="#5a6580" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">TO C</text>
+<path d="M1006,60 L1224,60" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#training-b-nested-training-b-nested-arrow)"/>
+<rect x="1057.0" y="36" width="120" height="16" rx="2" fill="#f5f5f5"/>
+<text letter-spacing="0.06em" x="1117" y="48" fill="#5a6580" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">SETTINGS TO C</text>
+<rect x="12" y="200" width="200" height="224" rx="6" fill="#f5f5f5"/>
+<rect x="12" y="200" width="200" height="224" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="24" y="230" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Model input for</text>
+<text x="24" y="250" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">one mutation cell</text>
+<text x="24" y="274" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">WT 28-aa tile ·</text>
+<text x="24" y="292" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">position i ·</text>
+<text x="24" y="310" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">replacement a → target</text>
+<text x="24" y="328" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">ΔPSI</text>
+<text x="24" y="350" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Never an input:</text>
+<text x="24" y="368" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">measured PSI, read</text>
+<text x="24" y="386" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">counts, group or fold</text>
+<text x="24" y="404" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">IDs</text>
+<text x="252" y="36" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Repeated for each seed s ∈ {17, 29, 43} × outer fold k ∈ {1, …, 5}</text>
+<rect x="252" y="52" width="104" height="28" rx="6" fill="#f5f5f5"/>
+<rect x="252" y="52" width="104" height="28" rx="6" fill="#4f5d75" stroke="#5a6580" stroke-width="1" fill-opacity="0.12"/>
+<text x="304.0" y="70.0" fill="#2d3142" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">outer train</text>
+<rect x="364" y="52" width="104" height="28" rx="6" fill="#f5f5f5"/>
+<rect x="364" y="52" width="104" height="28" rx="6" fill="#4f5d75" stroke="#5a6580" stroke-width="1" fill-opacity="0.12"/>
+<text x="416.0" y="70.0" fill="#2d3142" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">outer train</text>
+<rect x="476" y="52" width="104" height="28" rx="6" fill="#f5f5f5"/>
+<rect x="476" y="52" width="104" height="28" rx="6" fill="#4f5d75" stroke="#5a6580" stroke-width="1" fill-opacity="0.12"/>
+<text x="528.0" y="70.0" fill="#2d3142" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">outer train</text>
+<rect x="588" y="52" width="104" height="28" rx="6" fill="#f5f5f5"/>
+<rect x="588" y="52" width="104" height="28" rx="6" fill="#4f5d75" stroke="#5a6580" stroke-width="1" fill-opacity="0.12"/>
+<text x="640.0" y="70.0" fill="#2d3142" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">outer train</text>
+<rect x="700" y="52" width="108" height="28" rx="6" fill="#f5f5f5"/>
+<rect x="700" y="52" width="108" height="28" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="2"/>
+<text x="754.0" y="70.0" fill="#2d3142" font-size="11" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">outer test k</text>
+<rect x="252" y="90" width="330" height="28" rx="6" fill="#f5f5f5"/>
+<rect x="252" y="90" width="330" height="28" rx="6" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="1.2" fill-opacity="0.10"/>
+<text x="417.0" y="108.0" fill="#2d3142" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">inner train</text>
+<rect x="590" y="90" width="128" height="28" rx="6" fill="#f5f5f5"/>
+<rect x="590" y="90" width="128" height="28" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="654.0" y="108.0" fill="#2d3142" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">inner validation</text>
+<text x="734" y="100" fill="#4f5d75" font-size="14" font-weight="400" font-family="'Instrument Serif', 'Noto Serif', serif" text-anchor="start" font-style="italic" letter-spacing="0.02em" word-spacing="3">protein groups, not cells,</text>
+<text x="734" y="116" fill="#4f5d75" font-size="14" font-weight="400" font-family="'Instrument Serif', 'Noto Serif', serif" text-anchor="start" font-style="italic" letter-spacing="0.02em" word-spacing="3">are split; k rotates</text>
+<rect x="456" y="140" width="330" height="180" rx="6" fill="#f5f5f5"/>
+<rect x="456" y="140" width="330" height="180" rx="6" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="1.2" fill-opacity="0.10"/>
+<text x="468" y="170" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Frozen-feature family (ridge)</text>
+<text x="468" y="194" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">9 frozen pLMs: Δsite + Δmean embedding</text>
+<text x="468" y="216" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">PCA-64 + 60 sequence inputs, ± W5 context</text>
+<text x="468" y="238" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">λ ∈ {0.1, …, 1000} by inner MSE</text>
+<text x="468" y="260" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">9 × 2 × 2 arms = 36 recipes per seed and</text>
+<text x="468" y="278" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">fold</text>
+<text x="468" y="300" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">36 × 3 seeds × 5 folds = 540 fits</text>
+<rect x="456" y="336" width="330" height="180" rx="6" fill="#f5f5f5"/>
+<rect x="456" y="336" width="330" height="180" rx="6" fill="#2d3142" stroke="#2d3142" stroke-width="1.2" fill-opacity="0.05"/>
+<rect x="460" y="340" width="322" height="172" rx="3" fill="none" stroke="#4f5d75" stroke-width="0.7"/>
+<text x="468" y="366" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Matched adaptation (ESM-2 35M)</text>
+<text x="468" y="390" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Frozen encoder vs LoRA (r 8, α 16, q/v)</text>
+<text x="468" y="412" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Same head: MLP 64, ReLU, dropout 0.2</text>
+<text x="468" y="434" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">AdamW 1e-4, wd 0.01, batch 8, FP32, clip</text>
+<text x="468" y="452" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">1</text>
+<text x="468" y="474" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Epochs ≤ 20, patience 4 on inner val</text>
+<text x="468" y="496" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">30 outer fits per branch</text>
+<rect x="252" y="140" width="180" height="260" rx="6" fill="#f5f5f5"/>
+<rect x="252" y="140" width="180" height="260" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="264" y="170" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Training</text>
+<text x="264" y="190" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">eligibility by</text>
+<text x="264" y="210" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">arm</text>
+<text x="264" y="234" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Arm B: training</text>
+<text x="264" y="252" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">cells with WT</text>
+<text x="264" y="270" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">PSI ≤ 4</text>
+<text x="264" y="292" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Arm D: full range</text>
+<text x="264" y="314" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Inner validation and</text>
+<text x="264" y="332" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">outer test stay full</text>
+<text x="264" y="350" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">range in both arms</text>
+<rect x="810" y="170" width="180" height="230" rx="6" fill="#f5f5f5"/>
+<rect x="810" y="170" width="180" height="230" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="822" y="200" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Refit chosen</text>
+<text x="822" y="220" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">setting on all</text>
+<text x="822" y="240" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">outer-training</text>
+<text x="822" y="260" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">groups</text>
+<text x="822" y="284" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Predict the</text>
+<text x="822" y="302" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">untouched outer fold</text>
+<text x="822" y="320" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">k → out-of-fold</text>
+<text x="822" y="338" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">(OOF) prediction</text>
+<rect x="1030" y="200" width="150" height="246" rx="6" fill="#f5f5f5"/>
+<rect x="1030" y="200" width="150" height="246" rx="6" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="1.2" fill-opacity="0.10"/>
+<text x="1042" y="230" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Out-of-fold</text>
+<text x="1042" y="250" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">predictions</text>
+<text x="1042" y="270" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">for every W</text>
+<text x="1042" y="290" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">cell</text>
+<text x="1042" y="314" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Mean of 3 seeds</text>
+<text x="1042" y="332" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">per cell →</text>
+<text x="1042" y="350" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">peptide-macro</text>
+<text x="1042" y="368" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">MAE, AUROC</text>
+<text x="1042" y="390" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Paired group</text>
+<text x="1042" y="408" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">bootstrap, 5,000</text>
+<text x="1042" y="426" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">resamples</text>
+<line x1="14" y1="536" x2="1226" y2="536" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.10"/>
+<rect x="14" y="548" width="32" height="16" rx="3" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="56" y="561" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">process step</text>
+<rect x="174" y="548" width="32" height="16" rx="3" fill="#4f5d75" stroke="#5a6580" stroke-width="1" fill-opacity="0.12"/>
+<text x="216" y="561" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">data</text>
+<rect x="279" y="548" width="32" height="16" rx="3" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="1.2" fill-opacity="0.10"/>
+<text x="321" y="561" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">development / OOF</text>
+<rect x="474" y="548" width="32" height="16" rx="3" fill="#2d3142" stroke="#2d3142" stroke-width="1.2" fill-opacity="0.05"/>
+<rect x="477" y="551" width="26" height="10" rx="2" fill="none" stroke="#4f5d75" stroke-width="0.7"/>
+<text x="516" y="561" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">trained weights</text>
+</svg>

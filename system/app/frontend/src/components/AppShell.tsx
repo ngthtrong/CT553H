@@ -20,14 +20,14 @@ import {
 } from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
 import { account } from '../api/client';
-import { isAccounts, isAdmin, isGuest, useMe, useResetSession } from '../lib/auth';
+import { isAccountAdmin, isAccounts, isAdmin, isGuest, rememberLanding, useMe, useResetSession } from '../lib/auth';
 import { PRESENTATION_SHORTCUT, usePresentation } from '../lib/presentation';
 import { Onboarding } from './Onboarding';
 import { ShortcutHelp } from './ShortcutHelp';
 import { useTheme } from '../lib/theme';
 import { msg, useLang, useT } from '../i18n';
 
-function BrandMark() {
+export function BrandMark() {
   return (
     <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" className="shell__brand-mark">
       <rect x="2" y="2" width="7" height="7" rx="1.75" fill="var(--accent)" />
@@ -58,7 +58,7 @@ function ThemeSwitch() {
 }
 
 /** plan-system 5.3: the interface language; exports and records stay in English. */
-function LanguageSwitch() {
+export function LanguageSwitch() {
   const [lang, setLang] = useLang();
   const t = useT();
   const next = lang === 'en' ? 'vi' : 'en';
@@ -89,6 +89,58 @@ const NAV = [
   { to: '/sources', label: msg('Data & sources'), icon: Database, end: false, need: 'any', group: 'reference' },
   { to: '/admin', label: msg('Admin'), icon: Gauge, end: false, need: 'admin', group: 'reference' },
 ] as const;
+
+/** Product footer: who and what this is, where the evidence lives, the policies, and the standing limitation of the scores. */
+function AppFooter({ guest, accounts }: { guest: boolean; accounts: boolean }) {
+  const t = useT();
+  return (
+    <footer className="shell__footer" aria-label={t('Site information')}>
+      <div className="shell__footer-inner">
+        <div className="shell__footer-top">
+          <div className="shell__footer-brand">
+            <Link to={guest ? '/' : '/projects'} className="shell__brand">
+              <BrandMark />
+              <span>Degron Footprint</span>
+            </Link>
+            <p>{t('Residue-level degron footprint predictions, built on experimental measurements.')}</p>
+          </div>
+          {!guest && (
+            <nav className="shell__footer-col" aria-labelledby="footer-workspace">
+              <h2 id="footer-workspace">{t('Workspace')}</h2>
+              <ul>
+                <li><Link to="/projects">{t('Projects')}</Link></li>
+                <li><Link to="/">{t('New analysis')}</Link></li>
+              </ul>
+            </nav>
+          )}
+          <nav className="shell__footer-col" aria-labelledby="footer-evidence">
+            <h2 id="footer-evidence">{t('Evidence')}</h2>
+            <ul>
+              <li><Link to="/model">{t('Model & evidence')}</Link></li>
+              <li><Link to="/sources">{t('Data & sources')}</Link></li>
+              <li><Link to="/about">{t('About and data')}</Link></li>
+            </ul>
+          </nav>
+          {accounts && (
+            <nav className="shell__footer-col" aria-labelledby="footer-legal">
+              <h2 id="footer-legal">{t('Legal')}</h2>
+              <ul>
+                <li><Link to="/privacy">{t('Privacy notice')}</Link></li>
+                <li><Link to="/terms">{t('Terms of use')}</Link></li>
+              </ul>
+            </nav>
+          )}
+        </div>
+        <p className="shell__footer-note" role="note">
+          {t('Research prototype. Scores describe one assay (GPS, Zhang et al. 2023) and are not a probability of disease or a diagnosis.')}
+        </p>
+        <div className="shell__footer-bottom">
+          <span>{t('CT553H thesis project · Can Tho University')}</span>
+        </div>
+      </div>
+    </footer>
+  );
+}
 
 /** Block D: who is signed in, with an account dropdown and separated sign-out; for a guest, sign in and register. */
 function UserBlock({
@@ -148,6 +200,12 @@ function UserBlock({
           <UserRound size={17} aria-hidden="true" />
           <span>{t('Your account')}</span>
         </Link>
+        {isAccountAdmin(me.data) && (
+          <Link to="/admin" className="shell__menu-item" onClick={() => { rememberLanding('console'); onClose(); }} data-testid="admin-console-link">
+            <Gauge size={17} aria-hidden="true" />
+            <span>{t('Administration')}</span>
+          </Link>
+        )}
         <hr className="shell__menu-sep" />
         <button
           type="button"
@@ -180,7 +238,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const me = useMe();
   const accounts = isAccounts(me.data);
   const guest = isGuest(me.data);
-  const visible = NAV.filter((n) => n.need === 'any' || (n.need === 'admin' ? isAdmin(me.data) : !guest));
+  // The console lives at /admin with its own frame. In the accounts mode it is reached from the account menu and
+  // after signing in; the local operator has no account menu, so the link stays in the bar.
+  const visible = NAV.filter((n) => n.need === 'any' || (n.need === 'admin' ? isAdmin(me.data) && !accounts : !guest));
   const workspaceNav = visible.filter((n) => n.group === 'workspace');
   const referenceNav = visible.filter((n) => n.group === 'reference');
 
@@ -349,10 +409,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {!presenting && <Onboarding />}
           {children}
         </main>
-        <footer className="shell__footer">
-          {t('Research prototype. Scores describe one assay (GPS, Zhang et al. 2023) and are not a probability of disease or a diagnosis.')}
-          {accounts && <> · <Link to="/privacy">{t('Privacy notice')}</Link></>}
-        </footer>
+        <AppFooter guest={guest} accounts={accounts} />
       </div>
     </div>
   );

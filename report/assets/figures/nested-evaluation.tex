@@ -12,16 +12,16 @@
   % ---------------- data
   \node[db] (w) at (0,0) {W: \nVthreeNPeptides{} peptides\\\nVthreeNGroups{} protein groups};
   % ---------------- outer fold
-  \node[st, fill=oiVermillion!12] (otest) at (-1.85,-1.85) {outer test groups\\full PSI range, untouched};
-  \node[st, fill=oiSky!12] (otrain) at (1.85,-1.85) {outer training groups\\arm B: WT PSI $\le4$; arm D: full};
-  \draw[flow] (w.south) -- ++(0,-0.55) -| (otest.north);
-  \draw[flow] (w.south) -- ++(0,-0.55) -| (otrain.north);
+  \node[st, fill=oiVermillion!12] (otest) at (-1.85,-2.9) {outer test groups\\full PSI range, untouched};
+  \node[st, fill=oiSky!12] (otrain) at (1.85,-2.9) {outer training groups\\arm B: WT PSI $\le4$; arm D: full};
+  \draw[flow] (w.south) -- ++(0,-0.45) -| (otest.north);
+  \draw[flow] (w.south) -- ++(0,-0.45) -| (otrain.north);
   % ---------------- inner selection
-  \node[st] (inner) at (1.85,-3.35) {inner group split; choose recipe and epochs by inner MSE};
-  \node[st] (refit) at (1.85,-4.75) {fresh fit on the permitted outer training data};
+  \node[st] (inner) at (1.85,-4.9) {inner group split; choose recipe and epochs by inner MSE};
+  \node[st] (refit) at (1.85,-6.8) {fresh fit on the permitted outer training data};
   \draw[flow] (otrain) -- (inner);
   \draw[flow] (inner) -- (refit);
-  \node[st, fill=oiYellow!25] (pred) at (-1.85,-4.75) {predict the outer test cells};
+  \node[st, fill=oiYellow!25] (pred) at (-1.85,-6.8) {predict the outer test cells};
   \draw[flow] (refit) -- (pred);
   \draw[flow] (otest) -- (pred);
   % loops
@@ -31,15 +31,15 @@
   \node[looplbl, anchor=south west] at ($(outer.north west)+(0.15,-0.02)$) {repeated: 5 outer folds $\times$ seeds 17, 29, 43};
 
   % ---------------- development estimates
-  \node[st, text width=3.4cm, fill=oiGreen!12] (oof) at (-1.85,-7.15) {OOF prediction for every cell; mean of the three seeds};
-  \node[st, text width=3.4cm, fill=oiGreen!12] (est) at (-1.85,-8.5) {peptide-macro metrics, protein-group bootstrap, OOF calibration};
+  \node[st, text width=3.4cm, fill=oiGreen!12] (oof) at (-1.85,-9.7) {OOF prediction for every cell; mean of the three seeds};
+  \node[st, text width=3.4cm, fill=oiGreen!12] (est) at (-1.85,-11.6) {peptide-macro metrics, protein-group bootstrap, OOF calibration};
   \draw[flow] (pred) -- (oof);
   \draw[flow] (oof) -- (est);
 
   % ---------------- locked transfer to T
-  \node[db, fill=oiOrange!20] (t) at (6.1,0) {T: \nTPeptides{} peptides\\\nTGroups{} groups, held out};
-  \node[st, text width=3.3cm, fill=oiOrange!12] (w5) at (6.1,-2.3) {W5-D, fixed in advance; refit on all W; scored once};
-  \node[st, text width=3.3cm, fill=oiOrange!12] (lora) at (6.1,-4.2) {LoRA-D and frozen-D refit on all W after the protocol was locked; scored once};
+  \node[db, fill=oiOrange!20] (t) at (5.95,0) {T: \nTPeptides{} peptides\\\nTGroups{} groups, held out};
+  \node[st, text width=3.3cm, fill=oiOrange!12] (w5) at (5.95,-2.9) {W5-D, fixed in advance; refit on all W; scored once};
+  \node[st, text width=3.3cm, fill=oiOrange!12] (lora) at (5.95,-5.5) {LoRA-D and frozen-D refit on all W after the protocol was locked; scored once};
   \draw[flow] (t) -- (w5);
   \draw[flow] (w5) -- (lora);
   \node[note, text width=3.3cm, align=left, anchor=north] at ($(lora.south)+(0,-0.1)$)

@@ -29,8 +29,8 @@ export function AboutPage() {
       {q.isPending && <p role="status" aria-live="polite">{tx('Loading the sources…')}</p>}
       {q.isError && <ErrorBanner error={q.error} onRetry={() => void q.refetch()} />}
       {q.isSuccess && (
-        <div className="table-wrap" tabIndex={0} role="region" aria-label={tx('Data sources, scrollable')}>
-          <table className="data" data-testid="sources-table">
+        <div className="table-wrap table-wrap--flow" tabIndex={0} role="region" aria-label={tx('Data sources, scrollable')}>
+          <table className="data data--prose" data-testid="sources-table">
             <caption className="visually-hidden">{tx('Data sources, versions, licences and required attribution')}</caption>
             <thead>
               <tr>

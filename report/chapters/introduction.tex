@@ -67,7 +67,7 @@ validation \citep{voutsinos2026}. MetaDegron predicts E3-targeted degrons using 
 features \citep{zheng2024}. DEGRONOPEDIA and DegronMD provide degron prediction and contextual
 annotation resources \citep{degronopedia,degronmd}. Degformer is a public software repository for
 transformer-based peptide prediction; it is cited as code, not as a peer-reviewed article
-\citep{degformer}. These works demonstrate that computational degron prediction and analysis
+\citep{degformer}. These works show that computational degron prediction and analysis
 of mutation effects already exist.
 
 Consequently, combining a protein language model (pLM) with a CNN is not, by itself, an established
@@ -155,8 +155,8 @@ confirmation lie outside its scope and are treated as future work.
 \needspace{6\baselineskip}\section{Objectives}
 \subsection{General Objective}
 To evaluate methods for predicting reporter-based amino acid substitution effects in degron peptides,
-with explicit control of sequence relatedness and uncertainty, and to support traceable exploration
-through a local software tool.
+with explicit control of sequence relatedness and uncertainty. A local software tool supports traceable
+exploration of the predictions.
 
 \subsection{Specific Objectives}
 \begin{enumerate}
@@ -185,23 +185,14 @@ the assay and any stated effect threshold.
         in \nVthreeNGroups{} protein groups. The restricted 91-peptide benchmark is reported separately;
         the enlarged population is not an independent replication of them.
   \item Sequence, substitution position and amino-acid identity are prediction inputs. Measured WT
-        PSI is used to construct labels and define training arms or analysis strata; it is not an input to
-        the current sequence-only model. Read count, fold and experimental disagreement are likewise
+        PSI is used to construct labels and define training arms or analysis strata; it is not an input to the sequence-only model. Read count, fold and experimental disagreement are likewise
         kept outside prediction features.
   \item An $L\times20$ display organises predicted substitutions. WT self-substitution is a reference
         entry, not an additional experimentally observed mutation. Missing observations remain missing.
-  \item The first software release targets peptide batches, 28-residue whole-protein tiling,
-        ClinVar/reference annotation, CSV/TSV comparison, persistent local projects and export; later
-        additions add model choice and comparison, a protein-level footprint, reports and operation of
-        the instance. These requirements were implemented and accepted. Scoring tiles across a
+  \item The software handles peptide batches, 28-residue whole-protein tiling, ClinVar/reference annotation, CSV/TSV comparison, persistent local projects and export, and it also offers model choice and comparison, a protein-level footprint, reports and operation of the instance. These requirements were implemented and accepted. Scoring tiles across a
         protein does not establish full-length protein effects; imported measurements do not
         automatically become training data.
-  \item The standard software configuration is one local application. Its standard stack starts in the
-        accounts mode, with sign-in, project roles and quotas, while the one-user mode without sign-in is
-        the default of the source code and of every automated suite. A separate public configuration
-        built on the accounts mode, with a guest demonstration and the services of a public host, has
-        been implemented and tested on the local computer; deploying it on a public host is outside this
-        thesis. E3 identification, clinical pathogenicity and therapeutic benefit are not model
+  \item The standard software configuration is one local application, which runs in an accounts mode with sign-in, project roles and quotas or in a one-user mode without sign-in (Section~\ref{sec:problem-modes}). A separate public configuration built on the accounts mode, with a guest demonstration and the services of a public host, has been implemented and tested on the local computer; deploying it on a public host is outside this thesis. E3 identification, clinical pathogenicity and therapeutic benefit are not model
         outputs. No new wet-lab experiments have been performed in this project.
 \end{itemize}
 
@@ -215,7 +206,7 @@ isolated baseline development and tests. The implementation status of this desig
 separately in Chapters~\ref{chap:design} and~\ref{chap:evaluation}.
 
 \section{Contributions}
-The contributions of this thesis are the following, each demonstrated in the section named with it.
+The contributions of this thesis are the following, each supported by the section named with it.
 A source-traceable label and quality-control pipeline turns published read counts into
 endpoint-specific mutation labels (Section~\ref{sec:method-design}). A protein-group-aware evaluation
 protocol with inner model selection and cluster bootstrap supports the comparisons that follow
@@ -229,8 +220,7 @@ measured stabilising mutations a ranking recovers under a fixed selection budget
 (Section~\ref{sec:res-prioritization}). Unsuccessful controls, including the transfer and
 quality-weighting designs, are reported with the same detail as the successful ones. Finally, a
 web application with projects, durable jobs, a two-tier domain gate, measurement import and
-provenance-carrying export makes the predictions usable and is verified separately from the science;
-its accounts, roles and access control for a public configuration are designed and tested, with
+provenance-carrying export makes the predictions usable and is verified separately from the science. Its accounts, roles and access control for a public configuration are designed and tested, with
 every route checked against every actor (Chapter~\ref{chap:design} and Chapter~\ref{chap:evaluation},
 Part~B).
 
@@ -238,8 +228,7 @@ These are contributions in data handling, evaluation methodology, empirical unde
 software. Four things are explicitly not claimed: a universally optimal architecture, independent
 external validation, an intact-protein or clinical statement, and a measured wet-lab benefit. The
 author configured the local installation to serve the adapted model; the calibrated ridge remains the
-built-in default and serves the public configuration, because on a processor the adapted model's
-per-tile cost, not its provenance, rules it out for a small server.
+built-in default and serves the public configuration, because the adapted model's per-tile cost on a processor, not its provenance, rules it out for a small server.
 
 \section{Thesis Organisation}
 Chapter~\ref{chap:problem} specifies the problem and the required software behaviour.

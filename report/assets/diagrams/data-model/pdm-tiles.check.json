@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "layer": "PDM",
+  "title": "PDM: tiles, measured effects and model versions",
+  "source": "report/assets/diagrams/data-model/pg-schema.json: PostgreSQL 16 after alembic upgrade head, migrations 0001-0013",
+  "model_sha256": "b76a98f0687f72039150d1f8d4a8ee56fa6d7831c600b2358e99874750b0472c",
+  "entities": 4,
+  "relations": 3,
+  "geometry_errors": 0,
+  "metrics": {
+    "bends": 1,
+    "length": 536,
+    "cross": 0,
+    "labels": 0,
+    "area": 514304
+  },
+  "font_family": "Times New Roman",
+  "font_files": {
+    "regular": "/mnt/c/Windows/Fonts/times.ttf",
+    "bold": "/mnt/c/Windows/Fonts/timesbd.ttf",
+    "italic": "/mnt/c/Windows/Fonts/timesi.ttf",
+    "bolditalic": "/mnt/c/Windows/Fonts/timesbi.ttf"
+  },
+  "scope": "Geometry only; verify semantics, coverage and final document visually."
+}

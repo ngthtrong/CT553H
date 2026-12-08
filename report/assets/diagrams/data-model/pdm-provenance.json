@@ -1,0 +1,246 @@
+{
+ "layer": "PDM",
+ "title": "PDM: data sources, loads and proteins",
+ "source": "report/assets/diagrams/data-model/pg-schema.json: PostgreSQL 16 after alembic upgrade head, migrations 0001-0013",
+ "entities": [
+  {
+   "name": "data_source",
+   "attrs": [
+    [
+     true,
+     "source_id",
+     "text",
+     false
+    ],
+    [
+     false,
+     "name",
+     "text",
+     false
+    ],
+    [
+     false,
+     "version",
+     "text",
+     false
+    ],
+    [
+     false,
+     "citation",
+     "text",
+     false
+    ],
+    [
+     false,
+     "url",
+     "text",
+     true
+    ],
+    [
+     false,
+     "license_name",
+     "text",
+     false
+    ],
+    [
+     false,
+     "license_class",
+     "text",
+     false
+    ],
+    [
+     false,
+     "redistribution_ok",
+     "boolean",
+     false
+    ],
+    [
+     false,
+     "attribution_text",
+     "text",
+     false
+    ],
+    [
+     false,
+     "disclaimer_text",
+     "text",
+     true
+    ],
+    [
+     false,
+     "sha256",
+     "char(64)",
+     true
+    ],
+    [
+     false,
+     "retrieved_on",
+     "date",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "etl_run",
+   "attrs": [
+    [
+     true,
+     "etl_run_id",
+     "bigint",
+     false
+    ],
+    [
+     false,
+     "started_at",
+     "timestamptz",
+     false
+    ],
+    [
+     false,
+     "finished_at",
+     "timestamptz",
+     true
+    ],
+    [
+     false,
+     "git_commit",
+     "text",
+     false
+    ],
+    [
+     false,
+     "status",
+     "text",
+     false
+    ],
+    [
+     false,
+     "report",
+     "json",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "etl_input",
+   "attrs": [
+    [
+     true,
+     "etl_run_id [FK]",
+     "bigint",
+     false
+    ],
+    [
+     true,
+     "source_id [FK]",
+     "text",
+     false
+    ],
+    [
+     true,
+     "file_path",
+     "text",
+     false
+    ],
+    [
+     false,
+     "sha256_expected",
+     "char(64)",
+     false
+    ],
+    [
+     false,
+     "sha256_actual",
+     "char(64)",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "protein",
+   "attrs": [
+    [
+     true,
+     "uniprot_acc",
+     "text",
+     false
+    ],
+    [
+     false,
+     "gene_symbol",
+     "text",
+     true
+    ],
+    [
+     false,
+     "protein_name",
+     "text",
+     true
+    ],
+    [
+     false,
+     "length",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "sequence",
+     "text",
+     false
+    ],
+    [
+     false,
+     "uniprot_release",
+     "text",
+     false
+    ],
+    [
+     false,
+     "source_id [FK]",
+     "text",
+     false
+    ]
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "a": "etl_run",
+   "b": "etl_input",
+   "label": "etl_run_id",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": true
+  },
+  {
+   "a": "data_source",
+   "b": "etl_input",
+   "label": "source_id",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": true
+  },
+  {
+   "a": "data_source",
+   "b": "protein",
+   "label": "source_id",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  }
+ ],
+ "grid": [
+  [
+   "etl_run",
+   "etl_input"
+  ],
+  [
+   "protein",
+   "data_source"
+  ]
+ ],
+ "colgap": 112,
+ "rowgap": 80,
+ "note": "U, U1, U2 = member of a unique constraint. CHECK constraints and indexes are not drawn. ON DELETE: see pg-schema.json."
+}

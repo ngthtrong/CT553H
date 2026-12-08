@@ -1,0 +1,246 @@
+{
+ "layer": "LDM",
+ "title": "LDM: data sources, loads and proteins",
+ "source": "report/assets/diagrams/data-model/pg-schema.json: PostgreSQL 16 after alembic upgrade head, migrations 0001-0013",
+ "entities": [
+  {
+   "name": "Data source",
+   "attrs": [
+    [
+     true,
+     "source id",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "name",
+     "text",
+     false
+    ],
+    [
+     false,
+     "version",
+     "text",
+     false
+    ],
+    [
+     false,
+     "citation",
+     "text",
+     false
+    ],
+    [
+     false,
+     "url",
+     "text",
+     true
+    ],
+    [
+     false,
+     "license name",
+     "text",
+     false
+    ],
+    [
+     false,
+     "license class",
+     "text",
+     false
+    ],
+    [
+     false,
+     "redistribution ok",
+     "boolean",
+     false
+    ],
+    [
+     false,
+     "attribution text",
+     "text",
+     false
+    ],
+    [
+     false,
+     "disclaimer text",
+     "text",
+     true
+    ],
+    [
+     false,
+     "sha256",
+     "text",
+     true
+    ],
+    [
+     false,
+     "retrieved on",
+     "date",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "Load run",
+   "attrs": [
+    [
+     true,
+     "etl run id",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "started at",
+     "timestamp",
+     false
+    ],
+    [
+     false,
+     "finished at",
+     "timestamp",
+     true
+    ],
+    [
+     false,
+     "git commit",
+     "text",
+     false
+    ],
+    [
+     false,
+     "status",
+     "text",
+     false
+    ],
+    [
+     false,
+     "report",
+     "document",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "Load input",
+   "attrs": [
+    [
+     true,
+     "etl run id [FK]",
+     "identifier",
+     false
+    ],
+    [
+     true,
+     "source id [FK]",
+     "identifier",
+     false
+    ],
+    [
+     true,
+     "file path",
+     "text",
+     false
+    ],
+    [
+     false,
+     "sha256 expected",
+     "text",
+     false
+    ],
+    [
+     false,
+     "sha256 actual",
+     "text",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "Protein",
+   "attrs": [
+    [
+     true,
+     "uniprot acc",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "gene symbol",
+     "text",
+     true
+    ],
+    [
+     false,
+     "protein name",
+     "text",
+     true
+    ],
+    [
+     false,
+     "length",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "sequence",
+     "text",
+     false
+    ],
+    [
+     false,
+     "uniprot release",
+     "text",
+     false
+    ],
+    [
+     false,
+     "source id [FK]",
+     "identifier",
+     false
+    ]
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "a": "Load run",
+   "b": "Load input",
+   "label": "reads",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": true
+  },
+  {
+   "a": "Data source",
+   "b": "Load input",
+   "label": "is read as",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": true
+  },
+  {
+   "a": "Data source",
+   "b": "Protein",
+   "label": "provides",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  }
+ ],
+ "grid": [
+  [
+   "Load run",
+   "Load input"
+  ],
+  [
+   "Protein",
+   "Data source"
+  ]
+ ],
+ "colgap": 112,
+ "rowgap": 80,
+ "note": "AK = part of an alternate key. Logical attributes only: queue, ordering and storage columns are left to the physical model."
+}

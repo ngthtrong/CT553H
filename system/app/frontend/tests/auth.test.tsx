@@ -213,7 +213,7 @@ describe('RBAC-13 members and administration', () => {
     await account.verify(mockAccountsState().lastLink!.split('#token=')[1]!);
     mockAccounts({ signedInAs: 'admin' });
     const user = userEvent.setup();
-    const { container } = renderApp('/admin');
+    const { container } = renderApp('/admin/accounts');
     const table = await screen.findByTestId('admin-users');
     const row = (await within(table).findByText('target@example.org')).closest('tr')!;
     // A-1 (5 Dec 2026): every row action names its account, and the visible word stays the start of the name
@@ -221,7 +221,6 @@ describe('RBAC-13 members and administration', () => {
     expect(await screen.findByTestId('reset-code')).toHaveTextContent(/^tok/);
     await user.click(within(row).getByRole('button', { name: 'Lock: target@example.org' }));
     await waitFor(() => expect(within(row).getByRole('button', { name: 'Unlock: target@example.org' })).toBeInTheDocument());
-    expect(screen.getByTestId('admin-settings')).toBeInTheDocument();
     expect(await axe(container, OPTIONS)).toHaveNoViolations();
   });
 
@@ -230,7 +229,7 @@ describe('RBAC-13 members and administration', () => {
     await account.register('target@example.org', 'Target', PASSWORD);
     await account.verify(mockAccountsState().lastLink!.split('#token=')[1]!);
     mockAccounts({ signedInAs: 'admin' });
-    renderApp('/admin');
+    renderApp('/admin/accounts');
     const table = await screen.findByTestId('admin-users');
     await within(table).findByText('target@example.org');
     const accounts = within(table).getByRole('table', { name: 'Accounts' });
@@ -249,7 +248,7 @@ describe('RBAC-13 members and administration', () => {
     await account.verify(mockAccountsState().lastLink!.split('#token=')[1]!);
     mockAccounts({ signedInAs: 'admin' });
     const user = userEvent.setup();
-    renderApp('/admin');
+    renderApp('/admin/accounts');
     const table = await screen.findByTestId('admin-users');
     const row = (await within(table).findByText('target@example.org')).closest('tr')!;
     const opener = within(row).getByRole('button', { name: 'Limits: target@example.org' });
@@ -277,14 +276,13 @@ describe('UX-07 for the account screens', () => {
   });
 });
 
-describe('6 Dec 2026: scrollable tables of the administration screen are reachable by keyboard', () => {
-  it('every scrolling table box is a focusable, named region (WCAG 2.1.1)', async () => {
+describe('6 Dec 2026: scrollable tables of the administration console are reachable by keyboard', () => {
+  it.each(['/admin/accounts', '/admin/audit', '/admin/sessions', '/admin/usage'])('%s: every scrolling table box is a focusable, named region (WCAG 2.1.1)', async (route) => {
     mockAccounts({ signedInAs: 'admin' });
-    const { container } = renderApp('/admin');
-    await screen.findByTestId('admin-users');
-    await screen.findByRole('table', { name: 'Accounts' });
+    const { container } = renderApp(route);
+    await screen.findAllByRole('table');
     const boxes = [...container.querySelectorAll('.ui-table__scroll')];
-    expect(boxes.length).toBeGreaterThanOrEqual(2);
+    expect(boxes.length).toBeGreaterThanOrEqual(1);
     for (const b of boxes) {
       expect(b.getAttribute('tabindex'), b.textContent?.slice(0, 30)).toBe('0');
       expect(b.getAttribute('role')).toBe('region');

@@ -34,6 +34,31 @@ export const isAccounts = (me: Me | undefined) => me !== undefined && me.kind !=
 export const isGuest = (me: Me | undefined) => me?.kind === 'guest';
 export const isAdmin = (me: Me | undefined) => me !== undefined && (me.kind === 'local' || (me.kind === 'user' && me.me.role === 'admin'));
 
+/** The administrator's role in the accounts mode; the local operator is administrator too but has no account. */
+export const isAccountAdmin = (me: Me | undefined) => me?.kind === 'user' && me.me.role === 'admin';
+
+const LANDING_KEY = 'df.landing';
+/**
+ * Where an administrator lands (plan-admin-console D2-A): on the console, unless they chose the workspace earlier in
+ * this browser session. The choice lives in sessionStorage only, so a new session starts on the console again.
+ */
+export function prefersWorkspace(): boolean {
+  try { return window.sessionStorage.getItem(LANDING_KEY) === 'workspace'; } catch { return false; }
+}
+export function rememberLanding(choice: 'workspace' | 'console'): void {
+  try {
+    if (choice === 'workspace') window.sessionStorage.setItem(LANDING_KEY, 'workspace');
+    else window.sessionStorage.removeItem(LANDING_KEY);
+  } catch { /* storage is a convenience */ }
+}
+/** The page that follows signing in when no return path was given: one function, so every entry agrees. */
+export function homeForRole(mode: string, role: string): string {
+  return mode === 'accounts' && role === 'admin' && !prefersWorkspace() ? '/admin' : '/';
+}
+export function homeFor(me: Me | undefined): string {
+  return me?.kind === 'user' ? homeForRole(me.me.mode, me.me.role) : '/';
+}
+
 /** After signing in or out, everything cached may belong to someone else: start again from the server. */
 export function useResetSession(): () => Promise<void> {
   const qc = useQueryClient();

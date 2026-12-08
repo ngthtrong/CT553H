@@ -196,7 +196,7 @@ for _r in D['recipes']:
 _unmarked = [v for v in _seen.values() if len(v) > 1 and not any(x in REPEATS for x in v)]
 assert not _unmarked, _unmarked  # a duplicate that the table does not mark
 assert len(D['recipes']) - len(REPEATS) == 86
-lines = [PROVENANCE, r'\begingroup\small\setlength{\tabcolsep}{4pt}',
+lines = [PROVENANCE, r'\begingroup\footnotesize\setlength{\tabcolsep}{4pt}',
          r'\begin{longtable}{@{}lrrrrr@{}}',
          r'\caption{All saved OOF configurations, grouped by the campaign that produced them. $s$ is the number of seeds; MAE and event ranking are peptide-macro. Only rows with $s=3$ are three-seed ensembles. $^\dagger$ A row with the same specification as another (\emph{ordered-w5-D} and \emph{onehot-cnn-D}), re-run as the within-stage control of the scanning comparisons; its metrics agree with the original to within $10^{-5}$.}\label{tab:campaign-all}\\',
          r'\toprule Recipe & $s$ & MAE & AUROC$+$ & AP$+$ & AUROC$-$ \\ \midrule\endfirsthead',
@@ -269,7 +269,7 @@ for i,a in enumerate(['B','D']):
     c = next(v for v in matched if v['metric']=='mae' and v['a'].endswith(a))
     ax[1].plot(c['ci_adjusted'],[i,i],color=BLUE,lw=2.5)
     ax[1].scatter(c['delta'],i,color=BLUE,s=45)
-    ax[1].annotate(f(c['delta']), (c['delta'],i),xytext=(0,12),textcoords='offset points',ha='center')
+    ax[1].annotate(f"{c['delta']:.4f}".replace('-', '\u2212'), (c['delta'],i),xytext=(0,12),textcoords='offset points',ha='center')
 ax[1].axvline(0,color=GRAY,lw=1,ls='--')
 ax[1].set(yticks=[0,1],yticklabels=['Arm B','Arm D'],
           ylim=(-.55,1.6),xlim=(-.055,.003),xlabel='LoRA − frozen MAE (PSI)',title='(b) Adjusted 98.75% CI')

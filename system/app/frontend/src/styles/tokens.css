@@ -84,6 +84,9 @@ html[data-theme='light'] {
 }
 
 /* ---- 2. purpose: dark ---------------------------------------------------------------------------------------------- */
+/* The administration console is always dark (plan-admin-console D4-B): `.admin-root` shares this block. The selector
+   list ends with the html rule so the contrast test, which finds the block by that text, still reads it. */
+.admin-root,
 html[data-theme='dark'] {
   color-scheme: dark;
   --bg: var(--p-night-950);
@@ -115,7 +118,8 @@ html[data-theme='dark'] {
 }
 
 /* ---- 3. component ---------------------------------------------------------------------------------------------- */
-:root {
+:root,
+.admin-root {
   /* Roboto for text, Roboto Mono for sequences, ids and hashes; variable weight axis, self-hosted (@fontsource-variable,
      OFL-1.1), never a CDN (NFR-09). Changed from Fira Sans/Fira Code on 17 Nov 2026 (user request). */
   --font-sans: 'Roboto Variable', 'Roboto', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
@@ -135,6 +139,7 @@ html[data-theme='dark'] {
   --leading-body: 1.5;
   --tracking-label: 0.01em;
   /* dense 4-px scale (skill density 8) */
+  --field-measure: 36rem;   /* widest a single form control gets; prose fields opt out with .ui-field--wide */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;

@@ -1,0 +1,476 @@
+{
+ "layer": "PDM",
+ "title": "PDM: accounts and access",
+ "source": "report/assets/diagrams/data-model/pg-schema.json: PostgreSQL 16 after alembic upgrade head, migrations 0001-0013",
+ "entities": [
+  {
+   "name": "app_user",
+   "attrs": [
+    [
+     true,
+     "user_id",
+     "varchar(36)",
+     false
+    ],
+    [
+     false,
+     "email [U]",
+     "text",
+     false
+    ],
+    [
+     false,
+     "display_name",
+     "text",
+     false
+    ],
+    [
+     false,
+     "password_hash",
+     "text",
+     false
+    ],
+    [
+     false,
+     "role",
+     "text",
+     false
+    ],
+    [
+     false,
+     "state",
+     "text",
+     false
+    ],
+    [
+     false,
+     "created_at",
+     "timestamptz",
+     false
+    ],
+    [
+     false,
+     "last_seen_at",
+     "timestamptz",
+     true
+    ],
+    [
+     false,
+     "failed_logins",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "locked_until",
+     "timestamptz",
+     true
+    ],
+    [
+     false,
+     "deletion_notice_at",
+     "timestamptz",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "user_session",
+   "attrs": [
+    [
+     true,
+     "session_id_hash",
+     "char(64)",
+     false
+    ],
+    [
+     false,
+     "user_id [FK]",
+     "varchar(36)",
+     false
+    ],
+    [
+     false,
+     "created_at",
+     "timestamptz",
+     false
+    ],
+    [
+     false,
+     "expires_at",
+     "timestamptz",
+     false
+    ],
+    [
+     false,
+     "last_seen_at",
+     "timestamptz",
+     false
+    ],
+    [
+     false,
+     "user_agent_hash",
+     "char(64)",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "email_token",
+   "attrs": [
+    [
+     true,
+     "token_hash",
+     "char(64)",
+     false
+    ],
+    [
+     false,
+     "purpose",
+     "text",
+     false
+    ],
+    [
+     false,
+     "user_id [FK]",
+     "varchar(36)",
+     false
+    ],
+    [
+     false,
+     "created_at",
+     "timestamptz",
+     false
+    ],
+    [
+     false,
+     "expires_at",
+     "timestamptz",
+     false
+    ],
+    [
+     false,
+     "used_at",
+     "timestamptz",
+     true
+    ],
+    [
+     false,
+     "password_hash",
+     "text",
+     true
+    ],
+    [
+     false,
+     "display_name",
+     "text",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "user_quota",
+   "attrs": [
+    [
+     true,
+     "user_id [FK]",
+     "varchar(36)",
+     false
+    ],
+    [
+     false,
+     "max_projects",
+     "integer",
+     true
+    ],
+    [
+     false,
+     "max_jobs_per_day",
+     "integer",
+     true
+    ],
+    [
+     false,
+     "max_items_per_job",
+     "integer",
+     true
+    ],
+    [
+     false,
+     "max_storage_bytes",
+     "bigint",
+     true
+    ],
+    [
+     false,
+     "updated_at",
+     "timestamptz",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "project_member",
+   "attrs": [
+    [
+     true,
+     "project_id [FK]",
+     "varchar(36)",
+     false
+    ],
+    [
+     true,
+     "user_id [FK]",
+     "varchar(36)",
+     false
+    ],
+    [
+     false,
+     "role",
+     "text",
+     false
+    ],
+    [
+     false,
+     "state",
+     "text",
+     false
+    ],
+    [
+     false,
+     "invited_by [FK]",
+     "varchar(36)",
+     true
+    ],
+    [
+     false,
+     "created_at",
+     "timestamptz",
+     false
+    ],
+    [
+     false,
+     "accepted_at",
+     "timestamptz",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "email_outbox",
+   "attrs": [
+    [
+     true,
+     "message_id",
+     "varchar(36)",
+     false
+    ],
+    [
+     false,
+     "to_address",
+     "text",
+     false
+    ],
+    [
+     false,
+     "template",
+     "text",
+     false
+    ],
+    [
+     false,
+     "body",
+     "text",
+     true
+    ],
+    [
+     false,
+     "created_at",
+     "timestamptz",
+     false
+    ],
+    [
+     false,
+     "sent_at",
+     "timestamptz",
+     true
+    ],
+    [
+     false,
+     "attempts",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "last_error",
+     "text",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "audit_log",
+   "attrs": [
+    [
+     true,
+     "event_id",
+     "bigint",
+     false
+    ],
+    [
+     false,
+     "at",
+     "timestamptz",
+     false
+    ],
+    [
+     false,
+     "actor_id",
+     "varchar(36)",
+     true
+    ],
+    [
+     false,
+     "action",
+     "text",
+     false
+    ],
+    [
+     false,
+     "target_id",
+     "text",
+     true
+    ],
+    [
+     false,
+     "detail",
+     "json",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "app_setting",
+   "attrs": [
+    [
+     true,
+     "key",
+     "text",
+     false
+    ],
+    [
+     false,
+     "value",
+     "json",
+     false
+    ],
+    [
+     false,
+     "updated_at",
+     "timestamptz",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "project",
+   "context": true
+  },
+  {
+   "name": "analysis_job",
+   "context": true
+  }
+ ],
+ "relations": [
+  {
+   "a": "app_user",
+   "b": "email_token",
+   "label": "user_id",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "app_user",
+   "b": "project_member",
+   "label": "invited_by",
+   "ca": "0..1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "project",
+   "b": "project_member",
+   "label": "project_id",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": true
+  },
+  {
+   "a": "app_user",
+   "b": "project_member",
+   "label": "user_id",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": true
+  },
+  {
+   "a": "app_user",
+   "b": "user_quota",
+   "label": "user_id",
+   "ca": "1",
+   "cb": "0..1",
+   "ident": true
+  },
+  {
+   "a": "app_user",
+   "b": "user_session",
+   "label": "user_id",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "app_user",
+   "b": "project",
+   "label": "owner_id",
+   "ca": "0..1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "app_user",
+   "b": "analysis_job",
+   "label": "submitted_by",
+   "ca": "0..1",
+   "cb": "0..N",
+   "ident": false
+  }
+ ],
+ "grid": [
+  [
+   "user_session",
+   "email_token",
+   "user_quota"
+  ],
+  [
+   null,
+   "app_user",
+   "audit_log"
+  ],
+  [
+   "project",
+   "project_member",
+   "email_outbox"
+  ],
+  [
+   "analysis_job",
+   null,
+   "app_setting"
+  ]
+ ],
+ "colgap": 112,
+ "rowgap": 80,
+ "note": "U, U1, U2 = member of a unique constraint. CHECK constraints and indexes are not drawn. ON DELETE: see pg-schema.json. audit_log keeps identifiers without a foreign key."
+}

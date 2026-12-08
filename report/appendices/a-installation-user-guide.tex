@@ -4,21 +4,18 @@
 
 \section{Installation Requirements}
 \subsection{Hardware Requirements}
-The application runs on one local computer and needs no GPU\@. Every figure in this appendix was
-recorded on \nAppHost{}. With the ridge model, the API and the worker together peaked at
-\nAppPeakMemory{}~MB during the largest recorded job. The LoRA-D model raises the API to about
-\nAppApiMemLora{}~MiB and needs \nAppLoraLatPfive{}~s per tile at the 95th percentile (median
-\nAppLoraLatMedian{}~s) on this machine without a GPU\@. Offline
-research training has separate requirements, given in Section~\ref{sec:research-local-guide}.
+The application runs on one local computer and needs no GPU\@. The figures of this appendix were recorded
+on \nAppHost{}: with the ridge model the API and the worker together peaked at \nAppPeakMemory{}~MB; the
+LoRA-D model raises the API to about \nAppApiMemLora{}~MiB and needs \nAppLoraLatPfive{}~s per tile at the
+95th percentile (median \nAppLoraLatMedian{}~s) without a GPU\@. Research training has separate
+requirements (Section~\ref{sec:research-local-guide}).
 
 \subsection{Software Requirements}
-Two installations are supported. The container installation needs only Docker Engine with Compose
-version~2 and the repository's local data directory, which the reference loader reads read-only. The
-host installation needs Python~3.12 with a virtual environment, Node~24 to build the interface, and
-optionally a PostgreSQL~16 container; exact package versions are pinned by the requirement files and
-the interface lockfile. Either installation is checked in a recent Chromium, Firefox or WebKit
-browser. The research pipeline additionally uses its own packages and MMseqs2; these are not required
-for serving predictions.
+The container installation needs only Docker Engine with Compose version~2 and the local data
+directory, which the reference loader reads read-only. The host installation needs Python~3.12, Node~24
+to build the interface and, optionally, a PostgreSQL~16 container; package versions are pinned by the
+requirement files and the interface lockfile. Either installation is checked in a recent Chromium,
+Firefox or WebKit browser. The research packages and MMseqs2 are not needed for serving predictions.
 
 \section{Local System Execution}
 The local configuration below is the standard one: every listener binds to the loopback address.
@@ -90,9 +87,9 @@ where each window shows its domain status.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.68\textwidth]{assets/screenshots/03-new-analysis-protein.png}
+  \includegraphics[width=0.66\textwidth]{assets/screenshots/03b-new-analysis-protein-detail.png}
   \caption[Choosing a whole protein as input]{Choosing a whole protein as input (UC-04, UC-08). The summary shown before
-  submission includes the uncovered terminal residues and the domain outcome. The time per tile shown for the
+  submission includes the uncovered terminal residues and the domain outcome; the panel is cropped from the page. The time per tile shown for the
   adapted model is the interface's own estimate on the computer used for the capture; the controlled
   measurement is reported in Section~\ref{sec:app-evaluation}. Captured on a copy of the author's
   data.}
@@ -108,7 +105,7 @@ lane per window (Figure~\ref{fig:guide-protein}).
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.68\textwidth]{assets/screenshots/05c-seed-spread.png}
+  \includegraphics[width=0.60\textwidth]{assets/screenshots/05c-seed-spread.png}
   \caption[Seed spread of the adapted model]{Seed spread of the adapted model (UC-01). The spread between the three
   training seeds for each cell of the tile of Figure~\ref{fig:app-matrix}; it is neither a confidence
   interval nor a prediction error. Captured on a copy of the author's data with the adapted model
@@ -118,7 +115,7 @@ lane per window (Figure~\ref{fig:guide-protein}).
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.68\textwidth]{assets/screenshots/06b-protein-footprint.png}
+  \includegraphics[width=0.60\textwidth]{assets/screenshots/06b-protein-footprint.png}
   \caption[Footprint along a protein]{Footprint along a protein (UC-08). The finished job of
   Figure~\ref{fig:app-job}, one lane per window and never averaged across overlaps; dashed boxes are
   refused windows. Captured on a copy of the author's data with the adapted model serving.}
@@ -140,9 +137,10 @@ values never retrain the model, and a comparison is not independent validation.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.68\textwidth]{assets/screenshots/10-import.png}
+  \includegraphics[width=0.66\textwidth]{assets/screenshots/10b-import-form-detail.png}
   \caption[Importing experimental data]{Importing experimental data (UC-09). The import form requires assay, endpoint,
-  units and source before a file is validated. Captured on a copy of the author's data.}
+  units and source before a file is validated; the part of the form below the source field is not shown.
+  Captured on a copy of the author's data.}
   \label{fig:guide-import}
 \end{figure}
 
@@ -161,25 +159,18 @@ described in Section~\ref{sec:app-access}.
 % meaningful boundary).
 \FloatBarrier
 \section{Reproducing the Research Results}\label{sec:research-local-guide}
-The research pipeline is separate from the application. It needs the pinned full-PSI data bundle,
-the cached pre-trained encoder weights and a machine with a CUDA graphics processor, and it is driven
-from the command line. Its unit of work is a dependency-tracked job with pinned code, data, model
-revision, protocol and runtime identity; the stages verify the data and runtime identity, check
-tokeniser alignment, extract frozen features, fit the ridge grid and the matched frozen and adapted
-tuning, collect out-of-fold predictions, fit the calibrators, evaluate the locked transfer recipe and
-write the result tables. Interrupted training resumes from committed recovery state, and changing the
-code, the data, the protocol or a relevant runtime property defines a new campaign identity.
-Reproducing the reported analysis needs no further training: the saved out-of-fold artefacts are
-read, their provenance is verified and every metric is recomputed, after which the report generators
-rebuild the tables and figures, each recording the checksum of the result file it was read from.
+The research pipeline is separate from the application. It needs the pinned full-PSI data bundle, the
+cached encoder weights and a CUDA graphics processor, and is driven from the command line. Its unit of
+work is a dependency-tracked job with pinned code, data, model revision, protocol and runtime identity;
+interrupted training resumes from committed recovery state, and a change of any of these defines a new
+campaign. Reproducing the reported analysis needs no further training: the saved out-of-fold artefacts
+are read, their provenance is verified, every metric is recomputed, and the report generators rebuild
+the tables and figures, each recording the checksum of the result file it read.
 
 \paragraph{Execution environment.}\label{sec:campaign-methods}
-An earlier campaign on a hosted graphics processor supplies the reference experiments and a later
-local campaign expands the pLM family and completes the matched frozen and adapted comparison; they
-use the same development population but different software and hardware, so they are kept as separate
-estimates. Completed outputs are inherited between campaigns only after compatibility and checksum
-checks and are never counted twice. The local environment uses Python~3.11, PyTorch~2.13 with CUDA~13.0
-and a laptop GPU with about 8~GiB of memory, with revision-pinned weights. Ankh uses its original
-tokenizer and an FP32 encoder because FP16 hidden states were non-finite; ProtT5 uses FP16 encoding,
-and stored family features use FP16. These choices are part of the recipes, so the family comparison
-is not a controlled comparison of pre-training alone.
+An earlier campaign on a hosted graphics processor supplies the reference experiments, and a later local campaign expands the pLM family and completes the matched frozen and adapted comparison. The two use the same population but different software and hardware, so they are kept as separate estimates; outputs
+are inherited between them only after compatibility and checksum checks. The local environment uses
+Python~3.11, PyTorch~2.13 with CUDA~13.0 and a laptop GPU with about 8~GiB of memory. Ankh uses its
+original tokenizer and an FP32 encoder because FP16 hidden states were non-finite, and ProtT5 uses FP16;
+these choices are part of the recipes, so the family comparison is not a controlled comparison of
+pre-training alone.

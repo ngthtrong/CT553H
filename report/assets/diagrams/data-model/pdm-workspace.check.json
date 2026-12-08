@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "layer": "PDM",
+  "title": "PDM: projects, jobs and analyses",
+  "source": "report/assets/diagrams/data-model/pg-schema.json: PostgreSQL 16 after alembic upgrade head, migrations 0001-0013",
+  "model_sha256": "dca2fa7d07d0ac80a4b208d14e096ef3d91f3fd63234883525c9601e471a726d",
+  "entities": 6,
+  "relations": 9,
+  "geometry_errors": 0,
+  "metrics": {
+    "bends": 2,
+    "length": 1624,
+    "cross": 0,
+    "labels": 0,
+    "area": 928256
+  },
+  "font_family": "Times New Roman",
+  "font_files": {
+    "regular": "/mnt/c/Windows/Fonts/times.ttf",
+    "bold": "/mnt/c/Windows/Fonts/timesbd.ttf",
+    "italic": "/mnt/c/Windows/Fonts/timesi.ttf",
+    "bolditalic": "/mnt/c/Windows/Fonts/timesbi.ttf"
+  },
+  "scope": "Geometry only; verify semantics, coverage and final document visually."
+}

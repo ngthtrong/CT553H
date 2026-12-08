@@ -22,6 +22,7 @@ let users: User[] = [];
 let current: string | null = null;
 let lastLink: string | null = null;
 let members: Membership[] = [];
+const sessionCount = new Map<string, number>();     // live sessions per account, for the console's Sessions page
 let settings = { account_cap: 50, default_quota: { max_projects: 10, max_jobs_per_day: 20, max_items_per_job: 100, max_storage_bytes: 104857600 } };
 const audit: { event_id: number; at: string; actor_id: string | null; action: string; target_id: string | null; detail: null }[] = [];
 export const DEMO_TILE = { uniprot_id: 'A6NMZ7', tile_index: 28 };
@@ -32,6 +33,7 @@ export function resetAccounts(): void {
   current = null;
   lastLink = null;
   members = [];
+  sessionCount.clear();
   audit.length = 0;
   settings = { account_cap: 50, default_quota: { max_projects: 10, max_jobs_per_day: 20, max_items_per_job: 100, max_storage_bytes: 104857600 } };
 }
@@ -42,6 +44,7 @@ export function mockAccounts(opts: { signedInAs?: 'researcher' | 'admin' } = {})
   if (!opts.signedInAs) return null;
   const u = addUser(`${opts.signedInAs}@example.org`, opts.signedInAs === 'admin' ? 'Ada Admin' : 'Rae Researcher', 'correct horse battery staple', opts.signedInAs, 'active');
   current = u.user_id;
+  sessionCount.set(u.user_id, 1);
   return u;
 }
 
@@ -142,6 +145,7 @@ export function handleAccounts(m: string, url: URL, body: string, d: Deps): Mock
         return d.err(401, 'INVALID_CREDENTIALS', 'The e-mail address or password is not right, the address is not confirmed yet, or the account is locked for a while.');
       }
       current = x.user_id;
+      sessionCount.set(x.user_id, (sessionCount.get(x.user_id) ?? 0) + 1);
       x.last_seen_at = now();
       audit.unshift({ event_id: audit.length + 1, at: now(), actor_id: x.user_id, action: 'login', target_id: x.user_id, detail: null });
       return d.ok(meBody(x));
@@ -184,10 +188,41 @@ export function handleAccounts(m: string, url: URL, body: string, d: Deps): Mock
       return d.ok({ limits: settings.default_quota, usage: { projects: 1, jobs_today: 0, storage_bytes: 2048 } });
     case 'GET /v1/auth/invitations':
       return d.ok({ items: members.filter((x) => x.user_id === u?.user_id && x.state === 'pending').map((x) => ({ project_id: x.project_id, project_name: x.project_name, role: x.role, invited_by: 'Rae Researcher', invited_at: x.created_at })) });
-    case 'GET /v1/admin/users':
-      return d.ok({ items: users.map((x) => ({ user_id: x.user_id, email: x.email, display_name: x.display_name, role: x.role, state: x.state, created_at: x.created_at, last_seen_at: x.last_seen_at, locked_until: null, projects_owned: 0, memberships: 0, jobs_today: 0, storage_bytes: 0 })), total: users.length, offset: 0, limit: 200 });
-    case 'GET /v1/admin/audit':
-      return d.ok({ items: audit.slice(0, 50), total: audit.length, offset: 0, limit: 50 });
+    case 'GET /v1/admin/users': {
+      const q = (url.searchParams.get('q') ?? '').trim().toLowerCase();
+      const st = url.searchParams.get('state');
+      const ro = url.searchParams.get('role');
+      const off = Number(url.searchParams.get('offset') ?? 0);
+      const lim = Number(url.searchParams.get('limit') ?? 50);
+      const hit = users.filter((x) => (!q || x.email.includes(q) || x.display_name.toLowerCase().includes(q)) && (!st || x.state === st) && (!ro || x.role === ro));
+      return d.ok({ items: hit.slice(off, off + lim).map((x) => ({ user_id: x.user_id, email: x.email, display_name: x.display_name, role: x.role, state: x.state, created_at: x.created_at, last_seen_at: x.last_seen_at, locked_until: null, projects_owned: 0, memberships: 0, jobs_today: 0, storage_bytes: 0 })), total: hit.length, offset: off, limit: lim });
+    }
+    case 'GET /v1/admin/audit': {
+      const act = url.searchParams.get('action');
+      const off = Number(url.searchParams.get('offset') ?? 0);
+      const lim = Number(url.searchParams.get('limit') ?? 50);
+      const hit = audit.filter((e) => !act || e.action === act);
+      return d.ok({ items: hit.slice(off, off + lim), total: hit.length, offset: off, limit: lim });
+    }
+    case 'GET /v1/admin/sessions': {
+      const off = Number(url.searchParams.get('offset') ?? 0);
+      const lim = Number(url.searchParams.get('limit') ?? 50);
+      const rows = users.filter((x) => (sessionCount.get(x.user_id) ?? 0) > 0);
+      return d.ok({ items: rows.slice(off, off + lim).map((x) => ({ user_id: x.user_id, email: x.email, display_name: x.display_name, sessions: sessionCount.get(x.user_id) ?? 0, oldest_created_at: x.created_at, last_seen_at: x.last_seen_at ?? x.created_at })), total: rows.length, offset: off, limit: lim, sessions_total: rows.reduce((n, x) => n + (sessionCount.get(x.user_id) ?? 0), 0) });
+    }
+    case 'GET /v1/admin/usage': {
+      const n = Math.min(90, Math.max(1, Number(url.searchParams.get('days') ?? 14)));
+      const days = Array.from({ length: n }, (_, i) => {
+        const day = new Date(Date.now() - (n - 1 - i) * 86_400_000).toISOString().slice(0, 10);
+        const last = i === n - 1;
+        return { date: day, jobs: last ? 2 : 0, registrations: last ? users.length : 0, verified: last ? users.length : 0, logins: last ? audit.filter((e) => e.action === 'login').length : 0, failed_logins: 0, lockouts: 0, deletions: 0 };
+      });
+      const by_state: Record<string, number> = {};
+      for (const x of users) by_state[x.state] = (by_state[x.state] ?? 0) + 1;
+      return d.ok({ days, accounts: { by_state, administrators: users.filter((x) => x.role === 'admin').length, cap: settings.account_cap } });
+    }
+    case 'GET /v1/admin/mail':
+      return d.ok({ backend: 'outbox', smtp_configured: false, waiting: 0, retrying: 0, stuck: 0, sent_24h: 0, oldest_waiting_seconds: null, waiting_by_template: {}, errors: {} });
     case 'GET /v1/admin/settings':
       return d.ok(settings);
     case 'PUT /v1/admin/settings':
@@ -203,7 +238,7 @@ export function handleAccounts(m: string, url: URL, body: string, d: Deps): Mock
     if (inv[2] === 'accept') { x.state = 'active'; x.accepted_at = now(); } else members = members.filter((y) => y !== x);
     return { status: 204, headers: {}, body: '' };
   }
-  const adminUser = /^\/v1\/admin\/users\/([^/]+)(\/quota|\/reset-code)?$/.exec(path);
+  const adminUser = /^\/v1\/admin\/users\/([^/]+)(\/quota|\/reset-code|\/sessions)?$/.exec(path);
   if (adminUser) {
     const x = users.find((y) => y.user_id === adminUser[1]);
     if (!x) return d.err(404, 'INVALID_REQUEST', 'No account has this id.', 'user_id');
@@ -214,6 +249,13 @@ export function handleAccounts(m: string, url: URL, body: string, d: Deps): Mock
       return d.ok({ user_id: x.user_id, email: x.email, display_name: x.display_name, role: x.role, state: x.state, created_at: x.created_at, last_seen_at: x.last_seen_at, locked_until: null, projects_owned: 0, memberships: 0, jobs_today: 0, storage_bytes: 0 });
     }
     if (adminUser[2] === '/quota' && m === 'PUT') return d.ok({ limits: { ...settings.default_quota, ...Object.fromEntries(Object.entries(b).filter(([, v]) => v !== null)) }, usage: { projects: 0, jobs_today: 0, storage_bytes: 0 } });
+    if (adminUser[2] === '/sessions' && m === 'DELETE') {
+      if (x.user_id === u?.user_id) return d.err(409, 'INVALID_REQUEST', 'An administrator cannot revoke their own sessions here; sign out instead.');
+      const n = sessionCount.get(x.user_id) ?? 0;
+      sessionCount.delete(x.user_id);
+      audit.unshift({ event_id: audit.length + 1, at: now(), actor_id: u?.user_id ?? null, action: 'sessions_revoked', target_id: x.user_id, detail: null });
+      return d.ok({ revoked: n });
+    }
     if (adminUser[2] === '/reset-code' && m === 'POST') { x.token = token(); return d.ok({ token: x.token, expires_at: new Date(Date.now() + 3600_000).toISOString() }, {}, 201); }
   }
   const mem = /^\/v1\/projects\/([^/]+)\/members(?:\/([^/]+))?$/.exec(path);

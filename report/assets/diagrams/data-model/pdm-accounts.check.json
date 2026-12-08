@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "layer": "PDM",
+  "title": "PDM: accounts and access",
+  "source": "report/assets/diagrams/data-model/pg-schema.json: PostgreSQL 16 after alembic upgrade head, migrations 0001-0013",
+  "model_sha256": "d7febdc63c7b971a6c1146a4654b238bc5027292e683620791c3a1a238eb0f88",
+  "entities": 10,
+  "relations": 8,
+  "geometry_errors": 0,
+  "metrics": {
+    "bends": 8,
+    "length": 1832,
+    "cross": 1,
+    "labels": 0,
+    "area": 882816
+  },
+  "font_family": "Times New Roman",
+  "font_files": {
+    "regular": "/mnt/c/Windows/Fonts/times.ttf",
+    "bold": "/mnt/c/Windows/Fonts/timesbd.ttf",
+    "italic": "/mnt/c/Windows/Fonts/timesi.ttf",
+    "bolditalic": "/mnt/c/Windows/Fonts/timesbi.ttf"
+  },
+  "scope": "Geometry only; verify semantics, coverage and final document visually."
+}

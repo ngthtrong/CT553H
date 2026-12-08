@@ -2,6 +2,8 @@
 
 **Bổ sung 06/11/2026:** [2 sơ đồ campaign/nested evaluation bằng draw.io](campaign/README.md), nay đã được thay bằng bản TikZ. Các mô tả FigJam dưới đây chỉ áp dụng bộ lịch sử 22/10.
 
+**Bổ sung 07/12/2026:** [CDM, LDM, PDM của ứng dụng](data-model/README.md) đã chèn vào luận văn. Hai sơ đồ ER 3.3a/3.3b của bộ lịch sử đã xoá (ảnh và mã Mermaid còn trong lịch sử Git); bảng dưới và số sơ đồ trong đoạn mô tả tính theo thời điểm 22/10.
+
 ## Bộ Figma (FigJam) lịch sử — 22/10/2026
 
 Mọi sơ đồ dưới đây được dựng trong FigJam bằng Figma MCP, xuất PNG từ chính bảng FigJam rồi cắt gọn, đổi nền xám của canvas sang trắng. **8 sơ đồ sinh bằng `generate_diagram` (từ Mermaid); riêng sơ đồ use case (Fig 1.1) vẽ theo chuẩn UML bằng `use_figma`**, vì `generate_diagram` không hỗ trợ loại sơ đồ này. Không có sơ đồ nào vẽ tay hay bằng công cụ khác. Ngày dựng: 22/10/2026.
@@ -19,8 +21,6 @@ Mọi sơ đồ dưới đây được dựng trong FigJam bằng Figma MCP, xu�
 | **Fig 1.1** Use cases | UML use case | [report/assets/diagrams/fig-1-1-use-cases.png](fig-1-1-use-cases.png) | 1744 × 1080 | Ch.1 §Functions of the System | [srs.md](../../../system/srs.md) §3, UC-01…07 |
 | **Fig 3.1** System architecture | architecture | [report/assets/diagrams/fig-3-1-system-architecture.png](fig-3-1-system-architecture.png) | 2920 × 1682 | Ch.3 §Architectural Components | [system/README.md](../../../system/README.md) §2, [db-design.md](../../../system/db-design.md) |
 | **Fig 3.2** Prediction request sequence | sequence | [report/assets/diagrams/fig-3-2-prediction-sequence.png](fig-3-2-prediction-sequence.png) | 1496 × 1100 | Ch.3 §Interaction Between Components | [api-spec.md](../../../system/api-spec.md) §3–4 |
-| **Fig 3.3a** ER diagram: reference data | ER | [report/assets/diagrams/fig-3-3a-erd-reference-data.png](fig-3-3a-erd-reference-data.png) | 1488 × 2128 | Ch.3 §Data Model / Relationships | [db-design.md](../../../system/db-design.md) §2 (rút gọn cột) |
-| **Fig 3.3b** ER diagram: models and runs | ER | [report/assets/diagrams/fig-3-3b-erd-models-and-runs.png](fig-3-3b-erd-models-and-runs.png) | 849 × 2064 | Ch.3 §Data Model / Relationships | như trên |
 | **Fig 3.4** Domain gate decision | flowchart | [report/assets/diagrams/fig-3-4-domain-gate-decision.png](fig-3-4-domain-gate-decision.png) | 1269 × 2132 | Ch.3 §Functional Design | [api-spec.md](../../../system/api-spec.md) §4 |
 | **Fig 3.5** Research pipeline | flowchart | [report/assets/diagrams/fig-3-5-research-pipeline.png](fig-3-5-research-pipeline.png) | 975 × 2252 | Ch.3 §System Overview hoặc §Method and Model Design | [data/README.md](../../../data/README.md), [learning-curve README](../../../research/learning-curve-2026-10-22/README.md) |
 | **Fig 4.1** Evaluation protocol | flowchart | [report/assets/diagrams/fig-4-1-evaluation-protocol.png](fig-4-1-evaluation-protocol.png) | 666 × 1968 | Ch.4 §Experimental setup | [learning-curve PROTOCOL](../../../research/learning-curve-2026-10-22/PROTOCOL.md) |

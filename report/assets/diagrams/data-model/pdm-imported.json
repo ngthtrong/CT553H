@@ -1,0 +1,401 @@
+{
+ "layer": "PDM",
+ "title": "PDM: imported measurements and comparisons",
+ "source": "report/assets/diagrams/data-model/pg-schema.json: PostgreSQL 16 after alembic upgrade head, migrations 0001-0013",
+ "entities": [
+  {
+   "name": "import_dataset",
+   "attrs": [
+    [
+     true,
+     "dataset_id [U1]",
+     "varchar(36)",
+     false
+    ],
+    [
+     false,
+     "project_id [FK, U1, U2]",
+     "varchar(36)",
+     false
+    ],
+    [
+     false,
+     "name [U2]",
+     "text",
+     false
+    ],
+    [
+     false,
+     "revision [U2]",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "state",
+     "text",
+     false
+    ],
+    [
+     false,
+     "file_path",
+     "text",
+     false
+    ],
+    [
+     false,
+     "sha256",
+     "char(64)",
+     false
+    ],
+    [
+     false,
+     "assay",
+     "text",
+     false
+    ],
+    [
+     false,
+     "assay_version",
+     "text",
+     true
+    ],
+    [
+     false,
+     "endpoint",
+     "text",
+     false
+    ],
+    [
+     false,
+     "units",
+     "text",
+     false
+    ],
+    [
+     false,
+     "source",
+     "text",
+     false
+    ],
+    [
+     false,
+     "reference_description",
+     "text",
+     false
+    ],
+    [
+     false,
+     "compatibility",
+     "text",
+     false
+    ],
+    [
+     false,
+     "rights_note",
+     "text",
+     true
+    ],
+    [
+     false,
+     "committable",
+     "boolean",
+     false
+    ],
+    [
+     false,
+     "counts",
+     "json",
+     false
+    ],
+    [
+     false,
+     "validation_report",
+     "json",
+     false
+    ],
+    [
+     false,
+     "created_at",
+     "timestamptz",
+     false
+    ],
+    [
+     false,
+     "committed_at",
+     "timestamptz",
+     true
+    ],
+    [
+     false,
+     "expires_at",
+     "timestamptz",
+     true
+    ],
+    [
+     false,
+     "seq",
+     "bigint",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "import_observation",
+   "attrs": [
+    [
+     true,
+     "observation_id",
+     "varchar(36)",
+     false
+    ],
+    [
+     false,
+     "dataset_id [FK, U]",
+     "varchar(36)",
+     false
+    ],
+    [
+     false,
+     "row_number",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "peptide_id",
+     "text",
+     false
+    ],
+    [
+     false,
+     "wt_sequence [U]",
+     "char(28)",
+     false
+    ],
+    [
+     false,
+     "position [U]",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "wt_aa",
+     "char(1)",
+     false
+    ],
+    [
+     false,
+     "mut_aa [U]",
+     "char(1)",
+     false
+    ],
+    [
+     false,
+     "replicate_id [U]",
+     "text",
+     false
+    ],
+    [
+     false,
+     "observed_value",
+     "double precision",
+     true
+    ],
+    [
+     false,
+     "missing_reason",
+     "text",
+     true
+    ],
+    [
+     false,
+     "uniprot_acc",
+     "text",
+     true
+    ],
+    [
+     false,
+     "reference_release",
+     "text",
+     true
+    ],
+    [
+     false,
+     "start_pos",
+     "integer",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "comparison",
+   "attrs": [
+    [
+     true,
+     "comparison_id",
+     "varchar(36)",
+     false
+    ],
+    [
+     false,
+     "project_id [FK]",
+     "varchar(36)",
+     false
+    ],
+    [
+     false,
+     "analysis_id [FK]",
+     "varchar(36)",
+     false
+    ],
+    [
+     false,
+     "dataset_id [FK]",
+     "varchar(36)",
+     false
+    ],
+    [
+     false,
+     "replicate_id",
+     "text",
+     true
+    ],
+    [
+     false,
+     "aggregation",
+     "text",
+     true
+    ],
+    [
+     false,
+     "compatible",
+     "boolean",
+     false
+    ],
+    [
+     false,
+     "matched",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "counts",
+     "json",
+     false
+    ],
+    [
+     false,
+     "mae",
+     "double precision",
+     true
+    ],
+    [
+     false,
+     "spearman",
+     "double precision",
+     true
+    ],
+    [
+     false,
+     "metric_unavailable_reason",
+     "text",
+     true
+    ],
+    [
+     false,
+     "rows",
+     "json",
+     false
+    ],
+    [
+     false,
+     "provenance",
+     "json",
+     false
+    ],
+    [
+     false,
+     "created_at",
+     "timestamptz",
+     false
+    ],
+    [
+     false,
+     "seq",
+     "bigint",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "project",
+   "context": true
+  },
+  {
+   "name": "analysis_run",
+   "context": true
+  }
+ ],
+ "relations": [
+  {
+   "a": "analysis_run",
+   "b": "comparison",
+   "label": "project_id, analysis_id",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "import_dataset",
+   "b": "comparison",
+   "label": "project_id, dataset_id",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "project",
+   "b": "comparison",
+   "label": "project_id",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "project",
+   "b": "import_dataset",
+   "label": "project_id",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "import_dataset",
+   "b": "import_observation",
+   "label": "dataset_id",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  }
+ ],
+ "grid": [
+  [
+   "project",
+   "analysis_run"
+  ],
+  [
+   "import_dataset",
+   "comparison"
+  ],
+  [
+   "import_observation",
+   null
+  ]
+ ],
+ "colgap": 176,
+ "rowgap": 80,
+ "note": "U, U1, U2 = member of a unique constraint. CHECK constraints and indexes are not drawn. ON DELETE: see pg-schema.json."
+}

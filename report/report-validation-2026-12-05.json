@@ -35,8 +35,8 @@
     "2a": "seed-spread caveat in conclusion",
     "2b": "question-assessment table RQ5 cell; trace table unchanged",
     "2c": "ddof 0 in both; ranking invariant",
-    "3": "waiting: ml-pipeline absent",
-    "4": "waiting: acceptance-system-2026-12-02.json absent",
+    "3": "done in completion update",
+    "4": "done in completion update",
     "5": "unchanged; PostDefence mismatch noted",
     "6a": "bibtex build ok",
     "6b": "stale pdf untracked, unreferenced; deletion denied, file kept"
@@ -45,5 +45,31 @@
     "PostDefence choice",
     "stale PDF deletion",
     "steps 3 and 4 inputs"
-  ]
+  ],
+  "update_completion_2026-12-06": {
+    "pages": {
+      "one_sided": 208,
+      "two_sided": 208
+    },
+    "sha256": {
+      "one_sided": "9fb34510b27601fb4db92e5e84d0eb4eb4c2874c94812a33e22011aad52ce156",
+      "two_sided": "89dd1f6405c21dc5c44ac48b9179e8e5f49607ccfcb10a85437b2a5c4594e9c1"
+    },
+    "floats": {
+      "figures": 51,
+      "tables": 75
+    },
+    "layout": {
+      "blocking": 0,
+      "warnings": 20
+    },
+    "submission_text": {
+      "blocking": 0,
+      "warnings": 57,
+      "exceptions": 97
+    },
+    "step3": "slide-0-overview replaces research-pipeline in section 3.2, cropped, ~7.4 pt smallest label; other three figures not used",
+    "step4": "accounts-mode rows read from acceptance-system-2026-12-02.json (16 pass, 2 skip e2e)",
+    "stale_pdf": "left in place; author deletes"
+  }
 }

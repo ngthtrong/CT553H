@@ -73,7 +73,7 @@ the error a perfect predictor of the averaged label would still make. The halves
 \nRegHalfMae{} peptide-macro on this population, which puts the floor at \nRegFloorMae{}
 \nRegFloorCI{}, and they rank substitutions at Spearman \nRegHalfRho{}. The Spearman--Brown
 correction turns that into a reliability of \nRegReliability{} for the averaged label, the squared
-correlation of the label with the true effect, so no predictor of the true effect can correlate with
+correlation of the label with the true effect. No predictor of the true effect can therefore correlate with
 the label above its square root, \nRegFloorRho{}; applying the correction to a mean of rank
 correlations is an approximation. The best recipe sits \nRegFloorRatio{} times above the error floor
 and at about \nRegRhoLoraD{} against that correlation ceiling (Table~\ref{tab:regression}), so the
@@ -119,7 +119,7 @@ middle of the window to \nStrPosMax{} at its ends, so the model underpredicts re
 centre. Across amino acids the spread is small (largest departure \nStrAaMaxAbs{}), with proline the
 clear exception at \nStrProRel{}. Against chance the structure is weak: \nStrExclOverall{} of the
 \nStrGroups{} groups have an interval that excludes the overall offset, where \nStrExclChance{} would
-be expected at the 5\% level, no group departs from it by more than \nStrMaxGroup{}, and the group means
+be expected at the 5\% level. No group departs from it by more than \nStrMaxGroup{}, and the group means
 account for \nStrSsShare{}\% of the residual sum of squares against \nStrSsNull{}\% expected without
 any structure. The residual is therefore mostly cell-specific, not a bias that a position or
 amino-acid correction could remove.

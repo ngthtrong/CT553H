@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "layer": "PDM",
+  "title": "PDM: imported measurements and comparisons",
+  "source": "report/assets/diagrams/data-model/pg-schema.json: PostgreSQL 16 after alembic upgrade head, migrations 0001-0013",
+  "model_sha256": "e5a24ae0df4a5db2b7a9a594e00cf2ae3ce976806c11c85e50822a1592dc7222",
+  "entities": 5,
+  "relations": 5,
+  "geometry_errors": 0,
+  "metrics": {
+    "bends": 1,
+    "length": 896,
+    "cross": 0,
+    "labels": 0,
+    "area": 755712
+  },
+  "font_family": "Times New Roman",
+  "font_files": {
+    "regular": "/mnt/c/Windows/Fonts/times.ttf",
+    "bold": "/mnt/c/Windows/Fonts/timesbd.ttf",
+    "italic": "/mnt/c/Windows/Fonts/timesi.ttf",
+    "bolditalic": "/mnt/c/Windows/Fonts/timesbi.ttf"
+  },
+  "scope": "Geometry only; verify semantics, coverage and final document visually."
+}

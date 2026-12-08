@@ -1,0 +1,576 @@
+{
+ "layer": "LDM",
+ "title": "LDM: projects, jobs and analyses",
+ "source": "report/assets/diagrams/data-model/pg-schema.json: PostgreSQL 16 after alembic upgrade head, migrations 0001-0013",
+ "entities": [
+  {
+   "name": "Project",
+   "attrs": [
+    [
+     true,
+     "project id",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "name",
+     "text",
+     false
+    ],
+    [
+     false,
+     "description",
+     "text",
+     false
+    ],
+    [
+     false,
+     "deletion state",
+     "text",
+     false
+    ],
+    [
+     false,
+     "created at",
+     "timestamp",
+     false
+    ],
+    [
+     false,
+     "updated at",
+     "timestamp",
+     false
+    ],
+    [
+     false,
+     "owner id [FK User account]",
+     "identifier",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "Analysis job",
+   "attrs": [
+    [
+     true,
+     "job id",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "project id [FK]",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "mode",
+     "text",
+     false
+    ],
+    [
+     false,
+     "state",
+     "text",
+     false
+    ],
+    [
+     false,
+     "total",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "input snapshot",
+     "document",
+     false
+    ],
+    [
+     false,
+     "configuration snapshot",
+     "document",
+     false
+    ],
+    [
+     false,
+     "coverage",
+     "document",
+     true
+    ],
+    [
+     false,
+     "model id [FK Model version]",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "model sha256",
+     "text",
+     false
+    ],
+    [
+     false,
+     "calibrator",
+     "text",
+     false
+    ],
+    [
+     false,
+     "gate model id [FK Model version]",
+     "identifier",
+     true
+    ],
+    [
+     false,
+     "gate sha256",
+     "text",
+     true
+    ],
+    [
+     false,
+     "cancel requested",
+     "boolean",
+     false
+    ],
+    [
+     false,
+     "created at",
+     "timestamp",
+     false
+    ],
+    [
+     false,
+     "updated at",
+     "timestamp",
+     false
+    ],
+    [
+     false,
+     "started at",
+     "timestamp",
+     true
+    ],
+    [
+     false,
+     "finished at",
+     "timestamp",
+     true
+    ],
+    [
+     false,
+     "submitted by [FK User account]",
+     "identifier",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "Job item",
+   "attrs": [
+    [
+     true,
+     "job id [FK, AK]",
+     "identifier",
+     false
+    ],
+    [
+     true,
+     "item id",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "ordinal [AK]",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "input id",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "sequence",
+     "text",
+     true
+    ],
+    [
+     false,
+     "uniprot acc",
+     "identifier",
+     true
+    ],
+    [
+     false,
+     "reference release",
+     "text",
+     true
+    ],
+    [
+     false,
+     "tile index",
+     "integer",
+     true
+    ],
+    [
+     false,
+     "start pos",
+     "integer",
+     true
+    ],
+    [
+     false,
+     "end pos",
+     "integer",
+     true
+    ],
+    [
+     false,
+     "state",
+     "text",
+     false
+    ],
+    [
+     false,
+     "domain status",
+     "text",
+     true
+    ],
+    [
+     false,
+     "error",
+     "document",
+     true
+    ],
+    [
+     false,
+     "updated at",
+     "timestamp",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "Analysis",
+   "attrs": [
+    [
+     true,
+     "analysis id",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "project id [FK]",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "job id [FK, AK]",
+     "identifier",
+     true
+    ],
+    [
+     false,
+     "item id [FK, AK]",
+     "identifier",
+     true
+    ],
+    [
+     false,
+     "parent analysis id",
+     "identifier",
+     true
+    ],
+    [
+     false,
+     "model id [FK Model version]",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "input kind",
+     "text",
+     false
+    ],
+    [
+     false,
+     "input sequence",
+     "text",
+     false
+    ],
+    [
+     false,
+     "uniprot acc",
+     "identifier",
+     true
+    ],
+    [
+     false,
+     "tile index",
+     "integer",
+     true
+    ],
+    [
+     false,
+     "domain status",
+     "text",
+     false
+    ],
+    [
+     false,
+     "snapshot version",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "result",
+     "document",
+     false
+    ],
+    [
+     false,
+     "provenance",
+     "document",
+     false
+    ],
+    [
+     false,
+     "annotation snapshot",
+     "document",
+     false
+    ],
+    [
+     false,
+     "created at",
+     "timestamp",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "Predicted effect",
+   "attrs": [
+    [
+     true,
+     "analysis id [FK]",
+     "identifier",
+     false
+    ],
+    [
+     true,
+     "position",
+     "integer",
+     false
+    ],
+    [
+     true,
+     "mut aa",
+     "text",
+     false
+    ],
+    [
+     false,
+     "wt aa",
+     "text",
+     false
+    ],
+    [
+     false,
+     "score raw",
+     "number",
+     false
+    ],
+    [
+     false,
+     "prob calibrated",
+     "number",
+     false
+    ],
+    [
+     false,
+     "rank in tile",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "top10",
+     "boolean",
+     false
+    ],
+    [
+     false,
+     "score seed sd",
+     "number",
+     true
+    ],
+    [
+     false,
+     "score seed min",
+     "number",
+     true
+    ],
+    [
+     false,
+     "score seed max",
+     "number",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "Model comparison",
+   "attrs": [
+    [
+     true,
+     "comparison id",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "project id [FK]",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "analysis a [FK]",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "analysis b [FK]",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "sequence sha256",
+     "text",
+     false
+    ],
+    [
+     false,
+     "metrics",
+     "document",
+     false
+    ],
+    [
+     false,
+     "disagreements",
+     "document",
+     false
+    ],
+    [
+     false,
+     "provenance",
+     "document",
+     false
+    ],
+    [
+     false,
+     "created at",
+     "timestamp",
+     false
+    ]
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "a": "Analysis",
+   "b": "Predicted effect",
+   "label": "has",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": true
+  },
+  {
+   "a": "Project",
+   "b": "Analysis job",
+   "label": "owns",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "Job item",
+   "b": "Analysis",
+   "label": "produces",
+   "ca": "0..1",
+   "cb": "0..1",
+   "ident": false
+  },
+  {
+   "a": "Project",
+   "b": "Analysis",
+   "label": "keeps",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "Analysis job",
+   "b": "Job item",
+   "label": "consists of",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": true
+  },
+  {
+   "a": "Analysis",
+   "b": "Model comparison",
+   "label": "side A of",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "Analysis",
+   "b": "Model comparison",
+   "label": "side B of",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "Project",
+   "b": "Model comparison",
+   "label": "keeps",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  }
+ ],
+ "grid": [
+  [
+   "Project",
+   "Model comparison"
+  ],
+  [
+   "Analysis job",
+   "Analysis"
+  ],
+  [
+   "Job item",
+   "Predicted effect"
+  ]
+ ],
+ "colgap": 144,
+ "rowgap": 80,
+ "note": "AK = part of an alternate key. Logical attributes only: queue, ordering and storage columns are left to the physical model. The parent analysis is a lineage pointer without a referential rule."
+}

@@ -57,9 +57,7 @@ The supplementary tables were downloaded manually, because the automatic downloa
 repository, so the tables are used internally only and are not redistributed here. The gate fixed in advance required all of four conditions (Table~\ref{tab:koren}).
 
 The data themselves are sound: PSI is reproduced from the bin counts in all rows, an internal wild-type reference can be built for all substrates, and the
-direction of the effect of the last glycine agrees with the biology. The gate nevertheless fails on the number of new clusters. Table S4 holds \nKoCells{} substitution cells for \nKoNSubstrates{} substrates;
-the peptides are 23-residue C-terminal sequences with a stop codon in which only the last ten positions are mutated, a library different from the 28-residue internal peptides of the main
-labels; PSI is computed from 3 bins and not 6, so $\Delta$PSI values from the two sources cannot simply be added; only \nKoPos\% of the cells have $\Delta\mathrm{PSI}\ge1$ (against \nKoZhangPos\% in the benchmark),
+direction of the effect of the last glycine agrees with the biology. The gate nevertheless fails on the number of new clusters. Table S4 holds \nKoCells{} substitution cells for \nKoNSubstrates{} substrates. The peptides are 23-residue C-terminal sequences with a stop codon in which only the last ten positions are mutated, a library different from the 28-residue internal peptides of the main labels. PSI is computed from 3 bins and not 6, so $\Delta$PSI values from the two sources cannot simply be added. Only \nKoPos\% of the cells have $\Delta\mathrm{PSI}\ge1$ (against \nKoZhangPos\% in the benchmark),
 and the effects sit in the last one to three positions. Only \nKoMapped{} of the \nKoNSeq{} sequences could be mapped to UniProtKB/Swiss-Prot, the manually curated part of UniProtKB, and one of them overlaps with the training peptides, which leaves
 \nKoNewClusters{} new clusters, against the \nKoMinClusters{} required. As a diagnostic, not part of the gate, the agreement between Tables S3 and S4 on the \nKoNOverlap{} cells they share is low (Spearman \nKoSpearman{}), so S3
 is not used as a label source.

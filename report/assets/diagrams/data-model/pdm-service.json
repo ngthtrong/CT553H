@@ -1,0 +1,264 @@
+{
+ "layer": "PDM",
+ "title": "PDM: temporary runs and operations",
+ "source": "report/assets/diagrams/data-model/pg-schema.json: PostgreSQL 16 after alembic upgrade head, migrations 0001-0013",
+ "entities": [
+  {
+   "name": "prediction_run",
+   "attrs": [
+    [
+     true,
+     "run_id",
+     "varchar(36)",
+     false
+    ],
+    [
+     false,
+     "input_kind",
+     "text",
+     false
+    ],
+    [
+     false,
+     "tile_id [FK]",
+     "bigint",
+     true
+    ],
+    [
+     false,
+     "input_sequence",
+     "char(28)",
+     false
+    ],
+    [
+     false,
+     "model_id [FK]",
+     "text",
+     false
+    ],
+    [
+     false,
+     "gate_model_id [FK]",
+     "text",
+     true
+    ],
+    [
+     false,
+     "domain_status",
+     "text",
+     false
+    ],
+    [
+     false,
+     "warnings",
+     "json",
+     false
+    ],
+    [
+     false,
+     "share_token_hash [U]",
+     "char(64)",
+     false
+    ],
+    [
+     false,
+     "created_at",
+     "timestamptz",
+     false
+    ],
+    [
+     false,
+     "expires_at",
+     "timestamptz",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "prediction_cell",
+   "attrs": [
+    [
+     true,
+     "run_id [FK]",
+     "varchar(36)",
+     false
+    ],
+    [
+     true,
+     "position",
+     "integer",
+     false
+    ],
+    [
+     true,
+     "mut_aa",
+     "char(1)",
+     false
+    ],
+    [
+     false,
+     "score_raw",
+     "double precision",
+     false
+    ],
+    [
+     false,
+     "prob_calibrated",
+     "double precision",
+     false
+    ],
+    [
+     false,
+     "rank_in_tile",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "score_seed_sd",
+     "double precision",
+     true
+    ],
+    [
+     false,
+     "score_seed_min",
+     "double precision",
+     true
+    ],
+    [
+     false,
+     "score_seed_max",
+     "double precision",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "usage_daily",
+   "attrs": [
+    [
+     true,
+     "day",
+     "date",
+     false
+    ],
+    [
+     true,
+     "endpoint",
+     "text",
+     false
+    ],
+    [
+     true,
+     "model_id",
+     "text",
+     false
+    ],
+    [
+     false,
+     "n_requests",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "n_errors",
+     "integer",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "worker_heartbeat",
+   "attrs": [
+    [
+     true,
+     "owner",
+     "text",
+     false
+    ],
+    [
+     false,
+     "started_at",
+     "timestamptz",
+     false
+    ],
+    [
+     false,
+     "last_seen_at",
+     "timestamptz",
+     false
+    ],
+    [
+     false,
+     "stopped_at",
+     "timestamptz",
+     true
+    ],
+    [
+     false,
+     "items_done",
+     "integer",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "tile",
+   "context": true
+  },
+  {
+   "name": "model_version",
+   "context": true
+  }
+ ],
+ "relations": [
+  {
+   "a": "prediction_run",
+   "b": "prediction_cell",
+   "label": "run_id",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": true
+  },
+  {
+   "a": "model_version",
+   "b": "prediction_run",
+   "label": "gate_model_id",
+   "ca": "0..1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "model_version",
+   "b": "prediction_run",
+   "label": "model_id",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "tile",
+   "b": "prediction_run",
+   "label": "tile_id",
+   "ca": "0..1",
+   "cb": "0..N",
+   "ident": false
+  }
+ ],
+ "grid": [
+  [
+   "tile",
+   "prediction_run",
+   "prediction_cell"
+  ],
+  [
+   "model_version",
+   "usage_daily",
+   "worker_heartbeat"
+  ]
+ ],
+ "colgap": 112,
+ "rowgap": 64,
+ "note": "U, U1, U2 = member of a unique constraint. CHECK constraints and indexes are not drawn. ON DELETE: see pg-schema.json."
+}

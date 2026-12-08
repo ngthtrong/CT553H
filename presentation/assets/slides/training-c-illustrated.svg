@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1296 660" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="training-c-illustrated-title training-c-illustrated-desc" id="training-c-illustrated-root">
+<title id="training-c-illustrated-title">Training pipeline, C: final training once on all of W (illustrated)</title>
+<desc id="training-c-illustrated-desc">Six steps with illustrations: the locked protocol, three loss traces of the final refit, the seed ensemble of three checkpoints, the class mix behind the three-class calibrator, the model card, and the held-out source T scored once.</desc>
+<defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #training-c-illustrated-root { --color-paper: #f5f5f5; --color-ink: #2d3142; --color-muted: #4f5d75; --color-accent: #bf4520;
+      --font-sans: 'Geist', system-ui, sans-serif; --font-serif: 'Instrument Serif', 'Noto Serif', serif; --font-mono: 'Geist Mono', ui-monospace, monospace; }
+      #training-c-illustrated-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #training-c-illustrated-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#training-c-illustrated-root .diagram-container { overflow-x: visible; }
+}</style>
+<marker id="training-c-illustrated-training-c-illustrated-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+<marker id="training-c-illustrated-training-c-illustrated-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+<marker id="training-c-illustrated-training-c-illustrated-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#f5f5f5"/>
+
+<path d="M416,52 L444,52" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#training-c-illustrated-training-c-illustrated-arrow)"/>
+<path d="M852,52 L880,52" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#training-c-illustrated-training-c-illustrated-arrow)"/>
+<path d="M1084.0,234 L1084.0,370" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#training-c-illustrated-training-c-illustrated-arrow)"/>
+<path d="M880,410 L852,410" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#training-c-illustrated-training-c-illustrated-arrow)"/>
+<path d="M444,410 L416,410" fill="none" stroke="#4f5d75" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#training-c-illustrated-training-c-illustrated-arrow)"/>
+<rect x="8" y="12" width="408" height="244" rx="6" fill="#f5f5f5"/>
+<rect x="8" y="12" width="408" height="244" rx="6" fill="#bf4520" stroke="#bf4520" stroke-width="1.4" fill-opacity="0.08"/>
+<text x="20" y="42" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">1 · Protocol locked first</text>
+<polygon points="26.0,68.0 66.0,68.0 78.0,80.0 78.0,130.0 26.0,130.0" fill="#ffffff" stroke="#bf4520" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="66.0,68.0 66.0,80.0 78.0,80.0" fill="#e6e6e6" stroke="#bf4520" stroke-width="0.8" stroke-linejoin="round"/>
+<line x1="33.0" y1="90.0" x2="71.0" y2="90.0" stroke="#5a6580" stroke-width="1"/>
+<line x1="33.0" y1="97.0" x2="71.0" y2="97.0" stroke="#5a6580" stroke-width="1"/>
+<line x1="33.0" y1="104.0" x2="71.0" y2="104.0" stroke="#5a6580" stroke-width="1"/>
+<line x1="33.0" y1="111.0" x2="71.0" y2="111.0" stroke="#5a6580" stroke-width="1"/>
+<line x1="33.0" y1="118.0" x2="71.0" y2="118.0" stroke="#5a6580" stroke-width="1"/>
+<rect x="58.0" y="120.0" width="24.0" height="16.8" rx="2" fill="#bf4520"/>
+<path d="M62.8,120.0 v-4.8 a7.2,7.2 0 0 1 14.4,0 v4.8" fill="none" stroke="#bf4520" stroke-width="2.4"/>
+<circle cx="70.0" cy="128.4" r="2.4" fill="#ffffff" stroke="none" stroke-width="1"/>
+<text x="94" y="86" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">plan hash</text>
+<text x="94" y="104" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">aa4fc2b7ce29…</text>
+<rect x="210.0" y="72.0" width="92.0" height="22.0" rx="3" fill="#ffffff" stroke="#bf4520" stroke-width="1"/>
+<text x="256" y="87" fill="#2d3142" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">recipes</text>
+<rect x="310.0" y="72.0" width="92.0" height="22.0" rx="3" fill="#ffffff" stroke="#bf4520" stroke-width="1"/>
+<text x="356" y="87" fill="#2d3142" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">endpoint</text>
+<rect x="210.0" y="100.0" width="92.0" height="22.0" rx="3" fill="#ffffff" stroke="#bf4520" stroke-width="1"/>
+<text x="256" y="115" fill="#2d3142" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">2 contrasts</text>
+<rect x="310.0" y="100.0" width="92.0" height="22.0" rx="3" fill="#ffffff" stroke="#bf4520" stroke-width="1"/>
+<text x="356" y="115" fill="#2d3142" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">intervals</text>
+<text x="20" y="156" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Recipes, endpoint and two contrasts fixed before</text>
+<text x="20" y="174" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">any LoRA prediction on T</text>
+<text x="20" y="196" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">The plan is recorded with its own hash</text>
+<text x="20" y="218" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Arm D chosen after development results, before any</text>
+<text x="20" y="236" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">transfer result</text>
+<rect x="444" y="12" width="408" height="322" rx="6" fill="#f5f5f5"/>
+<rect x="444" y="12" width="408" height="322" rx="6" fill="#2d3142" stroke="#2d3142" stroke-width="1.2" fill-opacity="0.05"/>
+<rect x="448" y="16" width="400" height="314" rx="3" fill="none" stroke="#4f5d75" stroke-width="0.7"/>
+<text x="456" y="42" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">2 · Final refit on all of W</text>
+<text x="456" y="72" fill="#4f5d75" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">loss</text>
+<line x1="484.0" y1="128.0" x2="828.0" y2="128.0" stroke="#2d3142" stroke-width="1"/>
+<line x1="484.0" y1="72.0" x2="484.0" y2="128.0" stroke="#2d3142" stroke-width="1"/>
+<line x1="656.0" y1="72.0" x2="656.0" y2="128.0" stroke="#2d3142" stroke-width="0.8" stroke-dasharray="3,2" stroke-opacity="0.25"/>
+<polyline points="487.5,104.9 491.6,72.0 495.5,103.7 499.4,116.5 503.5,72.0 506.9,107.2 510.0,100.1 516.6,120.3 520.3,116.5 524.0,116.0 527.5,113.5 531.4,74.4 538.7,125.6 542.5,121.2 546.4,108.7 550.1,123.1 553.3,114.5 559.3,93.2 563.0,120.0 567.2,112.4 571.2,111.9 575.3,105.9 582.9,110.4 586.8,109.5 590.7,97.2 594.7,95.7 598.3,110.3 605.4,88.0 609.3,107.6 613.2,121.2 616.8,114.9 620.5,104.9 627.9,117.6 631.5,102.7 635.2,124.3 639.0,111.5 642.3,116.4 650.6,120.4 655.1,118.9 660.5,119.0 664.9,89.1 669.4,125.4 673.8,115.9 678.3,114.5 687.2,123.2 691.7,110.1 696.2,121.4 700.6,120.5 705.1,115.5 714.0,109.7 718.5,118.9 722.9,120.2 727.4,101.6 731.8,109.3 740.8,104.1 745.2,99.8 749.7,117.6 754.2,72.0 758.7,118.0 767.6,80.2 772.1,118.9 776.1,107.4 779.9,103.4 783.3,112.0 790.6,117.9 794.2,123.6 797.8,121.4 801.5,116.8 805.1,118.0 813.5,120.5 817.3,103.0 821.3,120.1 825.4,110.8" fill="none" stroke="#bf4520" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="487.8,105.1 492.3,108.9 496.8,121.5 501.2,110.8 505.7,113.8 514.5,122.0 519.0,115.4 523.5,120.2 527.9,105.2 532.4,98.7 541.3,117.6 545.8,72.1 550.3,118.5 554.8,119.3 559.2,116.1 568.2,123.2 572.7,110.5 577.1,122.7 581.6,105.9 586.1,114.8 595.0,119.6 599.5,102.0 604.0,119.7 608.5,115.6 612.9,120.1 621.9,107.1 626.4,72.0 630.9,125.7 635.4,125.4 639.8,112.9 648.8,118.3 653.3,123.4 660.5,101.7 665.0,116.0 669.5,89.2 674.0,107.0 678.4,106.8 687.4,115.3 691.9,123.4 696.4,119.0 700.9,86.9 705.4,125.6 714.3,116.2 718.8,116.2 723.3,114.2 727.7,101.5 732.2,116.7 736.7,116.4 741.2,117.7 745.7,122.9 750.2,77.2 754.7,111.8 759.2,112.2 768.1,114.7 772.6,104.2 777.0,118.8 781.5,113.7 786.0,117.5 795.0,115.2 799.4,119.8 803.9,122.0 808.4,111.4 812.9,115.7 821.8,122.4 826.3,119.5" fill="none" stroke="#2e5aa8" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="487.8,109.1 492.3,118.4 496.8,72.0 501.3,121.0 505.8,105.6 514.7,90.2 519.2,111.0 523.7,102.2 528.2,124.2 532.6,103.4 541.6,120.8 546.0,123.2 550.5,101.7 554.9,111.5 559.4,80.9 568.4,93.4 572.9,122.8 577.4,114.7 581.9,118.6 586.4,93.4 595.3,97.4 599.8,109.1 604.3,122.7 608.8,117.9 613.2,121.4 622.2,110.9 626.6,109.1 631.1,112.0 635.6,120.5 640.1,123.9 649.0,117.8 653.5,118.9 660.5,110.1 665.0,116.5 669.5,110.4 674.0,107.5 678.5,108.8 687.4,113.9 691.9,123.0 696.4,120.2 700.8,108.5 705.3,117.9 714.3,107.8 718.8,109.2 723.3,116.1 727.8,124.3 732.2,116.0 741.2,118.9 745.7,117.5 750.1,104.7 754.6,111.6 759.1,115.3 768.0,104.4 772.5,93.5 777.0,116.8 781.5,117.5 785.9,122.1 794.9,118.6 799.4,99.9 803.9,117.4 808.4,118.3 812.9,107.7 821.8,116.4 826.3,95.7" fill="none" stroke="#5a6580" stroke-width="1" stroke-linejoin="round"/>
+<text x="484.0" y="140" fill="#4f5d75" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">0</text>
+<text x="656.0" y="140" fill="#4f5d75" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">1</text>
+<text x="828.0" y="140" fill="#4f5d75" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">2</text>
+<text x="828" y="152" fill="#4f5d75" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">epochs</text>
+<text x="488" y="152" fill="#bf4520" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">seed 17</text>
+<text x="558" y="152" fill="#2e5aa8" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">seed 29</text>
+<text x="628" y="152" fill="#5a6580" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">seed 43</text>
+<text x="456" y="172" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">LoRA-D and frozen-D, seeds 17, 29, 43</text>
+<text x="456" y="194" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Fresh start from pinned ESM-2 35M (revision</text>
+<text x="456" y="212" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">6fbf070e65b0)</text>
+<text x="456" y="234" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">LoRA rank 8, alpha 16; about 12.8 min per epoch on</text>
+<text x="456" y="252" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">one RTX 5060 Laptop GPU</text>
+<text x="456" y="274" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Epochs = median over development folds: LoRA 2/2/2,</text>
+<text x="456" y="292" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">frozen 1/2/2</text>
+<text x="456" y="314" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">No early stopping, no validation frame</text>
+<rect x="880" y="12" width="408" height="222" rx="6" fill="#f5f5f5"/>
+<rect x="880" y="12" width="408" height="222" rx="6" fill="#2d3142" stroke="#2d3142" stroke-width="1.2" fill-opacity="0.05"/>
+<rect x="884" y="16" width="400" height="214" rx="3" fill="none" stroke="#4f5d75" stroke-width="0.7"/>
+<text x="892" y="42" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">3 · Seed ensemble</text>
+<polygon points="906.0,68.0 936.0,68.0 948.0,80.0 948.0,118.0 906.0,118.0" fill="#ffffff" stroke="#2d3142" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="936.0,68.0 936.0,80.0 948.0,80.0" fill="#e6e6e6" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/>
+<line x1="913.0" y1="90.0" x2="941.0" y2="90.0" stroke="#5a6580" stroke-width="1"/>
+<line x1="913.0" y1="97.0" x2="941.0" y2="97.0" stroke="#5a6580" stroke-width="1"/>
+<line x1="913.0" y1="104.0" x2="941.0" y2="104.0" stroke="#5a6580" stroke-width="1"/>
+<text x="927" y="132" fill="#4f5d75" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">seed 17</text>
+<text x="927" y="146" fill="#2d3142" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">3a0027</text>
+<polygon points="998.0,68.0 1028.0,68.0 1040.0,80.0 1040.0,118.0 998.0,118.0" fill="#ffffff" stroke="#2d3142" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="1028.0,68.0 1028.0,80.0 1040.0,80.0" fill="#e6e6e6" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/>
+<line x1="1005.0" y1="90.0" x2="1033.0" y2="90.0" stroke="#5a6580" stroke-width="1"/>
+<line x1="1005.0" y1="97.0" x2="1033.0" y2="97.0" stroke="#5a6580" stroke-width="1"/>
+<line x1="1005.0" y1="104.0" x2="1033.0" y2="104.0" stroke="#5a6580" stroke-width="1"/>
+<text x="1019" y="132" fill="#4f5d75" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">seed 29</text>
+<text x="1019" y="146" fill="#2d3142" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">403602</text>
+<polygon points="1090.0,68.0 1120.0,68.0 1132.0,80.0 1132.0,118.0 1090.0,118.0" fill="#ffffff" stroke="#2d3142" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="1120.0,68.0 1120.0,80.0 1132.0,80.0" fill="#e6e6e6" stroke="#2d3142" stroke-width="0.8" stroke-linejoin="round"/>
+<line x1="1097.0" y1="90.0" x2="1125.0" y2="90.0" stroke="#5a6580" stroke-width="1"/>
+<line x1="1097.0" y1="97.0" x2="1125.0" y2="97.0" stroke="#5a6580" stroke-width="1"/>
+<line x1="1097.0" y1="104.0" x2="1125.0" y2="104.0" stroke="#5a6580" stroke-width="1"/>
+<text x="1111" y="132" fill="#4f5d75" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">seed 43</text>
+<text x="1111" y="146" fill="#2d3142" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">86ed1a</text>
+<line x1="1182.0" y1="94.0" x2="1214.0" y2="94.0" stroke="#4f5d75" stroke-width="1.2"/>
+<circle cx="1236.0" cy="94.0" r="20" fill="#ffffff" stroke="#2d3142" stroke-width="1.2"/>
+<text x="1236" y="99" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">mean</text>
+<text x="1154" y="136" fill="#4f5d75" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">0.97 MiB each</text>
+<text x="1154" y="150" fill="#4f5d75" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">(adapters + head)</text>
+<text x="892" y="174" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Mean of the 3 raw ΔPSI predictions</text>
+<text x="892" y="196" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">One raw score per seed; the mean score goes to the</text>
+<text x="892" y="214" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">calibrator</text>
+<rect x="880" y="370" width="408" height="276" rx="6" fill="#f5f5f5"/>
+<rect x="880" y="370" width="408" height="276" rx="6" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="1.2" fill-opacity="0.10"/>
+<text x="892" y="400" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">4 · Three-class calibrator</text>
+<rect x="896.0" y="448.0" width="4.8" height="22.0" rx="2" fill="#bf4520" stroke="#2d3142" stroke-width="0.8"/>
+<rect x="900.8" y="448.0" width="334.1" height="22.0" rx="2" fill="#4f5d75" stroke="#2d3142" stroke-width="0.8" fill-opacity="0.25"/>
+<rect x="1235.0" y="448.0" width="37.0" height="22.0" rx="2" fill="#2e5aa8" stroke="#2d3142" stroke-width="0.8"/>
+<text x="896" y="438" fill="#5a6580" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">label of the 122,412 W cells by class</text>
+<text x="896" y="486" fill="#bf4520" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">≤ −1: 1,577</text>
+<text x="1084.0" y="486" fill="#4f5d75" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">(−1, 1): 108,782</text>
+<text x="1272" y="486" fill="#2e5aa8" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">≥ 1: 12,053</text>
+<rect x="1192.0" y="514.0" width="18.0" height="8.0" rx="2" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="0.8" fill-opacity="0.25"/>
+<rect x="1218.0" y="498.0" width="18.0" height="24.0" rx="2" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="0.8" fill-opacity="0.25"/>
+<rect x="1244.0" y="510.0" width="18.0" height="12.0" rx="2" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="0.8" fill-opacity="0.25"/>
+<text x="896" y="514" fill="#4f5d75" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">raw score → 3 probabilities</text>
+<text x="892" y="542" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Multinomial logistic fit on the 3-seed OOF of W</text>
+<text x="892" y="564" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Classes: ΔPSI ≤ −1, (−1, 1), ≥ 1</text>
+<text x="892" y="586" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Applied once to the ensemble</text>
+<text x="892" y="608" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Fit population recorded; zero T cells asserted in</text>
+<text x="892" y="626" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">every fit</text>
+<rect x="444" y="370" width="408" height="274" rx="6" fill="#f5f5f5"/>
+<rect x="444" y="370" width="408" height="274" rx="6" fill="#bf4520" stroke="#bf4520" stroke-width="1.4" fill-opacity="0.08"/>
+<text x="456" y="400" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">5 · Final model</text>
+<polygon points="462.0,426.0 506.0,426.0 518.0,438.0 518.0,496.0 462.0,496.0" fill="#ffffff" stroke="#bf4520" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="506.0,426.0 506.0,438.0 518.0,438.0" fill="#e6e6e6" stroke="#bf4520" stroke-width="0.8" stroke-linejoin="round"/>
+<line x1="469.0" y1="448.0" x2="511.0" y2="448.0" stroke="#5a6580" stroke-width="1"/>
+<line x1="469.0" y1="455.0" x2="511.0" y2="455.0" stroke="#5a6580" stroke-width="1"/>
+<line x1="469.0" y1="462.0" x2="511.0" y2="462.0" stroke="#5a6580" stroke-width="1"/>
+<line x1="469.0" y1="469.0" x2="511.0" y2="469.0" stroke="#5a6580" stroke-width="1"/>
+<line x1="469.0" y1="476.0" x2="511.0" y2="476.0" stroke="#5a6580" stroke-width="1"/>
+<text x="532" y="438" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">campaign aa4fc2b7, 3 refits</text>
+<text x="532" y="456" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">base revision 6fbf070e65b0</text>
+<text x="532" y="474" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">calibrator sha 4a982bb2</text>
+<rect x="532.0" y="480.0" width="150.0" height="20.0" rx="3" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="1" fill-opacity="0.12"/>
+<text x="607" y="494" fill="#2e5aa8" font-size="11" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">parity: pass</text>
+<text x="456" y="522" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">ΔPSI estimate + class probabilities</text>
+<text x="456" y="544" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Model card: IDs, hashes, base revision, 3 LoRA-D</text>
+<text x="456" y="562" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">checkpoints</text>
+<text x="456" y="584" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Reload parity: 32 rows per seed, max difference</text>
+<text x="456" y="602" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">0.0, tolerance 1e-05</text>
+<text x="456" y="624" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Parity across runtimes: max difference 3.0e-06</text>
+<rect x="8" y="370" width="408" height="238" rx="6" fill="#f5f5f5"/>
+<rect x="8" y="370" width="408" height="238" rx="6" fill="#2d3142" stroke="#2d3142" stroke-width="1.2" stroke-dasharray="5,4" fill-opacity="0.02" stroke-opacity="0.55"/>
+<text x="20" y="400" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">6 · After training: T scored once</text>
+<polygon points="86.0,490.0 54.8,472.0 54.8,468.6 86.0,486.6" fill="#f2f2f2" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round" stroke-dasharray="3,2" stroke-opacity="0.6"/>
+<polygon points="86.0,490.0 134.5,462.0 134.5,458.6 86.0,486.6" fill="#e4e4e4" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round" stroke-dasharray="3,2" stroke-opacity="0.6"/>
+<polygon points="86.0,486.6 134.5,458.6 103.3,440.6 54.8,468.6" fill="#ffffff" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round" stroke-dasharray="3,2" stroke-opacity="0.6"/>
+<polygon points="86.0,485.5 54.8,467.5 54.8,464.1 86.0,482.1" fill="#f2f2f2" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round" stroke-dasharray="3,2" stroke-opacity="0.6"/>
+<polygon points="86.0,485.5 134.5,457.5 134.5,454.1 86.0,482.1" fill="#e4e4e4" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round" stroke-dasharray="3,2" stroke-opacity="0.6"/>
+<polygon points="86.0,482.1 134.5,454.1 103.3,436.1 54.8,464.1" fill="#ffffff" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round" stroke-dasharray="3,2" stroke-opacity="0.6"/>
+<polygon points="86.0,481.0 54.8,463.0 54.8,459.6 86.0,477.6" fill="#f2f2f2" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round" stroke-dasharray="3,2" stroke-opacity="0.6"/>
+<polygon points="86.0,481.0 134.5,453.0 134.5,449.6 86.0,477.6" fill="#e4e4e4" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round" stroke-dasharray="3,2" stroke-opacity="0.6"/>
+<polygon points="86.0,477.6 134.5,449.6 103.3,431.6 54.8,459.6" fill="#ffffff" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round" stroke-dasharray="3,2" stroke-opacity="0.6"/>
+<polygon points="86.0,476.5 54.8,458.5 54.8,455.1 86.0,473.1" fill="#f2f2f2" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round" stroke-dasharray="3,2" stroke-opacity="0.6"/>
+<polygon points="86.0,476.5 134.5,448.5 134.5,445.1 86.0,473.1" fill="#e4e4e4" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round" stroke-dasharray="3,2" stroke-opacity="0.6"/>
+<polygon points="86.0,473.1 134.5,445.1 103.3,427.1 54.8,455.1" fill="#ffffff" stroke="#2d3142" stroke-width="0.7" stroke-linejoin="round" stroke-dasharray="3,2" stroke-opacity="0.6"/>
+<rect x="132.0" y="447.0" width="22.0" height="15.4" rx="2" fill="#2d3142"/>
+<path d="M136.4,447.0 v-4.4 a6.6,6.6 0 0 1 13.2,0 v4.4" fill="none" stroke="#2d3142" stroke-width="2.2"/>
+<circle cx="143.0" cy="454.7" r="2.2" fill="#ffffff" stroke="none" stroke-width="1"/>
+<rect x="210.0" y="432.0" width="190.0" height="24.0" rx="3" fill="#ffffff" stroke="#bf4520" stroke-width="1.2"/>
+<text x="305" y="448" fill="#2d3142" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">vs frozen-D</text>
+<rect x="210.0" y="464.0" width="190.0" height="24.0" rx="3" fill="#ffffff" stroke="#bf4520" stroke-width="1.2"/>
+<text x="305" y="480" fill="#2d3142" font-size="10" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">vs locked ridge W5-D</text>
+<text x="20" y="522" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Evaluation only; T never fits or tunes anything</text>
+<text x="20" y="544" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">T: 1,410 peptides, 39,234 cells, 730 groups</text>
+<text x="20" y="566" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">Two prespecified contrasts, shown above</text>
+<text x="20" y="588" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">T was examined in earlier work: post-hoc transfer</text>
+<rect x="14" y="286" width="32" height="16" rx="3" fill="#bf4520" stroke="#bf4520" stroke-width="1.4" fill-opacity="0.08"/>
+<text x="56" y="299" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">locked decision, final output</text>
+<rect x="14" y="310" width="32" height="16" rx="3" fill="#2d3142" stroke="#2d3142" stroke-width="1.2" fill-opacity="0.05"/>
+<rect x="17" y="313" width="26" height="10" rx="2" fill="none" stroke="#4f5d75" stroke-width="0.7"/>
+<text x="56" y="323" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">trained weights</text>
+<rect x="187" y="310" width="32" height="16" rx="3" fill="#2e5aa8" stroke="#2e5aa8" stroke-width="1.2" fill-opacity="0.10"/>
+<text x="229" y="323" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">development / OOF</text>
+<rect x="14" y="334" width="32" height="16" rx="3" fill="#2d3142" stroke="#2d3142" stroke-width="1.2" stroke-dasharray="5,4" fill-opacity="0.02" stroke-opacity="0.55"/>
+<text x="56" y="347" fill="#4f5d75" font-size="11" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">held-out source T</text>
+</svg>

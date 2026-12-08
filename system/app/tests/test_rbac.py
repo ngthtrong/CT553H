@@ -65,6 +65,8 @@ EXPECT_KIND = {
     ('GET', '/v1/admin/users'): 'admin', ('PATCH', '/v1/admin/users/{user_id}'): 'admin',
     ('PUT', '/v1/admin/users/{user_id}/quota'): 'admin', ('POST', '/v1/admin/users/{user_id}/reset-code'): 'admin',
     ('GET', '/v1/admin/audit'): 'admin', ('GET', '/v1/admin/settings'): 'admin', ('PUT', '/v1/admin/settings'): 'admin',
+    ('GET', '/v1/admin/sessions'): 'admin', ('DELETE', '/v1/admin/users/{user_id}/sessions'): 'admin',
+    ('GET', '/v1/admin/usage'): 'admin', ('GET', '/v1/admin/mail'): 'admin',
     ('GET', '/v1/projects'): 'user', ('POST', '/v1/projects'): 'user', ('POST', '/v1/projects/package'): 'user',
     ('GET', '/v1/projects/{project_id}'): 'read', ('PATCH', '/v1/projects/{project_id}'): 'owner',
     ('DELETE', '/v1/projects/{project_id}'): 'owner', ('GET', '/v1/projects/{project_id}/package'): 'owner',
@@ -444,6 +446,68 @@ def test_rbac10_the_administrator_sees_counts_never_contents(world):
     for path in ('/v1/admin/users', '/v1/admin/audit', '/v1/admin/status'):
         text = world.call('admin', 'GET', path).text
         assert 'Alpha secret' not in text and SEQ not in text and SEQ2 not in text
+
+
+def test_rbac10b_admin_console_sessions_usage_mail(world):
+    """plan-admin-console D3-C: sessions, usage and mail are counts; revoking is audited and never one's own."""
+    target = world.users['outsider']
+    world.headers('outsider')                                              # a live session for the outsider
+    sess = world.call('admin', 'GET', '/v1/admin/sessions').json()
+    row = next(i for i in sess['items'] if i['user_id'] == target)
+    assert row['sessions'] >= 1 and sess['sessions_total'] >= sess['total'] >= 1
+    assert set(row) == {'user_id', 'email', 'display_name', 'sessions', 'oldest_created_at', 'last_seen_at'}
+    with world.factory() as s:                                             # an expired session is not counted
+        t = datetime.now(UTC)
+        s.add(UserSession(session_id_hash=passwords.token_hash('expired-token'), user_id=world.users['viewer'],
+                          created_at=t - timedelta(days=40), expires_at=t - timedelta(days=10),
+                          last_seen_at=t - timedelta(days=11)))
+        s.commit()
+    expired_for = [i for i in world.call('admin', 'GET', '/v1/admin/sessions?limit=200').json()['items']
+                   if i['user_id'] == world.users['viewer']]
+    assert all(i['sessions'] == 1 for i in expired_for)                    # only the fresh one from `headers`
+    assert world.call('admin', 'DELETE', f'/v1/admin/users/{world.users["admin"]}/sessions').status_code == 409
+    assert world.call('admin', 'DELETE', f'/v1/admin/users/{uuid.uuid4()}/sessions').status_code == 404
+    out = world.call('admin', 'DELETE', f'/v1/admin/users/{target}/sessions').json()
+    assert out['revoked'] >= 1
+    with world.factory() as s:
+        assert s.scalar(select(UserSession).where(UserSession.user_id == target)) is None
+    audit = world.call('admin', 'GET', '/v1/admin/audit?limit=200').json()['items']
+    assert any(e['action'] == 'sessions_revoked' and e['target_id'] == target and e['detail'] == {'count': out['revoked']}
+               for e in audit)
+
+    usage = world.call('admin', 'GET', '/v1/admin/usage?days=7').json()
+    assert len(usage['days']) == 7 and usage['days'][-1]['date'] == datetime.now(UTC).date().isoformat()
+    assert sum(d['jobs'] for d in usage['days']) >= 1                      # the fixture submitted a job today
+    assert usage['accounts']['administrators'] >= 1 and usage['accounts']['by_state']['active'] >= 6
+    assert world.call('admin', 'GET', '/v1/admin/usage?days=0').status_code == 422
+    assert world.call('admin', 'GET', '/v1/admin/usage?days=91').status_code == 422
+
+    with world.factory() as s, s.begin():
+        s.add(EmailOutbox(message_id=str(uuid.uuid4()), to_address='someone@example.org', template='verify',
+                          body='LINK-CANARY', created_at=datetime.now(UTC) - timedelta(minutes=5), attempts=5,
+                          last_error='SMTPServerDisconnected'))
+    mail = world.call('admin', 'GET', '/v1/admin/mail')
+    m = mail.json()
+    assert m['backend'] == 'outbox' and m['smtp_configured'] is False
+    assert m['waiting'] >= 1 and m['stuck'] >= 1 and m['errors'].get('SMTPServerDisconnected', 0) >= 1
+    assert m['waiting_by_template']['verify'] >= 1 and m['oldest_waiting_seconds'] >= 300
+    for secret in ('someone@example.org', 'LINK-CANARY', 'owner@example.org'):
+        assert secret not in mail.text
+
+
+def test_rbac10c_admin_filters_accounts_and_audit(world):
+    users = world.call('admin', 'GET', '/v1/admin/users?q=OWNER').json()
+    assert [u['email'] for u in users['items']] == ['owner@example.org'] and users['total'] == 1
+    assert world.call('admin', 'GET', '/v1/admin/users?q=%25').json()['total'] == 0           # a literal %, not a wildcard
+    assert {u['role'] for u in world.call('admin', 'GET', '/v1/admin/users?role=admin').json()['items']} == {'admin'}
+    assert world.call('admin', 'GET', '/v1/admin/users?state=locked').json()['total'] == 0
+    for bad in ('state=gone', 'role=root'):
+        assert world.call('admin', 'GET', f'/v1/admin/users?{bad}').status_code == 422
+    world.call('admin', 'PATCH', f'/v1/admin/users/{world.users["outsider"]}', json={'state': 'locked'})
+    hits = world.call('admin', 'GET', '/v1/admin/audit?action=user_locked&days=1').json()
+    assert hits['total'] >= 1 and {e['action'] for e in hits['items']} == {'user_locked'}
+    assert world.call('admin', 'GET', '/v1/admin/audit?action=no_such_action').json()['total'] == 0
+    assert world.call('admin', 'GET', '/v1/admin/audit?days=0').status_code == 422
 
 
 # --- RBAC-11: quotas ------------------------------------------------------------------------------------------------

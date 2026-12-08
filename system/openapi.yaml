@@ -971,6 +971,9 @@ paths:
       parameters:
         - {name: offset, in: query, schema: {type: integer, minimum: 0, default: 0}}
         - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 200, default: 50}}
+        - {name: q, in: query, description: Case-insensitive part of the name or address, schema: {type: string, maxLength: 100}}
+        - {name: state, in: query, schema: {type: string, enum: [pending, active, locked, deleting]}}
+        - {name: role, in: query, schema: {type: string, enum: [researcher, admin]}}
       responses:
         '200':
           description: A page of accounts
@@ -1074,6 +1077,8 @@ paths:
       parameters:
         - {name: offset, in: query, schema: {type: integer, minimum: 0, default: 0}}
         - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 200, default: 50}}
+        - {name: action, in: query, description: Exact action name, schema: {type: string, maxLength: 64}}
+        - {name: days, in: query, description: Only the entries of the last N days, schema: {type: integer, minimum: 1, maximum: 365}}
       responses:
         '200':
           description: A page of entries
@@ -1126,6 +1131,101 @@ paths:
         '413': {$ref: '#/components/responses/Error'}
         '415': {$ref: '#/components/responses/Error'}
         '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /v1/admin/sessions:
+    get:
+      tags: [operations]
+      operationId: adminListSessions
+      summary: Accounts that hold a live session, with how many (plan-admin-console D3-C)
+      x-implementation-status: implemented
+      description: |
+        A count per account. Never a token, a client address or a browser string. A session counts while both its
+        absolute and its sliding limit are in the future.
+      parameters:
+        - {name: offset, in: query, schema: {type: integer, minimum: 0, default: 0}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 200, default: 50}}
+      responses:
+        '200':
+          description: A page of accounts with live sessions
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AdminSessionPage'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /v1/admin/users/{user_id}/sessions:
+    parameters:
+      - {name: user_id, in: path, required: true, schema: {type: string}}
+    delete:
+      tags: [operations]
+      operationId: adminRevokeSessions
+      summary: Sign an account out everywhere (plan-admin-console D3-C)
+      x-implementation-status: implemented
+      description: |
+        Deletes every session of the account and writes `sessions_revoked` to the audit log with the count. An
+        administrator cannot revoke their own sessions (409).
+      responses:
+        '200':
+          description: How many sessions were revoked
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [revoked]
+                properties:
+                  revoked: {type: integer, minimum: 0}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /v1/admin/usage:
+    get:
+      tags: [operations]
+      operationId: adminUsage
+      summary: Per-day counts of account events and submitted jobs (plan-admin-console D3-C)
+      x-implementation-status: implemented
+      description: |
+        Counts only, bucketed by UTC day, from the audit log and the job table. Accounts by state and the cap.
+      parameters:
+        - {name: days, in: query, schema: {type: integer, minimum: 1, maximum: 90, default: 14}}
+      responses:
+        '200':
+          description: The series
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AdminUsage'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /v1/admin/mail:
+    get:
+      tags: [operations]
+      operationId: adminMailStatus
+      summary: The e-mail queue by number (plan-admin-console D3-C)
+      x-implementation-status: implemented
+      description: |
+        What waits, what is retried, what is stuck after five attempts, what was sent in the last 24 hours, and the
+        class name of the last error. Never an address, a link or a message body.
+      responses:
+        '200':
+          description: The queue
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AdminMail'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
         '429': {$ref: '#/components/responses/Error'}
         '503': {$ref: '#/components/responses/Error'}
   /v1/demo:
@@ -3374,6 +3474,76 @@ components:
       properties:
         token: {$ref: '#/components/schemas/AuthToken'}
         expires_at: {type: string, format: date-time}
+    AdminSessionPage:
+      type: object
+      additionalProperties: false
+      required: [items, total, offset, limit, sessions_total]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [user_id, email, display_name, sessions, oldest_created_at, last_seen_at]
+            properties:
+              user_id: {type: string, format: uuid}
+              email: {type: string}
+              display_name: {type: string}
+              sessions: {type: integer, minimum: 1}
+              oldest_created_at: {type: string, format: date-time}
+              last_seen_at: {type: string, format: date-time}
+        total: {type: integer, minimum: 0}
+        offset: {type: integer, minimum: 0}
+        limit: {type: integer, minimum: 1}
+        sessions_total: {type: integer, minimum: 0}
+    AdminUsage:
+      type: object
+      additionalProperties: false
+      required: [days, accounts]
+      properties:
+        days:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [date, jobs, registrations, verified, logins, failed_logins, lockouts, deletions]
+            properties:
+              date: {type: string, format: date}
+              jobs: {type: integer, minimum: 0}
+              registrations: {type: integer, minimum: 0}
+              verified: {type: integer, minimum: 0}
+              logins: {type: integer, minimum: 0}
+              failed_logins: {type: integer, minimum: 0}
+              lockouts: {type: integer, minimum: 0}
+              deletions: {type: integer, minimum: 0}
+        accounts:
+          type: object
+          additionalProperties: false
+          required: [by_state, administrators, cap]
+          properties:
+            by_state:
+              type: object
+              additionalProperties: {type: integer, minimum: 0}
+            administrators: {type: integer, minimum: 0}
+            cap: {type: integer, minimum: 0}
+    AdminMail:
+      type: object
+      additionalProperties: false
+      required: [backend, smtp_configured, waiting, retrying, stuck, sent_24h, oldest_waiting_seconds, waiting_by_template, errors]
+      properties:
+        backend: {type: string, enum: [outbox, smtp]}
+        smtp_configured: {type: boolean}
+        waiting: {type: integer, minimum: 0}
+        retrying: {type: integer, minimum: 0}
+        stuck: {type: integer, minimum: 0}
+        sent_24h: {type: integer, minimum: 0}
+        oldest_waiting_seconds: {type: [integer, 'null'], minimum: 0}
+        waiting_by_template:
+          type: object
+          additionalProperties: {type: integer, minimum: 0}
+        errors:
+          type: object
+          additionalProperties: {type: integer, minimum: 0}
     AuditEntry:
       type: object
       additionalProperties: false

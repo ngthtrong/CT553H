@@ -775,6 +775,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Accounts that hold a live session, with how many (plan-admin-console D3-C)
+         * @description A count per account. Never a token, a client address or a browser string. A session counts while both its
+         *     absolute and its sliding limit are in the future.
+         */
+        get: operations["adminListSessions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/users/{user_id}/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Sign an account out everywhere (plan-admin-console D3-C)
+         * @description Deletes every session of the account and writes `sessions_revoked` to the audit log with the count. An
+         *     administrator cannot revoke their own sessions (409).
+         */
+        delete: operations["adminRevokeSessions"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Per-day counts of account events and submitted jobs (plan-admin-console D3-C)
+         * @description Counts only, bucketed by UTC day, from the audit log and the job table. Accounts by state and the cap.
+         */
+        get: operations["adminUsage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/mail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The e-mail queue by number (plan-admin-console D3-C)
+         * @description What waits, what is retried, what is stuck after five attempts, what was sent in the last 24 hours, and the
+         *     class name of the last error. Never an address, a link or a message body.
+         */
+        get: operations["adminMailStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/demo": {
         parameters: {
             query?: never;
@@ -1961,6 +2046,59 @@ export interface components {
             token: components["schemas"]["AuthToken"];
             /** Format: date-time */
             expires_at: string;
+        };
+        AdminSessionPage: {
+            items: {
+                /** Format: uuid */
+                user_id: string;
+                email: string;
+                display_name: string;
+                sessions: number;
+                /** Format: date-time */
+                oldest_created_at: string;
+                /** Format: date-time */
+                last_seen_at: string;
+            }[];
+            total: number;
+            offset: number;
+            limit: number;
+            sessions_total: number;
+        };
+        AdminUsage: {
+            days: {
+                /** Format: date */
+                date: string;
+                jobs: number;
+                registrations: number;
+                verified: number;
+                logins: number;
+                failed_logins: number;
+                lockouts: number;
+                deletions: number;
+            }[];
+            accounts: {
+                by_state: {
+                    [key: string]: number;
+                };
+                administrators: number;
+                cap: number;
+            };
+        };
+        AdminMail: {
+            /** @enum {string} */
+            backend: "outbox" | "smtp";
+            smtp_configured: boolean;
+            waiting: number;
+            retrying: number;
+            stuck: number;
+            sent_24h: number;
+            oldest_waiting_seconds: number | null;
+            waiting_by_template: {
+                [key: string]: number;
+            };
+            errors: {
+                [key: string]: number;
+            };
         };
         AuditEntry: {
             event_id: number;
@@ -3859,6 +3997,119 @@ export interface operations {
             413: components["responses"]["Error"];
             415: components["responses"]["Error"];
             422: components["responses"]["Error"];
+            429: components["responses"]["Error"];
+            503: components["responses"]["Error"];
+        };
+    };
+    adminListSessions: {
+        parameters: {
+            query?: {
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of accounts with live sessions */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSessionPage"];
+                };
+            };
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+            429: components["responses"]["Error"];
+            503: components["responses"]["Error"];
+        };
+    };
+    adminRevokeSessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description How many sessions were revoked */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        revoked: number;
+                    };
+                };
+            };
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+            429: components["responses"]["Error"];
+            503: components["responses"]["Error"];
+        };
+    };
+    adminUsage: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The series */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUsage"];
+                };
+            };
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+            429: components["responses"]["Error"];
+            503: components["responses"]["Error"];
+        };
+    };
+    adminMailStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The queue */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminMail"];
+                };
+            };
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
             429: components["responses"]["Error"];
             503: components["responses"]["Error"];
         };

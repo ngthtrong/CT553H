@@ -1,0 +1,394 @@
+{
+ "layer": "PDM",
+ "title": "PDM: annotation releases",
+ "source": "report/assets/diagrams/data-model/pg-schema.json: PostgreSQL 16 after alembic upgrade head, migrations 0001-0013",
+ "entities": [
+  {
+   "name": "clinvar_snapshot",
+   "attrs": [
+    [
+     true,
+     "snapshot_id",
+     "varchar(36)",
+     false
+    ],
+    [
+     false,
+     "clinvar_file_date",
+     "date",
+     false
+    ],
+    [
+     false,
+     "source_id [FK]",
+     "text",
+     false
+    ],
+    [
+     false,
+     "scope",
+     "text",
+     false
+    ],
+    [
+     false,
+     "state",
+     "text",
+     false
+    ],
+    [
+     false,
+     "loaded_at",
+     "timestamptz",
+     false
+    ],
+    [
+     false,
+     "variant_count",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "notes",
+     "json",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "clinvar_variant",
+   "attrs": [
+    [
+     true,
+     "variation_id",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "uniprot_acc [FK]",
+     "text",
+     false
+    ],
+    [
+     false,
+     "protein_pos",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "ref_aa",
+     "char(1)",
+     false
+    ],
+    [
+     false,
+     "alt_aa",
+     "char(1)",
+     false
+    ],
+    [
+     false,
+     "clinsig",
+     "text",
+     false
+    ],
+    [
+     false,
+     "review_status",
+     "text",
+     true
+    ],
+    [
+     false,
+     "last_evaluated",
+     "date",
+     true
+    ],
+    [
+     false,
+     "clinvar_file_date",
+     "date",
+     false
+    ],
+    [
+     false,
+     "source_id [FK]",
+     "text",
+     false
+    ],
+    [
+     true,
+     "snapshot_id [FK]",
+     "varchar(36)",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "feature_snapshot",
+   "attrs": [
+    [
+     true,
+     "snapshot_id",
+     "varchar(36)",
+     false
+    ],
+    [
+     false,
+     "source_id [FK]",
+     "text",
+     false
+    ],
+    [
+     false,
+     "feature_release",
+     "text",
+     false
+    ],
+    [
+     false,
+     "reference_release",
+     "text",
+     false
+    ],
+    [
+     false,
+     "kinds",
+     "json",
+     false
+    ],
+    [
+     false,
+     "state",
+     "text",
+     false
+    ],
+    [
+     false,
+     "loaded_at",
+     "timestamptz",
+     false
+    ],
+    [
+     false,
+     "feature_count",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "protein_comparable",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "protein_not_comparable",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "notes",
+     "json",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "uniprot_feature",
+   "attrs": [
+    [
+     true,
+     "snapshot_id [FK]",
+     "varchar(36)",
+     false
+    ],
+    [
+     true,
+     "uniprot_acc [FK]",
+     "text",
+     false
+    ],
+    [
+     true,
+     "feature_index",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "kind",
+     "text",
+     false
+    ],
+    [
+     false,
+     "start_pos",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "end_pos",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "note",
+     "text",
+     true
+    ],
+    [
+     false,
+     "evidence",
+     "text",
+     true
+    ],
+    [
+     false,
+     "source_id [FK]",
+     "text",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "feature_protein_excluded",
+   "attrs": [
+    [
+     true,
+     "snapshot_id [FK]",
+     "varchar(36)",
+     false
+    ],
+    [
+     true,
+     "uniprot_acc [FK]",
+     "text",
+     false
+    ],
+    [
+     false,
+     "reason",
+     "text",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "data_source",
+   "context": true
+  },
+  {
+   "name": "protein",
+   "context": true
+  }
+ ],
+ "relations": [
+  {
+   "a": "data_source",
+   "b": "clinvar_snapshot",
+   "label": "source_id",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "clinvar_snapshot",
+   "b": "clinvar_variant",
+   "label": "snapshot_id",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": true
+  },
+  {
+   "a": "data_source",
+   "b": "clinvar_variant",
+   "label": "source_id",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "protein",
+   "b": "clinvar_variant",
+   "label": "uniprot_acc",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "protein",
+   "b": "feature_protein_excluded",
+   "label": "uniprot_acc",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": true
+  },
+  {
+   "a": "feature_snapshot",
+   "b": "feature_protein_excluded",
+   "label": "snapshot_id",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": true
+  },
+  {
+   "a": "data_source",
+   "b": "feature_snapshot",
+   "label": "source_id",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "protein",
+   "b": "uniprot_feature",
+   "label": "uniprot_acc",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": true
+  },
+  {
+   "a": "feature_snapshot",
+   "b": "uniprot_feature",
+   "label": "snapshot_id",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": true
+  },
+  {
+   "a": "data_source",
+   "b": "uniprot_feature",
+   "label": "source_id",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  }
+ ],
+ "grid": [
+  [
+   "clinvar_snapshot",
+   "data_source",
+   "uniprot_feature"
+  ],
+  [
+   "clinvar_variant",
+   null,
+   "feature_snapshot"
+  ],
+  [
+   null,
+   "protein",
+   "feature_protein_excluded"
+  ]
+ ],
+ "colgap": 112,
+ "rowgap": 80,
+ "note": "U, U1, U2 = member of a unique constraint. CHECK constraints and indexes are not drawn. ON DELETE: see pg-schema.json."
+}

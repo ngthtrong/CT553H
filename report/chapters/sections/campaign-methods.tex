@@ -14,7 +14,7 @@ All preprocessing is fitted on permitted training examples. Hyperparameters, fam
 neural epochs are selected by inner validation MSE\@. A fresh model is then fitted on permitted outer
 training data before predicting the untouched outer test. The nested family selector chooses among
 36 frozen-feature recipes separately for each seed/fold; it does not choose the best outer OOF score.
-Figure~\ref{fig:campaign-nested} distinguishes this selection from the locked transfer evaluation.
+Figure~\ref{fig:campaign-nested} distinguishes this selection from the locked transfer evaluation, and Figure~\ref{fig:training-nested} gives the sizes and settings of one run.
 
 \begin{figure}[htbp]
   \centering
@@ -25,6 +25,18 @@ Figure~\ref{fig:campaign-nested} distinguishes this selection from the locked tr
   frozen-D refits after the transfer protocol was locked. Original schematic drawn from the
   execution and refit protocols.}
   \label{fig:campaign-nested}
+\end{figure}
+
+% Full-page float turned by 90 degrees (see the first figure of this section).
+\begin{figure}[p]
+  \centering
+  \rotatebox{90}{%
+  \begin{minipage}{\textheight}
+  \centering
+  \includegraphics[width=\linewidth]{assets/figures/training-detail/training-b-illustrated.png}
+  \caption[Nested development on W]{Nested development on W, part (b) of Figure~\ref{fig:research-pipeline}, shown for one run (seed 17, outer fold 1): the cell split, the forward pass of LoRA-D and the training settings of the two recipe families. Sizes, parameter counts and curves are read from the recorded run and its logs; the validation and loss curves are those of this run, not averages. Original schematic.}
+  \label{fig:training-nested}
+  \end{minipage}}
 \end{figure}
 
 \textbf{Limits.} The seeds share one outer partition, and repeated human inspection of the same OOF

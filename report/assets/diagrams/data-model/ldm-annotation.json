@@ -1,0 +1,394 @@
+{
+ "layer": "LDM",
+ "title": "LDM: annotation releases",
+ "source": "report/assets/diagrams/data-model/pg-schema.json: PostgreSQL 16 after alembic upgrade head, migrations 0001-0013",
+ "entities": [
+  {
+   "name": "ClinVar release",
+   "attrs": [
+    [
+     true,
+     "snapshot id",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "clinvar file date",
+     "date",
+     false
+    ],
+    [
+     false,
+     "source id [FK]",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "scope",
+     "text",
+     false
+    ],
+    [
+     false,
+     "state",
+     "text",
+     false
+    ],
+    [
+     false,
+     "loaded at",
+     "timestamp",
+     false
+    ],
+    [
+     false,
+     "variant count",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "notes",
+     "document",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "Clinical variant",
+   "attrs": [
+    [
+     true,
+     "variation id",
+     "identifier",
+     false
+    ],
+    [
+     true,
+     "snapshot id [FK]",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "uniprot acc [FK]",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "protein pos",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "ref aa",
+     "text",
+     false
+    ],
+    [
+     false,
+     "alt aa",
+     "text",
+     false
+    ],
+    [
+     false,
+     "clinsig",
+     "text",
+     false
+    ],
+    [
+     false,
+     "review status",
+     "text",
+     true
+    ],
+    [
+     false,
+     "last evaluated",
+     "date",
+     true
+    ],
+    [
+     false,
+     "clinvar file date",
+     "date",
+     false
+    ],
+    [
+     false,
+     "source id [FK]",
+     "identifier",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "Feature release",
+   "attrs": [
+    [
+     true,
+     "snapshot id",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "source id [FK]",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "feature release",
+     "text",
+     false
+    ],
+    [
+     false,
+     "reference release",
+     "text",
+     false
+    ],
+    [
+     false,
+     "kinds",
+     "document",
+     false
+    ],
+    [
+     false,
+     "state",
+     "text",
+     false
+    ],
+    [
+     false,
+     "loaded at",
+     "timestamp",
+     false
+    ],
+    [
+     false,
+     "feature count",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "protein comparable",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "protein not comparable",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "notes",
+     "document",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "Sequence feature",
+   "attrs": [
+    [
+     true,
+     "snapshot id [FK]",
+     "identifier",
+     false
+    ],
+    [
+     true,
+     "uniprot acc [FK]",
+     "identifier",
+     false
+    ],
+    [
+     true,
+     "feature index",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "kind",
+     "text",
+     false
+    ],
+    [
+     false,
+     "start pos",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "end pos",
+     "integer",
+     false
+    ],
+    [
+     false,
+     "note",
+     "text",
+     true
+    ],
+    [
+     false,
+     "evidence",
+     "text",
+     true
+    ],
+    [
+     false,
+     "source id [FK]",
+     "identifier",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "Excluded protein",
+   "attrs": [
+    [
+     true,
+     "snapshot id [FK]",
+     "identifier",
+     false
+    ],
+    [
+     true,
+     "uniprot acc [FK]",
+     "identifier",
+     false
+    ],
+    [
+     false,
+     "reason",
+     "text",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "Data source",
+   "context": true
+  },
+  {
+   "name": "Protein",
+   "context": true
+  }
+ ],
+ "relations": [
+  {
+   "a": "Data source",
+   "b": "ClinVar release",
+   "label": "provides",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "ClinVar release",
+   "b": "Clinical variant",
+   "label": "lists",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": true
+  },
+  {
+   "a": "Data source",
+   "b": "Clinical variant",
+   "label": "provides",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "Protein",
+   "b": "Clinical variant",
+   "label": "carries",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "Protein",
+   "b": "Excluded protein",
+   "label": "is excluded as",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": true
+  },
+  {
+   "a": "Feature release",
+   "b": "Excluded protein",
+   "label": "excludes",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": true
+  },
+  {
+   "a": "Data source",
+   "b": "Feature release",
+   "label": "provides",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  },
+  {
+   "a": "Protein",
+   "b": "Sequence feature",
+   "label": "carries",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": true
+  },
+  {
+   "a": "Feature release",
+   "b": "Sequence feature",
+   "label": "lists",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": true
+  },
+  {
+   "a": "Data source",
+   "b": "Sequence feature",
+   "label": "provides",
+   "ca": "1",
+   "cb": "0..N",
+   "ident": false
+  }
+ ],
+ "grid": [
+  [
+   "ClinVar release",
+   "Data source",
+   "Sequence feature"
+  ],
+  [
+   "Clinical variant",
+   null,
+   "Feature release"
+  ],
+  [
+   null,
+   "Protein",
+   "Excluded protein"
+  ]
+ ],
+ "colgap": 112,
+ "rowgap": 80,
+ "note": "AK = part of an alternate key. Logical attributes only: queue, ordering and storage columns are left to the physical model."
+}
