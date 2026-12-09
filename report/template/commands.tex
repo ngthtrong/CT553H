@@ -67,11 +67,17 @@
 %   \ucname{Name}{UC-01}  \ucactor{Actor}{Priority}{Classification}
 %   \ucfull{Heading}{text}  ...
 % \end{usecasespec}
+% Each specification is one unbreakable block (a tabular in a minipage, not a longtable), so it is
+% never split across pages: if it does not fit, the whole table moves to the next page, together
+% with the heading directly above it (no legal break lies between a heading and the block). Every
+% specification is shorter than a page. The caption is a normal table caption (\@captype trick).
 \newenvironment{usecasespec}[2]{%
-  \small\setstretch{1.15}
-  \begin{longtable}{|P{.465\textwidth}|P{.465\textwidth}|}
-  \caption{#1}\label{#2}\\\hline\endfirsthead
-  \caption[]{#1 (continued)}\\\hline\endhead}{\end{longtable}}
+  \par\addvspace{\medskipamount}\noindent
+  \begin{minipage}{\textwidth}\centering\footnotesize\setstretch{1.0}%
+  \expandafter\def\csname @captype\endcsname{table}%
+  \caption{#1}\label{#2}\par\vspace{2bp}%
+  \begin{tabular}{|P{.465\textwidth}|P{.465\textwidth}|}\hline}%
+ {\end{tabular}\end{minipage}\par\addvspace{\medskipamount}}
 \newcommand{\ucname}[2]{\textbf{Use case name:} #1 & \textbf{ID:} #2 \\\hline}
 \newcommand{\ucactor}[3]{%
   \textbf{Primary actor:} #1 &

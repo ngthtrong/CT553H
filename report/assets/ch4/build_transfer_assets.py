@@ -87,7 +87,7 @@ def table(name, headers, rows, spec=None, small=True):
         body.append(r'{\small\setlength{\tabcolsep}{4pt}')
     body += [r'\begin{tabularx}{\textwidth}{' + spec + '}', r'\toprule',
              ' & '.join(headers) + r' \\', r'\midrule']
-    body += [' & '.join(map(str, row)) + r' \\' for row in rows]
+    body += [' & '.join(tex_minus(cell) for cell in row) + r' \\' for row in rows]
     body += [r'\bottomrule', r'\end{tabularx}' + ('}' if small else ''), '']
     (HERE / (name + '.tex')).write_text('\n'.join(body), encoding='utf-8')
 

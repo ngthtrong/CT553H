@@ -99,7 +99,7 @@ follows one construct from the reporter to its PSI value.
 
 % Source of exact reconstruction: research/full-data-audit/build_psi.py, build().
 For a construct $v$, let $c_{vb}$ be its read count in bin $b$, and let $C_b$ be the total count used to
-normalise that bin in the reconstruction. The inspected processing code uses
+normalise that bin in the reconstruction. The processing code of the source study uses
 \begin{equation}
  n_{vb}=c_{vb}\frac{C_1}{C_b},\qquad
  \mathrm{PSI}_v=\frac{\sum_{b=1}^{6}b\,n_{vb}}{\sum_{b=1}^{6}n_{vb}}.
@@ -130,15 +130,15 @@ probe measurement variation, while the latter probe variation in the computation
 \subsection{Constructing and Interpreting the Effect}
 For each technically eligible mutation, the label is the mutant PSI minus a compatible WT reference.
 % Source: residue-task-derisk-2026-10-15/residue_data.py, build_saturation().
-In the inspected saturation processing, each of the two measurement halves has its own WT baseline,
+In the saturation processing of the source study, each of the two measurement halves has its own WT baseline,
 obtained as the median of at least ten measured entries encoding the WT amino acid (synonymous
 cells, as opposed to the nonsynonymous cells that carry a substitution). The final label
 averages the two within-half differences. Scanning uses the directly measured WT construct for its
 condition. An unrelated BAG6-WT condition is not substituted for these references.
 
-Two wild-type PSI values of a tile must not be confused: the \emph{intrinsic} WT PSI of this definition,
-the reference of a saturation or scanning experiment, and the \emph{screen} PSI of the same tile in the
-proteome-wide peptide screen. They are strongly correlated but differ by a nearly constant offset of about
+A tile has two wild-type PSI values that must not be confused. The \emph{intrinsic} WT PSI is the
+reference defined here, measured inside a saturation or scanning experiment. The \emph{screen} PSI is
+the value of the same tile in the proteome-wide peptide screen. The two are strongly correlated but differ by a nearly constant offset of about
 0.9 PSI, so a threshold on one scale cannot be used on the other (Section~\ref{sec:res-domain}).
 \begin{equation}
  \Delta\mathrm{PSI}_{p,i,a}
@@ -336,7 +336,7 @@ source provides different evidence from selecting a winner on development data; 
 explored in earlier studies must be described accordingly.
 
 \subsection{Losses and Regression Metrics}
-The inspected regressors use squared-error objectives or inner-validation MSE for selection. Selection
+The regressors compared here use squared-error objectives or inner-validation MSE for selection. Selection
 loss and reporting metric need not coincide. A \emph{micro} average weights every mutation cell
 equally, so peptides with more cells count more; a \emph{macro} average takes the mean over
 peptides of a per-peptide value, so every peptide counts once. For the main full-PSI endpoint,

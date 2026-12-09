@@ -3,8 +3,10 @@
 \subsection{The Evaluation Populations}\label{sec:res-fullpsi}
 Three populations appear in the results, and they answer different questions. The restricted
 benchmark of \nNPep{} peptides supports the early comparisons; the full-PSI development population
-supports the main campaign; and a locked same-laboratory set, examined in earlier work, supports the
-held-out source evaluation of Section~\ref{sec:rq5}. Their scores are reported separately throughout and
+supports the main campaign; and a locked same-laboratory set T supports the held-out source
+evaluation of Section~\ref{sec:rq5}. T took no part in model selection, but it had been examined in
+earlier analyses, so every evaluation on it is a post-hoc transfer evaluation and not independent
+external validation; later sections refer to this boundary rather than restating it. Their scores are reported separately throughout and
 must not be read as one improvement curve. All results of this part are on a \emph{development
 benchmark}: the same peptides have been examined in several experiments, and the out-of-fold design
 is not an independent validation on unseen data.
@@ -59,28 +61,11 @@ jobs. All nine pLM preflights and feature extractions,
 transfer and reporting are complete, and every planned cell of the encoder family, including ProtT5
 and Ankh, has a result.
 
-The read-only review verifies sizes and SHA-256 hashes for \nArtifactsLocal{} local artefact references (\nArtifactsLocalGb{}~GB) and \nArtifactsHosted{} completed hosted-GPU artefacts (\nArtifactsHostedGb{}~GB), with no recorded mismatch. It also
-checks the 76 pinned analysis sources: 75 match the stored bytes and one reproduces its recorded
-hash exactly after line-ending reconstruction. It confirms that the inherited source state
-remains unchanged. Fit metadata declares adapter changes in all 30 completed LoRA fits; the integrity
-check does not reload model tensors. Inventory counts distinguish
-physical caches/checkpoints from scientific observations (Appendix~\ref{app:supplementary}).
-Hash agreement establishes artefact identity; it does not independently verify biological labels.
-
-There are 41 local-GPU OOF recipes and 47 hosted-GPU recipes, listed completely in
-Table~\ref{tab:campaign-all}. Each local recipe contains \nOofRows{} rows: three predictions for each of the same \nVthreeNCells{} cells. Cell keys, labels, groups and outer folds agree with the pinned bundle;
-predictions are finite and there are no duplicate seed/cell keys. An independent check
-recalculates MAE for all 41 local recipes, full metrics for the four matched core recipes, core
-probability Brier scores and locked-transfer metrics from saved predictions. It also verifies all
-32 files in the pinned dataset manifest and the 15 seed-specific inner split-role sets. The hosted-GPU
-metrics remain the recorded analysis, with its artefact identities rechecked. The 88 rows (86 distinct specifications; two are re-runs of another row, marked in the table, that serve as
-within-stage controls) are correlated development estimates, including controls and
-learning-curve variants, not 88 independently trained model families or validation cohorts.
-The interrupted hosted-GPU tuning control has only one seed and is explicitly marked in the appendix.
-
-The executable research graph is finished. Of the tasks it left open, the compatible final refit,
-its calibrator and its lineage record were completed in the campaign of
-Section~\ref{sec:transfer-refit}. Label sources beyond the audited ones, structural features
-and a never-inspected validation cohort are outside the evaluated scope. The application tasks remain separate.
-A report marked complete is neither release acceptance nor automatic promotion of the lowest
-development MAE\@.
+A read-only integrity review rechecked the size and SHA-256 hash of every recorded artefact, found
+no unexplained mismatch, and recalculated the local-GPU metrics from the saved out-of-fold predictions; the
+details are in Appendix~\ref{sec:campaign-integrity}. The 41 local-GPU and 47 hosted-GPU recipes of
+Table~\ref{tab:campaign-all} are correlated development estimates, not independent model families or
+validation cohorts. Label sources beyond the audited ones, structural features and a never-inspected
+validation cohort are outside the evaluated scope, and the final refit of the compared recipes is
+reported in Section~\ref{sec:transfer-refit}. Completing the campaign is neither release acceptance
+nor automatic promotion of the lowest development MAE\@.

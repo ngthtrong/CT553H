@@ -25,8 +25,8 @@ comparisons within the encoder family are exploratory rather than prespecified.
 
 Labels from a different degron endpoint help only the design they were tested on. Pre-training on
 scanning labels improves its own one-hot CNN control by \nScanCnnDelta{} with interval
-\nScanCnnCI{}, while the same source does not transfer to the other designs, and weighting labels by
-experimental quality does not help ridge. Cross-endpoint pre-training is therefore a design-specific
+\nScanCnnCI{}; the same labels barely change ridge, and weighting labels by experimental
+quality does not help it. Cross-endpoint pre-training is therefore a design-specific
 instrument, not a general gain.
 
 Adapting the encoder helps at a measured computational cost. Under identical data, folds and seeds,

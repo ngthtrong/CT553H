@@ -29,36 +29,27 @@ models on all of W and scores T once. The input of every model is the reference 
 and the replacement; the target is $\Delta$PSI, and measured PSI is never a predictor.
 Figure~\ref{fig:experiment-design} maps each research question to the comparison that answers it and
 to the section of Chapter~\ref{chap:evaluation} that reports it.
-Figures~\ref{fig:training-data}, \ref{fig:training-nested} and~\ref{fig:training-final} then show parts (a), (b) and (c) of Figure~\ref{fig:research-pipeline} in detail, with the sizes, settings and hashes of the recorded run.
+Figures~\ref{fig:training-data}, \ref{fig:training-nested} and~\ref{fig:training-final} then show parts (a), (b) and (c) of Figure~\ref{fig:research-pipeline} in detail, with the sizes and identifiers of the recorded run; the training settings are given in Section~\ref{sec:campaign-adaptation}.
 
-% Full-page float turned by 90 degrees: wide schematic at print size, normal float order kept.
-\begin{figure}[p]
+% Upright float at text width (turned pages removed 8 Dec 2026 at the author's request).
+\begin{figure}[htbp]
   \centering
-  \rotatebox{90}{%
-  \begin{minipage}{\textheight}
-  \centering
-  \input{assets/figures/training-pipeline}
+  \resizebox{\linewidth}{!}{\input{assets/figures/training-pipeline}}
   \caption[The research pipeline from public reads to the final model]{The research pipeline from public reads to the final model.
   (a)~Read counts become $\Delta$PSI labels and protein groups; W and T share no protein group.
   (b)~Every model choice is made inside the outer-training groups, for three seeds and five outer
   folds, which gives an out-of-fold prediction for every cell of W. (c)~After the protocol was locked,
   LoRA-D and frozen-D were refitted once on all of W and calibrated on out-of-fold predictions; T was
-  scored only afterwards. T had been examined in earlier work, so this is a post-hoc transfer
-  evaluation, not independent external validation. Original schematic.}
+  scored only afterwards (post-hoc transfer, Section~\ref{sec:refit-protocol}). Original schematic.}
   \label{fig:research-pipeline}
-  \end{minipage}}
 \end{figure}
 
-% Full-page float turned by 90 degrees (see the first figure of this section).
-\begin{figure}[p]
+% Upright float at text width (turned pages removed 8 Dec 2026 at the author's request).
+\begin{figure}[htbp]
   \centering
-  \rotatebox{90}{%
-  \begin{minipage}{\textheight}
-  \centering
-  \includegraphics[width=\linewidth]{assets/figures/training-detail/training-a-illustrated.png}
-  \caption[Data collection and processing]{Data collection and processing, part (a) of Figure~\ref{fig:research-pipeline}. Read counts of the public GPS assay become PSI and then $\Delta$PSI per mutation cell; protein groups separate the development set W from the held-out source T. The histograms and the heat map are drawn from the recorded data of the example named in each panel. T had been examined in earlier work. Original schematic.}
+  \includegraphics[width=\linewidth]{assets/figures/training-detail/training-a-lanes.png}
+  \caption[Data collection and processing]{Data collection and processing, part (a) of Figure~\ref{fig:research-pipeline}. Cells of the public GPS assay are sorted into six bins, and read counts become PSI and then $\Delta$PSI; protein groups define the folds of W, and the held-out source T shares no group with W. Shown are the reads of one cell (L5D), the $\Delta$PSI heat map of one peptide and two histograms over W. The cell, sorter and sequencer drawings were generated with Figma AI and are illustrative only; the rest is the author's schematic.}
   \label{fig:training-data}
-  \end{minipage}}
 \end{figure}
 
 \begin{figure}[htbp]
@@ -133,21 +124,16 @@ applies the calibrator once. The resulting \nTModelCount{} LoRA-D checkpoints, t
 their lineage hashes are recorded in a model card, so the configuration that produced any
 prediction is fully identified. Figure~\ref{fig:training-final} follows this sequence from the locked protocol to the single scoring of T.
 
-% Full-page float turned by 90 degrees (see the first figure of this section).
-\begin{figure}[p]
+% Upright float at text width (turned pages removed 8 Dec 2026 at the author's request).
+\begin{figure}[htbp]
   \centering
-  \rotatebox{90}{%
-  \begin{minipage}{\textheight}
-  \centering
-  \includegraphics[width=\linewidth]{assets/figures/training-detail/training-c-illustrated.png}
-  \caption[Final training and the locked test]{Final training and the locked test, part (c) of Figure~\ref{fig:research-pipeline}. The protocol is locked, LoRA-D and frozen-D are refitted once on all of W for each seed, the seeds are averaged, a three-class calibrator is fitted on out-of-fold predictions and T is scored once afterwards. Hashes, class counts and loss curves are read from the campaign record and its logs. T had been examined in earlier work, so the transfer evaluation is post-hoc, not independent external validation. Original schematic.}
+  \includegraphics[width=\linewidth]{assets/figures/training-detail/training-c-lanes.png}
+  \caption[Final training and the locked test]{Final training and the locked test, part (c) of Figure~\ref{fig:research-pipeline}. The protocol is locked, LoRA-D and frozen-D are refitted once on all of W for each seed, the seeds are averaged, a three-class calibrator is fitted on out-of-fold predictions and T is scored once afterwards. Checkpoint hashes, the number of LoRA epochs and the class proportions are read from the campaign record; the axis of the seed mean and the probability curves of the calibrator are schematic, not measured values. Original schematic.}
   \label{fig:training-final}
-  \end{minipage}}
 \end{figure}
 
-\textbf{Limits.} T was examined in earlier work, so it supports no independent-validation claim, and
-the refit predictions on W are in sample and therefore a diagnostic only; the results are in
-Section~\ref{sec:transfer-refit}.
+\textbf{Limits.} The refit predictions on W are in sample and therefore a diagnostic only, and T
+carries the post-hoc boundary stated above; the results are in Section~\ref{sec:transfer-refit}.
 
 \input{chapters/sections/prioritization-methods}
 
@@ -411,18 +397,14 @@ deliberately joins a prediction with a measurement, and it stores its own outcom
 is reproducible later. Audit events, outgoing messages and instance settings refer to no other concept.
 Four operational tables of the physical model are not concepts and are left out.
 
-% Full-page float turned by 90 degrees; inside the minipage \textwidth is the page height.
 % Diagram source and generator: assets/diagrams/data-model/.
-\begin{figure}[p]
+% Upright float at text width (turned pages removed 8 Dec 2026 at the author's request).
+\begin{figure}[htbp]
   \centering
-  \rotatebox{90}{%
-  \begin{minipage}{\textheight}
-  \centering
-  \includegraphics[width=\linewidth,height=0.583\textwidth,keepaspectratio]{data-model/cdm.png}
+  \includegraphics[width=\linewidth]{data-model/cdm.png}
   \caption[Conceptual data model]{Conceptual data model. Grey: reference data; blue: project work;
   orange: supplied measurements; purple: accounts; S: records its data source.}
   \label{fig:app-cdm}
-  \end{minipage}}
 \end{figure}
 
 A fourth area of the figure holds accounts and is used only by the public configuration. A user account
@@ -463,30 +445,7 @@ owner of rows, the account itself, with one deliberate asymmetry: the database r
 account that still owns a project, so the application must first hand each such project to an editor
 or delete it with its files.
 
-\subsection{Physical Data Model}
-Table~\ref{tab:app-pdm} is the implemented schema, read from the object-relational mapping of the service and cross-checked against the migrations: \nAppTables{} tables created by \nAppMigrations{} migrations. Migration \nAppPostGateMigration{} was added after the acceptance run of Chapter~\ref{chap:evaluation}, which covered the first \nAppMigrationsGate{}; it creates no table and only gives datasets, comparisons and model comparisons an insertion-sequence column, so their listings keep the order in which rows were saved. The initial migration creates \nAppTablesInitial{} of them, the workspace migration \nAppTablesWorkspace{} and the account migration \nAppTablesAccounts{}; the remaining \nAppTablesLater{} keep several reference releases, record sequence features, store model comparisons and track live workers. The check is mechanical, so the table cannot drift from the code: the generator fails if a mapped table is missing from the migrations or the reverse.
-
-The physical diagrams give every table with its columns, PostgreSQL types, primary keys and foreign
-keys. They are drawn from the catalogue of an empty PostgreSQL database brought to the latest migration.
-Figure~\ref{fig:app-pdm-workspace} shows the six tables of projects, jobs and analyses, which carry most
-of the ownership and immutability rules; the remaining modules are in Appendix~\ref{app:data-models}.
-In these diagrams a key with an underlined name marks the primary key, N a nullable column, FK a foreign
-key and U, U1 or U2 a column of a unique constraint; a solid line is an identifying relationship and a
-dashed line a non-identifying one. Check constraints, indexes and deletion actions are not drawn, and the
-lineage pointer to a parent analysis is deliberately not a foreign key.
-
-Three properties of that table carry design intent. The check constraints are where the state
-machines of Figure~\ref{fig:app-job-states} actually live, which is why an invalid state cannot be
-written even by a direct database client; the states of an account and of a membership are fixed the
-same way. The cascade column shows that every project-owned table deletes with its project while
-reference tables do not, so the deletion rule of the logical model is enforced by the schema rather
-than by application code. The two release tables carry a partial unique index that admits at most
-one release in use, so activating a new release cannot leave two in use at once. An index on the variant file date was added after a measurement showed that computing the current annotation release scanned the whole variant table on every annotated tile, which cost about $290$~ms per tile. With the index, the per-tile cost of a whole-protein job fell from $324$ to $54$~ms.
-
-The implemented schema departs from the logical model of the design stage in two recorded ways: some surrogate keys and nullability choices differ, and the workspace tables carry operational columns, such as the worker lease fields that the durable queue needs and the insertion-sequence column that orders listings. Legacy share-link tables also remain in the schema but are not a feature: the public-sharing requirement was retired, the tables are not used as project history, and the public configuration switches their routes off entirely. The logical diagrams of
-Appendix~\ref{app:data-models} are read back from the implemented schema, so they show keys and optional
-attributes as built, without the operational columns.
-
+% Placed after its first reference so that it can float near it (moved 8 Dec 2026).
 \begin{table}[htbp]
   \centering
   \caption[Logical model: identity, ownership and invariants]{Logical model: identity, ownership and invariants. ``Cascade'' means the rows are removed
@@ -526,6 +485,10 @@ attributes as built, without the operational columns.
   \end{tabularx}}
 \end{table}
 
+\subsection{Physical Data Model}
+Table~\ref{tab:app-pdm} is the implemented schema, read from the object-relational mapping of the service and cross-checked against the migrations: \nAppTables{} tables created by \nAppMigrations{} migrations. Migration \nAppPostGateMigration{} was added after the acceptance run of Chapter~\ref{chap:evaluation}, which covered the first \nAppMigrationsGate{}; it creates no table and only gives datasets, comparisons and model comparisons an insertion-sequence column, so their listings keep the order in which rows were saved. The initial migration creates \nAppTablesInitial{} of them, the workspace migration \nAppTablesWorkspace{} and the account migration \nAppTablesAccounts{}; the remaining \nAppTablesLater{} keep several reference releases, record sequence features, store model comparisons and track live workers. The check is mechanical, so the table cannot drift from the code: the generator fails if a mapped table is missing from the migrations or the reverse.
+
+% Placed after its first reference (moved 8 Dec 2026).
 \begin{table}[htbp]
   \centering
   \caption[Implemented physical data model]{Implemented physical data model, read from the service code. ``Casc.'' counts foreign keys
@@ -536,9 +499,35 @@ attributes as built, without the operational columns.
   \input{assets/ch4/tab-app-pdm}
 \end{table}
 
-\begin{figure}[p]
+The physical diagrams give every table with its columns, PostgreSQL types, primary keys and foreign
+keys. They are drawn from the catalogue of an empty PostgreSQL database brought to the latest migration.
+Figure~\ref{fig:app-pdm-workspace} shows the six tables of projects, jobs and analyses, which carry most
+of the ownership and immutability rules; the remaining modules are in Appendix~\ref{app:data-models}.
+In these diagrams a key with an underlined name marks the primary key, N a nullable column, FK a foreign
+key and U, U1 or U2 a column of a unique constraint; a solid line is an identifying relationship and a
+dashed line a non-identifying one. Check constraints, indexes and deletion actions are not drawn, and the
+lineage pointer to a parent analysis is deliberately not a foreign key.
+
+Three properties of that table carry design intent. The check constraints are where the state
+machines of Figure~\ref{fig:app-job-states} actually live, which is why an invalid state cannot be
+written even by a direct database client; the states of an account and of a membership are fixed the
+same way. The cascade column shows that every project-owned table deletes with its project while
+reference tables do not, so the deletion rule of the logical model is enforced by the schema rather
+than by application code. The two release tables carry a partial unique index that admits at most
+one release in use, so activating a new release cannot leave two in use at once. An index on the variant file date was added after a measurement showed that computing the current annotation release scanned the whole variant table on every annotated tile, which cost about $290$~ms per tile. With the index, the per-tile cost of a whole-protein job fell from $324$ to $54$~ms.
+
+The implemented schema departs from the logical model of the design stage in two recorded ways: some surrogate keys and nullability choices differ, and the workspace tables carry operational columns, such as the worker lease fields that the durable queue needs and the insertion-sequence column that orders listings. Legacy share-link tables also remain in the schema but are not a feature: the public-sharing requirement was retired, the tables are not used as project history, and the public configuration switches their routes off entirely. The logical diagrams of
+Appendix~\ref{app:data-models} are read back from the implemented schema, so they show keys and optional
+attributes as built, without the operational columns.
+
+
+
+
+
+% Sized to share a page with the end of Section 3.5.4 instead of leaving it three-quarters empty.
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{data-model/pdm-workspace.png}
+  \includegraphics[width=\textwidth,height=0.6\textheight,keepaspectratio]{data-model/pdm-workspace.png}
   \caption[Physical data model of projects, jobs and analyses]{Physical data model of projects, jobs and
   analyses. Foreign keys to model versions and accounts are written with the table name and have no line.}
   \label{fig:app-pdm-workspace}

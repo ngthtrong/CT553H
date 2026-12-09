@@ -5,11 +5,57 @@
 on a common evaluation population, and the gain is concentrated in the high-WT-PSI strata; it is not
 a uniform improvement, and it is not explained by the number of protein clusters alone.
 
-\textbf{Populations.} The first three subsections use the restricted benchmark of \nNPep{} peptides
-and report AUROC\@; the last two use the full-PSI development population and report MAE
-(Section~\ref{sec:res-fullpsi}).
+\textbf{Populations.} The first two subsections use the full-PSI development population and its primary
+metric, MAE\@; the last three report the earlier restricted benchmark of \nNPep{} peptides in AUROC,
+where the coverage question was first asked (Sections~\ref{sec:res-fullpsi}
+and~\ref{sec:why-coverage}).
+
+\subsection{Coverage on the Full-PSI Population}
+\paragraph{What the results establish.}
+Full-range training reduces W5 ridge MAE from \nVthreeRidgeB{} to \nVthreeRidgeD{}
+(\nVthreeRidgeGain\%), with the largest gains in the high-WT-PSI strata. Balancing lowers MAE
+further to \nVthreeRidgeE{}, but does not preserve positive-event ranking as well; it is not a
+uniform improvement. The adjusted intervals in Figure~\ref{fig:forest-rq1} support a reduction in MAE, but their upper endpoints do not establish the prespecified minimum reduction of 0.02 PSI throughout the intervals.
+
+\begin{table}[htbp]
+  \centering
+  \caption[Selected full-PSI development results]{Selected full-PSI development results. MAE is lower-is-better; positive AUROC is higher-is-better.
+  All rows use the same evaluation population and three-seed prediction ensemble.}
+  \label{tab:v3-results}
+  \input{assets/ch4/tab-v3-results}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{assets/ch4/fig-forest-rq1.pdf}
+  \caption[Paired MAE differences for the coverage question]{Paired MAE differences for the coverage question (RQ1); values below zero favour the first-named
+  method. Table~\ref{tab:v3-results} lists the recipes these comparisons draw on. The two ridge range
+  comparisons use 97.5\% intervals adjusted for two tests; the remaining
+  intervals are descriptive 95\% intervals. The ridge rows come from the full-PSI analysis and the two ESM-2 rows from the matched campaign; the estimate and its interval are printed beside each row. All use 5\,000 protein-group bootstrap resamples.}
+  \label{fig:forest-rq1}
+\end{figure}
+
+
+\subsection{Coverage and Label-Quality Controls}
+Weighting training labels by their measurement quality worsens ridge relative to its unweighted
+control (Figure~\ref{fig:forest-rq1}): more careful use of the same labels does not substitute
+for wider coverage of them.
+
+Training-coverage controls A/B/C/D give W5 MAEs \nVthreeRidgeA{}, \nVthreeRidgeB{}, \nVthreeRidgeC{} and \nVthreeRidgeD{} as the training threshold increases from 3 to 4 to 5 to the full range. These are full-range evaluations,
+so their values cannot be compared directly with the earlier restricted benchmark. Scanning augmentation
+of ridge gives MAE \nScanRepOneMae{} using replicate 1 and \nScanMeanMae{} using the replicate mean, versus \nVthreeRidgeD{} without the extra source. The matched scanning CNNs likewise reach about \nCnnScanRepOneMae{}/\nCnnScanMeanMae{}.
+The observed point differences do not establish an advantage from averaging replicate labels.
+
+For W5-D, mean single-seed MAE decreases from \nLcQuarterSeed{} at one-quarter training data to \nLcHalfSeed{} at one-half, \nLcThreeQuarterSeed{} at three-quarters and \nVthreeRidgeD{} at full size. Ensemble MAEs are \nLcQuarterEns{}, \nLcHalfEns{}, \nLcThreeQuarterEns{} and \nVthreeRidgeD{}. The large ensemble gain at small fractions must not be misread as a learning
+curve of one fitted model. Fractional training subsets vary by seed, so their ensemble can have
+seen a union larger than the stated fraction. The frozen ESM CNN-D improves MAE for \nCnnWinPeptides{} of \nVthreeNPeptides{} peptides, grouped into \nCnnWinGroups{} of \nVthreeNGroups{} protein groups, relative to W5-D\@; the advantage is not universal.
+
+For the adapted model the two training arms are
+close overall and differ by stratum; that comparison is reported with the adaptation evidence in
+Section~\ref{sec:rq4}.
 
 \subsection{Learning Curve and Relaxing the Degron Threshold}\label{sec:res-curve}
+The restricted benchmark tests only peptides with $\mathrm{PSI}_{\mathrm{WT}}\le3.0$.
 Two questions were put together and their criteria fixed before running. The \textbf{learning-curve}
 question asks whether the AUROC still rises with the number of training clusters. The
 \textbf{coverage} question asks whether the 85 peptides removed by the degron threshold can serve as
@@ -120,47 +166,3 @@ same number of clusters (\nCClusters{}) and, as found after the run, the same gr
 only the assignment to folds changes (the benchmark score becomes \nCCoverFiftyBase{} instead of
 \nAucRidge{}). Clustering granularity is tested with genuinely different partitions in
 Section~\ref{sec:res-recluster}.
-
-\subsection{Coverage on the Full-PSI Population}
-\paragraph{What the results establish.}
-Full-range training reduces W5 ridge MAE from \nVthreeRidgeB{} to \nVthreeRidgeD{}
-(\nVthreeRidgeGain\%), with the largest gains in the high-WT-PSI strata. Balancing lowers MAE
-further to \nVthreeRidgeE{}, but does not preserve positive-event ranking as well; it is not a
-uniform improvement. The adjusted intervals in Figure~\ref{fig:forest-rq1} support a reduction in MAE, but their upper endpoints do not establish the prespecified minimum reduction of 0.02 PSI throughout the intervals.
-
-\begin{table}[htbp]
-  \centering
-  \caption[Selected full-PSI development results]{Selected full-PSI development results. MAE is lower-is-better; positive AUROC is higher-is-better.
-  All rows use the same evaluation population and three-seed prediction ensemble.}
-  \label{tab:v3-results}
-  \input{assets/ch4/tab-v3-results}
-\end{table}
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=\textwidth]{assets/ch4/fig-forest-rq1.pdf}
-  \caption[Paired MAE differences for the coverage question]{Paired MAE differences for the coverage question (RQ1); values below zero favour the first-named
-  method. Table~\ref{tab:v3-results} lists the recipes these comparisons draw on. The two ridge range
-  comparisons use 97.5\% intervals adjusted for two tests; the remaining
-  intervals are descriptive 95\% intervals. The ridge rows come from the full-PSI analysis and the two ESM-2 rows from the matched campaign; the estimate and its interval are printed beside each row. All use 5\,000 protein-group bootstrap resamples.}
-  \label{fig:forest-rq1}
-\end{figure}
-
-
-\subsection{Coverage and Label-Quality Controls}
-Weighting training labels by their measurement quality worsens ridge relative to its unweighted
-control (Figure~\ref{fig:forest-rq1}): more careful use of the same labels does not substitute
-for wider coverage of them.
-
-Training-coverage controls A/B/C/D give W5 MAEs \nVthreeRidgeA{}, \nVthreeRidgeB{}, \nVthreeRidgeC{} and \nVthreeRidgeD{} as the training threshold increases from 3 to 4 to 5 to the full range. These are full-range evaluations,
-so their values cannot be compared directly with the earlier restricted benchmark. Scanning augmentation
-of ridge gives MAE \nScanRepOneMae{} using replicate 1 and \nScanMeanMae{} using the replicate mean, versus \nVthreeRidgeD{} without the extra source. The matched scanning CNNs likewise reach about \nCnnScanRepOneMae{}/\nCnnScanMeanMae{}.
-The observed point differences do not establish an advantage from averaging replicate labels.
-
-For W5-D, mean single-seed MAE decreases from \nLcQuarterSeed{} at one-quarter training data to \nLcHalfSeed{} at one-half, \nLcThreeQuarterSeed{} at three-quarters and \nVthreeRidgeD{} at full size. Ensemble MAEs are \nLcQuarterEns{}, \nLcHalfEns{}, \nLcThreeQuarterEns{} and \nVthreeRidgeD{}. The large ensemble gain at small fractions must not be misread as a learning
-curve of one fitted model. Fractional training subsets vary by seed, so their ensemble can have
-seen a union larger than the stated fraction. The frozen ESM CNN-D improves MAE for \nCnnWinPeptides{} of \nVthreeNPeptides{} peptides, grouped into \nCnnWinGroups{} of \nVthreeNGroups{} protein groups, relative to W5-D\@; the advantage is not universal.
-
-For the adapted model the two training arms are
-close overall and differ by stratum; that comparison is reported with the adaptation evidence in
-Section~\ref{sec:rq4}.

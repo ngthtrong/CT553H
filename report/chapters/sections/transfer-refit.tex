@@ -10,10 +10,8 @@ permitted W data and scored the held-out source once.
 
 \paragraph{Protocol.}
 The locked protocol and the refit design are described with the methods in
-Section~\ref{sec:refit-protocol}. The transfer set had been inspected in earlier work, so this is a
-post-hoc transfer evaluation on a previously examined held-out source and not independent external
-validation. That boundary is the first entry of Table~\ref{tab:transfer-limits} and is repeated
-with every claim below. The full-range arm was fixed before any transfer outcome but after the
+Section~\ref{sec:refit-protocol}. The evaluation is post-hoc transfer (Section~\ref{sec:res-fullpsi});
+that boundary is the first entry of Table~\ref{tab:transfer-limits}. The full-range arm was fixed before any transfer outcome but after the
 development results on W were known (Section~\ref{sec:refit-protocol}), so it is a design choice
 informed by development data, not a preregistered one.
 
@@ -160,7 +158,8 @@ adapting a protein language model with a low-rank adapter lowers the error of si
 effect prediction for degron reporter peptides, under matched controls and protein-group intervals,
 on the development out-of-fold data and on the post-hoc held-out source cohort. The limitations of
 Table~\ref{tab:transfer-limits} are part of that claim rather than qualifications added to it. The
-claim does not extend to deployment: the served model is unchanged, label sources beyond the audited
+claim does not extend to deployment: the built-in default and the public configuration still serve
+the calibrated ridge, label sources beyond the audited
 ones and structural features are not evaluated, and the result stays a development result rather
 than a validated one. Confirmation on an independent source, generalisation to degrons in general
 and readiness for deployment are not supported by anything in this section.

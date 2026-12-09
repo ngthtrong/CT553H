@@ -4,7 +4,7 @@
 % tệp sinh ra và generator được giữ để truy vết.
 \chapter{SUPPLEMENTARY MATERIALS}\label{app:supplementary}
 
-\section{Source Code and Data Availability}
+\section{Source Code and Data Availability}\label{sec:code-availability}
 The code, the application and this document are kept in one private repository held by the author; access
 for examination is arranged through the supervisor. The repository holds the analysis code, the locked
 protocols, the result files and the generators that produce every number of this document. Checkpoints,
@@ -115,6 +115,27 @@ complementary tool for motif and E3 information, not a competitor on residue-lev
   \caption[Audit of the MetaDegron data and overlap with the data of this thesis]{Audit of the MetaDegron data and overlap with the data of this thesis.}\label{tab:metadegron}
   \input{assets/ch4/tab-metadegron}
 \end{table}
+
+\section{Integrity of the Recorded Campaign}\label{sec:campaign-integrity}
+% Moved from Section 4.2.5 on 8 Dec 2026 without rewriting the sentences.
+The read-only review verifies sizes and SHA-256 hashes for \nArtifactsLocal{} local artefact references (\nArtifactsLocalGb{}~GB) and \nArtifactsHosted{} completed hosted-GPU artefacts (\nArtifactsHostedGb{}~GB), with no recorded mismatch. It also
+checks the 76 pinned analysis sources: 75 match the stored bytes and one reproduces its recorded
+hash exactly after line-ending reconstruction. It confirms that the inherited source state
+remains unchanged. Fit metadata declares adapter changes in all 30 completed LoRA fits; the integrity
+check does not reload model tensors. Inventory counts distinguish
+physical caches/checkpoints from scientific observations (Appendix~\ref{app:supplementary}).
+Hash agreement establishes artefact identity; it does not independently verify biological labels.
+
+There are 41 local-GPU OOF recipes and 47 hosted-GPU recipes, listed completely in
+Table~\ref{tab:campaign-all}. Each local recipe contains \nOofRows{} rows: three predictions for each of the same \nVthreeNCells{} cells. Cell keys, labels, groups and outer folds agree with the pinned bundle;
+predictions are finite and there are no duplicate seed/cell keys. An independent check
+recalculates MAE for all 41 local recipes, full metrics for the four matched core recipes, core
+probability Brier scores and locked-transfer metrics from saved predictions. It also verifies all
+32 files in the pinned dataset manifest and the 15 seed-specific inner split-role sets. The hosted-GPU
+metrics remain the recorded analysis, with its artefact identities rechecked. The 88 rows (86 distinct specifications; two are re-runs of another row, marked in the table, that serve as
+within-stage controls) are correlated development estimates, including controls and
+learning-curve variants, not 88 independently trained model families or validation cohorts.
+The interrupted hosted-GPU tuning control has only one seed and is explicitly marked in the appendix.
 
 \section{All Saved Out-of-Fold Configurations}
 Table~\ref{tab:campaign-all} lists every saved configuration, including controls that do not improve

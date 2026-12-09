@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Training pipeline B: nested development on W</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><style>html,body{margin:0;padding:0;background:#fff}svg{display:block;width:100%;height:auto}</style></head><body>
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1000" viewBox="-8 -4 2016 1008">
+<rect x="-8" y="-4" width="2016" height="1008" fill="#ffffff"/>
+<g id="inputs">
+<text x="20" y="46" font-family="Inter" font-size="38" font-weight="700" fill="#171a1f">LoRA-D forward pass</text>
+<text x="24" y="115" font-family="Inter" font-size="30" font-weight="700" fill="#171a1f">WT</text>
+<rect x="116" y="78" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="122.2" y="115" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">D</text>
+<rect x="152" y="78" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="165" y="115" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">I</text>
+<rect x="188" y="78" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="191.5" y="115" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">M</text>
+<rect x="224" y="78" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="232.1" y="115" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">F</text>
+<rect x="260" y="78" width="34" height="52" rx="7" fill="#1b62c9"/>
+<text x="268.5" y="115" font-family="Inter" font-size="30" font-weight="700" fill="#ffffff">L</text>
+<rect x="296" y="78" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="302.6" y="115" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">V</text>
+<rect x="332" y="78" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="338.2" y="115" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">D</text>
+<rect x="368" y="78" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="375.4" y="115" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">S</text>
+<rect x="404" y="78" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="411.4" y="115" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">S</text>
+<rect x="440" y="78" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="445.8" y="115" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">G</text>
+<rect x="476" y="78" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="483.4" y="115" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">S</text>
+<rect x="512" y="78" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="525" y="115" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">I</text>
+<rect x="548" y="78" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="553.8" y="115" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">G</text>
+<rect x="584" y="78" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="591.4" y="115" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">P</text>
+<rect x="620" y="78" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="628" y="115" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">E</text>
+<rect x="656" y="78" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="661.7" y="115" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">N</text>
+<rect x="692" y="78" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="700.1" y="115" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">F</text>
+<rect x="728" y="78" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="735.4" y="115" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">S</text>
+<rect x="764" y="78" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="770.9" y="115" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">K</text>
+<rect x="800" y="78" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="803.5" y="115" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">M</text>
+<rect x="836" y="78" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="842.9" y="115" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">K</text>
+<rect x="872" y="78" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="879.3" y="115" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">T</text>
+<rect x="908" y="78" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="916.1" y="115" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">F</text>
+<rect x="944" y="78" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="947.5" y="115" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">M</text>
+<rect x="980" y="78" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="986.9" y="115" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">K</text>
+<rect x="1016" y="78" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="1021.7" y="115" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">N</text>
+<rect x="1052" y="78" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="1060.5" y="115" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">L</text>
+<rect x="1088" y="78" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="1094.6" y="115" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">V</text>
+<text x="24" y="175" font-family="Inter" font-size="30" font-weight="700" fill="#171a1f">mut</text>
+<rect x="116" y="138" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="122.2" y="175" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">D</text>
+<rect x="152" y="138" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="165" y="175" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">I</text>
+<rect x="188" y="138" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="191.5" y="175" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">M</text>
+<rect x="224" y="138" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="232.1" y="175" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">F</text>
+<rect x="260" y="138" width="34" height="52" rx="7" fill="#1b62c9"/>
+<text x="266.2" y="175" font-family="Inter" font-size="30" font-weight="700" fill="#ffffff">D</text>
+<rect x="296" y="138" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="302.6" y="175" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">V</text>
+<rect x="332" y="138" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="338.2" y="175" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">D</text>
+<rect x="368" y="138" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="375.4" y="175" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">S</text>
+<rect x="404" y="138" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="411.4" y="175" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">S</text>
+<rect x="440" y="138" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="445.8" y="175" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">G</text>
+<rect x="476" y="138" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="483.4" y="175" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">S</text>
+<rect x="512" y="138" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="525" y="175" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">I</text>
+<rect x="548" y="138" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="553.8" y="175" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">G</text>
+<rect x="584" y="138" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="591.4" y="175" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">P</text>
+<rect x="620" y="138" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="628" y="175" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">E</text>
+<rect x="656" y="138" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="661.7" y="175" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">N</text>
+<rect x="692" y="138" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="700.1" y="175" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">F</text>
+<rect x="728" y="138" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="735.4" y="175" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">S</text>
+<rect x="764" y="138" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="770.9" y="175" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">K</text>
+<rect x="800" y="138" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="803.5" y="175" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">M</text>
+<rect x="836" y="138" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="842.9" y="175" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">K</text>
+<rect x="872" y="138" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="879.3" y="175" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">T</text>
+<rect x="908" y="138" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="916.1" y="175" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">F</text>
+<rect x="944" y="138" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="947.5" y="175" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">M</text>
+<rect x="980" y="138" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="986.9" y="175" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">K</text>
+<rect x="1016" y="138" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="1021.7" y="175" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">N</text>
+<rect x="1052" y="138" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="1060.5" y="175" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">L</text>
+<rect x="1088" y="138" width="34" height="52" rx="7" fill="#f3f4f6"/>
+<text x="1094.6" y="175" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">V</text>
+<text x="1148" y="175" font-family="Inter" font-size="36" font-weight="700" fill="#1b62c9">L5 → D</text>
+<circle cx="1416" cy="134" r="30" fill="none" stroke="#171a1f" stroke-width="6"/>
+<line x1="1395" y1="155" x2="1437" y2="113" stroke="#171a1f" stroke-width="6" stroke-linecap="round"/>
+<text x="1468" y="126" font-family="Inter" font-size="30" font-weight="700" fill="#171a1f">never inputs: PSI, reads,</text>
+<text x="1468" y="168" font-family="Inter" font-size="30" font-weight="700" fill="#171a1f">group ID, fold ID</text>
+<path d="M148 196 L148 220.8" fill="none" stroke="#8a919c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M148 232 L138.9 218 L157.1 218 Z" fill="#8a919c" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="encoder">
+<path d="M36 490 L148 460 L260 490 L148 520 Z" fill="#ffffff" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M36 490 L148 520 L148 533 L36 503 Z" fill="#dfe2e7" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M148 520 L260 490 L260 503 L148 533 Z" fill="#f3f4f6" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="183.8" cy="516.9" r="5.5" fill="#1b62c9"/>
+<circle cx="224.2" cy="506.1" r="5.5" fill="#1b62c9"/>
+<path d="M36 470 L148 440 L260 470 L148 500 Z" fill="#ffffff" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M36 470 L148 500 L148 513 L36 483 Z" fill="#dfe2e7" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M148 500 L260 470 L260 483 L148 513 Z" fill="#f3f4f6" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="183.8" cy="496.9" r="5.5" fill="#1b62c9"/>
+<circle cx="224.2" cy="486.1" r="5.5" fill="#1b62c9"/>
+<path d="M36 450 L148 420 L260 450 L148 480 Z" fill="#ffffff" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M36 450 L148 480 L148 493 L36 463 Z" fill="#dfe2e7" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M148 480 L260 450 L260 463 L148 493 Z" fill="#f3f4f6" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="183.8" cy="476.9" r="5.5" fill="#1b62c9"/>
+<circle cx="224.2" cy="466.1" r="5.5" fill="#1b62c9"/>
+<path d="M36 430 L148 400 L260 430 L148 460 Z" fill="#ffffff" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M36 430 L148 460 L148 473 L36 443 Z" fill="#dfe2e7" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M148 460 L260 430 L260 443 L148 473 Z" fill="#f3f4f6" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="183.8" cy="456.9" r="5.5" fill="#1b62c9"/>
+<circle cx="224.2" cy="446.1" r="5.5" fill="#1b62c9"/>
+<path d="M36 410 L148 380 L260 410 L148 440 Z" fill="#ffffff" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M36 410 L148 440 L148 453 L36 423 Z" fill="#dfe2e7" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M148 440 L260 410 L260 423 L148 453 Z" fill="#f3f4f6" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="183.8" cy="436.9" r="5.5" fill="#1b62c9"/>
+<circle cx="224.2" cy="426.1" r="5.5" fill="#1b62c9"/>
+<path d="M36 390 L148 360 L260 390 L148 420 Z" fill="#ffffff" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M36 390 L148 420 L148 433 L36 403 Z" fill="#dfe2e7" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M148 420 L260 390 L260 403 L148 433 Z" fill="#f3f4f6" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="183.8" cy="416.9" r="5.5" fill="#1b62c9"/>
+<circle cx="224.2" cy="406.1" r="5.5" fill="#1b62c9"/>
+<path d="M36 370 L148 340 L260 370 L148 400 Z" fill="#ffffff" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M36 370 L148 400 L148 413 L36 383 Z" fill="#dfe2e7" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M148 400 L260 370 L260 383 L148 413 Z" fill="#f3f4f6" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="183.8" cy="396.9" r="5.5" fill="#1b62c9"/>
+<circle cx="224.2" cy="386.1" r="5.5" fill="#1b62c9"/>
+<path d="M36 350 L148 320 L260 350 L148 380 Z" fill="#ffffff" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M36 350 L148 380 L148 393 L36 363 Z" fill="#dfe2e7" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M148 380 L260 350 L260 363 L148 393 Z" fill="#f3f4f6" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="183.8" cy="376.9" r="5.5" fill="#1b62c9"/>
+<circle cx="224.2" cy="366.1" r="5.5" fill="#1b62c9"/>
+<path d="M36 330 L148 300 L260 330 L148 360 Z" fill="#ffffff" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M36 330 L148 360 L148 373 L36 343 Z" fill="#dfe2e7" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M148 360 L260 330 L260 343 L148 373 Z" fill="#f3f4f6" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="183.8" cy="356.9" r="5.5" fill="#1b62c9"/>
+<circle cx="224.2" cy="346.1" r="5.5" fill="#1b62c9"/>
+<path d="M36 310 L148 280 L260 310 L148 340 Z" fill="#ffffff" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M36 310 L148 340 L148 353 L36 323 Z" fill="#dfe2e7" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M148 340 L260 310 L260 323 L148 353 Z" fill="#f3f4f6" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="183.8" cy="336.9" r="5.5" fill="#1b62c9"/>
+<circle cx="224.2" cy="326.1" r="5.5" fill="#1b62c9"/>
+<path d="M36 290 L148 260 L260 290 L148 320 Z" fill="#ffffff" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M36 290 L148 320 L148 333 L36 303 Z" fill="#dfe2e7" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M148 320 L260 290 L260 303 L148 333 Z" fill="#f3f4f6" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="183.8" cy="316.9" r="5.5" fill="#1b62c9"/>
+<circle cx="224.2" cy="306.1" r="5.5" fill="#1b62c9"/>
+<path d="M36 270 L148 240 L260 270 L148 300 Z" fill="#ffffff" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M36 270 L148 300 L148 313 L36 283 Z" fill="#dfe2e7" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M148 300 L260 270 L260 283 L148 313 Z" fill="#f3f4f6" stroke="#4a505a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="183.8" cy="296.9" r="5.5" fill="#1b62c9"/>
+<circle cx="224.2" cy="286.1" r="5.5" fill="#1b62c9"/>
+<text x="292" y="296" font-family="Inter" font-size="38" font-weight="700" fill="#171a1f">ESM-2 35M</text>
+<text x="292" y="340" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">frozen, 12 layers</text>
+<circle cx="304" cy="396" r="12" fill="#1b62c9"/>
+<text x="328" y="406" font-family="Inter" font-size="30" font-weight="700" fill="#1b62c9">LoRA adapters</text>
+<text x="292" y="450" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">query + value</text>
+<text x="292" y="492" font-family="Inter" font-size="30" font-weight="400" fill="#171a1f">rank 8, α 16</text>
+<path d="M576 374 L632.4 374" fill="none" stroke="#4a505a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M646 374 L629 385.1 L629 362.9 Z" fill="#4a505a" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="tensors">
+<path d="M662 300 L752 264 L842 300 L752 336 Z" fill="#ffffff" stroke="#4a505a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M662 300 L752 336 L752 356 L662 320 Z" fill="#dfe2e7" stroke="#4a505a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M752 336 L842 300 L842 320 L752 356 Z" fill="#f3f4f6" stroke="#4a505a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="672.2" y="390" font-family="Inter" font-size="28" font-weight="400" fill="#171a1f">WT 28×480</text>
+<path d="M662 442 L752 406 L842 442 L752 478 Z" fill="#ffffff" stroke="#4a505a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M662 442 L752 478 L752 498 L662 462 Z" fill="#dfe2e7" stroke="#4a505a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M752 478 L842 442 L842 462 L752 498 Z" fill="#f3f4f6" stroke="#4a505a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="669.9" y="532" font-family="Inter" font-size="28" font-weight="400" fill="#171a1f">mut 28×480</text>
+<path d="M848 300 L924 300 L924 322.8" fill="none" stroke="#8a919c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M924 334 L914.9 320 L933.1 320 Z" fill="#8a919c" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M848 442 L924 442 L924 425.2" fill="none" stroke="#8a919c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M924 414 L933.1 428 L914.9 428 Z" fill="#8a919c" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="924" cy="374" r="38" fill="#ffffff" stroke="#171a1f" stroke-width="4"/>
+<text x="909.9" y="388" font-family="Inter" font-size="38" font-weight="700" fill="#171a1f">Δ</text>
+<text x="854.6" y="262" font-family="Inter" font-size="30" font-weight="700" fill="#171a1f">mut − WT</text>
+<path d="M964 374 L996.4 374" fill="none" stroke="#4a505a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1010 374 L993 385.1 L993 362.9 Z" fill="#4a505a" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="pooled">
+<text x="1125.4" y="300" font-family="Inter" font-size="30" font-weight="700" fill="#171a1f">1,020 values</text>
+<rect x="1018" y="324" width="170" height="100" rx="11" fill="#aab0ba" stroke="#4a505a" stroke-width="2.4"/>
+<text x="1073" y="385" font-family="Inter" font-size="30" font-weight="700" fill="#171a1f">480</text>
+<text x="1079.6" y="466" font-family="Inter" font-size="28" font-weight="400" fill="#171a1f">site</text>
+<rect x="1192" y="324" width="170" height="100" rx="11" fill="#dfe2e7" stroke="#4a505a" stroke-width="2.4"/>
+<text x="1247" y="385" font-family="Inter" font-size="30" font-weight="700" fill="#171a1f">480</text>
+<text x="1240.3" y="466" font-family="Inter" font-size="28" font-weight="400" fill="#171a1f">mean</text>
+<rect x="1366" y="324" width="62" height="100" rx="11" fill="#f3f4f6" stroke="#4a505a" stroke-width="2.4"/>
+<text x="1377.1" y="385" font-family="Inter" font-size="30" font-weight="700" fill="#171a1f">60</text>
+<text x="1372.9" y="466" font-family="Inter" font-size="28" font-weight="400" fill="#171a1f">seq</text>
+<path d="M1436 374 L1468.4 374" fill="none" stroke="#4a505a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1482 374 L1465 385.1 L1465 362.9 Z" fill="#4a505a" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="head">
+<text x="1561.4" y="240" font-family="Inter" font-size="30" font-weight="700" fill="#1b62c9">head</text>
+<line x1="1508" y1="266" x2="1598" y2="320" stroke="#1b62c9" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="1508" y1="266" x2="1598" y2="356" stroke="#1b62c9" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="1508" y1="266" x2="1598" y2="392" stroke="#1b62c9" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="1508" y1="266" x2="1598" y2="428" stroke="#1b62c9" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="1508" y1="302" x2="1598" y2="320" stroke="#1b62c9" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="1508" y1="302" x2="1598" y2="356" stroke="#1b62c9" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="1508" y1="302" x2="1598" y2="392" stroke="#1b62c9" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="1508" y1="302" x2="1598" y2="428" stroke="#1b62c9" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="1508" y1="338" x2="1598" y2="320" stroke="#1b62c9" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="1508" y1="338" x2="1598" y2="356" stroke="#1b62c9" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="1508" y1="338" x2="1598" y2="392" stroke="#1b62c9" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="1508" y1="338" x2="1598" y2="428" stroke="#1b62c9" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="1508" y1="374" x2="1598" y2="320" stroke="#1b62c9" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="1508" y1="374" x2="1598" y2="356" stroke="#1b62c9" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="1508" y1="374" x2="1598" y2="392" stroke="#1b62c9" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="1508" y1="374" x2="1598" y2="428" stroke="#1b62c9" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="1508" y1="410" x2="1598" y2="320" stroke="#1b62c9" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="1508" y1="410" x2="1598" y2="356" stroke="#1b62c9" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="1508" y1="410" x2="1598" y2="392" stroke="#1b62c9" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="1508" y1="410" x2="1598" y2="428" stroke="#1b62c9" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="1508" y1="446" x2="1598" y2="320" stroke="#1b62c9" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="1508" y1="446" x2="1598" y2="356" stroke="#1b62c9" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="1508" y1="446" x2="1598" y2="392" stroke="#1b62c9" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="1508" y1="446" x2="1598" y2="428" stroke="#1b62c9" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="1508" y1="482" x2="1598" y2="320" stroke="#1b62c9" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="1508" y1="482" x2="1598" y2="356" stroke="#1b62c9" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="1508" y1="482" x2="1598" y2="392" stroke="#1b62c9" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="1508" y1="482" x2="1598" y2="428" stroke="#1b62c9" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="1598" y1="320" x2="1688" y2="374" stroke="#1b62c9" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="1598" y1="356" x2="1688" y2="374" stroke="#1b62c9" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="1598" y1="392" x2="1688" y2="374" stroke="#1b62c9" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="1598" y1="428" x2="1688" y2="374" stroke="#1b62c9" stroke-width="1.1" stroke-linecap="round"/>
+<circle cx="1508" cy="266" r="12" fill="#ffffff" stroke="#1b62c9" stroke-width="2.6"/>
+<circle cx="1508" cy="302" r="12" fill="#ffffff" stroke="#1b62c9" stroke-width="2.6"/>
+<circle cx="1508" cy="338" r="12" fill="#ffffff" stroke="#1b62c9" stroke-width="2.6"/>
+<circle cx="1508" cy="374" r="12" fill="#ffffff" stroke="#1b62c9" stroke-width="2.6"/>
+<circle cx="1508" cy="410" r="12" fill="#ffffff" stroke="#1b62c9" stroke-width="2.6"/>
+<circle cx="1508" cy="446" r="12" fill="#ffffff" stroke="#1b62c9" stroke-width="2.6"/>
+<circle cx="1508" cy="482" r="12" fill="#ffffff" stroke="#1b62c9" stroke-width="2.6"/>
+<circle cx="1598" cy="320" r="12" fill="#ffffff" stroke="#1b62c9" stroke-width="2.6"/>
+<circle cx="1598" cy="356" r="12" fill="#ffffff" stroke="#1b62c9" stroke-width="2.6"/>
+<circle cx="1598" cy="392" r="12" fill="#ffffff" stroke="#1b62c9" stroke-width="2.6"/>
+<circle cx="1598" cy="428" r="12" fill="#ffffff" stroke="#1b62c9" stroke-width="2.6"/>
+<circle cx="1688" cy="374" r="12" fill="#ffffff" stroke="#1b62c9" stroke-width="2.6"/>
+<text x="1472.4" y="526" font-family="Inter" font-size="28" font-weight="400" fill="#171a1f">1,020</text>
+<text x="1580.3" y="526" font-family="Inter" font-size="28" font-weight="400" fill="#171a1f">64</text>
+<text x="1682.3" y="526" font-family="Inter" font-size="28" font-weight="400" fill="#171a1f">1</text>
+<path d="M1708 374 L1776.4 374" fill="none" stroke="#4a505a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1790 374 L1773 385.1 L1773 362.9 Z" fill="#4a505a" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1886" cy="374" r="86" fill="#ffffff" stroke="#171a1f" stroke-width="5"/>
+<text x="1839.5" y="389" font-family="Inter" font-size="40" font-weight="700" fill="#171a1f">ΔPSI</text>
+</g>
+<g id="parameters">
+<rect x="36" y="552" width="520" height="22" rx="5" fill="#dfe2e7"/>
+<rect x="36" y="552" width="4" height="22" rx="0" fill="#1b62c9"/>
+<text x="584" y="574" font-family="Inter" font-size="30" font-weight="700" fill="#1b62c9">249,729 trainable weights = 0.74% of the encoder</text>
+<line x1="0" y1="606" x2="2000" y2="606" stroke="#c6cbd3" stroke-width="2" stroke-linecap="round"/>
+</g>
+<g id="nested-split">
+<text x="20" y="656" font-family="Inter" font-size="36" font-weight="700" fill="#171a1f">Nested split by protein group</text>
+<text x="20" y="724" font-family="Inter" font-size="28" font-weight="400" fill="#171a1f">s17</text>
+<rect x="88" y="690" width="46" height="46" rx="9" fill="#1b62c9"/>
+<rect x="140" y="690" width="46" height="46" rx="9" fill="#ffffff" stroke="#4a505a" stroke-width="2.4"/>
+<rect x="192" y="690" width="46" height="46" rx="9" fill="#ffffff" stroke="#4a505a" stroke-width="2.4"/>
+<rect x="244" y="690" width="46" height="46" rx="9" fill="#ffffff" stroke="#4a505a" stroke-width="2.4"/>
+<rect x="296" y="690" width="46" height="46" rx="9" fill="#ffffff" stroke="#4a505a" stroke-width="2.4"/>
+<text x="20" y="780" font-family="Inter" font-size="28" font-weight="400" fill="#171a1f">s29</text>
+<rect x="88" y="746" width="46" height="46" rx="9" fill="#ffffff" stroke="#4a505a" stroke-width="2.4"/>
+<rect x="140" y="746" width="46" height="46" rx="9" fill="#ffffff" stroke="#4a505a" stroke-width="2.4"/>
+<rect x="192" y="746" width="46" height="46" rx="9" fill="#ffffff" stroke="#4a505a" stroke-width="2.4"/>
+<rect x="244" y="746" width="46" height="46" rx="9" fill="#ffffff" stroke="#4a505a" stroke-width="2.4"/>
+<rect x="296" y="746" width="46" height="46" rx="9" fill="#ffffff" stroke="#4a505a" stroke-width="2.4"/>
+<text x="20" y="836" font-family="Inter" font-size="28" font-weight="400" fill="#171a1f">s43</text>
+<rect x="88" y="802" width="46" height="46" rx="9" fill="#ffffff" stroke="#4a505a" stroke-width="2.4"/>
+<rect x="140" y="802" width="46" height="46" rx="9" fill="#ffffff" stroke="#4a505a" stroke-width="2.4"/>
+<rect x="192" y="802" width="46" height="46" rx="9" fill="#ffffff" stroke="#4a505a" stroke-width="2.4"/>
+<rect x="244" y="802" width="46" height="46" rx="9" fill="#ffffff" stroke="#4a505a" stroke-width="2.4"/>
+<rect x="296" y="802" width="46" height="46" rx="9" fill="#ffffff" stroke="#4a505a" stroke-width="2.4"/>
+<text x="168.8" y="890" font-family="Inter" font-size="28" font-weight="400" fill="#525963">15 runs</text>
+<path d="M360 713 L388.8 713" fill="none" stroke="#1b62c9" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M400 713 L386 722.1 L386 703.9 Z" fill="#1b62c9" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="414" y="686" width="318.9" height="56" rx="10" fill="#4a505a"/>
+<text x="539.9" y="725" font-family="Inter" font-size="30" font-weight="700" fill="#ffffff">train</text>
+<rect x="736.9" y="686" width="71.3" height="56" rx="10" fill="#c6cbd3"/>
+<text x="750.9" y="725" font-family="Inter" font-size="30" font-weight="700" fill="#171a1f">val</text>
+<rect x="812.2" y="686" width="97.8" height="56" rx="10" fill="#ffffff" stroke="#171a1f" stroke-width="4"/>
+<text x="832.9" y="725" font-family="Inter" font-size="30" font-weight="700" fill="#171a1f">test</text>
+<text x="414" y="782" font-family="Inter" font-size="28" font-weight="400" fill="#171a1f">79,050 / 18,443 / 24,919 cells</text>
+<rect x="414" y="800" width="250" height="32" rx="7" fill="#4a505a"/>
+<text x="678" y="826" font-family="Inter" font-size="28" font-weight="400" fill="#171a1f">D: all of W</text>
+<rect x="414" y="842" width="190.9" height="32" rx="7" fill="#aab0ba"/>
+<text x="678" y="868" font-family="Inter" font-size="28" font-weight="400" fill="#171a1f">B: WT PSI ≤ 4</text>
+<text x="414" y="908" font-family="Inter" font-size="30" font-weight="700" fill="#171a1f">pick on val → refit → score test</text>
+<text x="20" y="950" font-family="Inter" font-size="28" font-weight="400" fill="#171a1f">arms change training only; seeds share the folds</text>
+<text x="20" y="992" font-family="Inter" font-size="30" font-weight="700" fill="#171a1f">out-of-fold ΔPSI for all 122,412 cells</text>
+</g>
+<g id="recipes">
+<line x1="962" y1="630" x2="962" y2="1000" stroke="#c6cbd3" stroke-width="2" stroke-linecap="round"/>
+<line x1="1010" y1="622" x2="1010" y2="666" stroke="#4a505a" stroke-width="3.4" stroke-linecap="round"/>
+<line x1="1010" y1="657.6" x2="1005.2" y2="662.8" stroke="#4a505a" stroke-width="2.7" stroke-linecap="round"/>
+<line x1="1010" y1="657.6" x2="1014.8" y2="662.8" stroke="#4a505a" stroke-width="2.7" stroke-linecap="round"/>
+<line x1="1010" y1="630.4" x2="1014.8" y2="625.2" stroke="#4a505a" stroke-width="2.7" stroke-linecap="round"/>
+<line x1="1010" y1="630.4" x2="1005.2" y2="625.2" stroke="#4a505a" stroke-width="2.7" stroke-linecap="round"/>
+<line x1="1029.1" y1="633" x2="990.9" y2="655" stroke="#4a505a" stroke-width="3.4" stroke-linecap="round"/>
+<line x1="998.2" y1="650.8" x2="991.3" y2="649.2" stroke="#4a505a" stroke-width="2.7" stroke-linecap="round"/>
+<line x1="998.2" y1="650.8" x2="996.1" y2="657.6" stroke="#4a505a" stroke-width="2.7" stroke-linecap="round"/>
+<line x1="1021.8" y1="637.2" x2="1028.7" y2="638.8" stroke="#4a505a" stroke-width="2.7" stroke-linecap="round"/>
+<line x1="1021.8" y1="637.2" x2="1023.9" y2="630.4" stroke="#4a505a" stroke-width="2.7" stroke-linecap="round"/>
+<line x1="1029.1" y1="655" x2="990.9" y2="633" stroke="#4a505a" stroke-width="3.4" stroke-linecap="round"/>
+<line x1="998.2" y1="637.2" x2="996.1" y2="630.4" stroke="#4a505a" stroke-width="2.7" stroke-linecap="round"/>
+<line x1="998.2" y1="637.2" x2="991.3" y2="638.8" stroke="#4a505a" stroke-width="2.7" stroke-linecap="round"/>
+<line x1="1021.8" y1="650.8" x2="1023.9" y2="657.6" stroke="#4a505a" stroke-width="2.7" stroke-linecap="round"/>
+<line x1="1021.8" y1="650.8" x2="1028.7" y2="649.2" stroke="#4a505a" stroke-width="2.7" stroke-linecap="round"/>
+<text x="1046" y="656" font-family="Inter" font-size="36" font-weight="700" fill="#171a1f">9 frozen pLMs + ridge</text>
+<rect x="988" y="686" width="218" height="58" rx="10" fill="#f3f4f6" stroke="#4a505a" stroke-width="1.8"/>
+<text x="1027.2" y="725" font-family="Inter" font-size="28" font-weight="400" fill="#171a1f">ESM-2 8M</text>
+<rect x="1212" y="686" width="218" height="58" rx="10" fill="#f3f4f6" stroke="#4a505a" stroke-width="1.8"/>
+<text x="1242.9" y="725" font-family="Inter" font-size="28" font-weight="400" fill="#171a1f">ESM-2 35M</text>
+<rect x="1436" y="686" width="218" height="58" rx="10" fill="#f3f4f6" stroke="#4a505a" stroke-width="1.8"/>
+<text x="1461" y="725" font-family="Inter" font-size="28" font-weight="400" fill="#171a1f">ESM-2 150M</text>
+<rect x="988" y="754" width="218" height="58" rx="10" fill="#f3f4f6" stroke="#4a505a" stroke-width="1.8"/>
+<text x="1010" y="793" font-family="Inter" font-size="28" font-weight="400" fill="#171a1f">ESM-2 650M</text>
+<rect x="1212" y="754" width="218" height="58" rx="10" fill="#f3f4f6" stroke="#4a505a" stroke-width="1.8"/>
+<text x="1227.8" y="793" font-family="Inter" font-size="28" font-weight="400" fill="#171a1f">ESM-1b 650M</text>
+<rect x="1436" y="754" width="218" height="58" rx="10" fill="#f3f4f6" stroke="#4a505a" stroke-width="1.8"/>
+<text x="1452.5" y="793" font-family="Inter" font-size="28" font-weight="400" fill="#171a1f">ESM-1v 650M</text>
+<rect x="988" y="822" width="218" height="58" rx="10" fill="#f3f4f6" stroke="#4a505a" stroke-width="1.8"/>
+<text x="1009.9" y="861" font-family="Inter" font-size="28" font-weight="400" fill="#171a1f">ESM C 300M</text>
+<rect x="1212" y="822" width="218" height="58" rx="10" fill="#f3f4f6" stroke="#4a505a" stroke-width="1.8"/>
+<text x="1218.4" y="861" font-family="Inter" font-size="28" font-weight="400" fill="#171a1f">ProtT5 encoder</text>
+<rect x="1436" y="822" width="218" height="58" rx="10" fill="#f3f4f6" stroke="#4a505a" stroke-width="1.8"/>
+<text x="1475" y="861" font-family="Inter" font-size="28" font-weight="400" fill="#171a1f">Ankh base</text>
+<text x="990" y="920" font-family="Inter" font-size="30" font-weight="700" fill="#171a1f">540 outer fits</text>
+<text x="990" y="962" font-family="Inter" font-size="28" font-weight="400" fill="#171a1f">frozen vs LoRA: same data, folds, head</text>
+</g>
+<g id="curves">
+<text x="1700" y="656" font-family="Inter" font-size="36" font-weight="700" fill="#171a1f">ESM-2 35M</text>
+<line x1="1766" y1="849.6" x2="1992" y2="849.6" stroke="#c6cbd3" stroke-width="1.8" stroke-linecap="round"/>
+<text x="1700.8" y="858.6" font-family="Inter" font-size="24" font-weight="400" fill="#525963">0.24</text>
+<line x1="1766" y1="767.8" x2="1992" y2="767.8" stroke="#c6cbd3" stroke-width="1.8" stroke-linecap="round"/>
+<text x="1701" y="776.8" font-family="Inter" font-size="24" font-weight="400" fill="#525963">0.26</text>
+<path d="M1780 830.2 L1820 852.9 L1860 829.5 L1900 820.8 L1940 817.1 L1980 806" fill="none" stroke="#1b62c9" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1780" cy="830.2" r="5" fill="#ffffff" stroke="#1b62c9" stroke-width="3"/>
+<circle cx="1820" cy="852.9" r="12" fill="#1b62c9" stroke="#1b62c9" stroke-width="3"/>
+<circle cx="1860" cy="829.5" r="5" fill="#ffffff" stroke="#1b62c9" stroke-width="3"/>
+<circle cx="1900" cy="820.8" r="5" fill="#ffffff" stroke="#1b62c9" stroke-width="3"/>
+<circle cx="1940" cy="817.1" r="5" fill="#ffffff" stroke="#1b62c9" stroke-width="3"/>
+<circle cx="1980" cy="806" r="5" fill="#ffffff" stroke="#1b62c9" stroke-width="3"/>
+<path d="M1780 752.5 L1820 730.5 L1860 725.3 L1900 701.7 L1940 703.6" fill="none" stroke="#8a919c" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1780" cy="752.5" r="12" fill="#8a919c" stroke="#8a919c" stroke-width="3"/>
+<circle cx="1820" cy="730.5" r="5" fill="#ffffff" stroke="#8a919c" stroke-width="3"/>
+<circle cx="1860" cy="725.3" r="5" fill="#ffffff" stroke="#8a919c" stroke-width="3"/>
+<circle cx="1900" cy="701.7" r="5" fill="#ffffff" stroke="#8a919c" stroke-width="3"/>
+<circle cx="1940" cy="703.6" r="5" fill="#ffffff" stroke="#8a919c" stroke-width="3"/>
+<text x="1775.1" y="900" font-family="Inter" font-size="24" font-weight="400" fill="#525963">1</text>
+<text x="1812.7" y="900" font-family="Inter" font-size="24" font-weight="400" fill="#525963">2</text>
+<text x="1852.6" y="900" font-family="Inter" font-size="24" font-weight="400" fill="#525963">3</text>
+<text x="1892.2" y="900" font-family="Inter" font-size="24" font-weight="400" fill="#525963">4</text>
+<text x="1932.9" y="900" font-family="Inter" font-size="24" font-weight="400" fill="#525963">5</text>
+<text x="1972.6" y="900" font-family="Inter" font-size="24" font-weight="400" fill="#525963">6</text>
+<circle cx="1710" cy="922" r="10" fill="#1b62c9"/>
+<text x="1728" y="931" font-family="Inter" font-size="24" font-weight="700" fill="#1b62c9">LoRA-D</text>
+<circle cx="1856" cy="922" r="10" fill="#8a919c"/>
+<text x="1874" y="931" font-family="Inter" font-size="24" font-weight="700" fill="#525963">frozen-D</text>
+<text x="1700" y="960" font-family="Inter" font-size="24" font-weight="400" fill="#171a1f">big dot: chosen epoch</text>
+<text x="1700" y="990" font-family="Inter" font-size="24" font-weight="700" fill="#171a1f">val MSE, 1 of 15 runs</text>
+</g>
+</svg>
+</body></html>

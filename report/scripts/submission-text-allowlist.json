@@ -129,8 +129,8 @@
     {
       "file": "pdf",
       "category": "code",
-      "pattern": "^3f5ee243547dee91fbd053c1c4a845aa$",
-      "reason": "Mã băm nằm trong URL của một nguồn trích dẫn (proceedings.neurips.cc), không phải hash campaign"
+      "pattern": "^(?:3f5ee243547dee91fbd053c1c4a845aa|f51338d736f95dd42427296047067694|cac723e5ff29f65e3fcbb0739ae91bee)$",
+      "reason": "Mã băm nằm trong URL của nguồn trích dẫn (proceedings.neurips.cc: Vaswani 2017, Meier 2021, Notin 2023), không phải hash campaign"
     },
     {
       "file": "assets/figures/app-account-states.tex",

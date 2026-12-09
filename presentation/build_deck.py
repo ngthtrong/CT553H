@@ -343,7 +343,7 @@ def cite(*keys: str) -> str:
 
 # --------------------------------------------------------------------------- slides
 NAVY = "1B3A6B"
-OVERVIEW_IMG = PRES / "assets" / "slides" / "training-overview-visual.png"
+OVERVIEW_IMG = PRES / "assets" / "slides" / "training-overview-lanes.png"
 
 
 def pill(d, s, x, y, w, h, text, fill=PALE, line=OUTLINE, color=INK, size=14, bold=False, dash=False, name="Pill"):
@@ -452,11 +452,11 @@ def phase_slide(d, title, items, notes):
 
 
 def diagram_slide(d, title, png, alt, notes):
-    """Slide with one landscape diagram (presentation/assets/slides/*.png, built by build_training_zones.py)."""
+    """Slide with one landscape diagram (presentation/assets/slides/*.png, built by build_training_lanes.py)."""
     s = d.slide(title, size=26)
     s.shapes.title.top, s.shapes.title.height = Inches(0.2), Inches(0.85)  # compact title: the figure gets the space
     d.picture(s, PRES / "assets" / "slides" / png, L, 1.1, W, 5.8, alt)
-    d.notes(s, notes.rstrip() + f"\nSơ đồ: presentation/assets/slides/{png[:-4]}.{{html,svg,png}}, sinh bằng presentation/build_training_illustrated.py từ dữ liệu thật và log huấn luyện (skill diagram-design).\n")
+    d.notes(s, notes.rstrip() + f"\nSơ đồ: presentation/assets/slides/{png[:-4]}.{{html,svg,png}}, sinh bằng presentation/build_training_lanes.py từ dữ liệu thật và log huấn luyện.\n")
     return s
 
 
@@ -717,39 +717,58 @@ Phần a, dữ liệu: thử nghiệm GPS công khai của Zhang và cộng sự
 Phần b, phát triển lồng nhau trên W: lặp theo seed 17, 29, 43 và năm fold ngoài; hai họ công thức (ridge trên đặc trưng đóng băng, và thích nghi ESM-2 35M có LoRA); refit rồi dự đoán ngoài fold cho mọi ô của W.
 Phần c, huấn luyện cuối, đúng một lần trên toàn bộ W: khoá giao thức trước, refit, gộp seed, bộ hiệu chuẩn ba lớp, model cuối; T (nét đứt) chỉ chấm một lần sau huấn luyện và không bao giờ vào việc fit, chọn hay hiệu chuẩn.
 Chữ trong hình tổng thể nhỏ khi chiếu; các chi tiết đọc trên ba slide sau.
-Nguồn: Ch.3 §3.1 (hình research pipeline, nested evaluation), Ch.4 §4.2. Sơ đồ: presentation/assets/slides/training-overview-visual.{html,svg,png}, sinh bằng presentation/build_training_visual.py (skill diagram-design, bảng màu của ứng dụng).
+Nguồn: Ch.3 §3.1 (hình research pipeline, nested evaluation), Ch.4 §4.2. Sơ đồ: presentation/assets/slides/training-overview-lanes.{html,svg,png}, sinh bằng presentation/build_training_lanes.py.
 """)
 
     # ---------------------------------------------------------------- 8 phase 1
-    diagram_slide(d, "A \u00b7 Data collection and processing", "training-a-illustrated.png",
+    diagram_slide(d, "A \u00b7 Data collection and processing", "training-a-lanes.png",
                   "Landscape diagram of zone A: public GPS assay, read counts to PSI, the delta PSI label, protein groups and splits, then the held-out source T and the development set W.", """
 [1:45, khoảng 25 giây mỗi bước] Giai đoạn 1, dữ liệu.
 Bước 1: nhãn đến từ các thử nghiệm GPS của Zhang và cộng sự (2023) trên Mendeley Data phiên bản 2 (CC BY 4.0), cùng trình tự UniProt; phiên bản, giấy phép và băm tệp đều được ghi lại trong sổ nguồn gốc dữ liệu.
 Bước 2: PSI là chỉ số trung bình theo trọng số bin của sáu bin; tham chiếu WT là trung vị PSI của các ô đồng nghĩa trong cùng nửa nhân bản, ΔPSI là trung bình của hai nửa.
 Bước 3: tách tập phát triển W (235 peptide, 122.412 ô đột biến) và nguồn giữ lại T (1.410 peptide) cùng phòng thí nghiệm, không có chồng lấn nhóm protein được ghi nhận với W, nhưng đã được khảo sát ở công việc trước.
 Bước 4: phân cụm tương đồng bằng MMseqs2 cho 221 nhóm protein; năm fold ngoài cố định dùng chung cho mọi công thức, mỗi nhóm nằm trọn trong huấn luyện hoặc kiểm tra.
+Chi tiết không còn trên hình:
+- Tế bào được sắp vào sáu bin theo tỉ số GFP/DsRed.
+- QC: ít nhất 10 đọc mỗi ô và 10 ô đồng nghĩa hợp lệ mỗi nửa; không có ngưỡng PSI, không loại peptide theo độ bền của WT.
+- Mỗi peptide tối đa 28 × 19 = 532 ô; sự kiện là ΔPSI ≥ +1 hoặc ≤ −1.
+- Nhóm: cụm MMseqs2 cov80 trên UniProt, gộp thêm hit cov50 và trình tự trùng khít; chia nhóm bên trong riêng cho seed 17, 29, 43.
+- PSI(WT) của 235 peptide: 91 (≤ 3), 85 (3–4], 36 (4–5], 23 (> 5).
+- Hình tế bào, máy phân loại và máy giải trình tự do Figma AI tạo, chỉ để minh hoạ.
 Nguồn: Ch.4 §4.2 (Data, Models and Protocol), data/README.md; macro nVthreeNPeptides, nVthreeNCells, nVthreeNGroups, nTPeptides.
 """)
 
     # ---------------------------------------------------------------- 9 phase 2
-    diagram_slide(d, "B \u00b7 Nested development on W", "training-b-illustrated.png",
+    diagram_slide(d, "B \u00b7 Nested development on W", "training-b-lanes.png",
                   "Landscape diagram of zone B: model input, a loop over seeds and outer folds with training eligibility by arm, frozen-feature and matched-adaptation recipes, a refit, and out-of-fold predictions for every W cell.", """
 [1:45] Giai đoạn 2, phát triển lồng nhau trên W.
 Bước 5: đầu vào là tile WT và tile đột biến, cùng 60 giá trị phụ (one-hot WT và amino acid thay thế, thành phần peptide); ridge dùng thêm ngữ cảnh có thứ tự ±5 residue. PSI đo được chỉ dùng làm nhãn, điều kiện huấn luyện và phân tầng chẩn đoán, không bao giờ là đặc trưng.
 Bước 6: các công thức đi theo cặp ghép: ridge, ESM-2 35M đóng băng và ESM-2 35M với LoRA, mỗi loại ở arm B (WT PSI ≤ 4) và arm D (toàn dải). Frozen và LoRA dùng chung dữ liệu, fold, seed, head 64 đơn vị.
 Bước 7: vòng trong: trong mỗi tập huấn luyện ngoài, một lần chia nhóm bên trong chọn độ mạnh ridge và số epoch (tối đa 20, patience 4) theo MSE; sau đó huấn luyện mới và chấm tập kiểm tra ngoài chưa bị đụng tới.
 Bước 8: năm fold × ba seed cho dự đoán ngoài fold, lấy trung bình theo seed; bộ hiệu chuẩn ba lớp được fit không dùng fold kiểm tra; chỉ số chính là MAE vĩ mô theo peptide, thứ cấp là Precision@10 và Brier; bootstrap theo nhóm 5.000 lần. Lưu ý trung thực: ba seed dùng chung một phân hoạch ngoài.
+Chi tiết không còn trên hình:
+- Encoder ESM-2 35M: 12 lớp, hidden 480, 20 head, đóng băng; LoRA hạng 8, alpha 16 trên query và value.
+- Đầu vào gộp 1.020 giá trị (480 tại vị trí đột biến, 480 trung bình, 60 đặc trưng trình tự); head Linear 1020→64, ReLU, dropout 0,2, Linear 64→1.
+- 249.729 trọng số học được = 184.320 LoRA + 65.409 head, trên 33.763.171 trọng số encoder.
+- Ridge: Δ vị trí và Δ trung bình, PCA-64, 60 đầu vào trình tự, có hoặc không ngữ cảnh W5; hệ số phạt chọn trong {0,1; 1; 10; 100; 1000}; 36 công thức mỗi seed và fold.
+- Frozen và LoRA: AdamW 1e-4, weight decay 0,01, batch 8, FP32, clip 1.
 Nguồn: Ch.3 §3.1 (campaign methods), Ch.4 §4.2; macro nTAdapterRank, nTAdapterAlpha.
 """)
 
     # ---------------------------------------------------------------- 10 phase 3
-    diagram_slide(d, "C \u00b7 Final training and the locked test", "training-c-illustrated.png",
+    diagram_slide(d, "C \u00b7 Final training and the locked test", "training-c-lanes.png",
                   "Landscape diagram of zone C: protocol locked first, final refit on all of W, seed ensemble, three-class calibrator, final model, and the held-out source T scored once after training.", """
 [1:45] Giai đoạn 3, huấn luyện cuối và bài kiểm tra bị khoá.
 Bước 9: kế hoạch phân tích, các công thức, điểm cuối, hai đối chiếu và cách tính khoảng tin cậy được ghi lại (kèm băm của chính bản kế hoạch) trước khi có bất kỳ dự đoán nào trên T. Arm D được chỉ định khi khoá replay: sau khi biết kết quả phát triển trên W nhưng trước mọi kết quả chuyển giao của các model so sánh; nó được chọn để khớp với ridge toàn dải chứ không phải vì sai số phát triển thấp hơn.
 Bước 10: cả LoRA-D và frozen-D huấn luyện lại từ ESM-2 35M trên toàn bộ W, ba seed; số epoch là trung vị năm fold của chính seed đó (hai epoch cho mỗi seed LoRA-D), không có tập validation; bộ hiệu chuẩn chỉ fit trên dự đoán ngoài fold của W. Dự đoán trên W lúc này là trong mẫu nên chỉ để chẩn đoán.
 Bước 11: T chấm đúng một lần; hai đối chiếu đã ghi trước: LoRA-D với bản đóng băng cùng điều kiện và với ridge W5-D khoá. T đã khảo sát trước nên đây là post-hoc transfer.
 Bước 12: replay cùng ngân sách: mọi phương pháp cùng số lượt chọn, so với chọn ngẫu nhiên; ba checkpoint, bộ hiệu chuẩn và băm nguồn gốc được ghi vào model card.
+Chi tiết không còn trên hình:
+- ESM-2 35M ghim ở revision 6fbf070e65b0; LoRA hạng 8, alpha 16.
+- Số epoch: LoRA 2/2/2, frozen 1/2/2; khoảng 12,8 phút mỗi epoch LoRA trên một GPU RTX 5060 Laptop.
+- Mỗi checkpoint 1.016.583 byte; bộ hiệu chuẩn là hồi quy logistic đa thức, hash 4a982bb2.
+- Nhãn thật trên 122.412 ô của W: 1.577 · 108.782 · 12.053.
+- Trục gộp seed và các đường xác suất trên hình là sơ đồ minh hoạ, không phải số đo.
 Nguồn: Ch.3 §3.1 (Final Refit and Locked Transfer Protocol), Ch.4 (Equal-Budget Retrospective Prioritisation); macro nPrioritySelections, nTModelCount.
 """)
 

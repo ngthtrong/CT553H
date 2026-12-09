@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-08",
+  "scope": "replace the three training-detail figures (parts a, b, c) and their text",
+  "pages": {
+    "content": 228,
+    "content-twoside": 228
+  },
+  "commands": [
+    "make -C report all",
+    "make -C report check"
+  ],
+  "result": "pass",
+  "float_check": "69 figures, 75 tables consistent in both variants",
+  "figure_pdf_pages": {
+    "training-data": 79,
+    "training-nested": 82,
+    "training-final": 86
+  },
+  "figure_print": {
+    "width_cm": 23.67,
+    "ppi": 397,
+    "smallest_text_pt": 8.0,
+    "body_text_pt": 9.3
+  },
+  "sha256": {
+    "report/build/content/content.pdf": "727307b1c584c97c9aae08277b78b4ac479094d53b6e8e79143039ddb5b96c47",
+    "report/build/content-twoside/content.pdf": "fceb28f4d52e64df11784626f752dd3e744a7a7d0688a1cdbd5504a9299f1348",
+    "report/chapters/03-solution-design.tex": "eafc8ff9f174114795f4ba9ebcfbdc4312ec56abcaf3d57c8ea16ee6a2cab612",
+    "report/chapters/sections/campaign-methods.tex": "0eb5f980287ccc81165dffc97b6130a63715bc6fb747eb5b8440f193dc7ff8f3",
+    "report/assets/figures/training-detail/training-a-lanes.png": "dd6507cbcc22ae3181524108df920e4735aead5a4e29f4e1121cd6a22c7f5e8a",
+    "report/assets/figures/training-detail/training-b-lanes.png": "313e1d869920b392e95dfb45bbac1fafe70e7506a9f8017acae44dbc2f047cec",
+    "report/assets/figures/training-detail/training-c-lanes.png": "0b6bcfadf4965ddfd830681f1cdf174ca9efcdb1f4fb99abb338eba9156f9db3"
+  }
+}

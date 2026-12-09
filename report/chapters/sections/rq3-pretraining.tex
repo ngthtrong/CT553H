@@ -7,15 +7,8 @@ different source endpoint does not help the model it was tested with. The two re
 specific source labels, representations and architectures; neither identifies a general transfer
 mechanism, and neither demonstrates transfer to an independent assay.
 
-\textbf{Populations.} Scanning-label pre-training is evaluated on both populations, in that order;
-the tile-label control uses the restricted benchmark.
-
-\subsection{Scanning Labels on the Restricted Benchmark}\label{sec:res-scan-restricted}
-% Historical R6 family G: research/r6-ladder-scan-2026-10-23/run-kaggle-20261023/results.json.
-The representation and head comparison of Section~\ref{sec:rq2} also found a gain from
-scanning-label fine-tuning of the one-hot mCNN over its own no-scanning control: AUROC difference \nScanFtDelta{}, adjusted interval \nScanFtCI{}. This is a distinct positive transfer control, not evidence that the primary
-ESM-2-mCNN comparison met its criterion. It must also be distinguished from the unsuccessful
-tile-label pre-training of Section~\ref{sec:res-pretrain}.
+\textbf{Populations.} Scanning-label pre-training is evaluated on the full-PSI population first and on
+the earlier restricted benchmark second; the tile-label control uses the restricted benchmark.
 
 \subsection{Scanning Labels on the Full-PSI Population}
 Scanning pre-training improves the one-hot CNN from \nVthreeCnnScratch{} to \nVthreeCnnTransfer{} MAE under this design (paired difference \nScanCnnDelta{}, interval \nScanCnnCI{}; Figure~\ref{fig:forest-rq23}). This result concerns mutation-label scanning transfer
@@ -29,6 +22,12 @@ representation and label-transfer procedure, not a newly independent transfer co
 and the negative weighting result remain in the full appendix rather than being removed from the
 record after a stronger model appears.
 
+\subsection{Scanning Labels on the Restricted Benchmark}\label{sec:res-scan-restricted}
+% Historical R6 family G: research/r6-ladder-scan-2026-10-23/run-kaggle-20261023/results.json.
+The representation and head comparison of Section~\ref{sec:rq2} also found a gain from
+scanning-label fine-tuning of the one-hot mCNN over its own no-scanning control: AUROC difference \nScanFtDelta{}, adjusted interval \nScanFtCI{}. This is a distinct positive transfer control, not evidence that the primary
+ESM-2-mCNN comparison met its criterion. It must also be distinguished from the unsuccessful
+tile-label pre-training of Section~\ref{sec:res-pretrain}.
 
 \subsection{Tile-Level Abundance Labels}
 The unsuccessful control, which pre-trained a gated network on tile-level abundance labels from a

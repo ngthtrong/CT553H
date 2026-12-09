@@ -44,11 +44,11 @@ measured neither a reduction in wet-lab cost nor an improvement in prospective e
 \subsection{The Specific Prediction Problem}
 This project predicts the change in the Protein Stability Index (PSI) of a peptide reporter after one
 amino acid substitution:
-\begin{equation}
+% Unnumbered: the introduction has no chapter number, so a number would print as (0.1).
+\begin{equation*}
  f(s,i,a)\longrightarrow\widehat{\Delta\mathrm{PSI}},\qquad
  \Delta\mathrm{PSI}=\mathrm{PSI}_{\mathrm{mutant}}-\mathrm{PSI}_{\mathrm{WT}},
- \label{eq:intro-task}
-\end{equation}
+\end{equation*}
 where $s$ is the wild-type (WT) peptide sequence, $i$ is the substituted position and $a$ is the new
 amino acid. In the Zhang assay, higher PSI means greater reporter stability. A positive effect therefore
 indicates reporter stabilisation and may be consistent with weakening a degradation signal; it does
@@ -60,8 +60,8 @@ measuring the half-life of a natural full-length protein.
 \section{Related Work and the Research Question}
 \subsection{What Existing Studies Establish}
 Experimental maps cover internal degrons \citep{zhang2023}, cytosolic peptides
-\citep{voutsinos2026} and transcription-factor peptides \citep{larsen2025}; the last source is cited here
-as the inspected 2025 preprint. PAP predicts peptide abundance with a convolutional model and uses
+\citep{voutsinos2026} and transcription-factor peptides \citep{larsen2025}; the last source is a 2025
+preprint. PAP predicts peptide abundance with a convolutional model and uses
 mutant--WT score differences to investigate variant abundance effects, including selected experimental
 validation \citep{voutsinos2026}. MetaDegron predicts E3-targeted degrons using sequence and other
 features \citep{zheng2024}. DEGRONOPEDIA and DegronMD provide degron prediction and contextual

@@ -304,3 +304,22 @@ dịch lại (tensor ở vùng 2 của B, chú giải của C xuống dải dư�
 - Ba tệp `training-{a,b,c}-visual.*` và `presentation/diagram_kit.py` còn trong
   thư mục làm hồ sơ của §15; deck không dùng ba tệp đó nữa, nhưng `diagram_kit.py`
   vẫn cần cho hình tổng thể.
+
+## 17. Bộ hình hai làn thay cho §16 (08/12/2026)
+
+Trọng duyệt bản 3 của bộ hình theo `figure-spec.md`: thẻ ít khung, hai làn W và T,
+nền trung tính, màu chỉ để nhấn (xanh cho phần được học và điểm nhấn, cam cho T).
+
+- Slide 7 dùng `training-overview-lanes.png`; slide 8–10 dùng
+  `training-{a,b,c}-lanes.png`. Dựng bằng `build_training_lanes.py` và
+  `lane_kit.py` (khung 2000 × 1000).
+- Hình tế bào, máy phân loại và máy giải trình tự do Figma AI tạo
+  (`assets/illustrations/README.md`). Trục gộp seed và đường xác suất ở hình C là
+  sơ đồ minh hoạ.
+- Chữ bỏ khỏi hình ghi ở `figure-moved-text.md`; phần người nói cần đã thêm vào
+  ghi chú slide 8–10 dưới mục "Chi tiết không còn trên hình".
+- Bản sửa được trong Figma: file `YVk0iBWpfH0ciN8v2fLuIe` (cột v3).
+- `.pptx` 20 trang (vẫn một cảnh báo cũ ở slide 6); PDF xuất lại bằng
+  `export_pdf.ps1`: 20 trang, chỉ K2D và Readex Pro. Đã xem ảnh render slide 7–10;
+  các slide khác không đổi. Chữ nhỏ nhất trong hình khoảng 9,9 pt khi chiếu.
+- Các tệp `*-illustrated` và `*-visual` còn trong thư mục, deck không dùng.

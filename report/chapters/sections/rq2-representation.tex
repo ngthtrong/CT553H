@@ -7,10 +7,74 @@ protein-language-model features, on a descriptive interval without family-wide a
 Neither a larger pre-trained encoder nor a multi-scale head establishes a general architectural
 advantage: the point ranks move, but the matched intervals do not support a winner.
 
-\textbf{Populations.} The first four subsections use the restricted benchmark and report AUROC\@; the
-last three use the full-PSI development population and report MAE\@.
+\textbf{Populations.} The first three subsections use the full-PSI development population and report
+MAE\@; the last four report the earlier restricted benchmark in AUROC, whose inconclusive architecture
+tests motivated the matched controls (Section~\ref{sec:why-controls}).
+
+\subsection{Heads on the Full-PSI Population}\label{sec:res-heads-fullpsi}
+Frozen ESM-2 35M with a CNN reaches MAE \nVthreeCnnD{}. Relative to the matched pointwise head,
+the difference is \nVthreeCnnDelta{} with descriptive interval \nVthreeCnnCI{} (Figure~\ref{fig:forest-rq23}).
+The balanced multi-window CNN has the lowest selected MAE, \nVthreeMcnnE{}, but its advantage
+over the full-range single-window CNN is only \nVthreeMcnnGap{} PSI\@. The ranking alone does not
+establish an architecture winner. Choosing the top 5\% of predicted positive substitutions within
+eligible peptides gives macro precision \nVthreeCnnTopFive\% for the ESM CNN\@; this is a ranking
+utility measure, not a calibrated probability or whole-dataset accuracy.
+
+\subsection{Nine-Checkpoint Frozen-Feature Comparison}\label{sec:family-results}
+Table~\ref{tab:campaign-family} reports the full local family grid in MAE\@. The four columns share
+the same evaluation population; B/D change permitted training coverage, while W5 changes explicit
+ordered context. These are frozen-feature ridge models, distinct from the neural-head
+experiments. Figure~\ref{fig:campaign-family} shows that model size does not give a monotonic
+improvement. In arm D, additional W5 context lowers point MAE for only three of nine checkpoints:
+ESM C, ProtT5 and Ankh. No simultaneous family-wide significance claim is made from these ranks.
+
+\begin{table}[htbp]
+  \centering
+  \caption[Local frozen-feature ridge MAE for all nine checkpoints]{Local frozen-feature ridge MAE for all nine checkpoints. ``Only'' includes the common
+  auxiliary inputs; W5 adds ordered sequence context. All entries use three-seed OOF ensembles.}
+  \label{tab:campaign-family}
+  \input{assets/ch4/tab-campaign-family}
+\end{table}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{assets/ch4/fig-campaign-family.pdf}
+  \caption[Frozen pLM ridge results under full-range training]{Frozen pLM ridge results under full-range training. Points joined on the same row compare
+  explicit context for one checkpoint; the connectors are not confidence intervals.}
+  \label{fig:campaign-family}
+\end{figure}
+
+Nested selection among the 36 candidates reaches MAE \nCampaignNested{} and positive AUROC \nNestedAuroc{}. Its 15 saved seed/fold choices exactly match the minimum saved inner MSE\@. ESM-2 8M is
+selected five times and Ankh three times; several other checkpoints are selected once or twice
+(Table~\ref{tab:campaign-nested}). This evaluates a selection procedure, rather than retrospectively
+reporting the best outer-OOF family score. Its exploratory MAE difference from the hosted-GPU W5-D
+reference is \nNestedDelta{}, with descriptive group-bootstrap interval \nNestedCI{}.
+The cross-runtime comparison does not isolate the causal contribution of pre-training or model size.
+
+\subsection{Context and Encoding Controls}
+The complete hosted-GPU record also contains composition, unordered-context, substitution-only,
+learning-curve, quality-weighting and scanning-label controls (Table~\ref{tab:campaign-all}).
+The substitution-only ridge encodes WT and replacement identity as separate one-hot blocks;
+despite its saved ``pair'' name, it does not add interaction terms or W5 positions. In arm D it
+reaches MAE \nPairMae{} and AUROC \nPairAuroc{}, compared with ordered W5 at \nVthreeRidgeD{} and \nWfiveDAuroc{}. Composition gives \nCompMae{}/\nCompAuroc{} and unordered context \nUnordMae{}/\nUnordAuroc{}. Thus explicit ordering
+improves positive ranking in these controls without minimising MAE\@. W3-B similarly has slightly
+lower MAE than W5-B (\nWthreeBMae{} versus \nVthreeRidgeB{}), while W5-B has higher positive AUROC (\nWfiveBAuroc{} versus \nWthreeBAuroc{}). Context benefit depends on the outcome being optimised.
+Figure~\ref{fig:forest-rq23} collects the paired MAE differences of this section, including the
+nine-encoder context comparison, and the scanning-label control of Section~\ref{sec:rq3}; none of the
+nine context differences has an interval that excludes zero.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{assets/ch4/fig-forest-rq23.pdf}
+  \caption[Paired MAE differences for representation, head and pre-training]{Paired MAE differences for representation, head and pre-training (RQ2 and RQ3); values below zero
+  favour the first-named method. Blue: head and selection contrasts; orange: ordered context against
+  the window alone for each of the nine frozen encoders, in arm D; green: scanning-label pre-training of
+  the one-hot CNN. All are descriptive 95\% intervals from 5\,000 protein-group bootstrap resamples,
+  with no family-wide adjustment.}
+  \label{fig:forest-rq23}
+\end{figure}
 
 \subsection{Direct Learning on the Saturation Matrix}
+On the restricted benchmark of \nNPep{} peptides, models are compared by macro AUROC\@.
 Table~\ref{tab:g2} lists the macro AUROC of each model. Benchmark ridge reaches \nAucRidge{}, above the
 frozen $\Delta$PAP baseline (\nAucDPAP{}); the paired difference is \nDRidgeDPAP{} with a
 cluster-bootstrap interval \nCIRidgeDPAP{}. The gated network with residual $\Delta$PAP reaches
@@ -84,68 +148,5 @@ an ordered $\pm5$ context reached \nRsixWfive{}, with an adjusted interval of \n
 AUROC gain over $\pm3$. Frozen ESM-2 35M with a multi-window CNN reached \nRsixMcnn{}, but the primary
 comparison with ridge had interval \nRsixPrimaryCI{} and did not meet its confirmation criterion; its
 difference from a single-window CNN on the same features was only \nMcnnSingleDelta{} AUROC, with a
-95\% interval of \nMcnnSingleCI{}. These findings motivated the matched pointwise/CNN control in the
-full-PSI study.
-
-\subsection{Heads on the Full-PSI Population}
-Frozen ESM-2 35M with a CNN reaches MAE \nVthreeCnnD{}. Relative to the matched pointwise head,
-the difference is \nVthreeCnnDelta{} with descriptive interval \nVthreeCnnCI{} (Figure~\ref{fig:forest-rq23}).
-The balanced multi-window CNN has the lowest selected MAE, \nVthreeMcnnE{}, but its advantage
-over the full-range single-window CNN is only \nVthreeMcnnGap{} PSI\@. The ranking alone does not
-establish an architecture winner. Choosing the top 5\% of predicted positive substitutions within
-eligible peptides gives macro precision \nVthreeCnnTopFive\% for the ESM CNN\@; this is a ranking
-utility measure, not a calibrated probability or whole-dataset accuracy.
-
-\subsection{Nine-Checkpoint Frozen-Feature Comparison}\label{sec:family-results}
-Table~\ref{tab:campaign-family} reports the full local family grid in MAE\@. The four columns share
-the same evaluation population; B/D change permitted training coverage, while W5 changes explicit
-ordered context. These are frozen-feature ridge models, distinct from the matched neural-head
-experiment below. Figure~\ref{fig:campaign-family} shows that model size does not give a monotonic
-improvement. In arm D, additional W5 context lowers point MAE for only three of nine checkpoints:
-ESM C, ProtT5 and Ankh. No simultaneous family-wide significance claim is made from these ranks.
-
-\begin{table}[htbp]
-  \centering
-  \caption[Local frozen-feature ridge MAE for all nine checkpoints]{Local frozen-feature ridge MAE for all nine checkpoints. ``Only'' includes the common
-  auxiliary inputs; W5 adds ordered sequence context. All entries use three-seed OOF ensembles.}
-  \label{tab:campaign-family}
-  \input{assets/ch4/tab-campaign-family}
-\end{table}
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=\textwidth]{assets/ch4/fig-campaign-family.pdf}
-  \caption[Frozen pLM ridge results under full-range training]{Frozen pLM ridge results under full-range training. Points joined on the same row compare
-  explicit context for one checkpoint; the connectors are not confidence intervals.}
-  \label{fig:campaign-family}
-\end{figure}
-
-Nested selection among the 36 candidates reaches MAE \nCampaignNested{} and positive AUROC \nNestedAuroc{}. Its 15 saved seed/fold choices exactly match the minimum saved inner MSE\@. ESM-2 8M is
-selected five times and Ankh three times; several other checkpoints are selected once or twice
-(Table~\ref{tab:campaign-nested}). This evaluates a selection procedure, rather than retrospectively
-reporting the best outer-OOF family score. Its exploratory MAE difference from the hosted-GPU W5-D
-reference is \nNestedDelta{}, with descriptive group-bootstrap interval \nNestedCI{}.
-The cross-runtime comparison does not isolate the causal contribution of pre-training or model size.
-
-\subsection{Context and Encoding Controls}
-The complete hosted-GPU record also contains composition, unordered-context, substitution-only,
-learning-curve, quality-weighting and scanning-label controls (Table~\ref{tab:campaign-all}).
-The substitution-only ridge encodes WT and replacement identity as separate one-hot blocks;
-despite its saved ``pair'' name, it does not add interaction terms or W5 positions. In arm D it
-reaches MAE \nPairMae{} and AUROC \nPairAuroc{}, compared with ordered W5 at \nVthreeRidgeD{} and \nWfiveDAuroc{}. Composition gives \nCompMae{}/\nCompAuroc{} and unordered context \nUnordMae{}/\nUnordAuroc{}. Thus explicit ordering
-improves positive ranking in these controls without minimising MAE\@. W3-B similarly has slightly
-lower MAE than W5-B (\nWthreeBMae{} versus \nVthreeRidgeB{}), while W5-B has higher positive AUROC (\nWfiveBAuroc{} versus \nWthreeBAuroc{}). Context benefit depends on the outcome being optimised.
-Figure~\ref{fig:forest-rq23} collects the paired MAE differences of this section, including the
-nine-encoder context comparison, and the scanning-label control of Section~\ref{sec:rq3}; none of the
-nine context differences has an interval that excludes zero.
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=\textwidth]{assets/ch4/fig-forest-rq23.pdf}
-  \caption[Paired MAE differences for representation, head and pre-training]{Paired MAE differences for representation, head and pre-training (RQ2 and RQ3); values below zero
-  favour the first-named method. Blue: head and selection contrasts; orange: ordered context against
-  the window alone for each of the nine frozen encoders, in arm D; green: scanning-label pre-training of
-  the one-hot CNN. All are descriptive 95\% intervals from 5\,000 protein-group bootstrap resamples,
-  with no family-wide adjustment.}
-  \label{fig:forest-rq23}
-\end{figure}
-
+95\% interval of \nMcnnSingleCI{}. These findings motivated the matched pointwise/CNN control of
+Section~\ref{sec:res-heads-fullpsi}.
