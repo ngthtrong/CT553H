@@ -14,8 +14,8 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { residueColors, plddtColor } from '../src/components/StructureViewer';
-import { probabilityColor, rawScoreColor } from '../src/lib/colors';
+import { residueColors, plddtColor, structureScale } from '../src/components/StructureViewer';
+import { probabilityColor, rawScoreColor, spreadColor } from '../src/lib/colors';
 import { footprint } from '../src/lib/footprint';
 import type { Cell, TileInfo } from '../src/api/types';
 import { renderApp } from './utils';
@@ -66,6 +66,23 @@ describe('VIZ-05 the model is coloured by the footprint of this tile', () => {
     const rows = footprint(cs, SEQ, 'raw');
     const limit = Math.max(0, ...cs.map((c) => Math.abs(c.score_dpsi_raw)));
     for (const r of rows) expect(colors.get(621 + r.position)).toBe(rawScoreColor(r.mean, limit));
+  });
+
+  it('the seed-spread view uses the monochrome spread ramp, never the raw-score PuOr scale', () => {
+    // 10 Dec 2026: spread used to be painted with rawScoreColor, so a spread read as a signed score.
+    const cs = cells().map((c, i) => ({ ...c, score_seed_sd: (i % 7) * 0.05 }));
+    const colors = residueColors(cs, TILE, 'spread');
+    const rows = footprint(cs, SEQ, 'spread');
+    const limit = Math.max(...cs.map((c) => c.score_seed_sd ?? 0));
+    for (const r of rows) expect(colors.get(621 + r.position)).toBe(spreadColor(r.mean, limit));
+    expect(structureScale(cs, 'spread').ticks).toEqual([0, limit / 2, limit]);
+  });
+
+  it('the legend prints the same limit the residues are coloured with', () => {
+    const cs = cells();
+    const limit = Math.max(0, ...cs.map((c) => Math.abs(c.score_dpsi_raw)));
+    expect(structureScale(cs, 'raw').ticks).toEqual([-limit, 0, limit]);
+    expect(structureScale(cs, 'prob').ticks).toEqual([0, 0.5, 1]);
   });
 
   it('a tile with no coordinates colours nothing rather than guessing', () => {
@@ -132,5 +149,18 @@ describe('VIZ-06 nothing is requested until the viewer is opened', () => {
     expect(prov).toHaveTextContent(/AlphaFold Protein Structure Database/);
     expect(prov).toHaveTextContent('CC BY 4.0');
     expect(prov).toHaveTextContent(/release 2026_03/);
+  });
+
+  it('the footprint colouring is shown with its colour bar and limit; pLDDT swaps it for the bands', async () => {
+    const user = userEvent.setup();
+    renderApp('/result/uniprot/A6NMZ7/28');
+    await screen.findByTestId('heatmap');
+    await user.click(screen.getByTestId('structure-toggle'));
+    const legend = await screen.findByTestId('structure-scale');
+    expect(legend.querySelector('.colorbar')).not.toBeNull();
+    expect(legend.querySelectorAll('.colorbar__ticks span')).toHaveLength(3);
+    await user.click(screen.getByRole('radio', { name: /Colour by pLDDT/i }));
+    expect(screen.queryByTestId('structure-scale')).toBeNull();
+    expect(screen.getByRole('list', { name: /AlphaFold confidence bands/i })).toBeInTheDocument();
   });
 });

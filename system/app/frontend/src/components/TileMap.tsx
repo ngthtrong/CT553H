@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import type { TileSummary } from '../api/types';
 import { STATUS } from '../lib/domain';
-import { getLang, translate, useT } from '../i18n';
+import { getLang, msg, translate, useT } from '../i18n';
 
 const GLYPH = { solid: '●', hatched: '▨', dotted: '◌', empty: '○' } as const;
 
@@ -33,6 +33,7 @@ interface Props {
 
 /** One box per tile, N to C terminus. A radio group with roving focus; patterns repeat the colour (ui-design §3.2). */
 export function TileMap({ tiles, selected = null, onSelect }: Props) {
+  const translateText = useT();   // `t` names a tile in the callbacks below
   const enabled = tiles.filter((t) => t.scorable);
   const firstEnabled = enabled[0]?.tile_index;
   const [focusIdx, setFocusIdx] = useState<number | null>(selected);
@@ -72,7 +73,7 @@ export function TileMap({ tiles, selected = null, onSelect }: Props) {
   }
 
   return (
-    <div role="radiogroup" aria-label={`Tiles of the protein, ${tiles.length} in order from the N to the C terminus`} className="tilemap">
+    <div role="radiogroup" aria-label={translateText(msg('Tiles of the protein, {n} in order from the N to the C terminus'), { n: tiles.length })} className="tilemap">
       {tiles.map((t) => {
         const s = STATUS[t.domain_status];
         const label = tileDescription(t);

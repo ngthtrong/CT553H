@@ -12,7 +12,8 @@ import { fmtDateTime } from '../lib/format';
 import { useDocumentTitle } from '../lib/hooks';
 import { fmtDuration } from '../lib/models';
 import { notifyJobFinished, notifySupport, requestNotify, type NotifySupport } from '../lib/notify';
-import { tx } from '../i18n';
+import { tx, msg } from '../i18n';
+import { serverText } from '../lib/serverText';
 
 const TERMINAL = ['completed', 'partial', 'failed', 'cancelled'];
 const PAGE = 50;
@@ -23,14 +24,14 @@ type OneCoverage = { protein_length: number; tiles: number; uncovered?: { start:
 function CoverageOne({ raw }: { raw: OneCoverage }) {
   // older or partial snapshots must not break the page; the cached object itself is never modified
   const c = { ...raw, uncovered: raw.uncovered ?? [], unscorable_windows: raw.unscorable_windows ?? [] };
-  if (c.refused) return <p data-testid="coverage-refused"><strong>{c.input_id}</strong> : not scored ( <code>{c.refused}</code>{' '}{tx('); see the item list.')}{' '}</p>;
+  if (c.refused) return <p data-testid="coverage-refused"><strong>{c.input_id}</strong> {tx(': not scored (')}<code>{c.refused}</code>{' '}{tx('); see the item list.')}{' '}</p>;
   const pct = (pos: number) => `${((pos - 1) / c.protein_length) * 100}%`;
   const width = (a: number, b: number) => `${((b - a + 1) / c.protein_length) * 100}%`;
   const covered = c.protein_length - c.uncovered.reduce((s, u) => s + u.end - u.start + 1, 0);
   return (
     <div className="stack">
       <p className="muted" style={{ margin: 0 }}>
-        {c.uniprot_id ? `${c.uniprot_id} (UniProt ${c.reference_release})` : `${c.input_id} (typed, no accession)`} · {c.protein_length}{' '}{tx('residues ·')}{' '}{c.tiles}{' '}{tx('windows of 28, step 23')}
+        {c.uniprot_id ? `${c.uniprot_id} (UniProt ${c.reference_release})` : `${c.input_id} ${tx('(typed, no accession)')}`} · {c.protein_length}{' '}{tx('residues ·')}{' '}{c.tiles}{' '}{tx('windows of 28, step 23')}
       </p>
       <div className="coverage-track" aria-hidden="true">
         <div className="coverage-covered" style={{ left: 0, width: width(1, covered) }} />
@@ -39,8 +40,8 @@ function CoverageOne({ raw }: { raw: OneCoverage }) {
       </div>
       <ul className="legend" aria-label={tx('Coverage of {id}', { id: c.input_id })}>
         <li><span className="swatch solid" aria-hidden="true" />{' '}{tx('Covered by full windows: residues 1–')}{covered}</li>
-        <li><span className="swatch empty" aria-hidden="true" />{' '}{tx('Not covered:')}{' '}{c.uncovered.length ? c.uncovered.map((u) => `${u.start}–${u.end}`).join(', ') : 'none'}</li>
-        <li><span className="swatch hatched" aria-hidden="true" />{' '}{tx('Unscorable windows:')}{' '}{c.unscorable_windows.length ? c.unscorable_windows.map((u) => `tile ${u.tile_index} (${u.start}–${u.end})`).join(', ') : 'none'}</li>
+        <li><span className="swatch empty" aria-hidden="true" />{' '}{tx('Not covered:')}{' '}{c.uncovered.length ? c.uncovered.map((u) => `${u.start}–${u.end}`).join(', ') : tx('none')}</li>
+        <li><span className="swatch hatched" aria-hidden="true" />{' '}{tx('Unscorable windows:')}{' '}{c.unscorable_windows.length ? c.unscorable_windows.map((u) => `tile ${u.tile_index} (${u.start}–${u.end})`).join(', ') : tx('none')}</li>
       </ul>
     </div>
   );
@@ -93,7 +94,7 @@ function JobItemTable({ jobId, mode, refreshKey }: { jobId: string; mode: Job['m
                 <td><StatusPill status={it.state} /></td>
                 <td>{it.domain_status ? <DomainBadge status={it.domain_status} /> : <span className="muted">—</span>}</td>
                 <td>
-                  {it.analysis_id ? <Link to={`/analyses/${it.analysis_id}`}>{tx('Open matrix')}</Link> : it.error ? <span><code>{it.error.code}</code> {it.error.message}</span> : <span className="muted">—</span>}
+                  {it.analysis_id ? <Link to={`/analyses/${it.analysis_id}`}>{tx('Open matrix')}</Link> : it.error ? <span><code>{it.error.code}</code> {serverText(it.error.message)}</span> : <span className="muted">—</span>}
                 </td>
               </tr>
             ))}
@@ -178,7 +179,7 @@ export function JobPage() {
           <p>{tx('Submitted')}{' '}{fmtDateTime(job.created_at)} · <span className="mono">{job.job_id.slice(0, 8)}</span></p>
         </div>
         <div className="row">
-          <StatusPill status={job.state} label={job.cancel_requested && !terminal ? 'Cancelling…' : undefined} />
+          <StatusPill status={job.state} label={job.cancel_requested && !terminal ? msg('Cancelling…') : undefined} />
           {!terminal && (
             <Button variant="danger" icon={OctagonX} busy={cancel.isPending} disabled={job.cancel_requested} onClick={() => cancel.mutate()}>
               {tx('Cancel job')}
@@ -205,7 +206,7 @@ export function JobPage() {
             </dd>
           </>
         )}
-        <dt>{tx('Pinned model')}</dt><dd><code>{cfg.model_id}</code>{' '}{tx('· calibrator')}{' '}{cfg.calibrator}{' '}{tx('· gate')}{' '}{cfg.gate_model_id ?? 'none'}{cfg.override_domain ? ' · out-of-domain override on' : ''}</dd>
+        <dt>{tx('Pinned model')}</dt><dd><code>{cfg.model_id}</code>{' '}{tx('· calibrator')}{' '}{cfg.calibrator}{' '}{tx('· gate')}{' '}{cfg.gate_model_id ?? tx('none')}{cfg.override_domain ? ` · ${tx('out-of-domain override on')}` : ''}</dd>
       </dl>
       {job.state === 'partial' && <Banner tone="warn" title={tx('Partly completed')}>{tx('Some items were refused or failed; the others are saved. The reasons are listed per item.')}</Banner>}
       {job.state === 'failed' && <Banner tone="danger" title={tx('No item succeeded')}>{tx('See the reason of each item below.')}</Banner>}

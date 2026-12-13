@@ -9,6 +9,8 @@ import { Banner, TableScroll } from './ui';
 import { DownloadButton } from './workspace';
 import { prettyEvidence } from '../lib/labels';
 import { tx } from '../i18n';
+import { STATUS } from '../lib/domain';
+import { serverText, warningLabel } from '../lib/serverText';
 
 const CELL = 18;
 const LEFT = 44;
@@ -59,7 +61,7 @@ function DiffHeatmap({ c }: { c: ModelComparison }) {
           ))}
         </svg>
       </div>
-      <figcaption className="muted">P(ΔPSI ≥ 1) of model B minus model A. Hatched = wild type.</figcaption>
+      <figcaption className="muted">{tx('P(ΔPSI ≥ 1) of model B minus model A. Hatched = wild type.')}</figcaption>
     </figure>
   );
 }
@@ -75,7 +77,7 @@ function Scatter({ c, mode }: { c: ModelComparison; mode: 'prob' | 'raw' }) {
   const fx = sx.tickFormat(5);
   return (
     <figure className="chart" data-testid="model-scatter">
-      <svg viewBox={`0 0 ${W} ${H}`} className="chart__svg" role="img" aria-label={`${c.cells.length} substitutions, model A (x) against model B (y), ${mode === 'prob' ? 'calibrated probability' : 'raw score'}; dashed line is equality.`}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="chart__svg" role="img" aria-label={tx('{n} substitutions, model A (x) against model B (y), {quantity}; dashed line is equality.', { n: c.cells.length, quantity: mode === 'prob' ? tx('calibrated probability') : tx('raw score') })}>
         <line x1={M.l} x2={W - M.r} y1={H - M.b} y2={H - M.b} className="chart-axis" />
         <line x1={M.l} x2={M.l} y1={M.t} y2={H - M.b} className="chart-axis" />
         {sx.ticks(5).map((t) => <text key={`x${t}`} x={sx(t)} y={H - M.b + 14} textAnchor="middle" className="chart-tick">{fx(t)}</text>)}
@@ -85,7 +87,7 @@ function Scatter({ c, mode }: { c: ModelComparison; mode: 'prob' | 'raw' }) {
         <text x={(M.l + W - M.r) / 2} y={H - 6} textAnchor="middle" className="chart-label">{tx('model A')}</text>
         <text x={12} y={(M.t + H - M.b) / 2} textAnchor="middle" transform={`rotate(-90 12 ${(M.t + H - M.b) / 2})`} className="chart-label">{tx('model B')}</text>
       </svg>
-      <figcaption><strong>{tx('A against B.')}</strong> n = {c.cells.length}; {mode === 'prob' ? 'calibrated probability' : 'raw score'}; dashed line y = x.</figcaption>
+      <figcaption><strong>{tx('A against B.')}</strong> n = {c.cells.length}; {mode === 'prob' ? tx('calibrated probability') : tx('raw score')}; {tx('dashed line y = x.')}</figcaption>
     </figure>
   );
 }
@@ -96,9 +98,9 @@ function Side({ tag, s }: { tag: string; s: ModelComparison['provenance']['a'] }
       <h3 style={{ marginTop: 0 }}>{tx('Model')}{' '}{tag.toUpperCase()}: <code>{s.model_id}</code></h3>
       <dl className="kv">
         <dt>{tx('Analysis')}</dt><dd><Link to={`/analyses/${s.analysis_id}`}>{s.analysis_id.slice(0, 8)}</Link></dd>
-        <dt>{tx('Evidence')}</dt><dd>{prettyEvidence(s.evidence_label)}</dd>
-        <dt>{tx('Domain')}</dt><dd><code>{s.domain_status}</code></dd>
-        <dt>{tx('Warnings')}</dt><dd>{s.warning_codes.length ? s.warning_codes.join(', ') : 'none'}</dd>
+        <dt>{tx('Evidence')}</dt><dd>{tx(prettyEvidence(s.evidence_label))}</dd>
+        <dt>{tx('Domain')}</dt><dd>{tx(STATUS[s.domain_status as keyof typeof STATUS]?.label ?? s.domain_status)}</dd>
+        <dt>{tx('Warnings')}</dt><dd>{s.warning_codes.length ? s.warning_codes.map(warningLabel).join(', ') : tx('none')}</dd>
         <dt>{tx('Weights SHA-256')}</dt><dd className="mono">{s.weights_sha256.slice(0, 16)}…</dd>
       </dl>
     </div>
@@ -111,7 +113,7 @@ export function ModelComparisonView({ c }: { c: ModelComparison }) {
   const m = c.metrics;
   return (
     <div className="stack" data-testid="model-comparison">
-      <Banner tone="info" title={tx('Descriptive comparison')} testId="model-comparison-label">{c.label}</Banner>
+      <Banner tone="info" title={tx('Descriptive comparison')} testId="model-comparison-label">{serverText(c.label)}</Banner>
       <div className="chart-grid">
         <Side tag="a" s={c.provenance.a} />
         <Side tag="b" s={c.provenance.b} />
@@ -125,7 +127,7 @@ export function ModelComparisonView({ c }: { c: ModelComparison }) {
           <dt>{tx('Spearman ρ, probabilities')}</dt><dd className="num">{fmtMetric(m.spearman_prob)}</dd>
           <dt>{tx('Mean |B − A|, raw score')}</dt><dd className="num">{fmtMetric(m.mean_abs_diff_raw)}</dd>
           <dt>{tx('Mean |B − A|, probability')}</dt><dd className="num">{fmtMetric(m.mean_abs_diff_prob)}</dd>
-          <dt>Top 10 % shared (k = {m.top_k})</dt><dd className="num">{m.top_k_overlap}{' '}{tx('· Jaccard')}{' '}{fmtMetric(m.top_k_jaccard)}</dd>
+          <dt>{tx('Top 10 % shared (k = {k})', { k: m.top_k })}</dt><dd className="num">{m.top_k_overlap}{' '}{tx('· Jaccard')}{' '}{fmtMetric(m.top_k_jaccard)}</dd>
         </dl>
         <p className="muted">{tx('Raw scores of different models need not share a scale, so their agreement is read by rank; the probability is on a common scale (same event, same assay).')}</p>
       </section>

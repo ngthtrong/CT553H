@@ -1,5 +1,6 @@
 import type { ApiError } from '../api/errors';
 import { useT } from '../i18n';
+import { serverText } from '../lib/serverText';
 
 /** The refused-out-of-domain page of ui-design §3.4. */
 export function RefusalNotice({ error, onOverride, onBack }: { error: ApiError; onOverride: () => void; onBack: () => void }) {
@@ -9,7 +10,7 @@ export function RefusalNotice({ error, onOverride, onBack }: { error: ApiError; 
       <h2 id="refusal-heading" style={{ marginTop: 0 }}>{t('This tile is outside the domain of the model')}</h2>
       <div className="banner warn" role="alert">
         <span className="label">{t('Not scored')}</span>{' '}
-        {t(error.message)}
+        {serverText(error.message)}
       </div>
       <p>
         {t('The model was trained only on tiles that behave as degrons, so a score for such a tile would not be meaningful.')}

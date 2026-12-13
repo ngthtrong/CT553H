@@ -681,3 +681,19 @@ Kiểm `[ĐO]`: `tsc`, ESLint sạch; Vitest **332/332** (thêm một ca `TableS
 | Giả lập | `frontend/mock/accounts.ts` có sessions, usage, mail, lọc và thu hồi phiên | Dùng cho Vitest và Playwright mock |
 
 Kiểm `[ĐO]`: xem hồ sơ nghiệm thu `acceptance-admin-console-2026-12-06.md`.
+
+## 46. Đối chiếu với design system "Degron Footprint" — 10/12/2026
+
+Design system được trích từ chính mã này (artifact `Hh2mokBCfSC8NeFt2T1RJW`, phiên "Design system extraction and pipeline training diagram"); lượt này sửa những chỗ app lệch khỏi quy tắc của nó.
+
+| Chủ đề | Đã làm | Vì sao |
+| --- | --- | --- |
+| Một nút primary mỗi màn | Nút của trạng thái trống ở `/projects` và ba tab của trang dự án, và nút "Read score set" (MaveDB) ở `/import` → `default` | Nút đầu trang ("New project", "New analysis") và "Validate file" cùng hiện với chúng: hai primary trên một màn |
+| Legend của cấu trúc 3D | Chế độ "Colour by footprint" có thanh màu + ba mốc (giới hạn in ra) + một câu nói rõ là trung bình theo residue, cùng thang và giới hạn của ma trận; hàm chung `structureScale()` | Quy tắc evidence 1: thang màu chỉ hiện kèm legend và giới hạn. Trước đây chỉ pLDDT có legend |
+| **Lỗi màu seed spread trên cấu trúc 3D** | Chế độ spread tô bằng `spreadColor` (xám → `SPREAD_HIGH`) với giới hạn spread của tile | Trước đây `residueColors` tô spread bằng `rawScoreColor` (PuOr) với giới hạn của raw score: một độ phân tán đọc ra như điểm có dấu. Có ca Vitest mới |
+| Ô tile map | 40 → 44 px (`--target`); ô không chấm được dùng `--muted`/`--line`/`--subtle` thay cho `opacity: 0.45`, giữ kiểu viền mang trạng thái | Mọi phần tử bấm được ≥ 44 px; quy tắc Button: disabled không mờ bằng opacity |
+| Giá trị viết thẳng → token | Cỡ chữ lệch thang (0.65–0.9 rem, 1.1 rem, 1.35 rem, SVG 10/11 px) → `--text-xs/sm/lg/xl`; bo góc 4/6/8 px → `--radius-sm`/`--radius`; độ đậm 600/700 → `--weight-*`; bóng tooltip → `--shadow`; bỏ fallback thừa (`var(--x, …)`, gồm `#a15c00`); `--radius-2` không tồn tại → `--radius-sm`; màu xám ngoài tile chuyển sang `lib/colors.ts` (`OUTSIDE_TILE_GREY`) | README design system: thang 12·14·16·18·22·28, hai bán kính, một bóng; mã hex trong component thoát khỏi `contrast.test.ts` |
+| CSS chết | Bỏ `.tabs` và `.tabs button[aria-selected]` (nền accent) trong `styles.css` | `.tabs--segmented` đã ghi đè hết; nếu dùng lại sẽ ra tab trái với hướng dẫn Tabs |
+| Giữ nguyên | Swatch legend 3 px (tile thu nhỏ); nền backdrop dialog `rgb(0 0 0 / 0.45)`; màu pLDDT (§ mục 3D ở trên, theo AlphaFold); spinner `ui-spin` (cần Trọng chọn: design system ghi "nothing loops") | |
+
+Kiểm `[ĐO]`: `tsc`, ESLint sạch; Vitest **361/361** (thêm 3 ca ở `structure.test.tsx`); Playwright mock chromium-desktop `design`/`matrix`/`flows`/`visual`: 20 đạt, 8 hỏng đều là ảnh chuẩn UX-01 — **cùng 8 ca hỏng trên mã chưa sửa** (ví dụ sign-in 360 px: ảnh chuẩn cao 900 px, thực tế 1098 px), nên ảnh chuẩn đã cũ từ trước lượt này; **chưa cập nhật ảnh chuẩn**. Xem ảnh chụp mock (sáng/tối): tile map, legend cấu trúc (prob và raw), `/projects` trống, `/import`. Canvas WebGL trống trong Chromium headless nên màu trên mô hình 3D chưa được xem bằng mắt; chưa chạy trên stack thật.

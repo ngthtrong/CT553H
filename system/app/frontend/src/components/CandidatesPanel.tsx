@@ -6,6 +6,7 @@ import { ErrorBanner } from './ErrorBanner';
 import { Banner, EmptyState, Select, Skeleton } from './ui';
 import { DownloadButton } from './workspace';
 import { msg, tx } from '../i18n';
+import { serverText } from '../lib/serverText';
 
 /**
  * "Candidates to verify" (plan-system 2.6): the label first, then substitutions of this tile with their reasons. The
@@ -18,17 +19,17 @@ export function CandidatesPanel({ analysisId, projectId }: { analysisId: string;
   const q = useQuery({ queryKey: ['suggestions', analysisId, partner], queryFn: ({ signal }) => workspace.getSuggestions(analysisId, partner || undefined, signal), retry: false });
   return (
     <div className="stack" data-testid="candidates-panel">
-      <Banner tone="info" title={tx('Retrospective priority list')} testId="candidates-label">{q.data?.label ?? 'Retrospective priority list, development benchmark; not an experimentally validated design.'}</Banner>
+      <Banner tone="info" title={tx('Retrospective priority list')} testId="candidates-label">{serverText(q.data?.label ?? 'Retrospective priority list, development benchmark; not an experimentally validated design.')}</Banner>
       <p className="muted">{tx('Reasons: high score but uncertain (top 10 % with a large spread between the 3 training seeds; ensembles only), the two models disagree (|ΔP| ≥ 0.2 against a compared analysis), a ClinVar variant at that residue. The list is never used to update the model.')}</p>
       {partners.length > 0 && (
         <Select label={tx('Compare with')} value={partner} onChange={(e) => setPartner(e.target.value)}
-          options={[{ value: '', label: msg('No second analysis') }, ...partners.map((p) => ({ value: p.id, label: `${p.model} (analysis ${p.id.slice(0, 8)})` }))]} />
+          options={[{ value: '', label: msg('No second analysis') }, ...partners.map((p) => ({ value: p.id, label: tx('{model} (analysis {id})', { model: p.model, id: p.id.slice(0, 8) }) }))]} />
       )}
       {q.isPending && <Skeleton />}
       {q.isError && <ErrorBanner error={q.error} onRetry={() => void q.refetch()} />}
-      {q.data && q.data.excluded_reason && <Banner tone="warn" title={tx('No candidates')}>{q.data.excluded_reason}</Banner>}
+      {q.data && q.data.excluded_reason && <Banner tone="warn" title={tx('No candidates')}>{serverText(q.data.excluded_reason)}</Banner>}
       {q.data && !q.data.excluded_reason && q.data.candidates.length === 0 && (
-        <EmptyState title={tx('No candidate with a reason')}>{tx('No substitution of this tile meets a criterion')}{partners.length ? '' : '; compare with another model first (tab "Other model") to add the disagreement criterion'}.</EmptyState>
+        <EmptyState title={tx('No candidate with a reason')}>{tx('No substitution of this tile meets a criterion')}{partners.length ? '' : tx('; compare with another model first (tab "Other model") to add the disagreement criterion')}.</EmptyState>
       )}
       {q.data && q.data.candidates.length > 0 && (
         <>
@@ -45,7 +46,7 @@ export function CandidatesPanel({ analysisId, projectId }: { analysisId: string;
                     <td className="num">{fmtProb(c.prob)}</td>
                     <td className="num">{c.prob_other === null ? '—' : fmtProb(c.prob_other)}</td>
                     <td className="num">{c.score_seed_sd === null ? '—' : fmtScore(c.score_seed_sd)}</td>
-                    <td><ul className="reasons">{c.reasons.map((r) => <li key={r.code}>{r.text}</li>)}</ul></td>
+                    <td><ul className="reasons">{c.reasons.map((r) => <li key={r.code}>{serverText(r.text)}</li>)}</ul></td>
                   </tr>
                 ))}
               </tbody>

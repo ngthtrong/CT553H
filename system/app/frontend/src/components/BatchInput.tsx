@@ -58,7 +58,7 @@ export function PeptideBatchForm({ initialProject, modelId }: { initialProject: 
             <dt>{tx('Records')}</dt><dd className="num">{preview.entries.length}{' '}{tx('of at most')}{' '}{MAX_PEPTIDES}</dd>
             <dt>{tx('Valid')}</dt><dd className="num">{preview.valid}</dd>
             <dt>{tx('Invalid (listed as refused)')}</dt><dd className="num">{preview.invalid}</dd>
-            <dt>{tx('Repeated sequences')}</dt><dd className="num">{preview.duplicateSequences} (each keeps its own id)</dd>
+            <dt>{tx('Repeated sequences')}</dt><dd className="num">{preview.duplicateSequences}{' '}{tx('(each keeps its own id)')}</dd>
             <dt>{tx('Work')}</dt><dd>{preview.valid}{' '}{tx('tiles × 532 substitutions')}</dd>
           </dl>
           {preview.invalid > 0 && (
@@ -137,7 +137,7 @@ export function WholeProteinForm({ initialProject, modelId }: { initialProject: 
                 {selected.map((p) => (
                   <li key={p.uniprot_id}>
                     <strong>{p.uniprot_id}</strong> {p.gene_symbol ?? ''} · {p.length}{' '}{tx('residues')}{' '}
-                    <button type="button" className="link" onClick={() => setSelected((cur) => cur.filter((x) => x.uniprot_id !== p.uniprot_id))} aria-label={`Remove ${p.uniprot_id}`}>{tx('Remove')}</button>
+                    <button type="button" className="link" onClick={() => setSelected((cur) => cur.filter((x) => x.uniprot_id !== p.uniprot_id))} aria-label={tx('Remove {name}', { name: p.uniprot_id })}>{tx('Remove')}</button>
                   </li>
                 ))}
               </ul>
@@ -145,7 +145,7 @@ export function WholeProteinForm({ initialProject, modelId }: { initialProject: 
             <p className="muted">{tx('Search again to add more proteins (up to {max}).', { max: MAX_PROTEINS })}</p>
           </>
         ) : (
-          <Field label={tx('FASTA records')} hint={`One or more records (">name" lines), up to ${MAX_PROTEINS}. Typed records are not given a UniProt accession; ClinVar is not looked up for them.`}>
+          <Field label={tx('FASTA records')} hint={tx('One or more records (">name" lines), up to {max}. Typed records are not given a UniProt accession; ClinVar is not looked up for them.', { max: MAX_PROTEINS })}>
             {({ id, describedBy }) => <textarea id={id} className="ui-textarea" value={fasta} onChange={(e) => setFasta(e.target.value)} aria-describedby={describedBy} spellCheck={false} translate="no" />}
           </Field>
         )}
@@ -155,10 +155,10 @@ export function WholeProteinForm({ initialProject, modelId }: { initialProject: 
           <h2 id="protein-preview-h" style={{ marginTop: 0, fontSize: 'var(--text-lg)' }}>{tx('Before you submit')}</h2>
           {rows.length === 1 ? (
             <dl className="kv">
-              <dt>{tx('Length')}</dt><dd className="num">{rows[0]!.length} residues (limit {MAX_PROTEIN})</dd>
+              <dt>{tx('Length')}</dt><dd className="num">{tx('{n} residues (limit {max})', { n: rows[0]!.length, max: MAX_PROTEIN })}</dd>
               <dt>{tx('Full windows')}</dt><dd className="num">{rows[0]!.tiles}{' '}{tx('tiles of 28 residues, step 23')}</dd>
-              <dt>{tx('Not covered')}</dt><dd>{rows[0]!.uncovered.length ? rows[0]!.uncovered.map((u) => `residues ${u.start}–${u.end}`).join(', ') : 'none'}</dd>
-              {source === 'fasta' && <><dt>{tx('Unscorable windows')}</dt><dd>{typed.records[0]?.unscorable.length ? `tiles ${typed.records[0].unscorable.join(', ')} (non-standard residue)` : 'none'}</dd></>}
+              <dt>{tx('Not covered')}</dt><dd>{rows[0]!.uncovered.length ? rows[0]!.uncovered.map((u) => tx('residues {start}–{end}', { start: u.start, end: u.end })).join(', ') : tx('none')}</dd>
+              {source === 'fasta' && <><dt>{tx('Unscorable windows')}</dt><dd>{typed.records[0]?.unscorable.length ? tx('tiles {list} (non-standard residue)', { list: typed.records[0].unscorable.join(', ') }) : tx('none')}</dd></>}
               {tiles.data && <><dt>{tx('Domain gate')}</dt><dd>{outOfDomain}{' '}{tx('out of domain,')}{' '}{borderline}{' '}{tx('borderline')}</dd></>}
               <dt>{tx('Work')}</dt><dd>{rows[0]!.tiles}{' '}{tx('tiles × 532 substitutions')}</dd>
             </dl>
@@ -169,7 +169,7 @@ export function WholeProteinForm({ initialProject, modelId }: { initialProject: 
                 <thead><tr><th scope="col">{tx('Protein')}</th><th scope="col" className="num">{tx('Residues')}</th><th scope="col" className="num">{tx('Windows')}</th><th scope="col">{tx('Not covered')}</th><th scope="col">{tx('Problem')}</th></tr></thead>
                 <tbody>{rows.map((r) => (
                   <tr key={r.input_id}><th scope="row">{r.label}</th><td className="num">{r.length}</td><td className="num">{r.tiles}</td>
-                    <td>{r.uncovered.length ? r.uncovered.map((u) => `${u.start}–${u.end}`).join(', ') : 'none'}</td>
+                    <td>{r.uncovered.length ? r.uncovered.map((u) => `${u.start}–${u.end}`).join(', ') : tx('none')}</td>
                     <td>{r.problem ?? '—'}</td></tr>
                 ))}</tbody>
               </table></div>

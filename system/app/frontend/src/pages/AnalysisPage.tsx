@@ -43,9 +43,9 @@ export function AnalysisPage() {
       <div>
         <ResultHeader result={a.result} />
         <p className="muted">
-          {tx('Saved')}{' '}{fmtDateTime(a.created_at)} · run <span className="mono">{a.analysis_id.slice(0, 8)}</span>
-          {snap.model?.calibrator ? ` · calibrator ${snap.model.calibrator}` : ''}
-          {snap.protein_window ? ` · window ${snap.protein_window.start_pos}–${snap.protein_window.end_pos} of ${snap.protein_window.input_id}` : ''}
+          {tx('Saved')}{' '}{fmtDateTime(a.created_at)} · {tx('run')} <span className="mono">{a.analysis_id.slice(0, 8)}</span>
+          {snap.model?.calibrator ? ` ${tx('· calibrator')} ${snap.model.calibrator}` : ''}
+          {snap.protein_window ? ` ${tx('· window {start}–{end} of {id}', { start: snap.protein_window.start_pos, end: snap.protein_window.end_pos, id: snap.protein_window.input_id })}` : ''}
         </p>
         {a.parent_analysis_id && (
           a.parent_available

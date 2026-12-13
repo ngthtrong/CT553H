@@ -204,7 +204,7 @@ export function DomainBadge({ status }: { status: DomainStatus }) {
   return (
     <span className={`ui-pill ${s.needsWarning ? 'ui-pill--warn' : 'ui-pill--neutral'}`} data-status={status}>
       {s.needsWarning && <AlertTriangle size={14} aria-hidden="true" />}
-      {s.label}
+      {tx(s.label)}
     </span>
   );
 }

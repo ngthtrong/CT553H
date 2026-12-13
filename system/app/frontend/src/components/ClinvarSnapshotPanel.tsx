@@ -5,6 +5,7 @@ import { fmtDateTime } from '../lib/format';
 import { ErrorBanner } from './ErrorBanner';
 import { Banner } from './ui';
 import { tx } from '../i18n';
+import { serverText } from '../lib/serverText';
 
 function Row({ s, label }: { s: ClinvarSnapshot; label: string }) {
   return (
@@ -62,14 +63,14 @@ export function ClinvarSnapshotPanel() {
                 <strong>{d.counts.reclassified.toLocaleString()}</strong>{' '}{tx('reclassified,')}{' '}
                 {d.counts.unchanged.toLocaleString()}{' '}{tx('unchanged.')}
                 {!sameScope && (
-                  <> The two files were loaded with <strong>{tx('different scopes')}</strong>{tx(', so part of this difference is a difference of what was loaded, not of what ClinVar says.')}</>
+                  <>{' '}{tx('The two files were loaded with')}{' '}<strong>{tx('different scopes')}</strong>{tx(', so part of this difference is a difference of what was loaded, not of what ClinVar says.')}</>
                 )}
               </Banner>
               {d.reclassified && d.reclassified.length > 0 && (
                 <div className="table-wrap" tabIndex={0} role="region" aria-label={tx('Reclassified variants, scrollable')}>
                   <table className="data data--dense" data-testid="clinvar-reclassified">
                     <caption className="muted">
-                      {tx('Reclassified variants')}{d.truncated?.reclassified ? ` (first ${d.reclassified.length} of ${d.reclassified.length + d.truncated.reclassified})` : ''}
+                      {tx('Reclassified variants')}{d.truncated?.reclassified ? ` ${tx('(first {n} of {total})', { n: d.reclassified.length, total: d.reclassified.length + d.truncated.reclassified })}` : ''}
                     </caption>
                     <thead>
                       <tr>
@@ -95,7 +96,7 @@ export function ClinvarSnapshotPanel() {
         })
       )}
 
-      <p className="muted">{q.data.note}</p>
+      <p className="muted">{serverText(q.data.note ?? '')}</p>
     </div>
   );
 }

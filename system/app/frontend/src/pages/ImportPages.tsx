@@ -10,9 +10,11 @@ import { DeleteConfirmation, ProjectPicker } from '../components/workspace';
 import { fmtDateTime } from '../lib/format';
 import { useDocumentTitle } from '../lib/hooks';
 import { msg, tx } from '../i18n';
+import { countLabel } from '../lib/serverText';
 
 const NOTE = msg('Comparison only; not used to retrain the model.');
-const COLUMNS = 'peptide_id, wt_sequence, position, wt_aa, mut_aa, observed_value, replicate_id; optional missing_reason, uniprot_id + reference_release + start_pos';
+const REQUIRED_COLUMNS = 'peptide_id, wt_sequence, position, wt_aa, mut_aa, observed_value, replicate_id';
+const OPTIONAL_COLUMNS = 'missing_reason, uniprot_id + reference_release + start_pos';
 
 /** ValidationReport: counts, file hash, row-specific issues, staged versus committed. */
 export function ValidationReport({ d }: { d: Dataset }) {
@@ -21,20 +23,20 @@ export function ValidationReport({ d }: { d: Dataset }) {
   return (
     <section className="panel stack" aria-labelledby="report-h" data-testid="validation-report">
       <div className="row" style={{ justifyContent: 'space-between' }}>
-        <h2 id="report-h" style={{ margin: 0, fontSize: '1.1rem' }}>{d.metadata.name}{' '}{tx('· revision')}{' '}{d.revision}</h2>
+        <h2 id="report-h" style={{ margin: 0, fontSize: 'var(--text-lg)' }}>{d.metadata.name}{' '}{tx('· revision')}{' '}{d.revision}</h2>
         <StatusPill status={d.state} />
       </div>
       <dl className="kv">
         <dt>{tx('File SHA-256')}</dt><dd className="mono">{d.sha256}</dd>
-        <dt>{tx('Endpoint (units)')}</dt><dd>{d.metadata.endpoint} ({d.metadata.units}) · {d.metadata.compatibility === 'zhang_gps_dpsi' ? 'declared comparable with GPS ΔPSI' : 'other endpoint (no pooled metric)'}</dd>
-        {Object.entries(d.counts).map(([k, v]) => <div key={k} style={{ display: 'contents' }}><dt>{k.replaceAll('_', ' ')}</dt><dd className="num">{v}</dd></div>)}
+        <dt>{tx('Endpoint (units)')}</dt><dd>{d.metadata.endpoint} ({d.metadata.units}) · {d.metadata.compatibility === 'zhang_gps_dpsi' ? tx('declared comparable with GPS ΔPSI') : tx('other endpoint (no pooled metric)')}</dd>
+        {Object.entries(d.counts).map(([k, v]) => <div key={k} style={{ display: 'contents' }}><dt>{countLabel(k)}</dt><dd className="num">{v}</dd></div>)}
       </dl>
       {errors.length > 0 && (
         <Banner tone="danger" title={tx(errors.length > 1 ? '{n} blocking issues' : '{n} blocking issue', { n: errors.length })}>
           {tx('Fix the file and upload it again; this preview cannot be committed.')}
         </Banner>
       )}
-      {warnings.length > 0 && <Banner tone="warn" title={`${warnings.length} warning${warnings.length > 1 ? 's' : ''}`}>{tx('Committing requires acknowledging them.')}</Banner>}
+      {warnings.length > 0 && <Banner tone="warn" title={tx(warnings.length > 1 ? '{n} warnings' : '{n} warning', { n: warnings.length })}>{tx('Committing requires acknowledging them.')}</Banner>}
       {d.issues.length > 0 && (
         <div className="ui-table__scroll" style={{ maxHeight: '20rem' }}>
           <table className="data">
@@ -43,8 +45,8 @@ export function ValidationReport({ d }: { d: Dataset }) {
             <tbody>
               {d.issues.map((i, n) => (
                 <tr key={`${i.row ?? 'file'}-${i.code}-${n}`}>
-                  <td className="num">{i.row ?? 'file'}</td>
-                  <td>{i.severity}</td>
+                  <td className="num">{i.row ?? tx('file')}</td>
+                  <td>{tx(i.severity)}</td>
                   <td><code>{i.code}</code></td>
                   <td>{i.message}</td>
                 </tr>
@@ -97,7 +99,7 @@ export function ImportPage() {
       </div>
       <form className="panel" onSubmit={(e) => { e.preventDefault(); if (ready) preview.mutate(); }}>
         <ProjectPicker value={project} onChange={setProject} />
-        <Field label={tx('CSV or TSV file')} required hint={tx('Up to 10 MiB / 100,000 rows. Columns: {cols}.', { cols: COLUMNS })}>
+        <Field label={tx('CSV or TSV file')} required hint={tx('Up to 10 MiB / 100,000 rows. Columns: {cols}.', { cols: tx('{required}; optional {optional}', { required: REQUIRED_COLUMNS, optional: OPTIONAL_COLUMNS }) })}>
           {({ id, describedBy }) => <input id={id} type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values" className="ui-input" aria-describedby={describedBy} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />}
         </Field>
         {text('name', msg('Dataset name'), msg('A new file with the same name becomes a new revision.'))}
@@ -129,7 +131,7 @@ export function ImportPage() {
                    aria-describedby={describedBy} onChange={(e) => setUrn(e.target.value)} />
           )}
         </Field>
-        <Button type="submit" variant="primary" icon={FileUp} disabled={!project || !urn.trim()} busy={mave.isPending}>
+        <Button type="submit" icon={FileUp} disabled={!project || !urn.trim()} busy={mave.isPending}>
           {tx('Read score set')}
         </Button>
         {mave.isError && <ErrorBanner error={mave.error} />}
@@ -160,7 +162,7 @@ export function ImportPage() {
           {d.committable && (
             <div className="panel stack">
               {hasWarnings && <label><input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} />{' '}{tx('I have read the warnings and want to commit anyway')}</label>}
-              <p>{tx('Committing stores revision')}{' '}{d.revision} in the project. It cannot be edited afterwards; a corrected file becomes a new revision.</p>
+              <p>{tx('Committing stores revision {n} in the project. It cannot be edited afterwards; a corrected file becomes a new revision.', { n: d.revision })}</p>
               <Button variant="primary" icon={CheckCircle2} disabled={hasWarnings && !ack} busy={commit.isPending} onClick={() => commit.mutate(d)}>{tx('Commit dataset')}</Button>
               {commit.isError && <ErrorBanner error={commit.error} />}
             </div>
@@ -187,7 +189,7 @@ export function DatasetPage() {
       <div className="page-head">
         <div>
           <h1>{d.metadata.name}</h1>
-          <p>{tx('Uploaded')}{' '}{fmtDateTime(d.created_at)}{d.committed_at ? ` · committed ${fmtDateTime(d.committed_at)}` : ''}</p>
+          <p>{tx('Uploaded')}{' '}{fmtDateTime(d.created_at)}{d.committed_at ? ` ${tx('· committed {date}', { date: fmtDateTime(d.committed_at) })}` : ''}</p>
         </div>
         <DeleteConfirmation what={tx('dataset “{name}” revision {rev}', { name: d.metadata.name, rev: d.revision })} remove={(confirm) => workspace.deleteDataset(d.dataset_id, confirm)}
           onDeleted={() => { void qc.invalidateQueries({ queryKey: ['datasets', d.project_id] }); navigate(`/projects/${d.project_id}?tab=datasets`); }} />

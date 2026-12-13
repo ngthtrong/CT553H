@@ -12,6 +12,7 @@ import type { SnapshotAnnotations } from './ResultView';
 import { Banner, Button, EmptyState, Field, Select, Skeleton } from './ui';
 import { DownloadButton } from './workspace';
 import { msg, tx } from '../i18n';
+import { countLabel, serverText } from '../lib/serverText';
 
 const NOTE = msg('Comparison only; imported measurements are not used to retrain the model and are not an independent validation.');
 
@@ -22,24 +23,24 @@ function ComparisonResult({ c, analysisId, cells }: { c: Comparison; analysisId:
     <section className="panel stack" aria-label={tx('Comparison result')} data-testid="comparison-result">
       <p style={{ margin: 0 }}>
         <strong>{prov.dataset_name}</strong>{' '}{tx('revision')}{' '}{prov.dataset_revision} · {prov.endpoint} ({prov.units}) ·{' '}
-        {prov.replicate_id ? `replicate ${prov.replicate_id}` : `${prov.aggregation} of replicates`}
+        {prov.replicate_id ? tx('replicate {id}', { id: prov.replicate_id }) : tx('{agg} of replicates', { agg: tx(prov.aggregation ?? 'mean') })}
       </p>
-      {!c.compatible && <Banner tone="warn" title={tx('Different endpoint')}>{c.metric_unavailable_reason}</Banner>}
+      {!c.compatible && <Banner tone="warn" title={tx('Different endpoint')}>{serverText(c.metric_unavailable_reason ?? '')}</Banner>}
       <dl className="kv">
         <dt>{tx('Matched substitutions (n)')}</dt><dd className="num">{c.matched}</dd>
         {Object.entries(c.counts).filter(([k]) => k !== 'matched').map(([k, v]) => (
-          <Fragment key={k}><dt>{k.replaceAll('_', ' ')}</dt><dd className="num">{v}</dd></Fragment>
+          <Fragment key={k}><dt>{countLabel(k)}</dt><dd className="num">{v}</dd></Fragment>
         ))}
-        <dt>{tx('MAE (predicted raw ΔPSI − observed)')}</dt><dd className="num">{c.mae === null ? 'not defined' : c.mae.toFixed(3)}</dd>
-        <dt>{tx('Spearman ρ')}</dt><dd className="num">{c.spearman === null ? 'not defined' : c.spearman.toFixed(3)}</dd>
+        <dt>{tx('MAE (predicted raw ΔPSI − observed)')}</dt><dd className="num">{c.mae === null ? tx('not defined') : c.mae.toFixed(3)}</dd>
+        <dt>{tx('Spearman ρ')}</dt><dd className="num">{c.spearman === null ? tx('not defined') : c.spearman.toFixed(3)}</dd>
       </dl>
-      {c.compatible && c.metric_unavailable_reason && <Banner tone="info" title={tx('Metric not defined')}>{c.metric_unavailable_reason}</Banner>}
+      {c.compatible && c.metric_unavailable_reason && <Banner tone="info" title={tx('Metric not defined')}>{serverText(c.metric_unavailable_reason)}</Banner>}
       <p className="muted">{tx(NOTE)} {tx('The calibrated probability is compared only with the observed event ΔPSI ≥ 1 (calibration chart), never with the ΔPSI value itself.')}</p>
       <ComparisonCharts rows={rows as ComparisonRow[]} cells={cells} compatible={c.compatible} units={prov.units ?? ''} />
       <div className="ui-table__scroll" style={{ maxHeight: '22rem' }}>
         <table className="data">
           <caption className="visually-hidden">{tx('Matched substitutions')}</caption>
-          <thead><tr><th scope="col">{tx('Substitution')}</th><th scope="col" className="num">Observed ({prov.units})</th><th scope="col" className="num">{tx('Replicates')}</th>{c.compatible && <><th scope="col" className="num">{tx('Predicted raw ΔPSI')}</th><th scope="col" className="num">{tx('Residual')}</th></>}</tr></thead>
+          <thead><tr><th scope="col">{tx('Substitution')}</th><th scope="col" className="num">{tx('Observed ({units})', { units: prov.units ?? '' })}</th><th scope="col" className="num">{tx('Replicates')}</th>{c.compatible && <><th scope="col" className="num">{tx('Predicted raw ΔPSI')}</th><th scope="col" className="num">{tx('Residual')}</th></>}</tr></thead>
           <tbody>
             {rows.map((r) => (
               <tr key={`${r.position}${r.mut_aa}`}>
@@ -88,7 +89,7 @@ export function ComparisonPanel({ analysisId, projectId, cells }: { analysisId: 
       ) : (
         <form className="panel" onSubmit={(e) => { e.preventDefault(); if (dataset && (how !== 'replicate' || replicate.trim())) compare.mutate(); }}>
           <Select label={tx('Dataset')} value={dataset} onChange={(e) => setDataset(e.target.value)}
-            options={[{ value: '', label: msg('Choose a committed dataset…') }, ...committed.map((d) => ({ value: d.dataset_id, label: `${d.metadata.name} (revision ${d.revision}; ${d.metadata.endpoint}, ${d.metadata.units})` }))]} />
+            options={[{ value: '', label: msg('Choose a committed dataset…') }, ...committed.map((d) => ({ value: d.dataset_id, label: tx('{name} (revision {rev}; {endpoint}, {units})', { name: d.metadata.name, rev: d.revision, endpoint: d.metadata.endpoint, units: d.metadata.units }) }))]} />
           <fieldset>
             <legend>{tx('Replicates')}</legend>
             <label><input type="radio" name="cmp-how" checked={how === 'mean'} onChange={() => setHow('mean')} />{' '}{tx('Mean of replicates')}</label>
@@ -140,7 +141,7 @@ export function AnnotationStatus({ annotations }: { annotations: SnapshotAnnotat
       <section aria-labelledby="ann-clinvar-h">
         <h3 id="ann-clinvar-h">{tx('ClinVar')}</h3>
         <div data-testid="annotation-status" data-state={cv.state}><Banner tone={state.tone} title={state.title}>{tx(state.text)}</Banner></div>
-        {cv.clinvar_file_date && <p className="muted">{tx('ClinVar file dated')}{' '}{cv.clinvar_file_date} (snapshot of the analysis).</p>}
+        {cv.clinvar_file_date && <p className="muted">{tx('ClinVar file dated')}{' '}{cv.clinvar_file_date}{' '}{tx('(snapshot of the analysis).')}</p>}
         {variants.length > 0 && (
           <div className="ui-table__scroll">
             <table className="data">
@@ -153,7 +154,7 @@ export function AnnotationStatus({ annotations }: { annotations: SnapshotAnnotat
                     <td className="num">{v.protein_pos}</td>
                     <td>{CLINVAR_LABEL[v.clinsig] ?? v.clinsig}</td>
                     <td>{v.review_status ?? tx('not given')}</td>
-                    <td>{v.residue_matches === false ? <strong>{tx('does not match the tile')}</strong> : 'matches the tile'}</td>
+                    <td>{v.residue_matches === false ? <strong>{tx('does not match the tile')}</strong> : tx('matches the tile')}</td>
                   </tr>
                 ))}
               </tbody>

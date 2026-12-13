@@ -30,7 +30,7 @@ export function ExportProjectPackage({ projectId, projectName }: { projectId: st
   return (
     <>
       <Button icon={PackageIcon} busy={save.isPending} onClick={() => save.mutate()}
-              title={`Export “${projectName}” as a package`}>
+              title={tx('Export “{name}” as a package', { name: projectName })}>
         {tx('Export project')}
       </Button>
       {save.isError && <ErrorBanner error={save.error} onRetry={() => save.mutate()} />}
@@ -88,13 +88,13 @@ export function ImportProjectPackage() {
         {report ? (
           <div data-testid="package-import-report">
             <Banner tone="info" title={tx('A new project was created')}>
-              Nothing existing was changed: the package was read into the new project
+              {tx('Nothing existing was changed: the package was read into the new project')}
               {' '}<strong>{report.project.name}</strong>{tx(', and every identifier was generated here.')}
             </Banner>
             <dl className="kv">
               <dt>{tx('Saved analyses')}</dt><dd className="num">{report.imported.analyses}</dd>
-              <dt>{tx('Jobs')}</dt><dd className="num">{report.imported.jobs} ({report.imported.job_items} items)</dd>
-              <dt>{tx('Datasets')}</dt><dd className="num">{report.imported.datasets} ({report.imported.observations} observations)</dd>
+              <dt>{tx('Jobs')}</dt><dd className="num">{report.imported.jobs} ({tx('{n} items', { n: report.imported.job_items })})</dd>
+              <dt>{tx('Datasets')}</dt><dd className="num">{report.imported.datasets} ({tx('{n} observations', { n: report.imported.observations })})</dd>
               <dt>{tx('Comparisons')}</dt><dd className="num">{report.imported.comparisons + report.imported.model_comparisons}</dd>
               <dt>{tx('Written on schema')}</dt><dd><code>{report.package.schema_revision}</code></dd>
               <dt>{tx('Written by code')}</dt><dd><code>{report.package.code_version}</code></dd>

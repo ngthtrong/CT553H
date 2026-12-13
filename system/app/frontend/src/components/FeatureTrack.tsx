@@ -1,6 +1,6 @@
 import type { UniprotFeature } from '../api/types';
 import { TILE_LENGTH } from '../api/types';
-import { useT } from '../i18n';
+import { useT, tx } from '../i18n';
 import { Explain } from './Explain';
 
 const ROW = 28;       // the row height of the matrix, so a band lines up with its positions
@@ -136,7 +136,7 @@ export function FeatureTrack({ features }: Pick<Props, 'features'>) {
         })}
       </svg>
       <figcaption className="visually-hidden">
-        UniProt features of this tile, one numbered lane per kind; the legend under the matrix names them.
+        {tx('UniProt features of this tile, one numbered lane per kind; the legend under the matrix names them.')}
       </figcaption>
       {/* a table ignores width/overflow, so the hiding wrapper must be a block */}
       <div className="visually-hidden">

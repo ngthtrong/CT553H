@@ -23,8 +23,8 @@ Slide bảo vệ luận văn *Predicting the Effects of Single-Residue Mutations
 | 1 | Bìa | Tên đề tài, tác giả, GVHD, 15/12/2026 | 0:15 |
 | 2 | Tổng quan | Bốn phần của bài | 0:15 |
 | 3 | Vấn đề | Degron, đột biến đơn, ΔPSI; phạm vi (không dự đoán E3, half-life, lâm sàng) | 0:50 |
-| 4 | Lý do tồn tại | Thí nghiệm không phủ hết; cần xếp hạng ứng viên; điểm số dễ bị thổi phồng; câu hỏi nghiên cứu | 0:40 |
-| 5 | Công trình trước | Làm được gì → còn thiếu gì → đề tài làm gì (3 hàng: bộ dự đoán degron; pLM và LoRA; thực hành đánh giá) | 1:15 |
+| 4 | Lý do tồn tại | Ba ma trận hiệu ứng: 235 peptide đo kín, 1.410 peptide một thay thế mỗi vị trí, còn lại trống; dưới là câu hỏi nghiên cứu | 0:40 |
+| 5 | Công trình trước | Năm nghiên cứu, mỗi dòng một vai trò: nguồn nhãn, mô hình gần nhất, bài toán lân cận, kiến trúc gần nhất, rủi ro đánh giá → còn thiếu gì → đề tài làm gì | 1:15 |
 | 6 | Proposal | Trước → sau (nhãn, mô hình, đánh giá, đầu ra) và 3 nguyên tắc: phủ dải nhãn, thích nghi có đối chứng, khoá bài kiểm tra | 1:00 |
 | 7 | Flowchart | 12 bước, 3 giai đoạn, viền đứt = bước liên quan nguồn giữ lại T | 0:30 |
 | 8 | Vùng A (bước 1–4) | Sơ đồ ngang: GPS assay → số đếm → PSI → nhãn ΔPSI → nhóm protein và fold → T và W | 1:45 |
@@ -34,11 +34,10 @@ Slide bảo vệ luận văn *Predicting the Effects of Single-Residue Mutations
 | 12 | Kết quả 2 | Nguồn giữ lại T: thắng cả hai đối chiếu, thua ở stratum WT PSI > 5 (kết quả âm), post-hoc transfer | 1:30 |
 | 13 | Kết quả 3 | Cùng ngân sách 2.350 lượt chọn: Precision@10 và số hit; giới hạn hồi cứu | 1:00 |
 | 14 | Hai model mặc định | Ridge hiệu chuẩn và LoRA-D: vai trò, bằng chứng, hiệu chuẩn và parity, chi phí, chính sách miền | 1:00 |
-| 15 | Kết quả phần mềm | Kiểm thử đạt, lỗi đã sửa, và phần chưa bao phủ | 0:45 |
-| 16 | Tổng quan ứng dụng | Bốn nhóm chức năng và hình kiến trúc của luận văn; luồng demo do Trọng tự trình bày sau slide này, không nằm trên slide | 1:00 (+ demo 3:00 tự trình bày) |
-| 17 | Kết luận | Ủng hộ / không chứng minh / bước tiếp theo; ở lại khi hỏi đáp | 1:00 |
+| 15 | Tổng quan ứng dụng | Bốn nhóm chức năng và hình kiến trúc của luận văn; luồng demo do Trọng tự trình bày sau slide này, không nằm trên slide | 1:00 (+ demo 3:00 tự trình bày) |
+| 16 | Kết luận | Ủng hộ / không chứng minh / bước tiếp theo; ở lại khi hỏi đáp | 1:00 |
 
-Nếu buổi bảo vệ ngắn hơn 20 phút: bỏ slide 2 (≈ 0:15), rút slide 8–10 xuống 1:15 mỗi slide, bỏ slide 15 (chuyển các số kiểm thử vào ghi chú).
+Nếu buổi bảo vệ ngắn hơn 20 phút: bỏ slide 2 (≈ 0:15), rút slide 8–10 xuống 1:15 mỗi slide.
 
 ## 3. Flowchart 12 bước (slide 7) và ba slide chi tiết
 
@@ -163,9 +162,29 @@ Ba slide kết quả (Result 1–3) không còn biểu đồ cột dựng bằng
 
 Deck nay **20 trang**: 17 trang thân bài (vẫn khung 15–17 trang, thời lượng ≈ 19:30) + References (18–19) + Thank you (20). Slide 17 (Kết luận) là slide đóng nội dung; khi hỏi đáp có thể quay lại slide 17 hoặc 11–13, nguồn ở slide 18–19.
 
-**Phần 1, Problem and motivation (slide 3–4):** bỏ sơ đồ tự dựng (28 ô, hộp GPS, hộp ΔPSI). Dùng nguyên hình của luận văn Ch.2, dựng từ TikZ bằng `report/scripts/preview_figure.py` (xuất ra thư mục tạm, không ghi vào `report/build/`), cắt lề trắng, lưu ở `presentation/assets/report-figures/thesis-*.png`: `ups-pathway` và `mutation-label` (slide 3), `group-split` (slide 4). Slide 4 xếp lại: ba lý do ở cột trái; hình chia ngẫu nhiên so với chia theo nhóm protein và hộp câu hỏi nghiên cứu ở cột phải. Hình `gps-assay` không dùng vì bản dựng riêng in "Eq. ??" (tham chiếu chéo thiếu); `V2 Method overview`, `Fig 3.8` và `V6` trong `tmp/` chưa dùng (V2 là đường ridge và số của benchmark hạn chế, V6 nói về cổng miền).
+**Phần 1, Problem and motivation (slide 3–4):** bỏ sơ đồ tự dựng (28 ô, hộp GPS, hộp ΔPSI). Dùng nguyên hình của luận văn Ch.2, dựng từ TikZ bằng `report/scripts/preview_figure.py` (xuất ra thư mục tạm, không ghi vào `report/build/`), cắt lề trắng, lưu ở `presentation/assets/report-figures/thesis-*.png`: `ups-pathway` và `mutation-label` (slide 3). Hình `gps-assay` không dùng vì bản dựng riêng in "Eq. ??" (tham chiếu chéo thiếu); `V2 Method overview`, `Fig 3.8` và `V6` trong `tmp/` chưa dùng (V2 là đường ridge và số của benchmark hạn chế, V6 nói về cổng miền).
 
-**Phần 2, Prior work and proposal (slide 5–6):** slide 5 chuyển thành bảng nguồn: mỗi dòng ghi tác giả, năm, đề tài và đóng góp, có số `[n]` trỏ tới References; Degformer ghi rõ là mã nguồn, Larsen 2025 là preprint. Slide 6 ghi công thức cơ sở là của các nghiên cứu đầu của dự án (không phải phương pháp đã công bố) và gắn nguồn ridge, ESM-2, LoRA, MMseqs2, UniProt, dữ liệu Zhang. Danh sách `REFS` trong `build_deck.py` (22 mục, đánh số theo lần xuất hiện đầu tiên, hàm `cite()`); script cảnh báo nếu một mục không được trích. Thông tin thư mục lấy từ `report/bibliography/references.bib`.
+Slide 4 dựng lại ngày 10/12/2026. Bản đầu của lượt này (một lưới "measured / not measured" với mũi tên) **đã bỏ**: tỉ lệ ô xanh trên ô xám là tự đặt, không có số nào chống lưng, nên không trả lời được ba câu hiển nhiên của hội đồng — đo cái gì, nguồn ở đâu, có chắc chỉ đo được chừng đó không.
+
+Bản dùng là `presentation/assets/slides/substitution-gap.png` (2400 × 840, Figma `gxC1ZbIyZeAQnUre0Mxywc` node `7:2`): **ba ma trận hiệu ứng giống hệt nhau**, mỗi lưới 28 vị trí × 19 thay thế = 532 ô, đúng đơn vị mà Ch.2 của quyển đã định nghĩa (hình `mutation-label`).
+
+| Lưới | Nhãn trên hình | Số đỡ phía sau |
+| --- | --- | --- |
+| Trái | 235 peptides · all 19 replacements | `nVthreeNCells` / `nVthreeNPeptides` = 122.412 / 235 = 520,9 ô mỗi peptide ≈ 98% của 532 |
+| Giữa | 1,410 peptides · one replacement per position | `nTCells` / `nTPeptides` = 39.234 / 1.410 = 27,8 ô mỗi peptide ≈ số vị trí của một tile 28 residue |
+| Phải | every other peptide · no substitution measured | không có số; chủ ý để trống vì quyển không nêu mẫu số quy mô proteome |
+
+Lập luận là **khoảng trống không nằm bên trong một peptide đã đo mà nằm ở số peptide được đo bão hoà**: chỗ nào đã đo thì gần như kín, bộ quét phủ hết vị trí nhưng chỉ một trong 19 amino acid, phần còn lại không có ô nào. `build_deck.py` có kiểm: nếu macro `nVthreeNPeptides`/`nTPeptides` lệch khỏi số vẽ tay trong PNG thì ghi WARN và phải vẽ lại hình.
+
+Số quy mô proteome (sàng peptidome 360.724 tile đo được / 18.536 protein; 116.702 tile degron ở PSI ≤ 3,0; ≈1.600 biến thể ClinVar chấm được bằng đúng ô đã đo so với 530.412 VUS chưa có nhãn mức ô — `research/variant-coverage-2026-10-15`) **không đưa lên slide**: đã kiểm `report/chapters/`, quyển không chứa các số này, và cùng hồ sơ có hai kết quả âm phải nói kèm. Để dành cho hỏi đáp, nói miệng, kèm giới hạn.
+
+Ba thẻ chữ và hình `group-split` của bản cũ đã bỏ: lập luận rò rỉ dữ liệu vốn thuộc §1.2.2 và Ch.2 của quyển, và đã có ở slide 5 (thực hành đánh giá) và slide 6 (nguyên tắc khoá bài kiểm tra). `matreyek2018` rời danh mục tham khảo của deck vì không còn slide nào trích.
+
+**Phần 2, Prior work and proposal (slide 5–6):** slide 5 là bảng nguồn: mỗi dòng ghi tác giả, năm, vai trò và đóng góp, có số `[n]` trỏ tới References; Degformer ghi rõ là mã nguồn chưa bình duyệt. Slide 6 ghi công thức cơ sở là của các nghiên cứu đầu của dự án (không phải phương pháp đã công bố) và gắn nguồn ridge, ESM-2, LoRA, MMseqs2, UniProt, dữ liệu Zhang. Danh sách `REFS` trong `build_deck.py` (17 mục, đánh số theo lần xuất hiện đầu tiên, hàm `cite()`); script cảnh báo nếu một mục không được trích. Thông tin thư mục lấy từ `report/bibliography/references.bib`.
+
+Bảng slide 5 thu từ tám dòng còn **năm**, mỗi dòng đúng một vai trò trong chuỗi lập luận: Zhang 2023 (nguồn nhãn), Voutsinos 2026 / PAP (mô hình dự đoán gần nhất), Zheng 2024 / MetaDegron (bài toán lân cận: E3 nào, không phải ΔPSI bao nhiêu), Degformer (kiến trúc gần nhất, và checkpoint công bố đã thấy phần lớn ô của mình), Bernett 2024 (rủi ro rò rỉ — lý do chia fold theo nhóm protein). Hàng cao 0,935 in thay cho 0,60 in nên chữ lên 14/13 pt; cột trái hẹp lại còn 3,1 in để cột phải nói được cả "cung cấp gì" lẫn "vì sao có mặt".
+
+Bốn mục rời slide nhưng **vẫn nằm trong quyển**, và ghi chú người nói nêu lý do để trả lời nếu hội đồng hỏi: Larsen 2025 (bản đồ thực nghiệm thứ ba; Ch.3 xếp là nguồn chỉ dùng cho nghiên cứu, không nhập tự động vào train, nên để trên slide dễ bị hiểu là nguồn nhãn), DEGRONOPEDIA và DegronMD (tài nguyên chú giải, không phải mô hình cho bài toán ΔPSI), DOME / Walsh 2021 (hướng dẫn báo cáo chung; quyển có bảng DOME đầy đủ ở Ch.3, slide giữ Bernett vì đó là bằng chứng trực tiếp cho cách chia fold). ESM-2 và LoRA cũng rời slide 5 vì là công cụ chứ không phải công trình về bài toán này — chúng vẫn được trích ở slide 6 nơi đề xuất phương pháp. Bốn khoá `larsen2025`, `degronopedia`, `degronmd`, `walsh2021` do đó rời `REFS` (không slide nào còn trích); `degformer` và `voutsinos2026` ở lại vì slide dự phòng Representation vẫn trích.
 
 **Phần 3, Results (slide 11–14), các điểm đã sửa so với bản trước:**
 
@@ -186,7 +205,7 @@ Giữ nguyên: Result 1–3 đều là bằng chứng phát triển hoặc post-
 
 Theo yêu cầu của Trọng, slide 16 không còn là luồng demo bốn bước mà là **tổng quan ứng dụng**: bốn nhóm chức năng (dự đoán và xếp hạng; bằng chứng trước điểm số; không gian làm việc; hai model và hai cấu hình) cùng hình kiến trúc `app-architecture` lấy nguyên từ luận văn Ch.3 (`presentation/assets/report-figures/thesis-app-architecture.png`), kèm giới hạn "kiểm thử trên máy local, không phải kiểm chứng sinh học". Ảnh màn hình kết quả (`demo-evidence-matrix.png`) và các bước demo đã bỏ khỏi slide; luồng demo và dữ liệu chuẩn bị sẵn vẫn ở §5 để Trọng tự dùng. Slide 2 và ghi chú đổi "demo" thành "tổng quan ứng dụng". Thời lượng thân bài thêm khoảng 1 phút nếu demo vẫn 3 phút.
 
-Thứ tự hiện tại: 14 hai model mặc định, 15 kết quả phần mềm, 16 tổng quan ứng dụng, 17 kết luận. Nếu muốn giới thiệu ứng dụng trước khi nói hai model và kiểm thử thì chuyển slide 16 lên trước slide 14.
+Thứ tự tại thời điểm viết đoạn này (07/12): 14 hai model mặc định, 15 kết quả phần mềm, 16 tổng quan ứng dụng, 17 kết luận. Slide kết quả phần mềm đã bỏ ở §21; thứ tự hiện hành xem bảng ở đầu tài liệu.
 
 ## 15. Bốn sơ đồ huấn luyện vẽ lại cỡ chữ trình chiếu (07/12/2026)
 
@@ -323,3 +342,135 @@ nền trung tính, màu chỉ để nhấn (xanh cho phần được học và �
   `export_pdf.ps1`: 20 trang, chỉ K2D và Readex Pro. Đã xem ảnh render slide 7–10;
   các slide khác không đổi. Chữ nhỏ nhất trong hình khoảng 9,9 pt khi chiếu.
 - Các tệp `*-illustrated` và `*-visual` còn trong thư mục, deck không dùng.
+
+## 18. Hình tổng thể kiểu đường ray cho slide 7 (10/12/2026)
+
+Bản tổng thể mới `training-overview-rail`, thay cho `training-overview-lanes`
+ở slide 7. Khác biệt là thứ tự đọc: W là **một đường ray ngang** với bảy chặng
+đánh số trái sang phải, T rẽ xuống ray nét đứt ở chặng 4 và chỉ gặp lại ray
+chính ở chặng cuối. Ba vùng a, b, c giữ nguyên, nay là ba dải tiêu đề phía trên.
+
+- Dựng bằng `build_training_overview_rail.py` (dùng lại `lane_kit.py` và các
+  nguồn số của `build_training_lanes.py`; chỉ đọc, không nạp model).
+  `node render_diagram.js training-overview-rail` báo 0 lỗi chữ, phông Inter nạp đúng.
+- Khung 2000 × 1000 như bộ hai làn, ảnh 3700 × 1850, đặt 11,5 × 5,75 in trên
+  slide 7 — đúng tỉ lệ, chữ nhỏ nhất vẫn 24 px ≈ 9,9 pt khi chiếu.
+- Màu theo đúng quy ước bộ hình: chỉ `ACCENT` cho phần được học (chấm adapter
+  LoRA, ba checkpoint seed) và `HELD` cho T. Vạch ngưỡng đọc ở chặng 2 đổi sang
+  `INK` vì đó là ngưỡng QC, không phải thứ được học.
+- `.pptx` dựng lại: 20 trang, vẫn một cảnh báo cũ ở slide 6. **PDF
+  `degron-footprint-defence.pdf` chưa xuất lại** — cần chạy `export_pdf.ps1`
+  trên Windows. Chưa xem ảnh render slide 7 từ PowerPoint ở lượt này.
+- Bộ `*-lanes` và slide 8–10 không đổi; hình trong báo cáo không đổi.
+
+## 19. Slide dự phòng 21: RQ2, chín pLM và các bộ dự đoán đã công bố (10/12/2026)
+
+Thêm **slide 21** sau Thank you, chỉ mở khi hội đồng hỏi "sao không dùng pLM lớn
+hơn?" hoặc "so với PAP/Degformer thì sao?". Thân bài 17 slide tại thời điểm viết đoạn này; sau khi bỏ slide kết quả phần mềm ở §21 còn 16.
+
+- Trái: nguyên hình `fig-campaign-family` của báo cáo (Ch.4 RQ2), dựng PNG 300 dpi
+  bằng `pdftoppm` vào `assets/report-figures/`. Chú thích nói rõ trục chỉ chạy
+  0,400–0,407 PSI để hình không phóng đại chênh lệch.
+- Thẻ "Nine frozen pLMs": MAE 0,3995 (ESM-2 8M) đến 0,4056; W5 giảm MAE ở 3/9;
+  chọn lồng nhau 0,3945 so với LoRA-D 0,3650. Số của chín checkpoint đọc từ
+  `report/assets/ch4/tab-campaign-family.tex` (bảng sinh từ kết quả, không có macro);
+  script dừng nếu không đọc đủ 9 dòng.
+- Thẻ "Published predictors": benchmark 91 peptide, ridge 0,8082 so với ΔPAP 0,7693
+  (+0,0389, khoảng [+0,0216; +0,0571]); checkpoint Degformer 0,9248 nhưng 88,12% ô nằm
+  trong tệp huấn luyện của nó; kiến trúc huấn luyện lại 0,7500 (−0,0582 so với ridge).
+- `N()` nay đổi cả `$-$` thành dấu trừ (macro của `numbers.tex` dùng dạng này).
+- Giới hạn trong ghi chú: đặc trưng đóng băng + ridge, không phải LoRA; không kết luận
+  ý nghĩa cho cả họ; không nói đây là lý do chọn ESM-2 35M cho LoRA.
+- `.pptx` 21 trang; không có cảnh báo tràn chữ ở slide 21. Chỉ kiểm bằng ảnh xem trước
+  dựng từ tọa độ shape (không có LibreOffice); **PDF chưa xuất lại** (`export_pdf.ps1`).
+
+## 20. Sửa chồng hình ở slide 7: khung đường ray rộng hơn (11/12/2026)
+
+Bản `training-overview-rail` ở §18 khi xem lại bị **chồng hình thật**: hộp nét
+đứt "3 seeds × 5 outer folds" (chặng 5) bắt đầu ở x=960 trong khi cụm vòng tròn
+"Protein groups" (chặng 4) vươn tới x=974 và năm thanh fold vươn tới x=965 —
+chồng 5–14 px. Bộ kiểm `lane_kit.problems()` và `render_diagram.js` chỉ bắt chữ
+chồng chữ, không bắt hình chồng hình, nên lỗi lọt qua ở §18.
+
+- Sửa bằng cách nới khung ngang, không đổi `lane_kit.py` dùng chung cho các
+  hình khác: `build_training_overview_rail.py` tự ghi đè `K.W` (chỉ trên bản
+  `lane_kit` riêng của file này — `build_training_lanes.py` nạp bản `lane_kit`
+  độc lập của nó, không bị ảnh hưởng) từ 2000 lên 2160.
+- Thêm hằng `SHIFT = 120`: mọi toạ độ x của chặng 5, 6, 7 (hộp nested CV, khoá
+  "lock and refit", tài liệu "final model"), hai dải tiêu đề b/c và các điểm
+  thuộc ray T bên phải chặng 4 (đường nét đứt tới ô "Score T once") dịch phải
+  120px; chặng 1–4 và phần ray T bên trái chặng 4 giữ nguyên toạ độ.
+- `node render_diagram.js training-overview-rail`: 0 lỗi chữ, phông Inter nạp
+  đúng. Đã xem ảnh PNG mới: hộp nested CV và cụm protein-group cách nhau rõ,
+  không còn chồng.
+- Khung giờ 2160 × 1000 (ảnh 3700 × 1715), đặt cùng vùng 11,5 × 5,8 in trên
+  slide 7 như cũ — tỉ lệ khung đổi nhẹ (2,16 so với 2,0 trước) nên ảnh có viền
+  trắng mỏng trên dưới một chút, không tràn hay méo.
+- `.pptx` dựng lại 21 trang, vẫn một cảnh báo cũ duy nhất ở slide 6. PDF xuất
+  lại bằng `export_pdf.ps1`: `pdfinfo` 21 trang 960×540 pt, `pdffonts` chỉ K2D
+  và Readex Pro, đã xem ảnh render slide 7 — không còn chồng hình.
+
+## 21. Bỏ slide kết quả phần mềm (11/12/2026)
+
+Theo yêu cầu của Trọng, bỏ hẳn slide "Software · tests pass locally, and
+the gaps are named" (bảng số ca kiểm thử backend/giao diện/real-backend,
+ma trận hợp đồng, hộp "Not covered"). Thân bài còn **16 slide**: 14 hai
+model mặc định → 15 tổng quan ứng dụng → 16 kết luận; không còn khoảng
+trống số thứ tự nào.
+
+- Xoá nguyên khối ở `build_deck.py` (slide, bảng `rows15`, hộp "Not
+  covered", ghi chú người nói); các macro `nAppCur*`, `nAppOperations`,
+  `nAppMatrixRoutes/Actors`, `nAppDefects`, `nAppSecFixedTotal` không còn
+  đọc ở đâu trong deck nữa, nhưng vẫn còn trong `numbers.tex` của quyển.
+- **Nếu hội đồng hỏi về kiểm thử phần mềm, trả lời là phần này trình bày
+  trong báo cáo** (Ch.4 Part B, "Software Acceptance" và "What the
+  Acceptance Does Not Cover"), không có trên slide. Không dựng lại số liệu
+  bằng trí nhớ khi trả lời miệng — mở đúng mục đó của quyển.
+- `.pptx` dựng lại còn 20 trang (từ 21), chỉ còn cảnh báo cũ ở slide 6.
+  PDF xuất lại: `pdfinfo` 20 trang 960×540 pt, `pdffonts` chỉ K2D và Readex
+  Pro. Đã xem ảnh render slide 14–15, chuyển tiếp liền mạch từ "hai model
+  mặc định" sang "tổng quan ứng dụng".
+- Slide dự phòng RQ2 ở §19 lùi từ 21 xuống 20 (số thứ tự PDF, không phải
+  nội dung); không cần sửa gì vì slide đó không tham chiếu số trang.
+
+## 22. Slide 4 dựng lại lần 2: lập luận tổng quát trước, số liệu riêng đi sau (11/12/2026)
+
+Theo phản hồi của Trọng — bản §13 (ba ma trận hiệu ứng) chỉ nói tính cấp
+thiết bằng cách chỉ ra khoảng trống TRONG MỘT bộ dữ liệu cụ thể, khó hiểu
+và không tổng quát với hội đồng không chuyên sinh học. Đổi khung lập luận:
+mở bằng lý lẽ tổ hợp chung cho MỌI sàng lọc đột biến (không riêng bộ dữ
+liệu này), số liệu của bộ dữ liệu đang dùng chỉ còn là bằng chứng minh
+hoạ nhỏ hơn đi kèm, không phải toàn bộ luận điểm.
+
+- Tiêu đề đổi từ "Only a few hundred peptides have a full mutation
+  matrix" thành "Why this is necessary: substitutions outnumber what any
+  assay can measure".
+- Hình mới `presentation/assets/slides/necessity-combinatorial.png`
+  (2400 × 1000, Figma `gxC1ZbIyZeAQnUre0Mxywc` node `10:2`, **tiếng Anh,
+  phông K2D** — khớp quy ước deck) thay cho `substitution-gap.png` (hình
+  cũ của §13 vẫn giữ trong thư mục, không xoá, phòng khi cần so sánh).
+  Bố cục hai nửa: trái là minh hoạ tổ hợp (một thanh peptide 28 ô, ba cụm
+  chấm biểu diễn "19 cách đổi mỗi vị trí", số lớn "532", rồi phép nhân
+  với vài hình blob biểu trưng "hàng nghìn protein khác"); phải là một
+  khung nền xám nhỏ hơn "What is actually measured in this dataset" với
+  ba dòng (235 saturated / 1,410 scanned / everything else) làm bằng
+  chứng cụ thể; dưới cùng là câu hỏi nghiên cứu.
+- `build_deck.py` vẫn giữ kiểm macro `nVthreeNPeptides`/`nTPeptides` so
+  với số vẽ tay "235"/"1,410" trong ảnh (đổi thông báo WARN sang tên file
+  mới); 532 = 28×19 là số học cố định, không phải macro nên không cần
+  kiểm. Đã xoá khối `d.text` "Research question"/"Source note" cũ vì câu
+  hỏi nghiên cứu và số liệu giờ nằm trong chính ảnh (giống cách slide 7
+  tự chứa chú thích).
+- Dựng lại `.pptx`, xuất `.pdf` bằng PowerShell COM (như §12); `pdffonts`
+  vẫn chỉ K2D và Readex Pro, 20 trang. Đã xem ảnh render slide 4 ở độ
+  phân giải trình chiếu: không chồng chữ, tiêu đề hai dòng vẫn gọn trong
+  khung 0,85in.
+- Ghi chú người nói (`d.notes`) viết lại theo đúng trình tự mới: lập luận
+  tổng quát → bằng chứng cụ thể → câu hỏi nghiên cứu; giữ nguyên các giới
+  hạn bắt buộc (không suy luận lâm sàng, xếp hạng chỉ đo bằng replay hồi
+  cứu cùng ngân sách) và phần trả lời miệng về quy mô proteome thật nếu
+  được hỏi.
+- `presentation/speaker-script.md` (kịch bản nói rút gọn, không phải
+  nguồn `d.notes`) cũng đã được chỉnh slide 3 và 4 sang lối diễn giải dễ
+  hiểu hơn trong các lượt trước; chưa đồng bộ lại câu slide 4 theo đúng
+  văn bản tiếng Anh mới của hình — làm ở lượt tới nếu Trọng cần.

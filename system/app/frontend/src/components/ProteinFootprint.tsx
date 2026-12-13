@@ -10,6 +10,7 @@ import { ErrorBanner } from './ErrorBanner';
 import { Banner, Skeleton } from './ui';
 import { prettyEvent } from '../lib/labels';
 import { msg, tx } from '../i18n';
+import { serverText } from '../lib/serverText';
 
 type Mode = 'prob' | 'raw';
 type Tile = JobFootprint['tiles'][number];
@@ -67,7 +68,7 @@ export function ProteinFootprint({ jobId }: { jobId: string }) {
     <section className="panel" aria-labelledby="pfp-h" data-testid="protein-footprint">
       <h2 id="pfp-h" style={{ marginTop: 0, fontSize: 'var(--text-lg)' }}>{tx('Footprint along the protein')}</h2>
       {/* the limitation comes before any number (R-1) */}
-      <Banner tone="info" title={tx('How to read this')} testId="protein-footprint-label">{fp.label}</Banner>
+      <Banner tone="info" title={tx('How to read this')} testId="protein-footprint-label">{serverText(fp.label)}</Banner>
       {(fp.proteins?.length ?? 0) > 1 && (
         <label className="row">
           <span>{tx('Protein')}</span>
@@ -85,8 +86,8 @@ export function ProteinFootprint({ jobId }: { jobId: string }) {
         <button type="button" aria-pressed={table} onClick={() => setTable(!table)}>{table ? tx('Show the chart') : tx('Show as a table')}</button>
       </div>
       <p className="muted">
-        {fp.protein.uniprot_id ?? fp.protein.input_id} · {L}{' '}{tx('residues ·')}{' '}{scored} of {fp.protein.tiles}{' '}{tx('windows scored with')}{' '}<code>{fp.model.model_id}</code>{tx('. Each coloured cell is the mean of the 19 substitutions at that position of that window.')}
-        {fp.uncovered.length ? ` Not covered by a full window: ${fp.uncovered.map((u) => `${u.start}–${u.end}`).join(', ')}.` : ''}
+        {fp.protein.uniprot_id ?? fp.protein.input_id} · {L}{' '}{tx('residues ·')}{' '}{tx('{scored} of {total} windows scored with', { scored, total: fp.protein.tiles })}{' '}<code>{fp.model.model_id}</code>{tx('. Each coloured cell is the mean of the 19 substitutions at that position of that window.')}
+        {fp.uncovered.length ? ` ${tx('Not covered by a full window: {list}.', { list: fp.uncovered.map((u) => `${u.start}–${u.end}`).join(', ') })}` : ''}
       </p>
       {!table && (
         <div className="heatmap-scroll" data-testid="protein-footprint-chart">
@@ -142,7 +143,7 @@ export function ProteinFootprint({ jobId }: { jobId: string }) {
       <div className={table ? undefined : 'visually-hidden'} data-testid="protein-footprint-table">
         <div className="table-wrap" tabIndex={table ? 0 : -1} role="region" aria-label={tx('Protein footprint as a table, scrollable')}>
           <table className="data">
-            <caption className={table ? undefined : 'visually-hidden'}>{tx('Windows of the protein:')}{' '}{mode === 'prob' ? `mean probability ${ev}` : 'mean raw score'}{' '}{tx('over 28 positions')}</caption>
+            <caption className={table ? undefined : 'visually-hidden'}>{tx('Windows of the protein:')}{' '}{mode === 'prob' ? tx('mean probability {ev}', { ev }) : tx('mean raw score')}{' '}{tx('over 28 positions')}</caption>
             <thead><tr><th scope="col">{tx('Tile')}</th><th scope="col">{tx('Residues')}</th><th scope="col">{tx('Domain')}</th><th scope="col">{tx('Training peptide')}</th><th scope="col">{tx('Window mean')}</th><th scope="col">{tx('Highest position')}</th><th scope="col">{tx('Matrix')}</th></tr></thead>
             <tbody>
               {fp.tiles.map((t) => {
@@ -152,9 +153,9 @@ export function ProteinFootprint({ jobId }: { jobId: string }) {
                   <tr key={t.item_id}>
                     <th scope="row">{t.tile_index}</th>
                     <td className="num">{t.start_pos}–{t.end_pos}</td>
-                    <td>{status ? STATUS[status]?.label ?? status : '—'}</td>
+                    <td>{status ? tx(STATUS[status]?.label ?? status) : '—'}</td>
                     <td>{t.training_peptide === null ? '—' : t.training_peptide ? tx('yes') : tx('no')}</td>
-                    <td className="num">{sm ? (mode === 'prob' ? fmtProb(sm.mean) : fmtScore(sm.mean)) : t.state}</td>
+                    <td className="num">{sm ? (mode === 'prob' ? fmtProb(sm.mean) : fmtScore(sm.mean)) : tx(t.state)}</td>
                     <td className="num">{sm?.peak ?? '—'}</td>
                     <td>{t.analysis_id ? <Link to={`/analyses/${t.analysis_id}`}>{tx('Open tile')}{' '}{t.tile_index}</Link> : '—'}</td>
                   </tr>

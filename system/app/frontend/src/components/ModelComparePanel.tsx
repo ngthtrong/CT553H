@@ -52,7 +52,7 @@ export function ModelComparePanel({ analysisId, projectId, modelId, rerun }: { a
             {saved.data.items.map((x) => (
               <li key={x.comparison_id}>
                 <Link to={`/model-comparisons/${x.comparison_id}`}>{x.model_a} vs {x.model_b}</Link>
-                <span className="muted">{' '}{tx('· Spearman')}{' '}{x.spearman_raw === null ? 'not defined' : x.spearman_raw.toFixed(2)}{' '}{tx('· top 10 % Jaccard')}{' '}{x.top_k_jaccard === null ? '—' : x.top_k_jaccard.toFixed(2)}</span>
+                <span className="muted">{' '}{tx('· Spearman')}{' '}{x.spearman_raw === null ? tx('not defined') : x.spearman_raw.toFixed(2)}{' '}{tx('· top 10 % Jaccard')}{' '}{x.top_k_jaccard === null ? '—' : x.top_k_jaccard.toFixed(2)}</span>
               </li>
             ))}
           </ul>

@@ -13,6 +13,7 @@ import { DeleteConfirmation, DomainBadge } from '../components/workspace';
 import { fmtDateTime } from '../lib/format';
 import { useDocumentTitle } from '../lib/hooks';
 import { msg, tx } from '../i18n';
+import { warningLabel } from '../lib/serverText';
 
 const TABS_ID = 'project-tabs';
 type Tab = 'history' | 'jobs' | 'datasets' | 'agreement';
@@ -92,7 +93,7 @@ export function ProjectPage() {
       />
       <div {...tabPanelProps(TABS_ID, tab)}>
         {tab === 'history' && (analyses.isPending ? <Skeleton /> : analyses.isError ? <ErrorBanner error={analyses.error} /> : analyses.data.items.length === 0 ? ( 
-          <EmptyState title={tx('No saved analysis')} action={<Button variant="primary" onClick={() => navigate(`/new?project=${p.project_id}`)}>{tx('New analysis')}</Button>}>
+          <EmptyState title={tx('No saved analysis')} action={<Button onClick={() => navigate(`/new?project=${p.project_id}`)}>{tx('New analysis')}</Button>}>
             {tx('Results are saved only when you choose “Save to project”; a quick preview is not stored.')}
           </EmptyState>
         ) : (
@@ -105,15 +106,15 @@ export function ProjectPage() {
               { key: 'date', header: msg('Saved'), render: (a) => fmtDateTime(a.created_at), sortValue: (a) => a.created_at },
               { key: 'input', header: msg('Input'), render: (a) => <Link to={`/analyses/${a.analysis_id}`}>{tileLabel(a)}</Link>, sortValue: tileLabel },
               { key: 'domain', header: msg('Domain'), render: (a) => <DomainBadge status={a.domain_status} />, sortValue: (a) => a.domain_status },
-              { key: 'warnings', header: msg('Warnings'), render: (a) => (a.warning_codes.length ? a.warning_codes.join(', ').replaceAll('_', ' ').toLowerCase() : 'none') },
+              { key: 'warnings', header: msg('Warnings'), render: (a) => (a.warning_codes.length ? a.warning_codes.map(warningLabel).join(', ') : tx('none')) },
               { key: 'model', header: msg('Model'), render: (a) => <code>{a.model_id}</code> },
-              { key: 'origin', header: msg('Origin'), render: (a) => (a.job_id ? <Link to={`/jobs/${a.job_id}`}>{tx('job')}</Link> : a.parent_analysis_id ? 'run again' : 'saved') },
+              { key: 'origin', header: msg('Origin'), render: (a) => (a.job_id ? <Link to={`/jobs/${a.job_id}`}>{tx('job')}</Link> : a.parent_analysis_id ? tx('run again') : tx('saved')) },
               { key: 'id', header: msg('Run ID'), render: (a) => <span className="mono">{a.analysis_id.slice(0, 8)}</span> },
             ]}
           />
         ))}
         {tab === 'jobs' && (jobs.isPending ? <Skeleton /> : jobs.isError ? <ErrorBanner error={jobs.error} /> : jobs.data.items.length === 0 ? ( 
-          <EmptyState title={tx('No job')} action={<Button variant="primary" onClick={() => navigate(`/new?project=${p.project_id}&mode=batch`)}>{tx('Submit a batch')}</Button>}>
+          <EmptyState title={tx('No job')} action={<Button onClick={() => navigate(`/new?project=${p.project_id}&mode=batch`)}>{tx('Submit a batch')}</Button>}>
             {tx('Peptide batches and whole-protein scans run as jobs and continue after a restart.')}
           </EmptyState>
         ) : (
@@ -124,7 +125,7 @@ export function ProjectPage() {
             onRowClick={(j) => navigate(`/jobs/${j.job_id}`)}
             columns={[
               { key: 'date', header: msg('Submitted'), render: (j) => fmtDateTime(j.created_at), sortValue: (j) => j.created_at },
-              { key: 'mode', header: msg('Mode'), render: (j) => <Link to={`/jobs/${j.job_id}`}>{j.mode === 'protein' ? 'Whole protein' : 'Peptide batch'}</Link> },
+              { key: 'mode', header: msg('Mode'), render: (j) => <Link to={`/jobs/${j.job_id}`}>{j.mode === 'protein' ? tx('Whole protein') : tx('Peptide batch')}</Link> },
               { key: 'state', header: msg('Status'), render: (j) => <StatusPill status={j.state} />, sortValue: (j) => j.state },
               { key: 'done', header: msg('Succeeded'), render: (j) => `${j.counts.succeeded ?? 0} / ${j.total}`, numeric: true },
               { key: 'refused', header: msg('Refused / failed'), render: (j) => `${j.counts.refused ?? 0} / ${j.counts.failed ?? 0}`, numeric: true },
@@ -132,7 +133,7 @@ export function ProjectPage() {
           />
         ))}
         {tab === 'datasets' && (datasets.isPending ? <Skeleton /> : datasets.isError ? <ErrorBanner error={datasets.error} /> : datasets.data.items.length === 0 ? ( 
-          <EmptyState title={tx('No imported dataset')} action={<Button variant="primary" icon={FileUp} onClick={() => navigate(`/import?project=${p.project_id}`)}>{tx('Import a CSV/TSV')}</Button>}>
+          <EmptyState title={tx('No imported dataset')} action={<Button icon={FileUp} onClick={() => navigate(`/import?project=${p.project_id}`)}>{tx('Import a CSV/TSV')}</Button>}>
             {tx('Imported measurements are used only for comparison, never to retrain the model.')}
           </EmptyState>
         ) : (

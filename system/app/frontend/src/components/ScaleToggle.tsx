@@ -12,7 +12,7 @@ export function ScaleToggle({ mode, onChange, eventDefinition: rawEvent, hasSpre
   return (
     <fieldset className="row" style={{ border: 0, padding: 0, margin: 0 }}>
       <legend className="visually-hidden">{t('Quantity shown in the heatmap')}</legend>
-      <span className="matrix-toolbar__label" aria-hidden="true">View</span>
+      <span className="matrix-toolbar__label" aria-hidden="true">{t('View')}</span>
       <label>
         <input type="radio" name={name} checked={mode === 'prob'} onChange={() => onChange('prob')} /> {t('Probability')} {eventDefinition}
       </label>

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api/client';
 import type { Cell, StructureInfo, TileInfo } from '../api/types';
-import { probabilityColor, rawScoreColor } from '../lib/colors';
+import { OUTSIDE_TILE_GREY, probabilityColor, rawScoreColor, spreadColor } from '../lib/colors';
 import { footprint } from '../lib/footprint';
 import { ErrorBanner } from './ErrorBanner';
 import { Explain } from './Explain';
@@ -16,7 +16,6 @@ const PLDDT_BANDS: [number, string, string][] = [
   [50, '#ffdb13', msg('low (50–70)')],
   [0, '#ff7d45', msg('very low (<50)')],
 ];
-const OUTSIDE_TILE = '#d8dddb';
 
 export function plddtColor(b: number): string {
   for (const [min, colour] of PLDDT_BANDS) if (b >= min) return colour;
@@ -24,6 +23,21 @@ export function plddtColor(b: number): string {
 }
 
 export type StructureColouring = 'footprint' | 'plddt';
+
+/**
+ * The scale the model is painted with: the matrix's own scale and limit for the same mode, so a residue and the
+ * matrix rows above it never disagree. Seed spread takes the monochrome ramp, never PuOr (evidence rule: four
+ * quantities, four scale families). `ticks` are the three numbers printed under the colour bar.
+ */
+export function structureScale(cells: Cell[], mode: ScaleMode): { colour: (v: number) => string; ticks: [number, number, number] } {
+  if (mode === 'prob') return { colour: probabilityColor, ticks: [0, 0.5, 1] };
+  if (mode === 'spread') {
+    const limit = Math.max(0, ...cells.map((c) => c.score_seed_sd ?? 0));
+    return { colour: (v) => spreadColor(v, limit), ticks: [0, limit / 2, limit] };
+  }
+  const limit = Math.max(0, ...cells.map((c) => Math.abs(c.score_dpsi_raw)));
+  return { colour: (v) => rawScoreColor(v, limit), ticks: [-limit, 0, limit] };
+}
 
 /**
  * The colour of every residue of the protein: the footprint value inside the tile, a flat grey outside it.
@@ -35,12 +49,8 @@ export function residueColors(
   const out = new Map<number, string>();
   const start = tile.start_pos;
   if (typeof start !== 'number') return out;
-  const rows = footprint(cells, tile.sequence, mode);
-  const limit = Math.max(0, ...cells.map((c) => Math.abs(c.score_dpsi_raw)));
-  for (const r of rows) {
-    const colour = mode === 'prob' ? probabilityColor(r.mean) : rawScoreColor(r.mean, limit);
-    out.set(start + r.position - 1, colour);
-  }
+  const { colour } = structureScale(cells, mode);
+  for (const r of footprint(cells, tile.sequence, mode)) out.set(start + r.position - 1, colour(r.mean));
   return out;
 }
 
@@ -90,6 +100,12 @@ export function StructureViewer({ uniprotId, tile, cells, mode, selectedPosition
   });
 
   const colors = useMemo(() => residueColors(cells, tile, mode), [cells, tile, mode]);
+  // Evidence rule 1: a scale is shown with its legend and its limit. The bar is built from the same function as the
+  // residues, from the lowest tick to the highest.
+  const scale = useMemo(() => structureScale(cells, mode), [cells, mode]);
+  const [lo, , hi] = scale.ticks;
+  const stops = Array.from({ length: 11 }, (_, i) => scale.colour(lo + ((hi - lo) * i) / 10));
+  const tick = (v: number) => (mode === 'prob' ? String(v) : v.toFixed(2));
   const start = tile.start_pos ?? 0;
   const end = tile.end_pos ?? 0;
   const tileResidues = useMemo(
@@ -108,7 +124,7 @@ export function StructureViewer({ uniprotId, tile, cells, mode, selectedPosition
         const v = mol.createViewer(element, { backgroundAlpha: 0 });
         viewer.current = v;
         v.addModel(fileQ.data, 'cif');
-        v.setStyle({}, { cartoon: { color: OUTSIDE_TILE } });
+        v.setStyle({}, { cartoon: { color: OUTSIDE_TILE_GREY } });
         v.render();
         if (!cancelled) setReady(true);
       } catch (e) {
@@ -136,7 +152,7 @@ export function StructureViewer({ uniprotId, tile, cells, mode, selectedPosition
         v.setStyle({}, { cartoon: { colorfunc: (atom: { b?: number }) => plddtColor(atom?.b ?? 0) } });
       } else {
         v.setStyle({}, {
-          cartoon: { colorfunc: (atom: { resi?: number }) => colors.get(atom?.resi ?? -1) ?? OUTSIDE_TILE },
+          cartoon: { colorfunc: (atom: { resi?: number }) => colors.get(atom?.resi ?? -1) ?? OUTSIDE_TILE_GREY },
         });
       }
       if (selectedPosition !== null) {
@@ -242,6 +258,22 @@ export function StructureViewer({ uniprotId, tile, cells, mode, selectedPosition
                 </li>
               ))}
             </ul>
+          )}
+          {colouring === 'footprint' && (
+            <div className="structure-scale" data-testid="structure-scale">
+              <div
+                className="colorbar"
+                style={{ background: `linear-gradient(90deg, ${stops.join(', ')})` }}
+                role="img"
+                aria-label={mode === 'prob' ? t('Colour bar from probability 0 on the left to 1 on the right')
+                  : mode === 'spread' ? t('Colour bar of the seed spread from 0 on the left to {max} on the right', { max: hi.toFixed(2) })
+                    : t('Colour bar of the raw score from negative (orange) through 0 to positive (purple)')}
+              />
+              <div className="colorbar__ticks muted" aria-hidden="true">
+                {scale.ticks.map((v, i) => <span key={i}>{tick(v)}</span>)}
+              </div>
+              <p className="muted">{t('Each residue takes the mean over its substitutions, on the scale and limit of the matrix.')}</p>
+            </div>
           )}
           <p className="muted" data-testid="structure-provenance">
             <Explain

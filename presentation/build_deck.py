@@ -54,7 +54,7 @@ def load_numbers() -> None:
 def N(name: str) -> str:
     """Value of a thesis macro as plain text (thousand separators kept as commas)."""
     v = _NUM[name]
-    v = v.replace(r"\ensuremath{-}", "\u2212").replace(r"\,", ",").replace(r"\%", "%").replace("~", " ")
+    v = v.replace(r"\ensuremath{-}", "\u2212").replace("$-$", "\u2212").replace(r"\,", ",").replace(r"\%", "%").replace("~", " ")
     v = re.sub(r"\\ensuremath\{([^}]*)\}", r"\1", v).replace("{}", "")
     return v.strip()
 
@@ -312,18 +312,13 @@ REFS = [
     ("koren2018", "Koren, I., Timms, R. T., Kula, T., Xu, Q., Li, M. Z. & Elledge, S. J. (2018). The eukaryotic proteome is shaped by E3 ubiquitin ligases targeting C-terminal degrons. Cell 173(7):1622\u20131635.e14. doi:10.1016/j.cell.2018.04.028"),
     ("yen2008", "Yen, H.-C. S., Xu, Q., Chou, D. M., Zhao, Z. & Elledge, S. J. (2008). Global protein stability profiling in mammalian cells. Science 322(5903):918\u2013923. doi:10.1126/science.1160489"),
     ("zhang2023", "Zhang, Z. et al. (2023). Elucidation of E3 ubiquitin ligase specificity through proteome-wide internal degron mapping. Mol. Cell 83(18):3377\u20133392.e6. doi:10.1016/j.molcel.2023.08.022"),
-    ("matreyek2018", "Matreyek, K. A. et al. (2018). Multiplex assessment of protein variant abundance by massively parallel sequencing. Nat. Genet. 50(6):874\u2013882. doi:10.1038/s41588-018-0122-z"),
     ("bernett2024", "Bernett, J., Blumenthal, D. B., Grimm, D. G., Haselbeck, F., Joeres, R., Kalinina, O. V. & List, M. (2024). Guiding questions to avoid data leakage in biological machine learning applications. Nat. Methods 21(8):1444\u20131453. doi:10.1038/s41592-024-02362-y"),
     ("steinegger2017", "Steinegger, M. & S\u00f6ding, J. (2017). MMseqs2 enables sensitive protein sequence searching for the analysis of massive data sets. Nat. Biotechnol. 35(11):1026\u20131028. doi:10.1038/nbt.3988"),
     ("voutsinos2026", "Voutsinos, V. et al. (2026). A near-complete map of human cytosolic degrons and their relevance for disease. Sci. Adv. 12(6):eadz3483. doi:10.1126/sciadv.adz3483"),
-    ("larsen2025", "Larsen, F. B. et al. (2025). Comprehensive degron mapping in human transcription factors. bioRxiv preprint, v1. doi:10.1101/2025.05.16.654404"),
     ("zheng2024", "Zheng, M. et al. (2024). MetaDegron: multimodal feature-integrated protein language model for predicting E3 ligase targeted degrons. Brief. Bioinform. 25(6):bbae519. doi:10.1093/bib/bbae519"),
-    ("degronopedia", "Szulc, N. A. et al. (2024). DEGRONOPEDIA: a web server for proteome-wide inspection of degrons. Nucleic Acids Res. 52(W1):W221\u2013W232. doi:10.1093/nar/gkae238"),
-    ("degronmd", "Xu, H., Hu, R. & Zhao, Z. (2023). DegronMD: leveraging evolutionary and structural features for deciphering protein-targeted degradation, mutations, and drug response to degrons. Mol. Biol. Evol. 40(12):msad253. doi:10.1093/molbev/msad253"),
     ("degformer", "Alpine2048 (2026). Degformer: transformer model for internal and C-terminal degron prediction. GitHub repository, commit 49ee52459967; code only, not peer-reviewed. github.com/Alpine2048/Degformer"),
     ("lin2023esm", "Lin, Z. et al. (2023). Evolutionary-scale prediction of atomic-level protein structure with a language model. Science 379(6637):1123\u20131130. doi:10.1126/science.ade2574"),
     ("hu2022lora", "Hu, E. J., Shen, Y., Wallis, P., Allen-Zhu, Z., Li, Y., Wang, S., Wang, L. & Chen, W. (2022). LoRA: low-rank adaptation of large language models. Int. Conf. Learn. Represent. (ICLR). openreview.net/forum?id=nZeVKeeFYf9"),
-    ("walsh2021", "Walsh, I. et al. (2021). DOME: recommendations for supervised machine learning validation in biology. Nat. Methods 18(10):1122\u20131127. doi:10.1038/s41592-021-01205-4"),
     ("hoerl1970", "Hoerl, A. E. & Kennard, R. W. (1970). Ridge regression: biased estimation for nonorthogonal problems. Technometrics 12(1):55\u201367. doi:10.1080/00401706.1970.10488634"),
     ("zhang2023data", "Zhang, Z., Sie, B., Chang, A., Leng, Y., Nardone, C. & Elledge, S. (2023). Data accompanying the proteome-wide internal degron mapping study. Mendeley Data, v2. doi:10.17632/32h94v2yv2.2"),
     ("uniprot2023", "The UniProt Consortium (2023). UniProt: the Universal Protein Knowledgebase in 2023. Nucleic Acids Res. 51(D1):D523\u2013D531. doi:10.1093/nar/gkac1052"),
@@ -343,7 +338,9 @@ def cite(*keys: str) -> str:
 
 # --------------------------------------------------------------------------- slides
 NAVY = "1B3A6B"
-OVERVIEW_IMG = PRES / "assets" / "slides" / "training-overview-lanes.png"
+OVERVIEW_IMG = PRES / "assets" / "slides" / "training-overview-rail.png"
+GAP_IMG = PRES / "assets" / "slides" / "substitution-gap.png"
+NECESSITY_IMG = PRES / "assets" / "slides" / "necessity-combinatorial.png"
 
 
 def pill(d, s, x, y, w, h, text, fill=PALE, line=OUTLINE, color=INK, size=14, bold=False, dash=False, name="Pill"):
@@ -582,63 +579,61 @@ Nguồn: luận văn, Mở đầu §1.1 (From Proteins to Regulated Degradation;
 """)
 
     # ---------------------------------------------------------------- 4 why
-    s = d.slide("Experiments cannot cover every substitution")
-    cards = [
-        ("Experiments leave gaps",
-         f"A short-peptide assay can miss conformational motifs, modification-dependent signals and signals whose recognising factors are absent in the assayed cells {cite('zhang2023')}. "
-         f"VAMP-seq measured 7,801 variants of two proteins, PTEN and TPMT {cite('matreyek2018')}.", BLUE),
-        ("Candidates need ranking",
-         "A model that ranks substitutions could help choose which to test next. Here this is measured only as hit recovery in a retrospective replay, not as laboratory savings.", TEAL),
-        ("Scores can mislead",
-         f"Similar sequences in training and test data inflate performance estimates {cite('bernett2024')}, so evaluation keeps protein groups apart (MMseqs2 clusters {cite('steinegger2017')}) and states its limits.", ORANGE),
-    ]
-    cy = 1.3
-    for i, ((h, b, c), ch) in enumerate(zip(cards, (2.1, 1.6, 1.65))):
-        d.card(s, L, cy, 5.6, ch, h, b, head_color=c, hsize=18, bsize=14, name=f"Reason {i + 1}", hh=0.45)
-        cy += ch + 0.1
-    rx, rw = 6.8, 5.62
-    bottom = report_figure(d, s, "thesis-group-split.png", rx, 1.3, rw,
-                           "Thesis figure: a random split by cell leaks peptides and close homologues into the test set; protein-group folds keep each homology cluster on one side; "
-                           "uncertainty comes from resampling whole groups.",
-                           f"Thesis figure (Ch. 2): random split by cell against protein-group folds, and a group bootstrap for the intervals. After {cite('bernett2024')}; clusters by MMseqs2 {cite('steinegger2017')}.")
-    qy = max(bottom + 0.05, 4.8)
-    d.box(s, rx, qy, rw, 6.85 - qy, name="Question box")
-    d.text(s, rx + 0.15, qy + 0.07, rw - 0.3, 0.4, "Research question", size=16, color=BLUE, bold=True, name="Question label")
-    d.text(s, rx + 0.15, qy + 0.5, rw - 0.3, 6.85 - qy - 0.55,
-           "How well can a continuous substitution effect be predicted on one reporter endpoint, when label coverage, representation, head and adaptation are compared under protein-group-aware evaluation?",
-           size=14, name="Question text")
+    s = d.slide("Why this is necessary: substitutions outnumber what any assay can measure", size=26)
+    s.shapes.title.top, s.shapes.title.height = Inches(0.2), Inches(0.85)  # compact title: the illustration gets the space
+    # The two peptide counts are drawn into necessity-combinatorial.png by hand; fail loudly if the thesis moves.
+    for macro, drawn in (("nVthreeNPeptides", "235"), ("nTPeptides", "1,410")):
+        if N(macro) != drawn:
+            WARN.append(f"slide 4: necessity-combinatorial.png is drawn with {drawn}, but macro {macro} is now {N(macro)}; redraw it")
+    d.picture(s, NECESSITY_IMG, L, 1.1, W, 5.8,
+              "Left, a general argument: one 28-residue peptide has 28 positions, each with 19 possible substitutions, "
+              "so 532 single-residue cases exist for that one peptide alone, before multiplying by every other protein in the cell. "
+              "Right, a smaller inset of what this specific dataset actually measured: "
+              f"the {N('nVthreeNPeptides')} saturated peptides measured almost exhaustively, the {N('nTPeptides')} scanned peptides "
+              "with only one of nineteen substitutions measured per position, and everything else with none measured at all. "
+              "Bottom: for an unmeasured peptide, which substitution is worth trying first?")
     d.notes(s, """
-[0:40] Vì sao đề tài tồn tại. Thứ nhất, thí nghiệm dù lớn vẫn có khoảng trống: Zhang và cộng sự (2023) báo cáo thử nghiệm peptide ngắn có thể bỏ sót motif cấu hình, tín hiệu phụ thuộc biến đổi sau dịch mã và tín hiệu mà yếu tố nhận biết không có trong tế bào đang đo; VAMP-seq (Matreyek và cộng sự 2018) đo 7.801 biến thể của PTEN và TPMT, đồng thời ghi nhận những protein mà thử nghiệm không phù hợp.
-Thứ hai, mô hình có thể giúp xếp hạng các thay thế cần thử tiếp. Em nhấn mạnh: luận văn chỉ đo được mức thu hồi hit trong một đánh giá hồi cứu, không đo được tiết kiệm phòng thí nghiệm thực.
-Thứ ba, điểm số dễ bị thổi phồng khi dữ liệu huấn luyện và kiểm tra có trình tự giống nhau (Bernett và cộng sự 2024). Hình bên phải lấy nguyên từ báo cáo: chia ngẫu nhiên theo ô để lọt peptide và đồng đẳng sang tập kiểm tra, còn chia theo nhóm protein (cụm MMseqs2, Steinegger và Söding 2017) giữ mỗi cụm về một phía; khoảng tin cậy lấy mẫu lại theo nhóm.
-Câu hỏi nghiên cứu: dự đoán tốt đến đâu hiệu ứng liên tục của một thay thế trên một điểm cuối của thử nghiệm, khi so sánh độ phủ nhãn, biểu diễn, head và thích nghi dưới cùng một cách đánh giá.
-Nguồn: Mở đầu §1.1 (Mutation Measurements and Their Limits), §1.2; Ch.2 hình group-split; tài liệu [4]–[7].
+[0:40] Vì sao bài toán này cần được làm. Lần này mở bằng lập luận TỔNG QUÁT trước, số liệu của bộ dữ liệu đang dùng chỉ là bằng chứng minh hoạ đi sau, không phải toàn bộ luận điểm.
+Lập luận tổng quát (bên trái hình): với MỘT peptide 28 residue, mỗi vị trí có 19 cách đổi khác amino acid gốc, nên chỉ riêng một peptide đã có 28 × 19 = 532 trường hợp thay thế đơn có thể xảy ra. Nhân thêm với hàng nghìn protein khác trong tế bào, không gian các thay thế có thể là cực lớn. Đây là tính chất chung của MỌI sàng lọc đột biến, không riêng bộ dữ liệu của đề tài — nhấn mạnh điều này để hội đồng hiểu đây không phải vấn đề "dữ liệu của em bị thiếu" mà là giới hạn cố hữu của cách đo bằng thí nghiệm.
+Bằng chứng cụ thể (ô bên phải, nền xám nhạt — xem như một khung nhỏ hơn, phụ): ngay cả trong bộ dữ liệu tốt nhất hiện có cho bài toán này, mức đã đo cũng rất thưa. 235 peptide bão hoà (tập phát triển W) được đo gần hết 532 trường hợp; 1.410 peptide quét (nguồn giữ lại T) chỉ đo đúng 1 trong 19 cách đổi ở mỗi vị trí; phần còn lại — tuyệt đại đa số — chưa đo trường hợp nào.
+Điểm cần nhấn khi chuyển từ bên trái sang bên phải: khoảng trống không nằm ở việc đo chưa kỹ một peptide cụ thể, mà ở việc có quá ít peptide được đo đầy đủ — đo thêm vài trường hợp trên các peptide đã quét cũng không giải quyết được, vì bão hoà vốn sâu mà hẹp, và đo thí nghiệm không thể theo kịp quy mô tổ hợp.
+Câu hỏi nghiên cứu (dưới cùng hình): với một peptide chưa từng đo, thay thế nào đáng thử trước? Đó là chỗ đề tài bước vào — dự đoán bằng tính toán thay vì phải đo hết mọi trường hợp.
+Giới hạn phải nói kèm: việc xếp hạng chỉ được đo bằng mức thu hồi hit trong một replay hồi cứu cùng ngân sách (slide 13), không đo tiết kiệm phòng thí nghiệm thực; đề tài không suy luận lâm sàng.
+Nếu hội đồng hỏi quy mô proteome thật: repo CÓ đo (sàng peptidome 360.724 tile đo được trên 18.536 protein; 116.702 tile là degron ở PSI ≤ 3,0 — research/variant-coverage-2026-10-15), nhưng các số đó KHÔNG có trong quyển. Trả lời miệng và nói rõ đó là đo ngoài phạm vi quyển.
+Chuyện rò rỉ dữ liệu và chia fold theo nhóm protein không đặt ở slide này: xem slide 5 (thực hành đánh giá) và slide 6 (nguyên tắc khoá bài kiểm tra).
+Câu hỏi nghiên cứu bản đầy đủ nằm trong báo cáo: dự đoán tốt đến đâu hiệu ứng liên tục của một thay thế trên một điểm cuối của thử nghiệm, khi so sánh độ phủ nhãn, biểu diễn, head và thích nghi dưới cùng một cách đánh giá theo nhóm protein.
+Số liệu peptide trên hình (235, 1.410) lấy từ macro nVthreeNPeptides, nTPeptides của quyển; 532 = 28×19 là số học cố định, không phải macro.
+Nguồn: Mở đầu §1.1 (Mutation Measurements and Their Limits), §1.2; Ch.2 (dựng nhãn, tile 28 residue); Ch.4 §4.2; tài liệu [4] (Zhang và cộng sự 2023). Sơ đồ: presentation/assets/slides/necessity-combinatorial.png, vẽ trong Figma (file gxC1ZbIyZeAQnUre0Mxywc, node 10:2), tiếng Anh, font K2D.
 """)
 
     # ---------------------------------------------------------------- 5 prior work
     s = d.slide("Prior work: what exists, what is missing, what this thesis adds", size=26)
     tx, tw = L, 7.75
-    c1w, c2w = 3.95, tw - 3.95
-    d.text(s, tx, 1.2, c1w, 0.35, "Study (authors, year, topic)", size=15, color=MUTED, bold=True, name="Study heading")
-    d.text(s, tx + c1w + 0.1, 1.2, c2w - 0.1, 0.35, "What it provides", size=15, color=MUTED, bold=True, name="Provides heading")
+    c1w, c2w = 3.1, tw - 3.1
+    d.text(s, tx, 1.2, c1w, 0.35, "Study", size=15, color=MUTED, bold=True, name="Study heading")
+    d.text(s, tx + c1w + 0.1, 1.2, c2w - 0.1, 0.35, "What it provides, and why it is here", size=15, color=MUTED, bold=True, name="Provides heading")
+    # Five studies only: the label source, the nearest predictor of this task, a neighbouring task,
+    # the closest architecture, and the evaluation hazard this thesis designs against.
     studies = [
-        (f"Zhang et al. 2023 {cite('zhang2023')}", "Proteome-wide internal degron mapping", "GPS screen of internal degrons; the source of this thesis\u2019 labels."),
-        (f"Voutsinos et al. 2026 {cite('voutsinos2026')}", "Map of human cytosolic degrons", "Peptide screen and PAP, a CNN of peptide abundance; mutant\u2212WT score differences."),
-        (f"Larsen et al. 2025 {cite('larsen2025')}", "Degrons in transcription factors (preprint)", "Experimental degron map of transcription-factor peptides."),
-        (f"Zheng et al. 2024 {cite('zheng2024')}", "MetaDegron", "Predicts E3-targeted degrons from sequence and other features."),
-        (f"Szulc et al. 2024 {cite('degronopedia')}; Xu et al. 2023 {cite('degronmd')}", "DEGRONOPEDIA; DegronMD", "Web resources for degron prediction and annotation."),
-        (f"Alpine2048 2026 {cite('degformer')}", "Degformer (GitHub code)", "Transformer peptide predictor; public code, not a peer-reviewed article."),
-        (f"Lin et al. 2023 {cite('lin2023esm')}; Hu et al. 2022 {cite('hu2022lora')}", "ESM-2; LoRA", "Protein language-model features; adapting an encoder without retraining all its weights."),
-        (f"Walsh et al. 2021 {cite('walsh2021')}; Bernett et al. 2024 {cite('bernett2024')}", "DOME; data leakage in biological ML", "Reporting guidance; similar sequences across train and test inflate scores."),
+        (f"Zhang et al. 2023 {cite('zhang2023')}", "Label source \u00b7 proteome-wide internal degron map",
+         "GPS screen of internal degrons. This thesis takes its 28-residue tiles and PSI labels from here."),
+        (f"Voutsinos et al. 2026 {cite('voutsinos2026')}", "Nearest predictor \u00b7 human cytosolic degron map, PAP",
+         "A CNN of peptide abundance, with variant effect read as mutant minus wild type."),
+        (f"Zheng et al. 2024 {cite('zheng2024')}", "Neighbouring task \u00b7 MetaDegron",
+         "Predicts which E3 ligase targets a degron, not how far one substitution moves PSI."),
+        (f"Alpine2048 2026 {cite('degformer')}", "Closest architecture \u00b7 Degformer, code only, not peer-reviewed",
+         "A transformer peptide predictor. Its released checkpoint already saw most of our cells."),
+        (f"Bernett et al. 2024 {cite('bernett2024')}", "Evaluation hazard \u00b7 data leakage in biological ML",
+         "Similar sequences on both sides of a split inflate scores. Hence folds by protein group here."),
     ]
-    rh, gap, y0 = 0.6, 0.05, 1.6
+    rh, gap, y0 = 0.935, 0.12, 1.6
     for i, (who, topic, what) in enumerate(studies):
         y = y0 + i * (rh + gap)
         d.box(s, tx, y, tw, rh, name=f"Study row {i + 1}")
         d.text(s, tx + 0.08, y + 0.02, c1w - 0.1, rh - 0.04,
-               [[(who, {"bold": True, "color": BLUE, "size": 12})], [(topic, {"color": MUTED, "size": 11})]],
-               size=12, space=0, anchor="middle", name=f"Study {i + 1}")
-        d.text(s, tx + c1w + 0.1, y + 0.02, c2w - 0.18, rh - 0.04, what, size=12, anchor="middle", name=f"Provides {i + 1}")
+               [[(who, {"bold": True, "color": BLUE, "size": 14})], [(topic, {"color": MUTED, "size": 11})]],
+               size=14, space=0, anchor="middle", name=f"Study {i + 1}")
+        d.text(s, tx + c1w + 0.1, y + 0.02, c2w - 0.18, rh - 0.04, what, size=13, anchor="middle", name=f"Provides {i + 1}")
     rx, rw = tx + tw + 0.2, W - tw - 0.2
     d.box(s, rx, 1.2, rw, 2.55, line=ORANGE, lw=1.4, name="Missing box")
     d.text(s, rx + 0.12, 1.25, rw - 0.24, 0.4, "Still missing", size=17, color=ORANGE, bold=True, name="Missing heading")
@@ -655,12 +650,20 @@ Nguồn: Mở đầu §1.1 (Mutation Measurements and Their Limits), §1.2; Ch.2
         "Protein-group folds, group-bootstrap intervals and a held-out source scored once; failed controls kept.",
     ], size=12, bullet=True, space=5, name="Thesis list")
     d.notes(s, """
-[1:15] Chuỗi lập luận: công trình trước làm được gì (cột trái, mỗi dòng ghi tác giả, năm và đề tài; trích dẫn đầy đủ ở phần References), còn thiếu gì, đề tài làm gì.
-Bản đồ thực nghiệm: Zhang và cộng sự 2023 (lập bản đồ degron nội tại trên toàn proteome bằng GPS, là nguồn nhãn của đề tài), Voutsinos và cộng sự 2026 (bản đồ degron của protein bào tương), Larsen và cộng sự 2025 (degron của yếu tố phiên mã, bản preprint). PAP, trong Voutsinos và cộng sự 2026, dự đoán độ phong phú peptide bằng CNN và dùng hiệu số mutant trừ WT để xét tác động biến thể. MetaDegron (Zheng và cộng sự 2024) dự đoán degron theo E3; DEGRONOPEDIA (Szulc và cộng sự 2024) và DegronMD (Xu và cộng sự 2023) là tài nguyên dự đoán và chú giải; Degformer là mã nguồn công khai trên GitHub (Alpine2048, 2026), không phải bài báo bình duyệt. Em không nói các công trình này chưa từng dự đoán tác động biến thể.
-Về mô hình và đánh giá: ESM-2 (Lin và cộng sự 2023) và LoRA (Hu và cộng sự 2022) đã có, nhưng chưa nghiên cứu nào nhắm vào điểm cuối reporter này; hướng dẫn báo cáo DOME (Walsh và cộng sự 2021) và bằng chứng rằng trình tự giống nhau làm điểm số lạc quan (Bernett và cộng sự 2024) là hướng dẫn chung.
+[1:15] Chuỗi lập luận: công trình trước làm được gì, còn thiếu gì, đề tài làm gì. Slide chỉ giữ NĂM nghiên cứu, mỗi dòng đúng một vai trò, đọc từ trên xuống.
+1. Zhang và cộng sự 2023 — nguồn nhãn. Sàng GPS degron nội tại trên toàn proteome; tile 28 residue và giá trị PSI của đề tài lấy từ đây. Không có dòng này thì không có bài toán.
+2. Voutsinos và cộng sự 2026 — mô hình dự đoán gần nhất. PAP là CNN dự đoán độ phong phú peptide, xét tác động biến thể bằng hiệu mutant trừ WT. Đây là đối thủ trực tiếp, và slide dự phòng có số đo: ridge thắng ΔPAP đóng băng trên benchmark giới hạn.
+3. Zheng và cộng sự 2024, MetaDegron — bài toán lân cận. Dự đoán E3 ligase nào nhắm vào degron, không phải một thay thế làm PSI dịch bao nhiêu. Để ở đây để nói rõ: có mô hình dự đoán degron, nhưng câu hỏi khác.
+4. Degformer (Alpine2048, 2026) — kiến trúc gần nhất. Transformer dự đoán peptide. Checkpoint công bố đã thấy phần lớn ô của mình trong tệp huấn luyện của nó, nên điểm cao của nó không phải ngoài mẫu; chi tiết ở slide dự phòng.
+5. Bernett và cộng sự 2024 — rủi ro đánh giá. Trình tự giống nhau ở hai phía của phép chia làm điểm số lạc quan. Đây là lý do fold chia theo nhóm protein, không chia theo ô.
 Điểm còn thiếu: điểm cuối và tập dữ liệu khác nhau nên điểm báo cáo không đặt trên cùng một nền; chưa có so sánh ghép cặp LoRA với bản đóng băng trên điểm cuối này; với điểm cuối này cần một thiết kế đánh giá cụ thể: chia theo nhóm protein, đối chứng ghép cặp, tập kiểm tra không bị đụng tới.
-Lưu ý: kết hợp pLM với CNN tự nó không phải đóng góp mới; luận văn nói rõ điều này.
-Nguồn: Mở đầu §1.2 (What Existing Studies Establish; Variant Effects, Shared Data and Evaluation Practice); tài liệu [4], [6], [8]–[16].
+Nếu hội đồng hỏi "sao không có X?" — slide cố ý thu từ tám dòng còn năm, mỗi dòng một vai trò; những công trình sau vẫn ở trong quyển, chỉ không lên slide:
+- Larsen và cộng sự 2025 (degron của yếu tố phiên mã, preprint): bản đồ thực nghiệm thứ ba, và quyển xếp nó là nguồn chỉ dùng cho nghiên cứu, KHÔNG nhập tự động vào train (Ch.3 bảng nguồn). Nói rõ như vậy nếu được hỏi, đừng để hiểu là nguồn nhãn.
+- DEGRONOPEDIA (Szulc và cộng sự 2024) và DegronMD (Xu và cộng sự 2023): tài nguyên web chú giải và dự đoán degron, không phải mô hình cho bài toán ΔPSI.
+- ESM-2 (Lin và cộng sự 2023) và LoRA (Hu và cộng sự 2022): là công cụ, không phải công trình về bài toán này; chúng xuất hiện ở slide 6 nơi đề xuất phương pháp.
+- DOME (Walsh và cộng sự 2021): hướng dẫn báo cáo chung; quyển có bảng DOME đầy đủ ở Ch.3. Slide giữ Bernett vì đó là bằng chứng trực tiếp cho cách chia fold.
+Lưu ý: kết hợp pLM với CNN tự nó không phải đóng góp mới; luận văn nói rõ điều này. Em cũng không nói các công trình trên chưa từng dự đoán tác động biến thể.
+Nguồn: Mở đầu §1.2 (What Existing Studies Establish; Variant Effects, Shared Data and Evaluation Practice); Ch.3 bảng nguồn dữ liệu; Phụ lục B (audit MetaDegron).
 """)
 
     # ---------------------------------------------------------------- 6 proposal
@@ -708,16 +711,18 @@ Nguồn: Mở đầu §1.2 (Research Questions), Ch.3 §3.1; tài liệu [4], [7
     s = d.slide("Methodology: the whole training pipeline in three parts", size=26)
     s.shapes.title.top, s.shapes.title.height = Inches(0.2), Inches(0.85)  # compact title, as on slides 8-10
     d.picture(s, OVERVIEW_IMG, L, 1.1, W, 5.8,
-              "Training pipeline in three parts. a: public GPS assay, read counts to PSI, the delta PSI label, protein groups and splits into held-out T and development W. "
-              "b: nested development on W with seeds and outer folds, frozen-feature and matched-adaptation recipes, refit and out-of-fold predictions. "
-              "c: final training once on all of W: protocol locked first, refit, seed ensemble, three-class calibrator, final model, and T scored once.")
+              "Training pipeline on one rail, read left to right, with seven numbered stops in three parts. "
+              "a, data: public GPS assay, read counts to PSI, the delta PSI label, protein groups and outer folds. "
+              "b, development on W: nested cross-validation over seeds and outer folds, frozen-feature and matched-adaptation recipes, out-of-fold predictions. "
+              "c, final training: protocol locked first, refit on all of W, calibrated final model. "
+              "The held-out source T leaves the rail at stop four onto a dashed second rail below, never fits, selects or calibrates, and is scored once at the end.")
     d.notes(s, """
 [0:30] Toàn bộ quá trình huấn luyện gồm ba phần a, b, c; mỗi phần có một slide chi tiết sau đây.
 Phần a, dữ liệu: thử nghiệm GPS công khai của Zhang và cộng sự (2023), đổi số đếm đọc thành PSI rồi ΔPSI, gom nhóm protein và tách nguồn giữ lại T (nét đứt) khỏi tập phát triển W.
 Phần b, phát triển lồng nhau trên W: lặp theo seed 17, 29, 43 và năm fold ngoài; hai họ công thức (ridge trên đặc trưng đóng băng, và thích nghi ESM-2 35M có LoRA); refit rồi dự đoán ngoài fold cho mọi ô của W.
 Phần c, huấn luyện cuối, đúng một lần trên toàn bộ W: khoá giao thức trước, refit, gộp seed, bộ hiệu chuẩn ba lớp, model cuối; T (nét đứt) chỉ chấm một lần sau huấn luyện và không bao giờ vào việc fit, chọn hay hiệu chuẩn.
 Chữ trong hình tổng thể nhỏ khi chiếu; các chi tiết đọc trên ba slide sau.
-Nguồn: Ch.3 §3.1 (hình research pipeline, nested evaluation), Ch.4 §4.2. Sơ đồ: presentation/assets/slides/training-overview-lanes.{html,svg,png}, sinh bằng presentation/build_training_lanes.py.
+Nguồn: Ch.3 §3.1 (hình research pipeline, nested evaluation), Ch.4 §4.2. Sơ đồ: presentation/assets/slides/training-overview-rail.{html,svg,png}, sinh bằng presentation/build_training_overview_rail.py. Đọc theo đường ray từ trái sang phải, bảy chặng; T rẽ xuống ray nét đứt ở chặng 4.
 """)
 
     # ---------------------------------------------------------------- 8 phase 1
@@ -895,33 +900,6 @@ Chi phí là lý do LoRA-D không được thăng làm mặc định tích hợp
 Nguồn: Ch.3 §3.1 (From Research Model to Served Model), Ch.4 RQ5, paragraph "Why the better model is still not the served model", Kết luận; macro nCalBrierRaw/Platt, nRthreeLookupAuc, nTLatRidge/Lora/Ratio/Target, nAppLoraParityTests/Cuda.
 """)
 
-    # ---------------------------------------------------------------- 15 software result
-    s = d.slide("Software · tests pass locally, and the gaps are named")
-    cols15 = [(L, 2.6), (L + 2.75, 4.7)]
-    rows15 = [
-        ["Backend, local", f"{N('nAppCurPgLocalPassed')} pass on PostgreSQL 16, {N('nAppCurSqliteLocalPassed')} on SQLite; none fail"],
-        ["Backend, accounts", f"{N('nAppCurPgAccountsPassed')} pass on PostgreSQL 16"],
-        ["Interface", f"{N('nAppCurVitest')} unit cases; {N('nAppCurBrowserMock')} browser specifications with automated WCAG 2.1 AA checks"],
-        ["Real backend", f"{N('nAppCurRealLoraPassed')} pass with LoRA-D as default, {N('nAppCurRealRidgePassed')} with ridge as default at the public-host size"],
-        ["Contract and access", f"All {N('nAppOperations')} operations implemented; {N('nAppMatrixRoutes')} routes × {N('nAppMatrixActors')} actors tested"],
-        ["Defects", f"{N('nAppDefects')} fixed at first acceptance, {N('nAppSecFixedTotal')} more by the security review and the real-backend run"],
-    ]
-    grid(d, s, cols15, rows15, 1.65, 0.76, gap=0.08, size=14)
-    d.box(s, L + 7.65, 1.65, 3.85, 5.0, line=ORANGE, lw=1.4, name="Not covered box")
-    d.text(s, L + 7.8, 1.72, 3.55, 0.45, "Not covered", size=18, bold=True, color=ORANGE, name="Not covered heading")
-    d.text(s, L + 7.8, 2.2, 3.55, 4.4, [
-        "The public configuration is not deployed.",
-        "A real certificate, real e-mail and a restore of the encrypted backup were not exercised.",
-        "No screen-reader pass.",
-        "Response-time figures come from the first release on one machine.",
-        "LoRA-D latency is two orders of magnitude above the target.",
-    ], size=14, bullet=True, space=8, name="Not covered list")
-    d.notes(s, """
-[0:45] Kết quả phần mềm (chi tiết ở Ch.4 phần B của quyển báo cáo). Bộ kiểm thử backend của ứng dụng cuối cùng đạt 563 ca trên PostgreSQL 16 và 582 ca trên SQLite ở cấu hình local, 543 ca ở chế độ tài khoản, không ca nào lỗi; giao diện có 319 ca đơn vị và 50 đặc tả trình duyệt (kèm kiểm tra WCAG 2.1 AA tự động); bộ trình duyệt backend thật đạt 17 ca với LoRA-D là mặc định (một ca thời gian phản hồi được bỏ qua có chủ ý để không ghi đè số đo của ridge) và 18 ca với ridge là mặc định ở cỡ máy chủ công khai.
-Hợp đồng: cả 78 thao tác trên 64 đường dẫn đã cài; ma trận truy cập kiểm 79 route × 7 tác nhân. Nghiệm thu bản đầu sửa 8 lỗi; rà soát bảo mật và lượt chạy backend thật cho phần tài khoản sửa thêm 3 lỗi.
-Phần chưa bao phủ: cấu hình công khai chưa triển khai; chứng chỉ từ nhà phát hành thật, thư điện tử thật và khôi phục bản sao lưu mã hoá trên máy mới chưa thực hiện; chưa có lượt kiểm bằng trình đọc màn hình; số đo thời gian phản hồi lấy từ bản đầu trên một máy và chưa lặp lại cho ứng dụng cuối; độ trễ LoRA-D cao hơn mục tiêu hai bậc độ lớn. Nghiệm thu phần mềm không phải nghiệm thu khoa học.
-Nguồn: Ch.4 Part B (Software Acceptance, What the Acceptance Does Not Cover); macro nAppCur*, nAppOperations, nAppPaths, nAppMatrixRoutes/Actors, nAppDefects, nAppSecFixedTotal.
-""")
     # ---------------------------------------------------------------- 16 application overview
     s = d.slide("Application overview \u00b7 the Degron Footprint tool", size=28)
     s.shapes.title.top, s.shapes.title.height = Inches(0.2), Inches(0.85)
@@ -1011,7 +989,9 @@ Nguồn: Kết luận (Findings, Limitations and Challenges, Future Work).
             paras.append([(f"[{REF_NO[k]}]  ", {"bold": True, "color": BLUE}), (txt, {})])
         d.text(s, L, 1.2, W, 5.65, paras, size=12, space=6, name="Reference list")
         d.notes(s, "Danh sách tài liệu tham khảo, đánh số theo thứ tự xuất hiện đầu tiên trên slide; thông tin thư mục lấy từ report/bibliography/references.bib. "
-                   "Degformer là mã nguồn GitHub, Larsen và cộng sự 2025 là preprint chưa bình duyệt. Không cần đọc; dùng khi hội đồng hỏi nguồn của một khẳng định.")
+                   "Degformer là mã nguồn GitHub, chưa bình duyệt. Danh sách chỉ giữ tài liệu có trích trên slide, nên ngắn hơn thư mục của quyển: "
+                   "Larsen 2025, DEGRONOPEDIA, DegronMD và DOME nằm trong quyển nhưng không còn trên slide nào. "
+                   "Không cần đọc; dùng khi hội đồng hỏi nguồn của một khẳng định.")
 
     # ---------------------------------------------------------------- 20 thank you
     s = d.prs.slides.add_slide(d.layouts["Title Slide"])
@@ -1039,6 +1019,43 @@ Nguồn: Kết luận (Findings, Limitations and Challenges, Future Work).
     d.notes(s, """
 Em xin cảm ơn hội đồng và thầy hướng dẫn đã lắng nghe. Em sẵn sàng trả lời câu hỏi.
 Nếu cần quay lại nội dung: slide 17 (kết luận) và slide 11–13 (kết quả); nguồn của từng khẳng định ở slide 18–19.
+Slide dự phòng 21 (RQ2: chín pLM đóng băng và so sánh với ΔPAP, Degformer) chỉ mở khi hội đồng hỏi.
+""")
+
+    # ---------------------------------------------------------------- 21 backup: RQ2 representation
+    # The nine-checkpoint values are a table, not macros: read them from the generated thesis table (read only).
+    fam = []
+    for line in (ROOT / "report" / "assets" / "ch4" / "tab-campaign-family.tex").read_text(encoding="utf-8").splitlines():
+        m = re.match(r"\s*([^&\\]+?)\s*&\s*([\d.]+)\s*&\s*([\d.]+)\s*&\s*([\d.]+)\s*&\s*([\d.]+)\s*\\\\", line)
+        if m:
+            fam.append((m.group(1), m.group(4), m.group(5)))  # checkpoint, D only, D + W5
+    if len(fam) != 9:
+        raise ValueError(f"tab-campaign-family.tex: expected 9 checkpoints, parsed {len(fam)}")
+    best, worst = min(fam, key=lambda r: float(r[1])), max(fam, key=lambda r: float(r[1]))
+    w5_helps = sum(float(r[2]) < float(r[1]) for r in fam)
+    s = d.slide("Backup · Representation (RQ2): bigger frozen encoders and published predictors do not win", size=24)
+    s.shapes.title.top, s.shapes.title.height = Inches(0.2), Inches(0.85)
+    report_figure(d, s, "fig-campaign-family.png", L, 1.15, 6.95,
+                  "Report figure: frozen-feature ridge MAE in arm D for nine protein language model checkpoints (ESM-2 8M to 650M, ESM-1b, ESM-1v, ESM C, ProtT5, Ankh), "
+                  "each without and with W5 ordered context. The axis spans only 0.400 to 0.407 PSI; ESM-2 8M is lowest and larger ESM-2 models are higher.",
+                  f"Report figure (Ch. 4, RQ2): frozen pLM features + ridge, arm D, three-seed OOF ensembles on W. Circle: pLM only; square: pLM + W5. "
+                  f"The axis spans only 0.400–0.407 PSI; connectors are not confidence intervals.")
+    rx, rw = L + 6.95 + 0.2, W - 6.95 - 0.2
+    d.card(s, rx, 1.15, rw, 2.75, "Nine frozen pLMs (W, arm D)",
+           [f"MAE {best[1]} ({best[0]}) to {worst[1]} ({worst[0]}); larger ESM-2 is not better.",
+            f"W5 context lowers MAE for only {w5_helps} of 9; no interval excludes zero.",
+            f"Nested choice among 36 candidates: {N('nCampaignNested')}; LoRA-D: {N('nCampaignLoraD')}."],
+           head_color=BLUE, hsize=16, bsize=13, name="Family card", bullets=True, hh=0.42)
+    d.card(s, rx, 4.0, rw, 2.85, "Published predictors (AUROC)",
+           [f"{N('nNPep')}-peptide benchmark: ridge {N('nAucRidge')} vs frozen ΔPAP {cite('voutsinos2026')} {N('nAucDPAP')}: {N('nDRidgeDPAP')}, interval {N('nCIRidgeDPAP')}.",
+            f"Degformer checkpoint {cite('degformer')} {N('nAucDegOfficial')}, but {N('nOverlapPct')}% of the cells are in its training file.",
+            f"Same architecture retrained on our folds: {N('nAucDegArch')}, {N('nDDegArchRidge')} vs ridge."],
+           head_color=BLUE, hsize=16, bsize=13, name="Published card", bullets=True, hh=0.42)
+    d.notes(s, f"""
+[Dự phòng, chỉ mở khi hội đồng hỏi "sao không dùng pLM lớn hơn?" hoặc "so với PAP/Degformer thì sao?"]
+Trái: hình lấy nguyên từ báo cáo (Ch.4 RQ2, Nine-Checkpoint Frozen-Feature Comparison). Đặc trưng của chín pLM với encoder đóng băng, fit bằng ridge, arm D, bản trung bình ba seed ngoài fold trên W. Đây không phải mô hình LoRA. MAE chỉ từ {best[1]} ({best[0]}) đến {worst[1]} ({worst[0]}): trong họ ESM-2, model càng lớn sai số càng cao. Thêm ngữ cảnh W5 chỉ giảm MAE ở {w5_helps}/9 checkpoint (ESM C, ProtT5, Ankh) và không khoảng nào loại được 0. Lưu ý trục chỉ chạy 0,400–0,407 nên chênh lệch trông lớn hơn thực tế; cả họ chênh nhau nhỏ hơn nhiều so với lợi ích của LoRA ({N('nCampaignFrozenD')} → {N('nCampaignLoraD')}). Chọn lồng nhau trong 36 ứng viên đạt MAE {N('nCampaignNested')} (AUROC {N('nNestedAuroc')}), hay chọn ESM-2 8M và Ankh. Báo cáo không đưa ra kết luận ý nghĩa thống kê cho cả họ; so sánh giữa các runtime không tách được tác động của kích thước hay tiền huấn luyện. Không nói đây là lý do chọn ESM-2 35M cho LoRA: LoRA trên model lớn hơn chưa được thử.
+Phải: benchmark hạn chế {N('nNPep')} peptide trong {N('nNClu')} cụm, chỉ số AUROC vĩ mô. Ridge đạt {N('nAucRidge')}, cao hơn ΔPAP đóng băng (Voutsinos 2026) {N('nAucDPAP')}; hiệu {N('nDRidgeDPAP')}, khoảng bootstrap theo cụm {N('nCIRidgeDPAP')}. Checkpoint Degformer công bố đạt {N('nAucDegOfficial')} nhưng {N('nOverlapPct')}% ô đột biến có trình tự nằm sẵn trong tệp huấn luyện của nó, và WT của cả {N('nNPep')} peptide cũng vậy, nên không phải kết quả ngoài mẫu. Huấn luyện lại kiến trúc Degformer trên fold của luận văn chỉ đạt {N('nAucDegArch')}, thấp hơn ridge {N('nDDegArchRidge')} (khoảng {N('nCIDegArchRidge')}). Năm thiết kế lớn hơn (gated, FiLM, bilinear, cross-product ridge, Degformer huấn luyện lại) đều không thắng ridge theo tiêu chí ghi trước. Degformer là mã nguồn GitHub, chưa bình duyệt.
+Nguồn: Ch.4 RQ2 (Bảng tab-campaign-family, Hình fig-campaign-family, Bảng tab-g2, tab-e2; mục Published Degformer Checkpoint and Retrained Architecture); macro nCampaignNested, nNestedAuroc, nAucRidge, nAucDPAP, nDRidgeDPAP, nCIRidgeDPAP, nAucDegOfficial, nOverlapPct, nAucDegArch, nDDegArchRidge, nCIDegArchRidge.
 """)
 
     cp = d.prs.core_properties

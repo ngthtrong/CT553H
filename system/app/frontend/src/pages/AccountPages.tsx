@@ -10,6 +10,7 @@ import { homeForRole, rememberLanding, safeReturnPath, tokenFromHash, useMe, use
 import { fmtDateTime } from '../lib/format';
 import { useDocumentTitle } from '../lib/hooks';
 import { msg, tx, useT } from '../i18n';
+import { serverText } from '../lib/serverText';
 
 /**
  * Account screens of block D (UC-14, UC-15, FR-89). Used only when the server runs with DF_AUTH_MODE=accounts; in the
@@ -150,7 +151,7 @@ export function RegisterPage() {
     return (
       <AccountsOnly>
         <Card title={msg('Check your inbox')}>
-          <Banner tone="success" live title={tx('Registration received')}>{reg.data.message}</Banner>
+          <Banner tone="success" live title={tx('Registration received')}>{serverText(reg.data.message)}</Banner>
           <p>{t('Open the link in the message to confirm the address; then sign in. The link works once and expires.')}</p>
           <Link to="/sign-in">{t('Sign in')}</Link>
         </Card>
@@ -180,7 +181,7 @@ export function RegisterPage() {
           <Field label={msg('Repeat the password')} required error={errors.repeat}>
             {({ id, describedBy, invalid }) => <input id={id} name="repeat" type="password" autoComplete="new-password" value={repeat} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => setRepeat(e.target.value)} />}
           </Field>
-          <Field label={msg('Agreement')} required error={errors.agree}>
+          <Field label={msg('Consent')} required error={errors.agree}>
             {({ id, describedBy, invalid }) => (
               <label className="row" htmlFor={id}>
                 <input id={id} name="agree" type="checkbox" checked={agree} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => setAgree(e.target.checked)} />

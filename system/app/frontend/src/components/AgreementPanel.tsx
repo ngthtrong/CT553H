@@ -7,6 +7,7 @@ import { fmtDateTime } from '../lib/format';
 import { ErrorBanner } from './ErrorBanner';
 import { Banner, EmptyState, Skeleton } from './ui';
 import { tx } from '../i18n';
+import { serverText } from '../lib/serverText';
 
 type Point = AgreementSeries['points'][number];
 const W = 520, H = 180, M = { l: 52, r: 12, t: 12, b: 30 };
@@ -20,7 +21,7 @@ function Trend({ points, metric, label }: { points: Point[]; metric: 'mae' | 'sp
   const fy = y.tickFormat(5);
   return (
     <figure className="chart" data-testid={`agreement-${metric}`}>
-      <svg viewBox={`0 0 ${W} ${H}`} className="chart__svg" role="img" aria-label={`${label} of ${pts.length} comparisons in time order; flagged points are marked with a ring; the table lists the values.`}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="chart__svg" role="img" aria-label={tx('{label} of {n} comparisons in time order; flagged points are marked with a ring; the table lists the values.', { label, n: pts.length })}>
         <line x1={M.l} x2={W - M.r} y1={H - M.b} y2={H - M.b} className="chart-axis" />
         <line x1={M.l} x2={M.l} y1={M.t} y2={H - M.b} className="chart-axis" />
         {y.ticks(4).map((t) => <text key={t} x={M.l - 6} y={y(t) + 4} textAnchor="end" className="chart-tick">{fy(t)}</text>)}
@@ -35,7 +36,7 @@ function Trend({ points, metric, label }: { points: Point[]; metric: 'mae' | 'sp
         ))}
         <text x={12} y={(M.t + H - M.b) / 2} textAnchor="middle" transform={`rotate(-90 12 ${(M.t + H - M.b) / 2})`} className="chart-label">{label}</text>
       </svg>
-      <figcaption><strong>{label}</strong> per saved comparison, numbered in time order (table below). Ring = flagged.</figcaption>
+      <figcaption><strong>{label}</strong>{' '}{tx('per saved comparison, numbered in time order (table below). Ring = flagged.')}</figcaption>
     </figure>
   );
 }
@@ -49,12 +50,12 @@ export function AgreementPanel({ projectId }: { projectId: string }) {
   const shown = s.points.filter((p) => p.compatible);
   return (
     <div className="stack" data-testid="agreement-panel">
-      <Banner tone="info" title={tx('Comparison only, not an independent validation')}>{tx('Each point is a saved comparison of an analysis with imported measurements.')}{' '}{s.caveat}</Banner>
+      <Banner tone="info" title={tx('Comparison only, not an independent validation')}>{tx('Each point is a saved comparison of an analysis with imported measurements.')}{' '}{serverText(s.caveat)}</Banner>
       {shown.length === 0 ? (
         <EmptyState title={tx('No comparable comparison yet')}>{tx('Compare a saved analysis with a committed dataset whose endpoint is GPS ΔPSI (Comparison tab of an analysis).')}</EmptyState>
       ) : (
         <>
-          {s.flagged > 0 && <Banner tone="warn" title={tx(s.flagged > 1 ? '{n} comparisons clearly worse than earlier ones' : '{n} comparison clearly worse than earlier ones', { n: s.flagged })} testId="agreement-flags">{s.caveat}</Banner>}
+          {s.flagged > 0 && <Banner tone="warn" title={tx(s.flagged > 1 ? '{n} comparisons clearly worse than earlier ones' : '{n} comparison clearly worse than earlier ones', { n: s.flagged })} testId="agreement-flags">{serverText(s.caveat)}</Banner>}
           <div className="figs-row">
             <Trend points={shown} metric="mae" label={tx('MAE')} />
             <Trend points={shown} metric="spearman" label={tx('Spearman ρ')} />

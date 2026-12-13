@@ -93,16 +93,16 @@ export function ComparisonCharts({ rows, cells, compatible, units }: { rows: Com
   return (
     <div className="stack" data-testid="comparison-charts">
       <div className="chart-grid">
-        <Chart title={tx('Predicted against observed')} testId="chart-scatter" summary={`${n} matched substitutions; dashed line is equality.`}
-          caption={<>n = {n}. Predicted raw ΔPSI score (x) against the observed value in {units} (y); the dashed line is y = x.</>}>
-          <Axes x={xs} y={ys} xLabel="predicted raw ΔPSI" yLabel={`observed (${units})`} />
+        <Chart title={tx('Predicted against observed')} testId="chart-scatter" summary={tx('{n} matched substitutions; dashed line is equality.', { n })}
+          caption={tx('n = {n}. Predicted raw ΔPSI score (x) against the observed value in {units} (y); the dashed line is y = x.', { n, units })}>
+          <Axes x={xs} y={ys} xLabel={tx('predicted raw ΔPSI')} yLabel={tx('observed ({units})', { units })} />
           <line x1={xs(d0)} y1={ys(d0)} x2={xs(d1)} y2={ys(d1)} className="chart-ref" />
           {pairs.map((p) => <circle key={p.key} cx={xs(p.predicted)} cy={ys(p.observed)} r={3} className="chart-point" data-key={p.key} data-x={p.predicted} data-y={p.observed} />)}
         </Chart>
 
-        <Chart title={tx('Residuals')} testId="chart-residuals" summary={`Histogram of ${n} residuals, predicted minus observed.`}
+        <Chart title={tx('Residuals')} testId="chart-residuals" summary={tx('Histogram of {n} residuals, predicted minus observed.', { n })}
           caption={<>n = {n}{tx('. Predicted raw ΔPSI − observed,')}{' '}{hist.length}{' '}{tx('equal-width bins.')}</>}>
-          <Axes x={hx} y={hy} xLabel="residual (predicted − observed)" yLabel="count" />
+          <Axes x={hx} y={hy} xLabel={tx('residual (predicted − observed)')} yLabel={tx('count')} />
           {hist.map((b) => (
             <rect key={b.lo} x={hx(b.lo) + 0.5} y={hy(b.count)} width={Math.max(0, hx(b.hi) - hx(b.lo) - 1)} height={M.t + IH - hy(b.count)} className="chart-bar" data-count={b.count} />
           ))}
@@ -111,7 +111,7 @@ export function ComparisonCharts({ rows, cells, compatible, units }: { rows: Com
         <Chart title={tx('Bland–Altman')} testId="chart-bland-altman"
           summary={ba.sd === null ? tx('{n} pair; limits need two pairs.', { n }) : tx('Bias {b}, limits {lo} to {hi}.', { b: ba.meanDiff.toFixed(3), lo: ba.lower!.toFixed(3), hi: ba.upper!.toFixed(3) })}
           caption={<>n = {n}. {tx('Mean of the two values (x) against their difference (y); solid line bias {b}', { b: ba.meanDiff.toFixed(3) })}{ba.sd !== null ? <>, {tx('dashed lines 95 % limits of agreement {lo} to {hi} (± 1.96 SD)', { lo: ba.lower!.toFixed(3), hi: ba.upper!.toFixed(3) })}</> : ` ${tx('(limits need at least two pairs)')}`}.</>}>
-          <Axes x={bx} y={by} xLabel="mean of predicted and observed" yLabel="predicted − observed" />
+          <Axes x={bx} y={by} xLabel={tx('mean of predicted and observed')} yLabel={tx('predicted − observed')} />
           <line x1={M.l} x2={M.l + IW} y1={by(ba.meanDiff)} y2={by(ba.meanDiff)} className="chart-bias" />
           {ba.upper !== null && <line x1={M.l} x2={M.l + IW} y1={by(ba.upper)} y2={by(ba.upper)} className="chart-ref" />}
           {ba.lower !== null && <line x1={M.l} x2={M.l + IW} y1={by(ba.lower)} y2={by(ba.lower)} className="chart-ref" />}
@@ -120,7 +120,7 @@ export function ComparisonCharts({ rows, cells, compatible, units }: { rows: Com
 
         <Chart title={tx('Calibration')} testId="chart-calibration"
           summary={tx('{bins} probability bins over {n} substitutions; dashed diagonal is perfect calibration.', { bins: cal.length, n: nCal })}
-          caption={<>n = {nCal}. Mean calibrated P(ΔPSI ≥ {EVENT_THRESHOLD}) per bin (x) against the share of observed ΔPSI ≥ {EVENT_THRESHOLD} (y); point labels give n per bin. Few pairs make this curve unstable.</>}>
+          caption={tx('n = {n}. Mean calibrated P(ΔPSI ≥ {t}) per bin (x) against the share of observed ΔPSI ≥ {t} (y); point labels give n per bin. Few pairs make this curve unstable.', { n: nCal, t: EVENT_THRESHOLD })}>
           <Axes x={cx} y={cy} xLabel={tx('predicted P(ΔPSI ≥ {t})', { t: EVENT_THRESHOLD })} yLabel={tx('observed share ΔPSI ≥ {t}', { t: EVENT_THRESHOLD })} />
           <line x1={cx(0)} y1={cy(0)} x2={cx(1)} y2={cy(1)} className="chart-ref" />
           {cal.length > 1 && <polyline points={cal.map((b) => `${cx(b.meanProb)},${cy(b.observedRate)}`).join(' ')} className="chart-line" />}

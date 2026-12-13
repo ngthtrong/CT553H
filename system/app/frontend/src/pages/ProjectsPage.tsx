@@ -94,7 +94,7 @@ export function ProjectsPage() {
       )}
       {q.isError && <ErrorBanner error={q.error} onRetry={() => void q.refetch()} />}
       {q.isSuccess && q.data.items.length === 0 && !debounced && (
-        <EmptyState icon={FolderKanban} title={tx('No project yet')} action={<Button variant="primary" icon={FolderPlus} onClick={() => setOpen(true)}>{tx('Create the first project')}</Button>}>
+        <EmptyState icon={FolderKanban} title={tx('No project yet')} action={<Button icon={FolderPlus} onClick={() => setOpen(true)}>{tx('Create the first project')}</Button>}>
           {tx('A quick prediction does not need a project; saving, batch jobs and imports do.')}
         </EmptyState>
       )}
@@ -102,7 +102,7 @@ export function ProjectsPage() {
         <ul className="grid-cards" aria-label={tx('Projects')} data-testid="project-list" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
           {q.data.items.map((p) => (
             <li key={p.project_id} className="panel stack" style={{ gap: 'var(--space-2)' }}>
-              <h2 style={{ margin: 0, fontSize: '1.1rem' }}>
+              <h2 style={{ margin: 0, fontSize: 'var(--text-lg)' }}>
                 <Link to={`/projects/${p.project_id}`}>{p.name}</Link>
               </h2>
               {p.description && <p className="muted" style={{ margin: 0 }}>{p.description}</p>}

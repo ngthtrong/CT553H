@@ -10,6 +10,7 @@ import { fmtDateTime } from '../lib/format';
 import { msg, tx, useT } from '../i18n';
 import { ErrorBanner } from './ErrorBanner';
 import { Banner, Button, Field, Select } from './ui';
+import { serverText } from '../lib/serverText';
 
 export type ProjectRole = 'owner' | 'editor' | 'viewer' | 'local_operator';
 
@@ -107,7 +108,7 @@ export function MembersPanel({ projectId }: { projectId: string }) {
         <form ref={form} onSubmit={submit} noValidate className="stack panel" data-testid="invite-form">
           <h3>{t('Invite someone')}</h3>
           <p className="muted">{t('The person needs an account. They see the invitation on their account page and accept it there; the e-mail they get does not name the project.')}</p>
-          {invite.isSuccess && <Banner tone="success" live title={tx('Invitation sent')}>{invite.data.message}</Banner>}
+          {invite.isSuccess && <Banner tone="success" live title={tx('Invitation sent')}>{serverText(invite.data.message)}</Banner>}
           {invite.isError && !error && <ErrorBanner error={invite.error} />}
           <Field label={msg('E-mail address')} required error={error}>
             {({ id, describedBy, invalid }) => <input id={id} name="invite-email" type="email" value={email} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => setEmail(e.target.value)} />}

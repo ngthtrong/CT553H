@@ -37,6 +37,13 @@ export function diffColor(d: number, limit: number): string {
   return scaleDiverging(interpolateBrBG).domain([-m, 0, m]).clamp(true)(d);
 }
 
+/**
+ * Residues outside the scored tile in the 3D viewer. Not a theme token for the same reason as the scales above: the
+ * viewer paints in WebGL, where a CSS variable cannot reach, and the grey must read the same on screen and in print.
+ * The caption says in words that grey means outside the tile, so the colour is not the only carrier.
+ */
+export const OUTSIDE_TILE_GREY = '#d8dddb';
+
 /** Relative luminance of a CSS colour given as "rgb(r, g, b)" or "#rrggbb" (WCAG 2.1). */
 export function luminance(color: string): number {
   const rgb = parseColor(color);
