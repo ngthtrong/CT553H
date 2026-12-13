@@ -13,3 +13,11 @@ lại ở `presentation/` rồi sao chép lại.
 - Phông Inter trong ảnh khác Times của luận văn.
 
 Ba tệp `*-illustrated.png` là bản ngày 07/12, báo cáo không còn dùng.
+
+## Hình tổng quan đầu Chương 3 — 13/12/2026
+
+`training-overview-rail.png` là bản sao nguyên trạng của
+`presentation/assets/slides/training-overview-rail.png` (3700 × 1715 px, nguồn
+`presentation/build_training_overview_rail.py`), thêm vào đầu Chương 3 theo mục [7] của nhận xét GVHD
+ngày 13/12/2026. Hình TikZ `training-pipeline.tex` vẫn là bản chi tiết; hình này chỉ là bản đọc nhanh.
+Bước 1 dùng các hình vẽ Figma AI giống hình A; chú thích hình ghi rõ.

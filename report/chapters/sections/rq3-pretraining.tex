@@ -6,6 +6,8 @@ head it was tested with, on both populations. Pre-training on peptide-level abun
 different source endpoint does not help the model it was tested with. The two results concern
 specific source labels, representations and architectures; neither identifies a general transfer
 mechanism, and neither demonstrates transfer to an independent assay.
+On W, scanning pre-training moves the one-hot CNN from MAE \nVthreeCnnScratch{} to \nVthreeCnnTransfer{}
+(paired difference \nScanCnnDelta{}, interval \nScanCnnCI{}).
 
 \textbf{Populations.} Scanning-label pre-training is evaluated on the full-PSI population first and on
 the earlier restricted benchmark second; the tile-label control uses the restricted benchmark.

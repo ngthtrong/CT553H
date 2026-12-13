@@ -23,6 +23,9 @@ advance and the constant predictor. LoRA-D reaches MAE \nTLoraMae{}, against \nT
 matched frozen control, \nTWfiveMae{} for the locked W5-D ridge and \nTZeroMae{} for predicting no
 effect at all. Rank behaviour moves in the same direction: Spearman \nTLoraRho{} and positive-event
 AUROC \nTLoraAuc{}.
+Read together, the four predictors keep on T the order they have on W, and the margin of the
+adapted model over predicting no effect is the largest of the three models. The paragraphs below
+first test that margin, then show where it disappears.
 
 \begin{figure}[htbp]
   \centering

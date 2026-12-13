@@ -33,9 +33,10 @@
 % --- Signing and defence ----------------------------------------------------
 % Dotted date line used above signatures; replace once the date is known.
 \newcommand{\SigningDate}{\ThesisLocation, \ldots\ldots\ldots\ldots}
-% Defence (reporting) date fixed by the author: 15 December 2026. Committee: written by hand on the
-% signed copy, like the signing date above. If the names are known before printing, replace the dots
-% with them; the dotted form is the deliberate state, not an unfilled field.
+% Defence (reporting) date fixed by the author: 15 December 2026. Committee from the faculty schedule
+% resources/ListHoiDong_CNPM_Hk12627.pdf (decision 616/QD-CNTT&TT of 4 December 2026, row 9, 15h15,
+% meeting room 3/DI): (1) chair, (2) member, (3) secretary. Filled on 13 December 2026 at the author's
+% request; the signing date above is still written by hand.
 \newcommand{\DottedField}[1][3cm]{\makebox[#1]{\dotfill}}
 \newcommand{\DefenseDate}{December 15, 2026}
 % The revision-confirmation page is the faculty form signed AFTER the defence; printing it in a
@@ -44,9 +45,9 @@
 % printed on that page only.
 \newif\ifPostDefence
 \PostDefencetrue
-\newcommand{\CommitteeMemberOne}{\DottedField[7cm]}
-\newcommand{\CommitteeMemberTwo}{\DottedField[7cm]}
-\newcommand{\CommitteeMemberThree}{\DottedField[7cm]}
+\newcommand{\CommitteeMemberOne}{Cu Vinh Loc, Ph.D.}
+\newcommand{\CommitteeMemberTwo}{Nguyen Thanh Khoa, Ph.D.}
+\newcommand{\CommitteeMemberThree}{Ho Quang Thai, Ph.D.}
 % --- Institution (shared presentation resource) -----------------------------
 \newcommand{\UniversityName}{CAN THO UNIVERSITY}
 \newcommand{\CollegeName}{COLLEGE OF INFORMATION AND COMMUNICATION TECHNOLOGY}

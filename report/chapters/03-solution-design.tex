@@ -16,6 +16,28 @@ remains a development result, and nothing in this chapter changes the status rec
 Chapter~\ref{chap:evaluation}. The application also does not become evidence about biology; it makes
 the evidence boundaries of the model visible to its user.
 
+Figure~\ref{fig:research-overview} gives the research of Part~A on one page, as seven steps from the
+public assay to the final model, with the held-out source T kept apart until it is scored once.
+Steps 1--4 turn public reads into $\Delta$PSI labels and protein groups; step~5 trains the arms and
+models of the controlled comparisons out of fold on W; steps 6 and~7 lock, refit and calibrate the
+final model. Each claim of Chapter~\ref{chap:evaluation} is tied to one comparison of step~5 or to
+the single scoring of T (Figure~\ref{fig:experiment-design}). Section~\ref{sec:method-design} gives
+the same pipeline in detail.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{assets/figures/training-detail/training-overview-rail.png}
+  \caption[Overview of the research on one page]{Overview of the research on one page. (a)~Public GPS
+  reads become $\Delta$PSI labels for each substitution and are grouped by protein, which separates the
+  development set W from the held-out source T. (b)~Ridge and ESM-2 models are trained on arm~B (WT
+  PSI at most 4) or arm~D (full range) with three seeds and five outer folds, giving an out-of-fold
+  prediction for each cell of W. (c)~The protocol is locked, the final model is refitted on all of W
+  and calibrated, and T is scored once, for evaluation only; T had been examined in earlier analyses,
+  so this is a post-hoc transfer. The cell, sorter and sequencer drawings were generated with Figma AI
+  and are illustrative only; the rest is the author's schematic.}
+  \label{fig:research-overview}
+\end{figure}
+
 \addsec{Part A: Research Method Design}
 
 \input{chapters/sections/design-rationale}

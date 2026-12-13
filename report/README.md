@@ -19,7 +19,9 @@ Bản luận văn đang viết của **Nguyễn Thanh Trọng** (B2305615), GVHD
 
 Bản làm việc được tạo từ [template sạch](../reportTemplate/README.md), đã điền metadata và nội dung đề tài; không dùng thư mục template gốc để viết luận văn.
 
-**Trạng thái 02/12/2026e (mới nhất):** thêm Bảng 4.2 (các độ đo ở §4.1.2) và §4.7.3 "Where the Residual Sits and What the Seed Spread Says"
+**Trạng thái 13/12/2026 (mới nhất):** sửa theo nhận xét GVHD ngày 13/12 (mục 2, 3, 4, 6, 7, 9): điền hội đồng trên trang xác nhận, Bảng 4.1 ký hiệu đầu §4.2, số liệu trong câu Answer RQ1–RQ6, Bảng 4.31 tóm tắt kiểm thử đầu Part B, Hình 3.1 tổng quan một trang, câu dẫn ở §4.7. **228 trang**, 70 hình, 77 bảng, mọi kiểm tra 0 chặn. Biên bản: [report-validation-2026-12-13-advisor-review.md](report-validation-2026-12-13-advisor-review.md).
+
+*Trạng thái 02/12/2026e (lịch sử):* thêm Bảng 4.2 (các độ đo ở §4.1.2) và §4.7.3 "Where the Residual Sits and What the Seed Spread Says"
 (Hình 4.8, 4.9, Bảng 4.15) từ phân tích post-hoc [error-structure-2026-12-02](../research/error-structure-2026-12-02/README.md):
 bias theo vị trí/amino acid yếu (nhóm giải thích 0,6% tổng bình phương so với 0,5% kỳ vọng; chỉ có dự đoán thấp hơn ở giữa cửa sổ và Pro),
 phân bố Spearman theo peptide rộng (LoRA-D trung vị 0,53, 13 peptide dưới 0,2), seed spread chủ yếu theo cỡ dự đoán (riêng phần 0,08).

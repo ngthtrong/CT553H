@@ -25,6 +25,38 @@ to~\ref{sec:rq6} opens with a short answer and then gives the evidence for it, o
 development population and its primary metric first, and on the earlier restricted benchmark second. Evidence produced at different times is
 therefore reported together; Section~\ref{sec:design-rationale} explains why each comparison was
 designed, and which of them were specified before their experiment.
+The results use a small set of short labels for populations, training arms and models; Table~\ref{tab:notation}
+collects them in one place, repeating the entries of the glossary that this part relies on.
+
+\begin{table}[htbp]
+  \centering
+  \caption[Labels used in Part A]{Labels used in Part~A for populations, training arms and models, with the section that
+  defines or first uses each one. The same terms appear in the glossary.}
+  \label{tab:notation}
+  {\small\setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}Xl}
+    \toprule
+    Label & Meaning & Section \\ \midrule
+    \multicolumn{3}{@{}l}{\emph{Populations}} \\
+    Restricted benchmark & \nNPep{} saturation peptides in \nNClu{} clusters with WT PSI at most 3; scored by macro AUROC & \ref{sec:experiments} \\
+    W & Full-PSI development population: \nVthreeNPeptides{} peptides in \nVthreeNGroups{} protein groups; scored out of fold by peptide-macro MAE & \ref{sec:res-fullpsi} \\
+    T & Held-out same-laboratory source: \nTPeptides{} peptides in \nTGroups{} groups, scored once after the final refit; examined in earlier analyses, so a post-hoc transfer set & \ref{sec:transfer-refit} \\
+    \midrule
+    \multicolumn{3}{@{}l}{\emph{Training arms (upper bound on WT PSI of the training peptides)}} \\
+    Arm A / B / C & At most 3 / 4 / 5 & \ref{sec:rq1} \\
+    Arm D & The full WT-PSI range & \ref{sec:rq1} \\
+    Arm E & The full range, balanced by resampling over WT-PSI strata and peptides & \ref{sec:rq1} \\
+    \midrule
+    \multicolumn{3}{@{}l}{\emph{Models and predictions}} \\
+    W3 / W5 & Ordered context of $\pm3$ / $\pm5$ residues around the substituted position, a ridge feature block & \ref{sec:rq1} \\
+    W5-D & Ridge with the W5 context trained on arm D; the locked reference of the later comparisons & \ref{sec:rq1} \\
+    Frozen-B / Frozen-D & ESM-2 35M with its encoder frozen and a 64-unit head, trained on arm B / arm D & \ref{sec:rq4} \\
+    LoRA-B / LoRA-D & The same recipe with the encoder adapted by LoRA, trained on arm B / arm D & \ref{sec:rq4} \\
+    Zero predictor & Predicts no effect ($\Delta\mathrm{PSI}=0$) for every cell & \ref{sec:rq4} \\
+    OOF & Out-of-fold prediction, made for a group excluded from fitting & \ref{sec:experiments} \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
 
 \subsection{Data, Models and Protocol}
 
@@ -325,6 +357,33 @@ which is not an independent replication of the assay.
 % Internal traceability (not printed): residue-task-derisk-2026-10-15/ceiling.json
 
 \needspace{10\baselineskip}\addsec{Part B: Software Testing}
+Table~\ref{tab:partb-summary} gives the whole verification chain of the application on one page, from
+the use cases of Chapter~\ref{chap:problem} to the suites that executed their cases and what those suites
+reported; the sections after it give the plan, the cases and the measurements in detail. The access
+rules of the public configuration were checked exhaustively, as a matrix of \nAppMatrixRoutes{} routes
+against \nAppMatrixActors{} actors in which every cell is compared with the access table.
+
+\begin{table}[htbp]
+  \centering
+  \caption[Verification chain of the application at a glance]{Verification chain of the application at a glance,
+  from use cases to executed results. Counts come from the recorded runs of the final acceptance gate; the
+  last row states what was not executed.}
+  \label{tab:partb-summary}
+  {\small\setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.2cm}l}
+    \toprule
+    Link & What it contains & Result & Where \\ \midrule
+    Use cases & 19 use cases in four packages, specified in Chapter~\ref{chap:problem} & each traced to at least one requirement & Table~\ref{tab:app-trace} \\
+    Requirements & Active functional requirements, each naming the use cases it serves & each verified by at least one case & Table~\ref{tab:app-trace} \\
+    Test cases & Case groups per use case, with the dedicated suites that ran them & build stops if a use case has none & Table~\ref{tab:app-trace} \\
+    Backend suites & PostgreSQL and SQLite, local and accounts mode & \nAppCurPgLocalPassed{} and \nAppCurSqliteLocalPassed{} passed in local mode; none failed & Table~\ref{tab:app-tests} \\
+    Interface and browser & Unit cases; browser cases on a mock and on the real service & \nAppCurVitest{} of \nAppCurVitest{}; \nAppCurRealLoraPassed{} real-backend passes & Table~\ref{tab:app-tests} \\
+    Research parity & Application scores against the research implementation & all \nVerNChecks{} cases passed & Table~\ref{tab:verify} \\
+    Access control & \nAppMatrixRoutes{} routes $\times$ \nAppMatrixActors{} actors, plus \nAppAuthCases{} account and \nAppRbacCases{} access cases & every cell as specified; \nAppSecFixedTotal{} defects found and fixed & Section~\ref{sec:app-security-tests} \\
+    Not executed & Deployment on the intended public host & not run & Section~\ref{sec:app-evaluation} \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
 
 \section{Software Testing Plan}\label{sec:testplan}
 \subsection{Functions Under Test}

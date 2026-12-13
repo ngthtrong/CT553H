@@ -6,6 +6,8 @@ in both training arms, with adjusted paired intervals that keep the favourable d
 seed improves on its own control. The gain carries the largest recorded training cost of the
 campaign, and the per-tile cost of serving the adapted model is what keeps it out of the public
 configuration, which is sized for a small server (Section~\ref{sec:transfer-refit}).
+In arm~D the MAE falls from \nCampaignFrozenD{} for Frozen-D to \nCampaignLoraD{} for LoRA-D, and in
+arm~B from \nCampaignFrozenB{} to \nCampaignLoraB{}, with the same data, folds and seeds.
 
 \textbf{Population.} All results of this section use the full-PSI development population.
 

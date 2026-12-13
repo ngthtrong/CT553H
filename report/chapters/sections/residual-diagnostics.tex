@@ -1,5 +1,9 @@
 % Numbers: assets/ch4/build_progress_assets.py from the independent saved-OOF audit.
 \subsection{Residual Diagnostics and Difficult Cases}\label{sec:residual-diagnostics}
+\textbf{In short.} The adaptation gain is broad but not uniform: most peptides and protein groups
+improve, no single group produces it, and the errors that remain are largest in the cells with large
+measured effects. The rest of this subsection gives the counts behind each part of that statement.
+
 A new calculation directly from the saved OOF predictions examines where the matched adaptation
 helps and fails. These are post-hoc descriptive diagnostics on W, not new independent tests or
 subgroup significance claims. Figure~\ref{fig:progress-residuals} retains every peptide, including
@@ -8,6 +12,8 @@ The corresponding counts with lower MAE are \nProgressBPepBetter{} and \nProgres
 After averaging peptide differences within a protein group, B improves \nProgressBGrpBetter{}
 groups and worsens \nProgressBGrpWorse{}; D improves \nProgressDGrpBetter{} and worsens
 \nProgressDGrpWorse{}. Group counts describe a different weighting from peptide-macro MAE\@.
+Between about a fifth (arm~B) and a third (arm~D) of the peptides are therefore made worse by
+adaptation, so the average gain should not be read as a gain for every peptide.
 
 \begin{figure}[htbp]
   \centering
@@ -40,6 +46,8 @@ pair are retained in the accompanying audit with support counts. Their uneven su
 protein contexts prevent interpreting a high subgroup error as a causal residue-specific mechanism.
 
 \subsection{Predicted Scale and the Measurement Floor}\label{sec:regression-diagnostics}
+\textbf{In short.} The predicted effects are on the right scale but too compressed, and the error that
+remains is well above what the noise of the labels can explain, so it is error of the model.
 Two questions left open above can be answered from the same saved predictions without fitting any
 model: whether the predicted effects are on the right scale, and how much of the remaining error
 belongs to the labels rather than to the model. Both answers are post-hoc and descriptive.
@@ -106,6 +114,9 @@ well: among the \nCampaignGtFiveN{} peptides with WT PSI above 5 the measured me
 \nRegGtFivePredFrozenB{}.
 
 \subsection{Where the Residual Sits and What the Seed Spread Says}\label{sec:error-structure}
+\textbf{In short.} The residual has little structure by position or substituted amino acid, the
+quality of the ranking varies widely between peptides, and the seed spread is a weak flag for large
+predictions rather than an interval.
 The preceding diagnostics treat the residual as one population. Three further descriptions use the
 stored predictions of the four core recipes and no new fit; all are post hoc, and the intervals
 are 95\% group bootstrap intervals (\nStrBootstrap{} resamples).
