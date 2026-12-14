@@ -58,3 +58,5 @@ cd system/app && docker build -t degron-footprint/web:demo --target runtime ./fr
 - `lib.mjs` — bộ quay (khung hình từ CDP screencast, con trỏ giả, đoạn chờ được rút ngắn).
 - `setup.mjs` — tài khoản demo; mật khẩu ngẫu nhiên trong `.work/creds.json`.
 - `assemble.py` — ghép MP4, phụ đề, chapter.
+- `live-check.mjs` — không phải video: chuẩn bị dữ liệu và chạy thử luồng demo **trực tiếp** trên stack thật (`:8080`);
+  xem [../app/DEMO.md](../app/DEMO.md).

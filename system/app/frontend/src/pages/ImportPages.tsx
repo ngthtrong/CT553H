@@ -6,7 +6,7 @@ import { workspace } from '../api/client';
 import type { Dataset, ImportMetadata } from '../api/types';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { Banner, Button, Field, Select, Skeleton, StatusPill } from '../components/ui';
-import { DeleteConfirmation, ProjectPicker } from '../components/workspace';
+import { DeleteConfirmation, ProjectName, ProjectPicker } from '../components/workspace';
 import { fmtDateTime } from '../lib/format';
 import { useDocumentTitle } from '../lib/hooks';
 import { msg, tx } from '../i18n';
@@ -185,7 +185,7 @@ export function DatasetPage() {
   const d = q.data;
   return (
     <div className="stack">
-      <nav aria-label={tx('Breadcrumb')} className="muted"><Link to="/projects">{tx('Projects')}</Link> / <Link to={`/projects/${d.project_id}?tab=datasets`}>{tx('Project')}</Link>{' '}{tx('/ Dataset')}</nav>
+      <nav aria-label={tx('Breadcrumb')} className="muted"><Link to="/projects">{tx('Projects')}</Link> / <Link to={`/projects/${d.project_id}?tab=datasets`}><ProjectName id={d.project_id} /></Link>{' '}{tx('/ Dataset')}</nav>
       <div className="page-head">
         <div>
           <h1>{d.metadata.name}</h1>

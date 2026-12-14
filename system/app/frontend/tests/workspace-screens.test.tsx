@@ -77,6 +77,17 @@ describe('9.1 Projects', () => {
 });
 
 describe('9.2 Project workspace', () => {
+  it('names the project in the breadcrumb of a saved analysis and of a job, linking back to it', async () => {
+    const pid = seedProject('Crumb project');
+    const aid = api('POST', `/v1/projects/${pid}/analyses`, { request: { uniprot_id: 'A6NMZ7', tile_index: 28 } }).analysis_id as string;
+    const jid = api('POST', `/v1/projects/${pid}/jobs`, { mode: 'peptides', peptides: [{ input_id: 'a', sequence: REAL_TILE }] }).job_id as string;
+    for (const [path, href] of [[`/analyses/${aid}`, `/projects/${pid}`], [`/jobs/${jid}`, `/projects/${pid}?tab=jobs`]]) {
+      const { unmount } = renderApp(path);
+      const nav = await screen.findByRole('navigation', { name: 'Breadcrumb' });
+      expect(await within(nav).findByRole('link', { name: 'Crumb project' })).toHaveAttribute('href', href);
+      unmount();
+    }
+  });
   it('shows history rows from the summary and the jobs tab', async () => {
     const pid = seedProject();
     api('POST', `/v1/projects/${pid}/analyses`, { request: { uniprot_id: 'A6NMZ7', tile_index: 28 } });

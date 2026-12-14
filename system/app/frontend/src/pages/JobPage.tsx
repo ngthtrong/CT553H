@@ -7,7 +7,7 @@ import type { Job, JobItem } from '../api/types';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { ProteinFootprint } from '../components/ProteinFootprint';
 import { Banner, Button, IconButton, LiveRegion, ProgressBar, Skeleton, StatusPill } from '../components/ui';
-import { DomainBadge, DownloadButton } from '../components/workspace';
+import { DomainBadge, DownloadButton, ProjectName } from '../components/workspace';
 import { fmtDateTime } from '../lib/format';
 import { useDocumentTitle } from '../lib/hooks';
 import { fmtDuration } from '../lib/models';
@@ -172,7 +172,7 @@ export function JobPage() {
   const cfg = job.configuration_snapshot as { model_id?: string; calibrator?: string; gate_model_id?: string | null; override_domain?: boolean };
   return (
     <div className="stack">
-      <nav aria-label={tx('Breadcrumb')} className="muted"><Link to="/projects">{tx('Projects')}</Link> / <Link to={`/projects/${job.project_id}?tab=jobs`}>{tx('Project')}</Link>{' '}{tx('/ Job')}</nav>
+      <nav aria-label={tx('Breadcrumb')} className="muted"><Link to="/projects">{tx('Projects')}</Link> / <Link to={`/projects/${job.project_id}?tab=jobs`}><ProjectName id={job.project_id} /></Link>{' '}{tx('/ Job')}</nav>
       <div className="page-head">
         <div>
           <h1>{job.mode === 'protein' ? tx('Whole-protein job') : tx('Peptide batch job')}</h1>

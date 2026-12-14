@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { workspace } from '../api/client';
+import { ProjectName } from '../components/workspace';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { ModelComparisonView } from '../components/ModelComparisonView';
 import { Skeleton } from '../components/ui';
@@ -19,7 +20,7 @@ export function ModelComparisonPage() {
   const t = c.tile;
   return (
     <div className="stack">
-      <nav aria-label={tx('Breadcrumb')} className="muted"><Link to="/projects">{tx('Projects')}</Link> / <Link to={`/projects/${c.project_id}`}>{tx('Project')}</Link>{' '}{tx('/ Model comparison')}</nav>
+      <nav aria-label={tx('Breadcrumb')} className="muted"><Link to="/projects">{tx('Projects')}</Link> / <Link to={`/projects/${c.project_id}`}><ProjectName id={c.project_id} /></Link>{' '}{tx('/ Model comparison')}</nav>
       <div>
         <h1>{tx('Model comparison:')} {t.uniprot_id ? tx('{acc} tile {n}', { acc: t.uniprot_id, n: t.tile_index ?? '' }) : tx('typed tile')}</h1>
         <p><span className="seq" translate="no">{t.sequence}</span><br /><span className="muted">{tx('Saved')}{' '}{c.created_at ? fmtDateTime(c.created_at) : ''}</span></p>

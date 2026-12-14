@@ -199,6 +199,15 @@ export function ProjectPicker({ value, onChange, label }: { value: string; onCha
 }
 
 /** Domain status as text plus pattern hint, never colour alone (W-2). */
+/**
+ * The project step of a breadcrumb: the name of the project, read with the query of the project page (same key, so the
+ * cache is shared). While it loads, or when it cannot be read, the generic word "Project" stands in.
+ */
+export function ProjectName({ id }: { id: string }) {
+  const q = useQuery({ queryKey: ['project', id], queryFn: ({ signal }) => workspace.getProject(id, signal), retry: false, enabled: !!id });
+  return <>{q.data?.name || tx('Project')}</>;
+}
+
 export function DomainBadge({ status }: { status: DomainStatus }) {
   const s = STATUS[status];
   return (

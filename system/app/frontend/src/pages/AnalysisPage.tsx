@@ -10,7 +10,7 @@ import { CandidatesPanel } from '../components/CandidatesPanel';
 import { ResultView, type SnapshotAnnotations } from '../components/ResultView';
 import { SaveAnalysisDialog } from '../components/SaveAnalysisDialog';
 import { Banner, Skeleton, Tabs, tabPanelProps } from '../components/ui';
-import { DeleteConfirmation } from '../components/workspace';
+import { DeleteConfirmation, ProjectName } from '../components/workspace';
 import { fmtDateTime } from '../lib/format';
 import { useDocumentTitle } from '../lib/hooks';
 import { ResultHeader } from './ResultPage';
@@ -39,7 +39,7 @@ export function AnalysisPage() {
   const annotations = snap.annotations ?? {};
   return (
     <div className="stack">
-      <nav aria-label={tx('Breadcrumb')} className="muted"><Link to="/projects">{tx('Projects')}</Link> / <Link to={`/projects/${a.project_id}`}>{tx('Project')}</Link>{' '}{tx('/ Saved analysis')}</nav>
+      <nav aria-label={tx('Breadcrumb')} className="muted"><Link to="/projects">{tx('Projects')}</Link> / <Link to={`/projects/${a.project_id}`}><ProjectName id={a.project_id} /></Link>{' '}{tx('/ Saved analysis')}</nav>
       <div>
         <ResultHeader result={a.result} />
         <p className="muted">
