@@ -25,17 +25,17 @@ primary comparisons within this replay. LoRA-D yields \nPriorityExtraHits{} addi
 W5 under the same budget. These are known assay labels recovered by a retrospective selection
 policy, not new experimentally confirmed predictions.
 
-\begin{table}[htbp]
+The controls qualify the interpretation. Frozen-D reaches \nPrioFrozenPrec\% positive precision, and the descriptive LoRA-D-minus-Frozen-D difference is $\nPrioFrozenDelta{}$ percentage points with 95\% interval $\nPrioFrozenCI{}$. LoRA-B reaches \nPrioLoraBPrec\%, slightly above D, but D-minus-B has interval $\nPrioArmCI{}$ percentage points, so that comparison is inconclusive. The primary recipe is not changed after
+seeing this secondary result. All three individual LoRA-D seeds exceed W5-D in point estimate,
+but they share the same outer partition (Table~\ref{tab:priority-seeds}).
+
+\begin{table}[!htb]
   \centering
   \caption[Primary positive Precision@10 differences, in percentage points]{Primary positive Precision@10 differences, in percentage points.
   Paired protein-group bootstrap uses 5\,000 draws; 97.5\% intervals adjust the two primary contrasts.}
   \label{tab:priority-contrasts}
   \input{assets/ch4/tab-priority-contrasts}
 \end{table}
-
-The controls qualify the interpretation. Frozen-D reaches \nPrioFrozenPrec\% positive precision, and the descriptive LoRA-D-minus-Frozen-D difference is $\nPrioFrozenDelta{}$ percentage points with 95\% interval $\nPrioFrozenCI{}$. LoRA-B reaches \nPrioLoraBPrec\%, slightly above D, but D-minus-B has interval $\nPrioArmCI{}$ percentage points, so that comparison is inconclusive. The primary recipe is not changed after
-seeing this secondary result. All three individual LoRA-D seeds exceed W5-D in point estimate,
-but they share the same outer partition (Table~\ref{tab:priority-seeds}).
 
 \paragraph{Recall and the required number of selections.}
 Positive Recall@10 is \nPriorityLoraRecall\% for LoRA-D, compared with \nPrioRecallWfive\% for W5-D and \nPrioRecallRandom\% for random. Recall is averaged over the \nPrioRecallPeptides{} hit-containing peptides, so it is not the
@@ -51,7 +51,14 @@ LoRA-D positive precision is \nPrioLoraFive\% at five selections and \nPrioLoraT
 must not be read as fixed ten-mutation budgets (Table~\ref{tab:priority-budgets}).
 At the negative endpoint, LoRA-D precision is \nPriorityLoraNegativePrecision\%, with \nPrioNegLoraHits{} hits, versus \nPrioNegWfivePrec\% and \nPrioNegWfiveHits{} hits for W5-D\@; random has expected precision \nPrioNegRandomPrec\% and \nPrioNegRandomHits{} hits. The negative LoRA-D-minus-W5 difference is $\nPrioNegDelta{}$ percentage points, descriptive 95\% interval $\nPrioNegCI{}$. Positive and negative directions are reported separately.
 
-\begin{figure}[htbp]
+The positive gain is not uniform: the $(4,5]$ stratum has point precisions \nPrioStratumLora\% and \nPrioStratumWfive\%, whereas all \nPrioHighPeptides{} peptides above WT PSI 5 have no positive hit (Table~\ref{tab:priority-strata}).
+Observed fold-level positive differences favour LoRA-D, but fold/seed summaries are not
+independent studies. No exact score tie crosses any evaluated budget threshold, including all
+100 tie-seed sensitivity orders. The existing top-fraction helper and the hash-tie implementation
+therefore give the same precisions on the checked data; this is numerical agreement, not an
+independent benchmark.
+
+\begin{figure}[!htb]
   \centering
   \includegraphics[width=\textwidth]{assets/ch4/fig-priority-budget.pdf}
   \caption[Positive-hit budget curves from the stored OOF replay]{Positive-hit budget curves from the stored OOF replay. Budgets are capped by available
@@ -60,14 +67,6 @@ At the negative endpoint, LoRA-D precision is \nPriorityLoraNegativePrecision\%,
   conditional random-allocation variation from 2\,000 permutations, distinct from group uncertainty.}
   \label{fig:priority-budget}
 \end{figure}
-
-
-The positive gain is not uniform: the $(4,5]$ stratum has point precisions \nPrioStratumLora\% and \nPrioStratumWfive\%, whereas all \nPrioHighPeptides{} peptides above WT PSI 5 have no positive hit (Table~\ref{tab:priority-strata}).
-Observed fold-level positive differences favour LoRA-D, but fold/seed summaries are not
-independent studies. No exact score tie crosses any evaluated budget threshold, including all
-100 tie-seed sensitivity orders. The existing top-fraction helper and the hash-tie implementation
-therefore give the same precisions on the checked data; this is numerical agreement, not an
-independent benchmark.
 
 \paragraph{What the replay adds.}
 The result supplies a direct, same-candidate, equal-budget comparison with both random and a

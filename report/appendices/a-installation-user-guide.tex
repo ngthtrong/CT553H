@@ -82,44 +82,45 @@ datasets in each project; deleting a project first shows what depends on it.
 \textbf{2. Choose the input.} A single peptide gives a quick preview that is saved only on request;
 a peptide batch or a whole protein runs as a durable job. For a protein, search by gene symbol or
 accession and review the summary before submitting: length, number of windows, uncovered residues
-and the domain outcome (Figure~\ref{fig:guide-input}). For a single tile, choose it on the tile map,
+and the domain outcome (Figure~\ref{fig:guide-input}a). For a single tile, choose it on the tile map,
 where each window shows its domain status.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.66\textwidth]{assets/screenshots/03b-new-analysis-protein-detail.png}
-  \caption[Choosing a whole protein as input]{Choosing a whole protein as input (UC-04, UC-08). The summary shown before
-  submission includes the uncovered terminal residues and the domain outcome; the panel is cropped from the page. The time per tile shown for the
-  adapted model is the interface's own estimate on the computer used for the capture; the controlled
-  measurement is reported in Section~\ref{sec:app-evaluation}. Captured on a copy of the author's
-  data.}
+  \includegraphics[width=0.66\textwidth]{assets/screenshots/03b-new-analysis-protein-detail.png}\par
+  {\small (a)}\par\medskip
+  \includegraphics[width=0.66\textwidth]{assets/screenshots/10b-import-form-detail.png}\par
+  {\small (b)}
+  \caption[Choosing a whole protein and importing data]{Choosing a whole protein and importing data.
+  (a)~Choosing a whole protein as input (UC-04, UC-08): the summary shown before submission includes the
+  uncovered terminal residues and the domain outcome; the panel is cropped from the page. The time per
+  tile shown for the adapted model is the interface's own estimate on the computer used for the capture;
+  the controlled measurement is reported in Section~\ref{sec:app-evaluation}. (b)~Importing experimental
+  data (UC-09): the form requires assay, endpoint, units and source before a file is validated; the part
+  of the form below the source field is not shown. Captured on a copy of the author's data.}
   \label{fig:guide-input}
 \end{figure}
 
 \textbf{3. Read the result.} The effect matrix and its footprint track (Figure~\ref{fig:app-matrix})
 open below the domain banner and warnings; use the ranking, the shortlist and the top-$k$ panel to
 choose substitutions. With the ensemble model, the seed spread view shows how far its training seeds
-disagree on each cell (Figure~\ref{fig:guide-spread}). A whole-protein job reports progress per
+disagree on each cell (Figure~\ref{fig:guide-spread}a). A whole-protein job reports progress per
 window (Figure~\ref{fig:app-job}) and, once finished, shows the footprint along the protein as one
-lane per window (Figure~\ref{fig:guide-protein}).
+lane per window (Figure~\ref{fig:guide-spread}b).
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.60\textwidth]{assets/screenshots/05c-seed-spread.png}
-  \caption[Seed spread of the adapted model]{Seed spread of the adapted model (UC-01). The spread between the three
-  training seeds for each cell of the tile of Figure~\ref{fig:app-matrix}; it is neither a confidence
-  interval nor a prediction error. Captured on a copy of the author's data with the adapted model
-  serving.}
+  \includegraphics[width=0.60\textwidth]{assets/screenshots/05c-seed-spread.png}\par
+  {\small (a)}\par\medskip
+  \includegraphics[width=0.60\textwidth]{assets/screenshots/06b-protein-footprint.png}\par
+  {\small (b)}
+  \caption[Seed spread and the footprint along a protein]{Seed spread and the footprint along a protein.
+  (a)~Seed spread of the adapted model (UC-01): the spread between the three training seeds for each
+  cell of the tile of Figure~\ref{fig:app-matrix}; it is neither a confidence interval nor a prediction
+  error. (b)~Footprint along a protein (UC-08): the finished job of Figure~\ref{fig:app-job}, one lane
+  per window and never averaged across overlaps; dashed boxes are refused windows. Captured on a copy of
+  the author's data with the adapted model serving.}
   \label{fig:guide-spread}
-\end{figure}
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.60\textwidth]{assets/screenshots/06b-protein-footprint.png}
-  \caption[Footprint along a protein]{Footprint along a protein (UC-08). The finished job of
-  Figure~\ref{fig:app-job}, one lane per window and never averaged across overlaps; dashed boxes are
-  refused windows. Captured on a copy of the author's data with the adapted model serving.}
-  \label{fig:guide-protein}
 \end{figure}
 
 \textbf{4. Save and reopen.} A saved analysis is an immutable snapshot that reopens with the model,
@@ -131,18 +132,9 @@ classification and the statement that the information is not for diagnostic use.
 and under which licences.
 
 \textbf{6. Import and compare.} Import a CSV or TSV file with its assay, endpoint, units and source
-(Figure~\ref{fig:guide-import}), read the validation report and commit it explicitly. A committed
+(Figure~\ref{fig:guide-input}b), read the validation report and commit it explicitly. A committed
 dataset can then be compared with a saved analysis (Figure~\ref{fig:app-comparison}). Imported
 values never retrain the model, and a comparison is not independent validation.
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.66\textwidth]{assets/screenshots/10b-import-form-detail.png}
-  \caption[Importing experimental data]{Importing experimental data (UC-09). The import form requires assay, endpoint,
-  units and source before a file is validated; the part of the form below the source field is not shown.
-  Captured on a copy of the author's data.}
-  \label{fig:guide-import}
-\end{figure}
 
 \textbf{7. Export.} Each result, job and comparison exports as CSV or JSON with its model, hashes,
 sources, versions and the development-evidence label.

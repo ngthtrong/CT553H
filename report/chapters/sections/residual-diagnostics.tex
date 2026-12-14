@@ -52,7 +52,17 @@ Two questions left open above can be answered from the same saved predictions wi
 model: whether the predicted effects are on the right scale, and how much of the remaining error
 belongs to the labels rather than to the model. Both answers are post-hoc and descriptive.
 
-\begin{figure}[htbp]
+\paragraph{The predictions are under-dispersed rather than mis-scaled.}
+Fitting the measured effect on the predicted effect across all cells gives slope \nRegSlopeLoraD{}
+for LoRA-D with a 95\% protein-group interval \nRegSlopeCILoraD{}; \nRegSlopesWithOne{} of the four
+recipes have an interval containing one, and only frozen-B lies entirely below it
+(\nRegSlopeFrozenB{}, \nRegSlopeCIFrozenB{}). A prediction of a given size is therefore worth about
+that much on average. The predicted effects are nevertheless far less spread out than the measured
+ones, with standard deviation \nRegSdLoraD{} against \nRegMeasuredSd{}
+(Figure~\ref{fig:regression}a). The large predictions the model does make can be trusted; it makes
+too few of them.
+
+\begin{figure}[!htb]
   \centering
   \includegraphics[width=\textwidth]{assets/ch4/fig-regression.pdf}
   \caption[Predicted scale and the measurement floor of the endpoint]{Predicted scale and the measurement floor of the endpoint. (a) Measured against predicted
@@ -63,16 +73,6 @@ belongs to the labels rather than to the model. Both answers are post-hoc and de
   (235, 198 and 151 peptides). Descriptive diagnostics on stored predictions, not new tests.}
   \label{fig:regression}
 \end{figure}
-
-\paragraph{The predictions are under-dispersed rather than mis-scaled.}
-Fitting the measured effect on the predicted effect across all cells gives slope \nRegSlopeLoraD{}
-for LoRA-D with a 95\% protein-group interval \nRegSlopeCILoraD{}; \nRegSlopesWithOne{} of the four
-recipes have an interval containing one, and only frozen-B lies entirely below it
-(\nRegSlopeFrozenB{}, \nRegSlopeCIFrozenB{}). A prediction of a given size is therefore worth about
-that much on average. The predicted effects are nevertheless far less spread out than the measured
-ones, with standard deviation \nRegSdLoraD{} against \nRegMeasuredSd{}
-(Figure~\ref{fig:regression}a). The large predictions the model does make can be trusted; it makes
-too few of them.
 
 \paragraph{How much error belongs to the labels.}
 Each label averages two experimental halves, so their disagreement measures the noise of one half.
@@ -135,17 +135,6 @@ account for \nStrSsShare{}\% of the residual sum of squares against \nStrSsNull{
 any structure. The residual is therefore mostly cell-specific, not a bias that a position or
 amino-acid correction could remove.
 
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=\textwidth]{assets/ch4/fig-bias-map.pdf}
-  \caption[Mean signed error by position and substituted amino acid]{Mean signed error (prediction minus measurement) of LoRA-D by position and substituted
-  amino acid, shown relative to the overall bias of \nStrOverall{}, so orange means less underprediction
-  than average and purple more. Bars give the mean of each position (top) and each amino acid
-  (right). A dot marks a group whose group-bootstrap interval excludes the overall bias; no multiplicity
-  correction is made, and \nStrExclChance{} dots are expected by chance. Post-hoc description.}
-  \label{fig:bias-map}
-\end{figure}
-
 \paragraph{Spread of the peptide-level Spearman.}
 The mean within-peptide Spearman hides a wide distribution (Figure~\ref{fig:structure}a,
 Table~\ref{tab:structure}). The median of LoRA-D is \nStrMedianLoraD{}, with a quartile range of
@@ -166,6 +155,17 @@ prediction alone predicts the error better (\nStrMagLoraD{}). Holding the predic
 \nStrPartLoraD{} (interval \nStrPartCILoraD{}). The seeds share one outer partition, so the spread
 reflects training randomness and not uncertainty about the data. It is a useful flag for large
 predictions, not a calibrated interval.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\textwidth]{assets/ch4/fig-bias-map.pdf}
+  \caption[Mean signed error by position and substituted amino acid]{Mean signed error (prediction minus measurement) of LoRA-D by position and substituted
+  amino acid, shown relative to the overall bias of \nStrOverall{}, so orange means less underprediction
+  than average and purple more. Bars give the mean of each position (top) and each amino acid
+  (right). A dot marks a group whose group-bootstrap interval excludes the overall bias; no multiplicity
+  correction is made, and \nStrExclChance{} dots are expected by chance. Post-hoc description.}
+  \label{fig:bias-map}
+\end{figure}
 
 \begin{figure}[htbp]
   \centering

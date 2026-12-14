@@ -70,12 +70,20 @@ def words_by_page(pdf: Path) -> list[list[dict]]:
     pages: list[list[dict]] = []
     for page in root.iter(tag("page")):
         words = []
-        for word in page.iter(tag("word")):
-            words.append({
-                "x0": float(word.get("xMin")), "x1": float(word.get("xMax")),
-                "y0": float(word.get("yMin")), "y1": float(word.get("yMax")),
-                "text": (word.text or "").strip(),
-            })
+        # A landscape float page carries /Rotate 90, and pdftotext reports its words in the
+        # rotated frame (wider than tall). Map them back to the portrait frame of the A4 sheet,
+        # where the header, footer and margins are checked like any other page.
+        # pdftotext keeps the portrait page size but gives word boxes in the rotated frame, so a
+        # rotated page shows as words lying beyond the page width.
+        width, height = float(page.get("width", 0)), float(page.get("height", 0))
+        raw = [(float(w.get("xMin")), float(w.get("xMax")), float(w.get("yMin")),
+                float(w.get("yMax")), (w.text or "").strip()) for w in page.iter(tag("word"))]
+        rotated = any(x1 > width + 1.0 for _, x1, _, _, _ in raw)
+        for x0, x1, y0, y1, text in raw:
+            if rotated:                      # displayed (X, Y) -> portrait (Y, height - X)
+                x0, x1, y0, y1 = y0, y1, height - x1, height - x0
+            words.append({"x0": x0, "x1": x1, "y0": y0, "y1": y1,
+                          "text": text, "rotated": rotated})
         pages.append(words)
     return pages
 
@@ -193,8 +201,8 @@ def check_whitespace(variant: str, pdf: Path, pages: int, dpi: int) -> list[Issu
 def check_float_splits(variant: str, pages: list[list[dict]]) -> list[Issue]:
     issues: list[Issue] = []
     for number, words in enumerate(pages, start=1):
-        if number <= 2:
-            continue
+        if number <= 2 or any(w.get("rotated") for w in words):
+            continue                         # covers; a landscape float page holds no paragraph
         lines = lines_of(words)
         for before, after in zip(lines, lines[1:]):
             gap = after["y0"] - before["y1"]
@@ -223,14 +231,69 @@ def check_float_splits(variant: str, pages: list[list[dict]]) -> list[Issue]:
     return issues
 
 
+CAPTION_HEAD = re.compile(r"^(?:Figure|Table)$")
+BLOCK_GAP = 14.0                     # caption and table lines sit ~4 pt apart; a float ends at a wider gap
+
+
+def check_top_splits(variant: str, pages: list[list[dict]]) -> list[Issue]:
+    """A float set at the top of a page between the two halves of a paragraph.
+
+    The paragraph runs on from the previous page (its last body line is full and does not end a
+    sentence), and on this page a figure or table caption appears before the line that resumes
+    it. Reported as a warning: it is standard float placement, but the reader sees the float
+    inside the paragraph.
+    """
+    issues: list[Issue] = []
+    for number in range(3, len(pages) + 1):
+        words, prev = pages[number - 1], pages[number - 2]
+        if any(w.get("rotated") for w in words + prev):
+            continue
+        prev_lines = lines_of(prev)
+        if not prev_lines:
+            continue
+        last = prev_lines[-1]
+        tail = " ".join(last["words"])[-1:]
+        if last["x1"] < LINE_FULL or tail in ".!?:;”)":
+            continue
+        if " ".join(last["words"]).endswith("Continued on next page"):
+            continue                         # a long table running on, not a paragraph
+        lines = lines_of(words)
+        seen_caption, in_block, prev_y = False, False, None
+        for line in lines:
+            ws = line["words"]
+            head = ws[0]
+            gap = (line["y0"] - prev_y) if prev_y is not None else 99.0
+            prev_y = line["y1"]
+            # A caption carries "Figure 3.4." with a final period; an in-text reference does not.
+            # The bold label may be merged anywhere into the line, so search the whole line.
+            if any(CAPTION_HEAD.match(a) and re.match(r"^[0-9AB]+\.\d+\.$", b)
+                   for a, b in zip(ws, ws[1:])):
+                seen_caption, in_block = True, True
+                continue
+            if in_block and gap < BLOCK_GAP:   # rest of the caption, or the body of a table
+                continue
+            in_block = False
+            resumes = (line["x0"] < TEXT_LEFT + INDENT / 2 and len(ws) > 6
+                       and (head[:1].islower() or head[:1] in "(“"))
+            starts = line["x0"] >= TEXT_LEFT + INDENT / 2 and len(ws) > 6
+            if resumes or (starts and seen_caption):
+                if resumes and seen_caption:
+                    issues.append(Issue(
+                        "topsplit", variant, number,
+                        f"float between “{' '.join(last['words'][-6:])}” (p.{number - 1}) and "
+                        f"“{' '.join(ws[:6])}”", "warn"))
+                break
+    return issues
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="PDF layout checks (read-only)")
     parser.add_argument("--json", dest="json_out")
     parser.add_argument("--dpi", type=int, default=50)
     parser.add_argument("--check", action="append",
-                        choices=["margin", "whitespace", "floatsplit"])
+                        choices=["margin", "whitespace", "floatsplit", "topsplit"])
     args = parser.parse_args()
-    wanted = set(args.check or ["margin", "whitespace", "floatsplit"])
+    wanted = set(args.check or ["margin", "whitespace", "floatsplit", "topsplit"])
 
     issues: list[Issue] = []
     for variant, pdf in PDFS.items():
@@ -243,13 +306,16 @@ def main() -> int:
             issues += check_margins(variant, pages)
         if "floatsplit" in wanted:
             issues += check_float_splits(variant, pages)
+        if "topsplit" in wanted:
+            issues += check_top_splits(variant, pages)
         if "whitespace" in wanted:
             issues += check_whitespace(variant, pdf, len(pages), args.dpi)
 
     titles = {"margin": "Mực/chữ ngoài vùng văn bản (V-6)",
               "whitespace": "Khoảng trống lớn hơn 1/3 chiều cao vùng chữ (8.2)",
-              "floatsplit": "Float cắt ngang một đoạn văn (V-5)"}
-    for check in ("margin", "floatsplit", "whitespace"):
+              "floatsplit": "Float cắt ngang một đoạn văn (V-5)",
+              "topsplit": "Float đầu trang chen giữa đoạn văn chạy từ trang trước"}
+    for check in ("margin", "floatsplit", "topsplit", "whitespace"):
         group = [i for i in issues if i.check == check]
         print(f"\n=== {titles[check]}: {len(group)} ===")
         for issue in sorted(group, key=lambda i: (i.variant, i.page)):

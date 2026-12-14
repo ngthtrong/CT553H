@@ -23,15 +23,6 @@ advance. A partition is informative if fewer than half of the added cells are lo
 group with a test peptide. The gain is ``robust to granularity'' if every informative partition that differs
 from the reference has a bootstrap interval of the gain above zero and a positive gain in all three seeds.
 
-\begin{table}[htbp]
-  \centering
-  \caption[Gain of the relaxed threshold 4.0 (benchmark ridge) under different protein partitions]{Gain of the relaxed threshold 4.0 (benchmark ridge) under different protein partitions.
-  ``Groups'' counts the groups of the 91 benchmark and of all 176 peptides; ``Shared'' is the number
-  of added peptides in a group of a benchmark peptide; ``Excl.'' is the mean percentage of added
-  cells removed from training because their group contains a test peptide.}\label{tab:recluster}
-  \input{assets/ch4/tab-recluster}
-\end{table}
-
 The seven levels give only \nRcNDistinct{} distinct partitions (Table~\ref{tab:recluster}); 30\%
 identity with coverage 0.5 reproduces the reference grouping with different fold labels (gain
 \nRcFiftyD{} \nRcFiftyCI{}, the cov50 row of Table~\ref{tab:partcrobust}). Three partitions differ
@@ -46,6 +37,15 @@ coarsest partition still has \nRcCoarseGroups{} groups for the 91 benchmark pept
 \nRcCoarseExcl\% of the added cells are removed, and one test fold consists of a single group.
 Whether the gain survives a split by protein family is not known. Table~\ref{tab:newgroup} gives
 the cell counts of the benchmark peptides and of the added ones.
+
+\begin{table}[!htb]
+  \centering
+  \caption[Gain of the relaxed threshold 4.0 (benchmark ridge) under different protein partitions]{Gain of the relaxed threshold 4.0 (benchmark ridge) under different protein partitions.
+  ``Groups'' counts the groups of the 91 benchmark and of all 176 peptides; ``Shared'' is the number
+  of added peptides in a group of a benchmark peptide; ``Excl.'' is the mean percentage of added
+  cells removed from training because their group contains a test peptide.}\label{tab:recluster}
+  \input{assets/ch4/tab-recluster}
+\end{table}
 
 \begin{table}[htbp]
   \centering

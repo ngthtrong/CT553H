@@ -214,73 +214,20 @@ scope comparison with a curated motif resource, which overlaps this benchmark in
 peptides. They are kept because a result that did not help is still evidence, but none of them
 changes a claim made here.
 
-
 \input{chapters/sections/question-assessment}
 
-\subsection{What the Results Do Not Cover}
-Four boundaries of the evidence above follow from the design rather than from the measurements, and
-the future work of Part~3 addresses each. The evaluation uses no label source that took no part in
-any design decision: the one audited candidate did not pass its compatibility gate
-(Table~\ref{tab:koren}), and the held-out source route is locked to one prespecified recipe, so it
-cannot select among further encoders. Only the ridge, frozen and adapted recipes named in
-Section~\ref{sec:transfer-refit} have a final refit, a calibration lineage and an export; the other
-families are compared out of fold only. The ranking comparison uses one reference policy and random
-choice, with hit counts known only afterwards, so it measures retrospective recovery rather than
-prospective yield. Finally, separating the effect of the WT-PSI region from the effect of the protein
-would need peptide pairs of the same protein on both sides of the threshold, which this population
-does not supply (Section~\ref{sec:res-partb}).
-
 \subsection{Discussion}\label{sec:discussion}
-Table~\ref{tab:question-assessment} gives the short answer to each research question. This
-subsection discusses what those answers mean together, how they relate to earlier work and which
-threats qualify them.
-
-\paragraph{Coverage of the training labels (RQ1).} The most consistent gains in this thesis come from
-what the model is trained on rather than from how large it is. On the restricted benchmark, adding
-peptides just above the degron threshold raised the out-of-fold AUROC on unchanged test cells. The gain was not caused by an obvious collapse of the label, and it stayed above zero under every
-informative protein partition tried, including grouping by accession. On the full-PSI population,
-training the ridge reference on the whole stability range lowered its MAE from \nVthreeRidgeB{} to
-\nVthreeRidgeD{}. The gain is not proportional to the number of clusters, but the data cannot yet
-separate wider coverage from more clusters, and it is not uniform across WT-PSI strata.
-
-\paragraph{Representation and head (RQ2, RQ3).} A ridge regression on 180 one-hot and context
-features is a strong baseline. It is above the frozen $\Delta$PAP reference \citep{voutsinos2026}
-with an interval that excludes zero, and none of the five larger designs tried (the sigmoid-gated
-networks, FiLM, the bilinear form, the cross-product ridge and the retrained transformer
-architecture) beat it under the fixed criteria. Wider ordered context improves ridge on the original
-test, and on frozen ESM-2 features a convolutional head suggests a small advantage over its matched
-pointwise control (\nVthreeCnnDelta{} MAE, descriptive interval \nVthreeCnnCI{} without family-wide
-adjustment). These results do not turn the inconclusive
-architecture tests of the restricted benchmark into confirmations: larger frozen encoders do not
-rank consistently, and multiple kernel widths add little over one. Pre-training on labels from a
-different endpoint depends on the endpoint: scanning mutation labels help the convolutional model
-they were tested with, whereas peptide-level abundance labels made the tested network worse.
-
-\paragraph{Adaptation and its cost (RQ4).} Adapting the encoder with LoRA is the largest single
-improvement over a matched control: MAE falls from \nCampaignFrozenB{} to \nCampaignLoraB{} in arm~B
-and from \nCampaignFrozenD{} to \nCampaignLoraD{} in arm~D, and every seed improves on its own
-control. The improvement is measured against the same encoder with frozen weights, so it is
-attributable to adaptation rather than to the model family. It is also the most expensive result:
-on the recorded processor the adapted model needs \nTLatLora{}~s per tile against \nTLatRidge{}~ms for
-the calibrated ridge. Full fine-tuning was not evaluated and cannot be inferred from these results.
-
-\paragraph{Generalisation to a held-out source (RQ5).} Scored once on a previously examined
-same-laboratory set, the refitted adapted model lowers the error against both prespecified
-references (MAE \nTLoraMae{} against \nTFrozenMae{} and \nTWfiveMae{}). A test fixed in advance found that sequence similarity to the training peptides does not explain the gain within the narrow
-identity range available. The same evaluation shows where the advantage ends: among the most stable
-peptides, predicting no effect is better than the adapted model by \nTGtFiveDelta{} with adjusted
-interval \nTGtFiveCI{}, and the mechanism of that reversal is not resolved. The fixed ridge recipe,
-evaluated on the same set, ranks well but does not beat predicting no effect on average. Ranking and
-regression therefore have to be reported separately, and a favourable ranking does not establish
-accurate effect sizes.
-
-\paragraph{Calibration and decision utility (RQ6).} The results are in Sections~\ref{sec:res-calibration}, \ref{sec:campaign-calibration-transfer} and~\ref{sec:res-prioritization}. On the restricted benchmark, the score of the
-benchmark ridge can be turned into a probability that is better than both the raw score and a constant forecast (Brier score \nCalBrierPlatt{} against \nCalBrierRaw{} and \nCalBrierConst{}). The top 10\% of the substitutions of a peptide contain about four times more positive cells than a random choice.
-Calibration nevertheless remains locally biased, and the positive-event calibration error of the
-adapted model is worse than that of the ridge it beats on the Brier score. Under an equal selection
-budget the adapted model recovers more measured stabilising substitutions than the ridge reference
-(\nPriorityDeltaWfive{} percentage points, adjusted interval $\nPriorityWfiveCI{}$) and than random
-choice; this is the most direct evidence that the output can be acted on, but it is retrospective.
+Table~\ref{tab:question-assessment} gives the short answer to each research question, and each of
+Sections~\ref{sec:rq1} to~\ref{sec:rq6} opens with it and its numbers. Read together, the answers
+point one way. The most consistent gains come from what the model is trained on and how it is
+adapted, wider WT-PSI coverage and LoRA against a matched frozen control, rather than from a larger
+encoder or a more elaborate head: a ridge on 180 one-hot and context features stays a strong
+baseline that none of the five larger designs of the restricted benchmark beat. The adapted model is
+also the costliest result, at \nTLatLora{}~s per tile against \nTLatRidge{}~ms for the calibrated
+ridge, and full fine-tuning was not evaluated. Ranking and regression must be read separately: the
+fixed ridge ranks well on the held-out source without beating predicting no effect on average, and in
+the most stable peptides predicting no effect beats every recipe. The most direct evidence that the
+output can be acted on, the equal-budget replay, is retrospective.
 
 \paragraph{Relation to earlier work.} The data and endpoint are those of Zhang et al.~\citep{zhang2023}, whose
 saturation study motivated the question; this thesis adds a group-aware comparison of training
@@ -331,6 +278,14 @@ Section~\ref{sec:res-fullpsi}.
   \item \emph{Held-out source.} The set had been examined in earlier work, covers only R, A and S
         substitutions with replicate-1 labels from the same laboratory, and is therefore post-hoc
         transfer rather than independent validation.
+  \item \emph{Design boundaries.} No label source that took no part in any design decision is used:
+        the one audited candidate failed its compatibility gate (Table~\ref{tab:koren}), and the
+        held-out route is locked to prespecified recipes, so it cannot select among further encoders.
+        Only the ridge, frozen and adapted recipes of Section~\ref{sec:transfer-refit} have a final
+        refit, a calibration lineage and an export. The ranking comparison measures retrospective
+        recovery, not prospective yield. Separating the WT-PSI region from the protein would need
+        peptide pairs of one protein on both sides of the threshold, which this population does not
+        supply (Section~\ref{sec:res-partb}). The future work of Part~3 addresses each of these.
 \end{itemize}
 
 \subsection{Reproducibility of the Reported Results}
@@ -387,14 +342,12 @@ against \nAppMatrixActors{} actors in which every cell is compared with the acce
 
 \section{Software Testing Plan}\label{sec:testplan}
 \subsection{Functions Under Test}
-The target covers UC-01 to UC-19 of Chapter~\ref{chap:problem}. Functions include scoring, ranking
-and export; protein selection and annotations; model and reference evidence; batch and protein
-jobs; and experimental import and comparison. They also include persistent projects and history;
-model choice and comparison, reports and candidate lists; operation of the instance; and, in the
-public configuration, accounts, roles, sharing, quotas and the guest demonstration. The recorded CLI
-verification below covers numerical consistency for the original scoring and export path. The
-application suites were run for the first release and again, extended, for the final application; both are reported in Section~\ref{sec:app-evaluation}, and Table~\ref{tab:app-trace} traces each
-use case to the scenarios that verify it.
+The target covers UC-01 to UC-19 of Chapter~\ref{chap:problem}, in the local configuration and, for
+accounts, roles, sharing, quotas and the guest demonstration, in the public one
+(Table~\ref{tab:partb-summary}). The recorded CLI verification covers numerical consistency of the
+original scoring and export path; the application suites ran for the first release and again,
+extended, for the final application (Section~\ref{sec:app-evaluation}), and Table~\ref{tab:app-trace}
+traces each use case to the scenarios that verify it.
 \subsection{Approach}
 The application is a thin layer over a research model, so the main risk is that it computes something different from what was
 evaluated in Section~\ref{sec:experiments}. The approach is therefore \emph{back-to-back testing}: the serving path is compared with the
@@ -431,13 +384,11 @@ the scripts and are not stored in the repository.
 \subsection{Resources and Allocation}
 One tester, the author of the thesis, who is also the developer; there is no independent tester.
 \subsection{Communication Among Stakeholders}
-The project has one developer and tester, so no communication between test roles is needed. The results of
-each acceptance run are kept in a dated record, which is the material the supervisor reviews; a test
-that fails is reported there together with its fix, not only the final pass.
+One developer and tester, so no communication between test roles is needed. Each acceptance run is
+kept in a dated record for the supervisor, with failed tests and their fixes, not only the final pass.
 \subsection{Training}
-No training of testers was needed, because the author wrote and ran every test. The only training material for
-a user is the user guide of Appendix~\ref{app:installation}; whether it is sufficient for a researcher other
-than the author has not been tested (Section~\ref{sec:app-evaluation}).
+None for testers, as the author wrote and ran every test. For users, the guide of
+Appendix~\ref{app:installation}; its sufficiency for other researchers has not been tested.
 \subsection{Risks}
 \begin{itemize}
   \item Back-to-back tests show agreement with the research code, not that the science is right: an error shared by both paths (for example in the definition of the label) would not be found.
@@ -446,7 +397,6 @@ than the author has not been tested (Section~\ref{sec:app-evaluation}).
         whole-protein processing must still not hide unknown, borderline or out-of-domain tiles.
   \item User imports can mix endpoints or mis-map residues; validation and separate assay comparisons
         are required. Persistent jobs/history add crash recovery and file-cleanup risks.
-  \item The model was evaluated only on a development benchmark; no result in this chapter supports a claim of external validity.
   \item In the public configuration an access-control error would expose one account's work to
         another. Every route is therefore classified and tested against every actor, rather than
         tested by example.
@@ -516,15 +466,6 @@ schema is part of that suite. From the first release, the backend measured \nApp
 line coverage on the host, and the parity tests of the adapted model pass \nAppLoraParityTests{} of
 \nAppLoraParityTests{} in an environment with PyTorch.
 
-\begin{table}[htbp]
-  \centering
-  \caption[Executed test suites]{Executed test suites. Counts are the numbers reported by the test tools in the
-  recorded runs, not historical figures. ``Accounts mode'' runs every earlier case again with the
-  access layer active; ``fast selection'' omits the slow cases on the host.}
-  \label{tab:app-tests}
-  \input{assets/ch4/tab-app-tests}
-\end{table}
-
 \subsection{Input Validation, Interface and Response Time}
 Input validation is tested at three levels: unit tests for normalisation and the 28-residue rule,
 contract tests that reject malformed requests with coded errors, and fuzz tests over fields, query
@@ -535,8 +476,6 @@ upper case before checking its characters let a few non-ASCII letters pass as am
 conversion was restricted to ASCII letters. Formula-looking text in exported CSV is neutralised so
 that a spreadsheet cannot execute an imported string, and control characters in client-supplied text
 are refused before they reach storage.
-
-
 
 Interface behaviour is checked in three browsers at four viewport widths, with automated
 accessibility checks in both colour themes. These found real defects rather than confirming the
@@ -566,6 +505,15 @@ hide: it needs \nAppLoraLatPfive{}~s per tile at the 95th percentile (median \nA
 container image is \nAppImageLoraGb{}~GB against \nAppImageNpzMb{}~MB, and the API uses
 \nAppApiMemLora{}~MiB after loading it. It reproduces the research implementation exactly and agrees
 with the campaign runtime to within \nAppLoraParityCuda{}, so the obstacle is cost, not correctness.
+
+\begin{table}[!htb]
+  \centering
+  \caption[Executed test suites]{Executed test suites. Counts are the numbers reported by the test tools in the
+  recorded runs, not historical figures. ``Accounts mode'' runs every earlier case again with the
+  access layer active; ``fast selection'' omits the slow cases on the host.}
+  \label{tab:app-tests}
+  \input{assets/ch4/tab-app-tests}
+\end{table}
 
 \begin{table}[htbp]
   \centering

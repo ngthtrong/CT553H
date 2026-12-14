@@ -17,7 +17,6 @@ subsections use the locked same-laboratory set, and the external labels form a s
 
 \input{chapters/sections/residual-diagnostics}
 
-
 \subsection{Locked Transfer of the Fixed W5-D Recipe}\label{sec:campaign-transfer-locked}
 The locked transfer set contains \nTCells{} R/A/S substitutions across \nTPeptides{} peptides and \nTGroups{} protein
 groups, with no recorded group overlap with W or scanning development data. Only the fixed W5-D
@@ -26,7 +25,6 @@ predicting zero. The paired difference is \nCampaignTDelta{} with 95\% interval
 \nCampaignTCI{}, so the average regression advantage is not resolved. Positive AUROC is \nCampaignTAuc{} on \nTAucEligible{} eligible peptides and AP is \nTAp{}; negative AUROC is only \nTAucMinus{} on \nTAucMinusEligible{} eligible peptides. Regression, positive ranking and negative ranking therefore have different
 transfer behaviour.
 
-
 \begin{table}[htbp]
   \centering
   \caption[Locked W5-D transfer by WT PSI]{Locked W5-D transfer by WT PSI\@. $n$ counts peptides and $n_{+}$ counts peptides
@@ -34,7 +32,14 @@ transfer behaviour.
   \label{tab:campaign-transfer}
   \input{assets/ch4/tab-campaign-transfer}
 \end{table}
-\begin{figure}[htbp]
+The transfer failure is concentrated in high-WT-PSI peptides: above 5, W5-D MAE is \nTGtFiveModelMae{} versus \nTGtFiveZeroMae{} for zero (Table~\ref{tab:campaign-transfer}). Across T, the observed positive-cell rate is \nTPositiveRate{}, below mean predicted probability \nTPositiveMean{}. Although the three-class Brier score of \nTBrier{} beats the development-prior baseline of \nTBrierPrior{}, positive probabilities shift upward relative to
+the observed rate. T contains only R, A and S replacements (\nTCellsR{}, \nTCellsA{} and \nTCellsS{} cells), uses
+replicate-1 labels, and it carries the post-hoc boundary of Section~\ref{sec:res-fullpsi}; these
+results do not show clinical utility. They also say nothing about
+the adapted model, which was not part of this locked evaluation; Section~\ref{sec:transfer-refit}
+reports the separate refit that scored it on the same cohort.
+
+\begin{figure}[!htb]
   \centering
   \includegraphics[width=\textwidth]{assets/ch4/fig-campaign-calibration-transfer.pdf}
   \caption[Probability and transfer limitations]{Probability and transfer limitations. (a) Development OOF positive-event reliability,
@@ -44,15 +49,7 @@ transfer behaviour.
   \label{fig:campaign-calibration}
 \end{figure}
 
-The transfer failure is concentrated in high-WT-PSI peptides: above 5, W5-D MAE is \nTGtFiveModelMae{} versus \nTGtFiveZeroMae{} for zero (Table~\ref{tab:campaign-transfer}). Across T, the observed positive-cell rate is \nTPositiveRate{}, below mean predicted probability \nTPositiveMean{}. Although the three-class Brier score of \nTBrier{} beats the development-prior baseline of \nTBrierPrior{}, positive probabilities shift upward relative to
-the observed rate. T contains only R, A and S replacements (\nTCellsR{}, \nTCellsA{} and \nTCellsS{} cells), uses
-replicate-1 labels, and it carries the post-hoc boundary of Section~\ref{sec:res-fullpsi}; these
-results do not show clinical utility. They also say nothing about
-the adapted model, which was not part of this locked evaluation; Section~\ref{sec:transfer-refit}
-reports the separate refit that scored it on the same cohort.
-
 \input{chapters/sections/transfer-refit}
-
 
 \subsection{External GPS Labels: Koren et al.\ Table S4}\label{sec:res-koren}
 The saturation-mutagenesis tables of Koren et al.\ \citep{koren2018} use the same endpoint (PSI) and were audited as a possible source of additional training labels.
@@ -65,13 +62,6 @@ and the effects sit in the last one to three positions. Only \nKoMapped{} of the
 \nKoNewClusters{} new clusters, against the \nKoMinClusters{} required. As a diagnostic, not part of the gate, the agreement between Tables S3 and S4 on the \nKoNOverlap{} cells they share is low (Spearman \nKoSpearman{}), so S3
 is not used as a label source.
 
-\begin{table}[htbp]
-  \centering
-  \caption[Gate fixed in advance for merging the labels of Koren et al.\ (Table S4) into training]{Gate fixed in advance for merging the labels of Koren et al.\ (Table S4) into training}\label{tab:koren}
-  \input{assets/ch4/tab-koren}
-\end{table}
-
-
 By the consequence fixed in advance, these labels are \emph{not} merged into training, and the planned merging of external labels (P4) and the repeated learning curve on the enlarged set (P5) were
 therefore not run. The table remains a possible external test set for a C-terminal degron class; this was not done in the thesis and no number is reported for it.
 
@@ -83,6 +73,12 @@ of the restricted baseline's training domain, not per-mutation prediction accura
 and intrinsic WT PSI are different estimators, so applying the intrinsic threshold directly to
 screen PSI is invalid. The baseline service still requires the delivered gate adapter and its
 borderline state. A future full-PSI serving model would need its own domain and calibration policy.
+
+\begin{table}[!htb]
+  \centering
+  \caption[Gate fixed in advance for merging the labels of Koren et al.\ (Table S4) into training]{Gate fixed in advance for merging the labels of Koren et al.\ (Table S4) into training}\label{tab:koren}
+  \input{assets/ch4/tab-koren}
+\end{table}
 
 The gate is integrated into the delivered application, including its borderline state, and governs
 every scored tile there (Chapter~\ref{chap:design}). The first release of that application has passed

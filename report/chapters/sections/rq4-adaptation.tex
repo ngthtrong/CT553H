@@ -29,23 +29,6 @@ Figure~\ref{fig:campaign-core} summarises the matched adaptation results.
 This supports adapting this backbone under the specified development protocol; it does not establish
 that LoRA will improve every pLM, assay or final deployed model.
 
-\begin{table}[htbp]
-  \centering
-  \caption[Matched local ESM-2 35M results and paired contrasts]{Matched local ESM-2 35M results and paired contrasts. (a) MAE uses all 235 peptides;
-  positive AUROC/AP use 184 eligible peptides and negative AUROC uses 110. Higher ranking metrics are
-  better. Skill is the fraction of the zero predictor's peptide-macro error that a recipe removes,
-  $1-\mathrm{MAE}/\mathrm{MAE}_{0}$; the zero predictor orders no substitution, so its ranking
-  entries are undefined rather than zero. Bias is the cell-micro mean signed error
-  ($\widehat{\Delta}-\Delta$), a different weighting from the peptide-macro columns beside it, and is
-  read from the independent saved-OOF audit. (b) LoRA minus its frozen control; confidence intervals use 5\,000 protein-group resamples,
-  and 98.75\% intervals adjust a post-hoc family of four comparisons. Negative MAE differences and
-  positive AUROC differences favour LoRA.}
-  \label{tab:campaign-core}
-  {\small\textit{(a) Results}}\par\smallskip
-  \input{assets/ch4/tab-campaign-core}
-  \par\medskip{\small\textit{(b) Paired contrasts, LoRA minus frozen}}\par\smallskip
-  \input{assets/ch4/tab-campaign-paired}
-\end{table}
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{assets/ch4/fig-campaign-core.pdf}
@@ -67,14 +50,23 @@ The LoRA curves are flatter: within the first five epochs they stay within about
 and the best epoch is the first or second in \nEpochEarlyloraB{} (B) and \nEpochEarlyloraD{} (D) of 15 runs. Only the
 inner-validation error is retained per epoch, so the figure cannot separate overfitting from noise in a small
 validation split; it supports early selection, not a claim about convergence.
-\begin{figure}[htbp]
+\begin{table}[!htb]
   \centering
-  \includegraphics[width=.72\textwidth]{assets/ch4/fig-epoch-validation.pdf}
-  \caption[Inner-validation error by epoch]{Inner-validation error by epoch. Median and interquartile range, over the 15
-  outer-fold and seed runs of each recipe, of the validation MSE above that run's best epoch, for the first five epochs
-  that every run completed.}
-  \label{fig:epoch-validation}
-\end{figure}
+  \caption[Matched local ESM-2 35M results and paired contrasts]{Matched local ESM-2 35M results and paired contrasts. (a) MAE uses all 235 peptides;
+  positive AUROC/AP use 184 eligible peptides and negative AUROC uses 110. Higher ranking metrics are
+  better. Skill is the fraction of the zero predictor's peptide-macro error that a recipe removes,
+  $1-\mathrm{MAE}/\mathrm{MAE}_{0}$; the zero predictor orders no substitution, so its ranking
+  entries are undefined rather than zero. Bias is the cell-micro mean signed error
+  ($\widehat{\Delta}-\Delta$), a different weighting from the peptide-macro columns beside it, and is
+  read from the independent saved-OOF audit. (b) LoRA minus its frozen control; confidence intervals use 5\,000 protein-group resamples,
+  and 98.75\% intervals adjust a post-hoc family of four comparisons. Negative MAE differences and
+  positive AUROC differences favour LoRA.}
+  \label{tab:campaign-core}
+  {\small\textit{(a) Results}}\par\smallskip
+  \input{assets/ch4/tab-campaign-core}
+  \par\medskip{\small\textit{(b) Paired contrasts, LoRA minus frozen}}\par\smallskip
+  \input{assets/ch4/tab-campaign-paired}
+\end{table}
 
 Arm choice remains a trade-off. LoRA-D minus LoRA-B MAE is \nArmDelta{}, with descriptive 95\% interval \nArmCI{}. The near tie does not establish that restricted training is generally
 preferable. Table~\ref{tab:campaign-strata} shows that D improves the PSI $>5$ stratum while B is
@@ -89,6 +81,15 @@ the same direction as the reversal that the locked transfer evaluation measures 
 stratum, where an adjusted interval is available (Section~\ref{sec:transfer-refit}).
 The highest stratum has no eligible positive-event AUROC peptides, because
 its event range is constrained; it still contributes to regression. Stratum intervals are exploratory.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=.72\textwidth]{assets/ch4/fig-epoch-validation.pdf}
+  \caption[Inner-validation error by epoch]{Inner-validation error by epoch. Median and interquartile range, over the 15
+  outer-fold and seed runs of each recipe, of the validation MSE above that run's best epoch, for the first five epochs
+  that every run completed.}
+  \label{fig:epoch-validation}
+\end{figure}
 
 \begin{table}[htbp]
   \centering

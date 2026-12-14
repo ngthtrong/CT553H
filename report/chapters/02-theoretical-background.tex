@@ -185,33 +185,8 @@ comparable across arms. Counts support QC, and disagreement is used
 only in a designated training-weight experiment. WT PSI, counts, groups and fold identifiers are not
 sequence-model inputs. Test predictions are not clipped using the measured WT PSI\@.
 
-Table~\ref{tab:bio-terms} collects the biological and assay terms in the sense in which this thesis
-uses them.
-
-\begin{table}[htbp]
-  \centering
-  \caption[Biological and assay terms as used in this thesis]{Biological and assay terms as used in this thesis. Definitions are restricted to the
-  meaning needed here and are not general textbook definitions.}
-  \label{tab:bio-terms}
-  {\small\setlength{\tabcolsep}{4pt}
-  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}X@{}}
-    \toprule
-    Term & Meaning in this thesis \\
-    \midrule
-    Degron & A sequence element that marks a protein for selective degradation; here, a signal that lowers reporter PSI \\
-    E3 ligase & The enzyme that recognises a degron and transfers ubiquitin to the substrate \\
-    GPS & Global Protein Stability profiling: a fluorescent reporter assay that sorts cells by the GFP/DsRed ratio \\
-    PSI & Protein Stability Index, a bin-weighted index from 1 (unstable) to 6 (stable) of one reporter construct \\
-    $\Delta$PSI & PSI of a mutant minus a compatible WT reference; positive means a stabilised reporter \\
-    Tile & A 28-residue peptide fused to the reporter; also the unit the application scores \\
-    WT, mutant & The reference tile and a tile that differs from it at one position \\
-    Mutation cell & One (peptide, position, replacement) entry of an effect matrix, not a biological cell \\
-    Saturation, scanning & Designs that test all replacements at every position of few peptides, or selected replacements across many peptides \\
-    Protein group & A set of source proteins joined by sequence similarity, kept together when splitting data \\
-    Held-out source (T) & Scanning data from the same laboratory kept apart from development and scored once; previously explored, so not independent external validation \\
-    \bottomrule
-  \end{tabularx}}
-\end{table}
+The glossary at the front of the thesis gives these biological and assay terms in the sense in which
+this thesis uses them; the definitions there are restricted to that meaning.
 
 \section{Representations and Learning Methods}
 \subsection{Supervised Regression and Simple Controls}

@@ -55,17 +55,18 @@ describes how each one is realised, and Chapter~\ref{chap:evaluation} reports th
 scenario that verifies it. Figure~\ref{fig:app-usecases} is the overall use case diagram: it places the
 nineteen use cases inside the system boundary in four packages, links them to the guest, the researcher
 and the administrator, and draws the include and extend relations that the specification tables state.
-The use cases are specified package by package: each package opens with its own diagram, which also draws
-the dependencies that the tables describe as one use case using or supplying another.
+The use cases are specified package by package: each package opens with its own diagram, which draws
+only the include and extend relations; other dependencies between use cases are stated in the
+Relationships row of each specification table.
 
 \begin{figure}[htbp]
   \centering
   \input{assets/figures/app-usecases}
   \caption[Overall use case diagram of the application]{Overall use case diagram of the application.
   Each ellipse is one use case, named as in its specification table below. An actor linked to a dashed
-  package takes part in every use case of that package. The blue dashed arrows are the include and
-  extend relations stated in the specification tables; dependencies that the tables describe only as
-  one use case using or supplying another are drawn only in the diagrams of the four packages. In the
+  package takes part in every use case of that package. The dashed arrows are the include and
+  extend relations stated in the specification tables; other dependencies are stated only in the
+  tables. In the
   one-user mode only the
   researcher exists, operates the workspace without signing in and also performs UC-13; the guest, the
   project roles and the administrator exist only in the accounts mode, whose access rules are
@@ -78,15 +79,14 @@ the dependencies that the tables describe as one use case using or supplying ano
 Five use cases make up the analysis core of the application: choosing what is scored (UC-04), scoring one
 peptide or tile (UC-01), scoring peptide batches and whole proteins (UC-08), choosing among the models
 (UC-11) and ranking the substitutions (UC-02). Figure~\ref{fig:uc-predict} draws them together with the
-use cases of the other packages that extend or are used by them.
+use cases of the other packages that extend them.
 
 \begin{figure}[htbp]
   \centering
   \input{assets/figures/app-usecases-predict}
   \caption[Use cases of the package Predict and rank]{Use cases of the package \emph{Predict and rank}. Solid ellipses are the use cases specified in this
-  section; dashed grey ellipses belong to other packages. Blue dashed arrows are include and extend
-  relations and orange dotted arrows are dependencies, each as stated in the Relationships row of the
-  specification table of the use case at its tail.}
+  section; dashed grey ellipses belong to other packages. Dashed arrows are the include and extend
+  relations stated in the Relationships row of the specification table of the use case at their tail.}
   \label{fig:uc-predict}
 \end{figure}
 
@@ -156,17 +156,15 @@ use cases of the other packages that extend or are used by them.
 Seven use cases turn a result into evidence and keep it: exporting it with its provenance (UC-03), comparing it
 with measured data (UC-05) and importing those data (UC-09), reading annotations (UC-06) and the model and
 data provenance (UC-07), managing projects and their history (UC-10) and shortlisting substitutions for an
-experiment (UC-12). Figure~\ref{fig:uc-evidence} shows how they depend on one another and on the use cases of
+experiment (UC-12). Figure~\ref{fig:uc-evidence} shows the one that extends
 the analysis core.
 
 \begin{figure}[htbp]
   \centering
   \input{assets/figures/app-usecases-evidence}
   \caption[Use cases of the package Evidence and workspace]{Use cases of the package \emph{Evidence and workspace}. Solid ellipses are the use cases specified in
-  this section; dashed grey ellipses belong to other packages. Blue dashed arrows are include and extend
-  relations and orange dotted arrows are dependencies, each as stated in the Relationships row of the
-  specification table of the use case at its tail; two italic notes summarise a dependency that would
-  otherwise need one arrow for each result view.}
+  this section; dashed grey ellipses belong to other packages. Dashed arrows are the extend relations
+  stated in the Relationships row of the specification table of the use case at their tail.}
   \label{fig:uc-evidence}
 \end{figure}
 
@@ -259,15 +257,15 @@ the analysis core.
 \subsection{Accounts and Sharing}
 The accounts of the public configuration are four use cases: registering and signing in (UC-14), managing
 one's own account (UC-15), sharing a project (UC-18) and trying the demonstration as a guest (UC-19).
-Figure~\ref{fig:uc-accounts} draws them with the use cases they extend or restrict.
+Figure~\ref{fig:uc-accounts} draws them with the use case that UC-18 extends.
 
 \begin{figure}[htbp]
   \centering
   \input{assets/figures/app-usecases-accounts}
   \caption[Use cases of the package Accounts and sharing]{Use cases of the package \emph{Accounts and sharing}, which exists only in the accounts mode. Solid
   ellipses are the use cases specified in this section; dashed grey ellipses belong to other packages. The
-  blue dashed arrow is an extend relation and orange dotted arrows are dependencies, each as stated in the
-  Relationships row of the specification table of the use case at its tail.}
+  dashed arrow is the extend relation stated in the Relationships row of the specification table of
+  UC-18.}
   \label{fig:uc-accounts}
 \end{figure}
 % Place the figure before the unbreakable UC-14 table; deferred to the top of the next page, it left
@@ -329,15 +327,15 @@ implicitly and none of them is offered.
 
 \subsection{Operate and Administer}
 Operating an instance takes three use cases: reading its state and backing it up (UC-13), administering
-users (UC-16) and applying quotas (UC-17). Figure~\ref{fig:uc-operate} shows that the first two stand apart
-from the analysis, while the quotas are checked inside three of its use cases.
+users (UC-16) and applying quotas (UC-17). Figure~\ref{fig:uc-operate} draws them with their actors; the
+quotas of UC-17 are checked inside UC-08, UC-09 and UC-10, as its table states.
 
 \begin{figure}[htbp]
   \centering
   \input{assets/figures/app-usecases-operate}
   \caption[Use cases of the package Operate and administer]{Use cases of the package \emph{Operate and administer}. Solid ellipses are the use cases specified in
-  this section; dashed grey ellipses belong to other packages. Orange dotted arrows are dependencies as
-  stated in the Relationships row of the specification table of the use case at their tail.}
+  this section. The package has no include or extend relation; its dependencies on other use cases are
+  stated in the Relationships row of each specification table.}
   \label{fig:uc-operate}
 \end{figure}
 

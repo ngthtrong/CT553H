@@ -38,15 +38,6 @@ first test that margin, then show where it disappears.
   \label{fig:transfer-contrasts}
 \end{figure}
 
-\begin{table}[htbp]
-  \centering
-  \caption[Held-out source transfer results after the final refit]{Held-out source transfer results after the final refit. MAE and RMSE are lower-is-better in
-  PSI units; Spearman and positive-event AUROC are higher-is-better. Brier is the three-class score.
-  Rank statistics are undefined for the two constant predictors.}
-  \label{tab:transfer-main}
-  \input{assets/ch4/tab-transfer-main}
-\end{table}
-
 Both prespecified contrasts favour the adapted model throughout their intervals
 (Table~\ref{tab:transfer-contrasts}). The paired difference against the frozen control is
 \nTDeltaFrozen{} with adjusted interval \nTDeltaFrozenCI{}, and against the locked ridge
@@ -56,7 +47,16 @@ two tests. The resampling is conditional on the fitted predictions, so it exclud
 of training and model selection, and the three seeds share one outer partition rather than forming
 three independent cohorts.
 
-\begin{table}[htbp]
+\begin{table}[!htb]
+  \centering
+  \caption[Held-out source transfer results after the final refit]{Held-out source transfer results after the final refit. MAE and RMSE are lower-is-better in
+  PSI units; Spearman and positive-event AUROC are higher-is-better. Brier is the three-class score.
+  Rank statistics are undefined for the two constant predictors.}
+  \label{tab:transfer-main}
+  \input{assets/ch4/tab-transfer-main}
+\end{table}
+
+\begin{table}[!htb]
   \centering
   \caption[Prespecified transfer contrasts]{Prespecified transfer contrasts. Negative differences favour LoRA-D. The adjusted
   interval corrects the two-sided level for the family of two comparisons; a confidence interval
@@ -77,16 +77,6 @@ Table~\ref{tab:transfer-limits} rather than being left out of the comparison. Th
 fail in the same region by a wider margin, which is consistent with the stratum being hard for all
 three recipes; the mechanism remains unidentified.
 
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=\textwidth]{assets/ch4/fig-transfer-strata.pdf}
-  \caption[The transfer advantage reverses in stable peptides]{The transfer advantage reverses in stable peptides. (a) Peptide-macro MAE of each model by
-  measured wild-type PSI\@; (b) the paired difference against the zero predictor with adjusted
-  intervals, where the highest stratum lies entirely above zero. Panel (a) joins points of one
-  model and the connectors are not intervals.}
-  \label{fig:transfer-strata}
-\end{figure}
-
 \paragraph{Diagnosis of the reversal.}
 Four candidate explanations were examined, each with its own test. The signed-residual table shows a
 directional mismatch in the highest stratum: the measured mean effect there is \nTGtFiveTarget{}
@@ -99,6 +89,16 @@ These are associations; the recorded status of the diagnosis is descriptive rath
 the mechanism is not identified. Reporting an unidentified mechanism is preferable to selecting
 the one explanation that happens to fit.
 
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\textwidth]{assets/ch4/fig-transfer-strata.pdf}
+  \caption[The transfer advantage reverses in stable peptides]{The transfer advantage reverses in stable peptides. (a) Peptide-macro MAE of each model by
+  measured wild-type PSI\@; (b) the paired difference against the zero predictor with adjusted
+  intervals, where the highest stratum lies entirely above zero. Panel (a) joins points of one
+  model and the connectors are not intervals.}
+  \label{fig:transfer-strata}
+\end{figure}
+
 \begin{table}[htbp]
   \centering
   \caption[Transfer error by measured wild-type stability]{Transfer error by measured wild-type stability. $n$ counts peptides. The last two columns
@@ -107,7 +107,6 @@ the one explanation that happens to fit.
   \label{tab:transfer-strata}
   \input{assets/ch4/tab-transfer-strata}
 \end{table}
-
 
 \paragraph{Is the gain just sequence similarity?}
 A plausible objection is that the adapted model does well on the transfer cohort only because some

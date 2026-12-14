@@ -2,6 +2,9 @@
 \graphicspath{{assets/figures/}{assets/diagrams/}}
 \usepackage{booktabs,longtable,tabularx,array}
 \usepackage{placeins,needspace}
+% Landscape float pages (13 Dec 2026): a full-page float whose content sits in \rotatebox{90};
+% \LandscapePage marks that page as rotated so PDF viewers show it upright.
+\newcommand{\LandscapePage}{\special{pdf:put @thispage <</Rotate 90>>}}
 % Long captions use the available line width instead of longtable's 4-inch box.
 \setlength{\LTcapwidth}{\textwidth}
 \setlength{\LTpre}{8bp plus 2bp minus 2bp}

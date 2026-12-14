@@ -7,14 +7,14 @@
 \hline\endfirsthead
 \hline \textbf{No.} & \textbf{Term / Abbreviation} & \textbf{Definition / Explanation} \\
 \hline\endhead
-1 & Degron & Sequence element that marks a protein for selective degradation. \\ \hline
+1 & Degron & Sequence element that marks a protein for selective degradation; here, a signal that lowers reporter PSI. \\ \hline
 2 & E3 ligase & Enzyme that recognises substrate proteins and transfers ubiquitin to them. \\ \hline
 3 & Residue & One amino acid at a specific position of a protein or peptide. \\ \hline
 4 & Footprint & Map of positions or substitutions that affect degron activity under a given assay. \\ \hline
 5 & GPS & Global Protein Stability profiling, a fluorescent-reporter assay of protein stability. \\ \hline
-6 & PSI & Protein Stability Index, a summary of the reporter signal distribution over sorting bins. \\ \hline
-7 & $\Delta$PSI & PSI of the mutant minus PSI of the wild type. \\ \hline
-8 & WT & Wild type, the unmutated reference sequence. \\ \hline
+6 & PSI & Protein Stability Index, a bin-weighted summary of the reporter signal over sorting bins, from 1 (unstable) to 6 (stable). \\ \hline
+7 & $\Delta$PSI & PSI of the mutant minus PSI of a compatible wild-type reference; positive means a stabilised reporter. \\ \hline
+8 & WT, mutant & Wild type, the unmutated reference tile / a tile that differs from it at one position. \\ \hline
 9 & PAP & Model that predicts degron activity of a whole peptide. \\ \hline
 10 & AUROC & Area under the receiver operating characteristic curve. \\ \hline
 11 & MMseqs2 & Software for sequence search and clustering. \\ \hline
@@ -31,7 +31,7 @@
 22 & Tile & A 28-residue peptide fused to the reporter and the unit scored by the application; called a window when a whole protein is cut into consecutive tiles. \\ \hline
 23 & ESM-2 & A family of transformer protein language models; the 35M-parameter version is used for LoRA\@. \\ \hline
 24 & CNN / mCNN & Convolutional neural network / multi-scale CNN with parallel kernel widths. \\ \hline
-25 & W / T & Development set (full-PSI saturation peptides) / held-out source scanning set scored once after refit. \\ \hline
+25 & W / T & Development set (full-PSI saturation peptides) / held-out same-laboratory scanning set scored once after refit; previously explored, so not independent external validation. \\ \hline
 26 & Training arm A--E & Training population selected by an upper bound on WT PSI: at most 3 (A), 4 (B) or 5 (C); the full range (D); the range balanced by resampling (E). \\ \hline
 27 & Brier score & Mean squared difference between predicted probabilities and observed events. \\ \hline
 28 & Platt scaling & Logistic mapping from a raw score to an event probability, fitted on held-out predictions. \\ \hline
@@ -42,5 +42,8 @@
 33 & Micro / macro average & Average over all mutation cells / average over peptides of a per-peptide value. \\ \hline
 34 & Frozen-D / LoRA-D & ESM-2 35M with a 64-unit head, trained on the full WT-PSI range with the encoder frozen / adapted by LoRA; LoRA-B is the same LoRA recipe trained on arm B. \\ \hline
 35 & Screen / intrinsic WT PSI & PSI of a tile in the peptide screen / PSI of the wild type in its own experiment; about 0.9 apart. \\ \hline
+36 & Mutation cell & One (peptide, position, replacement) entry of an effect matrix, not a biological cell. \\ \hline
+37 & Saturation / scanning & Designs that test all replacements at every position of few peptides / selected replacements across many peptides. \\ \hline
+38 & Protein group & A set of source proteins joined by sequence similarity, kept together when splitting data. \\ \hline
 \end{longtable}
 \endgroup

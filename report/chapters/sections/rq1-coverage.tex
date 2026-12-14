@@ -9,7 +9,7 @@ ridge from \nVthreeRidgeB{} (arm~B) to \nVthreeRidgeD{} (arm~D). The evidence do
 effect of the WT-PSI range from the effect of the proteins that carry it.
 
 \textbf{Populations.} The first two subsections use the full-PSI development population and its primary
-metric, MAE\@; the last three report the earlier restricted benchmark of \nNPep{} peptides in AUROC,
+metric, MAE\@; the last reports the earlier restricted benchmark of \nNPep{} peptides in AUROC,
 where the coverage question was first asked (Sections~\ref{sec:res-fullpsi}
 and~\ref{sec:why-coverage}).
 
@@ -57,25 +57,16 @@ For the adapted model the two training arms are
 close overall and differ by stratum; that comparison is reported with the adaptation evidence in
 Section~\ref{sec:rq4}.
 
-\subsection{Learning Curve and Relaxing the Degron Threshold}\label{sec:res-curve}
-The restricted benchmark tests only peptides with $\mathrm{PSI}_{\mathrm{WT}}\le3.0$.
-Two questions were put together and their criteria fixed before running. The \textbf{learning-curve}
-question asks whether the AUROC still rises with the number of training clusters. The
-\textbf{coverage} question asks whether the 85 peptides removed by the degron threshold can serve as
-extra \emph{training} labels when the threshold is relaxed from 3.0 to 4.0. The outer-test cells stay
-exactly those of the \nNPep{} benchmark peptides, so every number is comparable with \nAucRidge{}: the
-added peptides enter only the outer-training sets, and those that fall in a test cluster are removed
-from that fold (\nExclFoldZero{} cells in fold 0 and \nExclFoldThree{} in fold 3, none elsewhere). At
-the 100\% level the two models reproduce the earlier scores of \nAucRidge{} and \nAucGateNoPap{}
-exactly. The two models, the benchmark ridge and the gated network without $\Delta$PAP, were fixed in
-advance.
-
-\begin{figure}[htbp]
-  \centering
-  \input{assets/ch4/fig-learning-curve}
-  \caption[Macro AUROC against the mean number of training clusters]{Macro AUROC against the mean number of training clusters (nested cluster subsets of 25, 50, 75 and 100\%
-  of the outer-training data; the dashed segment is the relaxed-threshold training set).}\label{fig:curve}
-\end{figure}
+\subsection{Coverage on the Restricted Benchmark}\label{sec:res-curve}
+The restricted benchmark tests only peptides with $\mathrm{PSI}_{\mathrm{WT}}\le3.0$, and its
+outer-test cells stay exactly those of the \nNPep{} benchmark peptides, so every number here is
+comparable with \nAucRidge{}. Three questions were asked with criteria fixed before running, using
+the benchmark ridge and the gated network without $\Delta$PAP: whether AUROC still rises with the
+number of training clusters, whether the 85 peptides removed by the degron threshold help as extra
+\emph{training} labels when it is relaxed from 3.0 to 4.0, and whether a gain comes from more clusters
+or from a wider region of WT PSI\@. Added peptides enter only the outer-training sets; those in a test
+cluster are removed from that fold (\nExclFoldZero{} cells in fold 0 and \nExclFoldThree{} in fold 3).
+At the 100\% level both models reproduce \nAucRidge{} and \nAucGateNoPap{} exactly.
 
 \begin{table}[htbp]
   \centering
@@ -83,89 +74,59 @@ advance.
   \input{assets/ch4/tab-curve}
 \end{table}
 
-\paragraph{The learning curve.} Table~\ref{tab:curve} and Figure~\ref{fig:curve} show the curves.
-Under the fixed rule, ridge does not support label shortage (Table~\ref{tab:verdict}): from 100\% to
-50\% of the clusters the difference is only \nPoneRidgeD{} (\nPoneRidgeCI{}) and the sequence of
-means is not monotone. This does not show that a data limit has been reached, because the design
-measures no ceiling. The gated network gains \nPoneGateD{} (\nPoneGateCI{}), its curve is monotone
-and its criterion is met, so it is still rising at about 70 clusters. The gap between ridge and the
-network narrows but is not closed (ridge is still higher by \nGapExt{} at the relaxed-threshold
-level), and the result must not be extrapolated to ``more data will make the architecture win''. One
-prediction written before the run, that the curve would still be rising, was not borne out for ridge.
+\paragraph{Learning curve.} Ridge does not support label shortage under the fixed rule
+(Table~\ref{tab:verdict}): from 100\% to 50\% of the clusters the difference is only \nPoneRidgeD{}
+(\nPoneRidgeCI{}) and the means are not monotone, which does not show that a data limit has been
+reached. The gated network gains \nPoneGateD{} (\nPoneGateCI{}) and is still rising at about 70
+clusters, but stays below ridge (by \nGapExt{} at the relaxed level); this must not be extrapolated to
+``more data will make the architecture win''. The prediction that the curve would still be rising was
+not borne out for ridge (Table~\ref{tab:curve}).
 
 \paragraph{Relaxing the threshold.} Adding \nNNewPep{} peptides (\nNNewCells{} cells, \nNNewClu{}
-clusters not in the benchmark) lifts ridge from \nAucRidge{} to \nAucRidgeExt{}, a gain of
-\nPzeroRidgeD{} (\nPzeroRidgeCI{}) that is positive in each seed (\nPzeroRidgeSeeds); the gated
-network gains \nPzeroGateD{} (\nPzeroGateCI{}). Both meet the criteria fixed in advance. The protocol
-had predicted that the expansion would probably fail, because peptides with a high
-$\mathrm{PSI}_{\mathrm{WT}}$ are already stable and might have almost no positive cells; the
-measurement contradicts this (Table~\ref{tab:newgroup}). The share of positive cells falls only from
-\nPosBase\% to \nPosNew\%, and the 95th percentile of $\Delta\mathrm{PSI}$ is \nDpsiPNinetyFiveNew{}
-in the added peptides against \nDpsiPNinetyFiveBase{} in the benchmark. The threshold of 3.0
-therefore appears more conservative than the mutation-effect task requires, even if it suits the
-source assay's different question of whether a peptide is a degron; the data do not establish 3.0 as
-a universal biological boundary.
+new clusters) lifts ridge from \nAucRidge{} to \nAucRidgeExt{}, a gain of \nPzeroRidgeD{}
+(\nPzeroRidgeCI{}) positive in each seed (\nPzeroRidgeSeeds); the gated network gains \nPzeroGateD{}
+(\nPzeroGateCI{}). Both meet their criteria, against the protocol's own prediction that stable
+peptides would add almost no positive cells: the share of positive cells falls only from \nPosBase\%
+to \nPosNew\%, and the 95th percentile of $\Delta\mathrm{PSI}$ is \nDpsiPNinetyFiveNew{} against
+\nDpsiPNinetyFiveBase{} (Table~\ref{tab:newgroup}). The threshold of 3.0 therefore appears more
+conservative than the mutation-effect task requires; the data do not make it a biological boundary.
 
 \begin{table}[htbp]
   \centering
-  \caption{Verdicts fixed in advance for the learning-curve and coverage questions}\label{tab:verdict}
+  \caption[Verdicts fixed in advance for the coverage questions]{Verdicts fixed in advance for the coverage
+  questions. (a)~Learning curve and relaxed threshold. (b)~Gain over the benchmark training set when a
+  fraction of the new clusters is added; the reference marginal gain of old-region clusters is
+  \nBaseMarginal.}\label{tab:verdict}
+  {\small (a)}\par\smallskip
   \input{assets/ch4/tab-curve-verdict}
-\end{table}
-
-\subsection{Number of Clusters or Coverage of the Distribution}\label{sec:res-partb}
-The two curves seem to contradict each other: ridge is flat between 35 and 71 clusters, yet it rises
-when 83 more clusters are added. One reading is that the first step thickens the existing region of
-$\mathrm{PSI}_{\mathrm{WT}}$ and the second widens it; the previous experiment changes the number of
-clusters and the region together and cannot separate them. A second experiment, with criteria fixed
-in advance, keeps the whole original training set and adds a nested fraction of the new clusters. Its
-main criterion compares the gain at +50\% of the new clusters (about 42 clusters) with the marginal
-gain of 36 old-region clusters measured before, \nBaseMarginal{}.
-
-\begin{table}[htbp]
-  \centering
-  \caption[Verdicts fixed in advance for the gain over the benchmark training set]{Verdicts fixed in advance for the gain over the benchmark training set when a fraction of the
-  new clusters is added; the reference marginal gain of old-region clusters is \nBaseMarginal.}\label{tab:partb}
+  \par\medskip{\small (b)}\par\smallskip
   \input{assets/ch4/tab-partb-verdict}
 \end{table}
 
-For ridge the gain at +50\% is \nBFiftyRidge{} (\nBFiftyRidgeCI{}), whose interval lies entirely above
-\nBaseMarginal{}: the main criterion supports coverage of the distribution. For the network the
-interval contains \nBaseMarginal{}, so the new clusters are useful but not shown to be better than old
-ones (Table~\ref{tab:partb}). The secondary criterion, the shape of the curve, gives the opposite
-answer: the gain at +25\% is \nBFracRidge\% of the total for ridge and \nBFracGate\% for the network,
-below the threshold of 60\% fixed for ``early saturation'', so the fixed rule says ``proportional to
-the number of clusters''. Because the two fixed criteria disagree, the question is \emph{not decided}.
-As a descriptive remark only, the successive increments of ridge are \nBStepsRidge, so roughly 90\%
-of the gain is reached at +50\%, and the 60\% threshold at +25\% was a poor operational choice; this
-does not overturn the verdict. Clusters from the region $3.0<\mathrm{PSI}_{\mathrm{WT}}\le4.0$ have a
-marginal value at least equal to that of old-region clusters, and for ridge the evidence suggests it is higher. The gain cannot, however, be attributed \emph{only} to wider coverage, because the 83 new
-clusters differ from the old ones both in region and in protein.
+\paragraph{Clusters or region.}\label{sec:res-partb} Keeping the whole original training set and
+adding a nested fraction of the new clusters separates the two. For ridge the gain at +50\% of the new
+clusters is \nBFiftyRidge{} (\nBFiftyRidgeCI{}), entirely above the marginal gain \nBaseMarginal{} of
+36 old-region clusters, so the main criterion supports coverage of the distribution; for the network
+the interval contains it (Table~\ref{tab:verdict}b). The secondary criterion disagrees: the gain at
++25\% is \nBFracRidge\% of the total for ridge and \nBFracGate\% for the network, below the 60\% fixed
+for ``early saturation''. With the two fixed criteria in conflict, the question is \emph{not decided}.
+Descriptively, the ridge increments are \nBStepsRidge, so the 60\% threshold was a poor operational
+choice; that does not overturn the verdict. The gain cannot be attributed \emph{only} to wider coverage,
+because the 83 new clusters differ from the old ones both in region and in protein.
 
-\subsection{Sensitivity to the Threshold}\label{sec:res-partc}
-The four thresholds 3.5, 4.0, 4.5 and 5.0 were run in one pass and are all reported
-(Table~\ref{tab:partc}). The configuration of this restricted-benchmark study stays at 4.0, fixed
-before the grid was seen and chosen only because it roughly doubles the number of peptides; it is not
-re-chosen from the grid. Every threshold is better than the benchmark training set (all intervals
-above zero). The ridge gain is highest at 4.0 (\nCFourD) and lower at 4.5 (\nCFourFiveD) and 5.0
-(\nCFiveD); under the fixed rule (a drop of more than 0.002) this is labelled ``decline after 4.0''.
-That label describes the point estimates: the intervals overlap widely, and no interval was computed
-for the difference between 4.0 and 4.5. The gated network is nearly flat from 3.5 to 5.0, so the
-decline is a property of ridge, and it depends on the definition of a positive cell: with the
-positive cut at $\Delta\mathrm{PSI}\ge1.5$ the maximum for ridge moves to 5.0 (\nCAtOneFiveFive) and
-there is no decline. The share of positive cells in the added peptides falls steadily with the
-threshold, consistent with peptides that are not degrons starting to dilute the training set (an
-interpretation, not tested separately).
+\paragraph{Sensitivity to the threshold.}\label{sec:res-partc} The thresholds 3.5, 4.0, 4.5 and 5.0
+were run in one pass (Table~\ref{tab:partc}); 4.0 was fixed before the grid was seen and is not
+re-chosen from it. Every threshold beats the benchmark training set. The ridge gain is highest at 4.0
+(\nCFourD) and lower at 4.5 (\nCFourFiveD) and 5.0 (\nCFiveD), labelled ``decline after 4.0'' by the
+fixed rule, although the intervals overlap widely and no interval was computed for the difference.
+The gated network is nearly flat, and with the positive cut at $\Delta\mathrm{PSI}\ge1.5$ the ridge
+maximum moves to 5.0 (\nCAtOneFiveFive). The gain at 4.0 survives three definitions of a positive cell
+and a re-assignment of folds (Table~\ref{tab:partcrobust}; with cov50, which here gives the same
+\nCClusters{} clusters, the benchmark score becomes \nCCoverFiftyBase{}). Genuinely different
+partitions are tested in Section~\ref{sec:res-recluster}.
 
 \begin{table}[htbp]
   \centering
   \caption[Added data and gains for each degron threshold (cov80, positive cut $\Delta\mathrm{PSI}\ge1$)]{Added data and gains for each degron threshold (cov80, positive cut $\Delta\mathrm{PSI}\ge1$), with 95\% cluster-bootstrap intervals}\label{tab:partc}
   \input{assets/ch4/tab-partc}
 \end{table}
-
-The gain at 4.0 survives three definitions of a positive cell and a different assignment of folds
-(Table~\ref{tab:partcrobust}); all four intervals are above zero. The last condition tests a
-re-assignment of folds rather than coarser clustering. On this peptide set cov50 and cov80 give the
-same number of clusters (\nCClusters{}) and, as found after the run, the same grouping of peptides, so
-only the assignment to folds changes (the benchmark score becomes \nCCoverFiftyBase{} instead of
-\nAucRidge{}). Clustering granularity is tested with genuinely different partitions in
-Section~\ref{sec:res-recluster}.

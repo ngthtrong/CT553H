@@ -9,7 +9,22 @@ order in which the work happened. Coverage and stratification address RQ1; repre
 controls address RQ2; cross-endpoint pre-training addresses RQ3; matched adaptation addresses RQ4;
 grouped evaluation, error structure and the held-out source address RQ5; and calibration together
 with the equal-budget replay addresses RQ6. Table~\ref{tab:design-decisions} summarises the
-chain of decisions; Chapter~\ref{chap:evaluation} reports their numerical results.
+chain of decisions, and Figure~\ref{fig:experiment-design} maps each question to the
+controlled comparison that answers it; Chapter~\ref{chap:evaluation} reports their numerical results.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\linewidth]{assets/figures/training-detail/training-overview-rail.png}
+  \caption[Overview of the research on one page]{Overview of the research on one page. (a)~Public GPS
+  reads become $\Delta$PSI labels for each substitution and are grouped by protein, which separates the
+  development set W from the held-out source T. (b)~Ridge and ESM-2 models are trained on arm~B (WT
+  PSI at most 4) or arm~D (full range) with three seeds and five outer folds, giving an out-of-fold
+  prediction for each cell of W. (c)~The protocol is locked, the final model is refitted on all of W
+  and calibrated, and T is scored once, for evaluation only; T had been examined in earlier analyses,
+  so this is a post-hoc transfer. The cell, sorter and sequencer drawings were generated with Figma AI
+  and are illustrative only; the rest is the author's schematic.}
+  \label{fig:research-overview}
+\end{figure}
 
 % This narrative table may span pages; do not defer it as a full-page float.
 \begingroup
@@ -68,6 +83,16 @@ screen from the intrinsic WT measurements; it is not an offset between scanning 
 mutation labels. These distinctions prevent a change of measurement scale from being mistaken
 for biological transfer failure.
 
+\begin{figure}[!htb]
+  \centering
+  \input{assets/figures/experiment-design}
+  \caption[Research questions, controlled comparisons and where they are reported]{Research questions, controlled comparisons and where they are reported. Each row names
+  what is varied and what is held fixed, so that a difference can be attributed to that factor within
+  the tested design. Original schematic.}
+  \label{fig:experiment-design}
+\end{figure}
+% Keep the figure above this subsection, at a paragraph boundary (13 Dec 2026).
+\FloatBarrier
 \subsection{Why the Study Expanded Training Coverage}\label{sec:why-coverage}
 The first benchmark admitted only peptides with WT PSI at most 3, so its training labels covered the
 degron-active part of the stability range alone. The coverage extension kept the outer-test cells of

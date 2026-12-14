@@ -12,7 +12,7 @@ On W, scanning pre-training moves the one-hot CNN from MAE \nVthreeCnnScratch{} 
 \textbf{Populations.} Scanning-label pre-training is evaluated on the full-PSI population first and on
 the earlier restricted benchmark second; the tile-label control uses the restricted benchmark.
 
-\subsection{Scanning Labels on the Full-PSI Population}
+\paragraph{Scanning labels on the full-PSI population.}
 Scanning pre-training improves the one-hot CNN from \nVthreeCnnScratch{} to \nVthreeCnnTransfer{} MAE under this design (paired difference \nScanCnnDelta{}, interval \nScanCnnCI{}; Figure~\ref{fig:forest-rq23}). This result concerns mutation-label scanning transfer
 with one representation and one head. It does not overturn the negative result for
 Voutsinos tile-label pre-training, which uses a different source endpoint and encoder.
@@ -24,14 +24,14 @@ representation and label-transfer procedure, not a newly independent transfer co
 and the negative weighting result remain in the full appendix rather than being removed from the
 record after a stronger model appears.
 
-\subsection{Scanning Labels on the Restricted Benchmark}\label{sec:res-scan-restricted}
+\paragraph{Scanning labels on the restricted benchmark.}\label{sec:res-scan-restricted}
 % Historical R6 family G: research/r6-ladder-scan-2026-10-23/run-kaggle-20261023/results.json.
 The representation and head comparison of Section~\ref{sec:rq2} also found a gain from
 scanning-label fine-tuning of the one-hot mCNN over its own no-scanning control: AUROC difference \nScanFtDelta{}, adjusted interval \nScanFtCI{}. This is a distinct positive transfer control, not evidence that the primary
 ESM-2-mCNN comparison met its criterion. It must also be distinguished from the unsuccessful
 tile-label pre-training of Section~\ref{sec:res-pretrain}.
 
-\subsection{Tile-Level Abundance Labels}
+\paragraph{Tile-level abundance labels.}
 The unsuccessful control, which pre-trained a gated network on tile-level abundance labels from a
 different source endpoint and did not improve it over random initialisation, is reported in full in
 Appendix~\ref{sec:res-pretrain}. It is kept in the record because a result that did not help is

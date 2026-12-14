@@ -19,7 +19,13 @@ Bản luận văn đang viết của **Nguyễn Thanh Trọng** (B2305615), GVHD
 
 Bản làm việc được tạo từ [template sạch](../reportTemplate/README.md), đã điền metadata và nội dung đề tài; không dùng thư mục template gốc để viết luận văn.
 
-**Trạng thái 13/12/2026 (mới nhất):** sửa theo nhận xét GVHD ngày 13/12 (mục 2, 3, 4, 6, 7, 9): điền hội đồng trên trang xác nhận, Bảng 4.1 ký hiệu đầu §4.2, số liệu trong câu Answer RQ1–RQ6, Bảng 4.31 tóm tắt kiểm thử đầu Part B, Hình 3.1 tổng quan một trang, câu dẫn ở §4.7. **228 trang**, 70 hình, 77 bảng, mọi kiểm tra 0 chặn. Biên bản: [report-validation-2026-12-13-advisor-review.md](report-validation-2026-12-13-advisor-review.md).
+**Trạng thái 13/12/2026d (mới nhất):** Hình CDM trên trang A4 ngang; Chương 3 không còn float chen giữa đoạn; `check_layout.py` có thêm kiểm *topsplit* và nhận trang xoay. **225 trang**, 0 chặn; topsplit 0 sau lượt 5 (Chương 4, Phụ lục B). Biên bản: [report-validation-2026-12-13-float-placement.md](report-validation-2026-12-13-float-placement.md).
+
+*Trạng thái 13/12/2026c (lịch sử):* giảm màu các sơ đồ TikZ (giữ hai màu nhấn, còn lại xám) và sơ đồ use case chỉ còn include/extend. **224 trang**, mọi kiểm tra 0 chặn. Biên bản: [report-validation-2026-12-13-print-colours.md](report-validation-2026-12-13-print-colours.md).
+
+*Trạng thái 13/12/2026b (lịch sử):* rút gọn theo các mục C, D, E, F, G, H: gộp kết quả benchmark 91 peptide ở RQ1–RQ3, bỏ hai hình trùng ở Ch.3, gộp Bảng 2.1 vào thuật ngữ, gọn §4.9 và §4.10–4.11, gộp ảnh A.3. **224 trang**, 65 hình, 74 bảng, mọi kiểm tra 0 chặn. Biên bản: [report-validation-2026-12-13-shorten.md](report-validation-2026-12-13-shorten.md).
+
+*Trạng thái 13/12/2026 (lịch sử):* sửa theo nhận xét GVHD ngày 13/12 (mục 2, 3, 4, 6, 7, 9): điền hội đồng trên trang xác nhận, Bảng 4.1 ký hiệu đầu §4.2, số liệu trong câu Answer RQ1–RQ6, Bảng 4.31 tóm tắt kiểm thử đầu Part B, Hình 3.1 tổng quan một trang, câu dẫn ở §4.7. **228 trang**, 70 hình, 77 bảng, mọi kiểm tra 0 chặn. Biên bản: [report-validation-2026-12-13-advisor-review.md](report-validation-2026-12-13-advisor-review.md).
 
 *Trạng thái 02/12/2026e (lịch sử):* thêm Bảng 4.2 (các độ đo ở §4.1.2) và §4.7.3 "Where the Residual Sits and What the Seed Spread Says"
 (Hình 4.8, 4.9, Bảng 4.15) từ phân tích post-hoc [error-structure-2026-12-02](../research/error-structure-2026-12-02/README.md):

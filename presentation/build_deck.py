@@ -508,10 +508,10 @@ def build() -> Deck:
             ph.left, ph.top, ph.width, ph.height = Inches(0.54), Inches(1.8), Inches(12.25), Inches(2.25)
             size = 30
         elif idx == 1:
-            ph.text_frame.text = "Nguyen Thanh Trong (B2305615)\nSupervisor: Ho Quang Thai, Ph.D."
+            ph.text_frame.text = "Nguyen Thanh Trong - B2305615\nSupervisor: Ho Quang Thai, Ph.D."
             size = 20
         else:
-            ph.text_frame.text = "Faculty of Software Engineering, Can Tho University  \u00b7  Thesis CT553H  \u00b7  15 December 2026"
+            ph.text_frame.text = "Faculty of Software Engineering, Can Tho University  \u00b7  Graduation thesis - Thesis for Software Engineering\n15 December 2026"
             size = 16
         ph.text_frame.word_wrap = True
         for p in ph.text_frame.paragraphs:
@@ -527,18 +527,16 @@ Nguồn: tên đề tài theo report/config/metadata.tex (\\ThesisTitle), ngày 
     # ---------------------------------------------------------------- 2 overview
     s = d.slide("Presentation overview")
     items = [
-        ("Problem and motivation", "Why one substitution matters and why candidates must be ranked", "3–4"),
-        ("Prior work and proposal", "What exists, what is missing, and the training recipe proposed", "5–6"),
-        ("Training methodology", "The whole pipeline in three parts, from public reads to a locked test", "7–10"),
-        ("Results, application and conclusion", "Evidence, the two default models, software tests, application overview, conclusions", "11–17"),
+        ("Problem and motivation", "Why one substitution matters and why candidates must be ranked"),
+        ("Prior work and proposal", "What exists, what is missing, and the training recipe proposed"),
+        ("Training methodology", "The whole pipeline in three parts, from public reads to a locked test"),
+        ("Results, application and conclusion", "Evidence, the two default models, software tests, application overview, conclusions"),
     ]
-    d.text(s, L + 1.0, 6.4, 10.0, 0.4, "Back matter: references (slides 18\u201319) and thank-you (slide 20).", size=14, color=MUTED, name="Back matter")
-    for i, (h, b, pg) in enumerate(items):
+    for i, (h, b) in enumerate(items):
         y = 1.85 + i * 1.12
         d.text(s, L + 0.05, y, 0.8, 0.6, f"{i + 1:02d}", size=26, color=CYAN, bold=True, name="Number")
         d.text(s, L + 1.0, y, 8.6, 0.5, h, size=24, bold=True, name="Heading")
         d.text(s, L + 1.0, y + 0.5, 9.0, 0.4, b, size=16, color=MUTED, name="Description")
-        d.text(s, L + 10.1, y + 0.05, 1.3, 0.4, f"slides {pg}", size=14, color=MUTED, align="right", name="Slide range")
     d.notes(s, """
 [0:15] Bài trình bày gồm bốn phần: vấn đề và lý do của đề tài; các công trình trước và công thức huấn luyện đề xuất; phương pháp huấn luyện gồm ba phần a, b, c từ dữ liệu công khai đến bài kiểm tra bị khoá; cuối cùng là kết quả, hai model mặc định, kiểm thử phần mềm, tổng quan ứng dụng (rồi demo) và kết luận.
 Slide chỉ tập trung phần huấn luyện; slide 16 giới thiệu tổng quan ứng dụng, sau đó em tự trình bày luồng demo; chi tiết ứng dụng nằm trong quyển báo cáo. Thời lượng dự kiến khoảng 19–20 phút, demo 3 phút.
@@ -558,18 +556,15 @@ Slide chỉ tập trung phần huấn luyện; slide 16 giới thiệu tổng qu
         [("Out of scope: ", {"bold": True, "color": ORANGE}),
          ("the responsible E3 ligase, intact-protein half-life and clinical effect.", {})],
     ]
-    d.text(s, L, 1.3, 5.3, 4.6, pts, size=15, space=8, name="Problem statements")
-    d.text(s, L, 6.0, 5.3, 0.85,
-           f"Figures: original schematics from the thesis (Ch. 2). Top: the canonical ubiquitin\u2013proteasome route, after {cite('varshavsky2019', 'koren2018')}. "
-           f"Bottom: one substitution, the effect matrix and the label, after {cite('zhang2023')}.",
-           size=11, color=MUTED, name="Figure sources")
     fx, fw = 6.42, 6.0
     bottom = report_figure(d, s, "thesis-ups-pathway.png", fx, 1.2, fw,
                            "Thesis figure: the canonical ubiquitin-proteasome route. Ubiquitin passes from E1 to E2 to the E3 ligase, which recognises a degron on the substrate; "
                            "a poly-ubiquitin chain sends the substrate to the 26S proteasome, and ubiquitin is recycled.")
-    report_figure(d, s, "thesis-mutation-label.png", fx, bottom + 0.1, fw,
+    bottom = report_figure(d, s, "thesis-mutation-label.png", fx, bottom + 0.1, fw,
                   "Thesis figure: a single substitution in a 28-residue tile, the effect matrix of replacement by position, and the label route "
                   "(delta PSI from measured PSI of mutant and wild type) against the prediction route, which never takes measured PSI as input.")
+    # The five statements sit vertically centred against the two stacked figures on the right.
+    d.text(s, L, 1.2, 5.3, bottom - 1.2, pts, size=15, space=8, anchor="middle", name="Problem statements")
     d.notes(s, """
 [0:50] Protein bị phân huỷ có chọn lọc nhờ hệ ubiquitin–proteasome; degron là đoạn trình tự đóng vai trò tín hiệu cho quá trình đó (Varshavsky 2019; Koren và cộng sự 2018). Hình trên là sơ đồ khái niệm lấy nguyên từ Ch.2 của quyển báo cáo: E1 hoạt hoá ubiquitin, E2 mang, E3 nhận biết degron trên cơ chất, chuỗi poly-ubiquitin đưa cơ chất tới proteasome 26S. Chỉ cần đổi một amino acid, tín hiệu có thể yếu đi, mới xuất hiện hoặc đổi ngữ cảnh, và không thể suy ra từ tên amino acid.
 Dữ liệu đo bằng GPS (Global Protein Stability profiling, Yen và cộng sự 2008) theo cách áp dụng của Zhang và cộng sự 2023: mỗi peptide 28 residue gắn vào reporter, tế bào được xếp vào sáu bin theo tỉ lệ GFP/DsRed, đếm đọc trong mỗi bin cho ra PSI từ 1 đến 6; PSI cao nghĩa là reporter ổn định hơn.

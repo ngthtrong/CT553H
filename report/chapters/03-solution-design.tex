@@ -24,26 +24,12 @@ final model. Each claim of Chapter~\ref{chap:evaluation} is tied to one comparis
 the single scoring of T (Figure~\ref{fig:experiment-design}). Section~\ref{sec:method-design} gives
 the same pipeline in detail.
 
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=\linewidth]{assets/figures/training-detail/training-overview-rail.png}
-  \caption[Overview of the research on one page]{Overview of the research on one page. (a)~Public GPS
-  reads become $\Delta$PSI labels for each substitution and are grouped by protein, which separates the
-  development set W from the held-out source T. (b)~Ridge and ESM-2 models are trained on arm~B (WT
-  PSI at most 4) or arm~D (full range) with three seeds and five outer folds, giving an out-of-fold
-  prediction for each cell of W. (c)~The protocol is locked, the final model is refitted on all of W
-  and calibrated, and T is scored once, for evaluation only; T had been examined in earlier analyses,
-  so this is a post-hoc transfer. The cell, sorter and sequencer drawings were generated with Figma AI
-  and are illustrative only; the rest is the author's schematic.}
-  \label{fig:research-overview}
-\end{figure}
-
 \addsec{Part A: Research Method Design}
 
 \input{chapters/sections/design-rationale}
 
 \section{Method and Model Design}\label{sec:method-design}
-Figure~\ref{fig:research-pipeline} gives the whole research pipeline in three parts, from the public
+Figure~\ref{fig:research-overview} gives the whole research pipeline in three parts, from the public
 read counts to the final calibrated model. Part~(a) turns the reporter assay into $\Delta$PSI labels
 and splits them into the development set W and the held-out source T. Part~(b), nested development on
 W, compares the recipes with out-of-fold predictions. Part~(c) fixes a protocol, refits the final
@@ -51,36 +37,14 @@ models on all of W and scores T once. The input of every model is the reference 
 and the replacement; the target is $\Delta$PSI, and measured PSI is never a predictor.
 Figure~\ref{fig:experiment-design} maps each research question to the comparison that answers it and
 to the section of Chapter~\ref{chap:evaluation} that reports it.
-Figures~\ref{fig:training-data}, \ref{fig:training-nested} and~\ref{fig:training-final} then show parts (a), (b) and (c) of Figure~\ref{fig:research-pipeline} in detail, with the sizes and identifiers of the recorded run; the training settings are given in Section~\ref{sec:campaign-adaptation}.
+Figures~\ref{fig:training-data}, \ref{fig:training-nested} and~\ref{fig:training-final} then show parts (a), (b) and (c) of Figure~\ref{fig:research-overview} in detail, with the sizes and identifiers of the recorded run; the training settings are given in Section~\ref{sec:campaign-adaptation}.
 
 % Upright float at text width (turned pages removed 8 Dec 2026 at the author's request).
-\begin{figure}[htbp]
-  \centering
-  \resizebox{\linewidth}{!}{\input{assets/figures/training-pipeline}}
-  \caption[The research pipeline from public reads to the final model]{The research pipeline from public reads to the final model.
-  (a)~Read counts become $\Delta$PSI labels and protein groups; W and T share no protein group.
-  (b)~Every model choice is made inside the outer-training groups, for three seeds and five outer
-  folds, which gives an out-of-fold prediction for every cell of W. (c)~After the protocol was locked,
-  LoRA-D and frozen-D were refitted once on all of W and calibrated on out-of-fold predictions; T was
-  scored only afterwards (post-hoc transfer, Section~\ref{sec:refit-protocol}). Original schematic.}
-  \label{fig:research-pipeline}
-\end{figure}
-
-% Upright float at text width (turned pages removed 8 Dec 2026 at the author's request).
-\begin{figure}[htbp]
+\begin{figure}[!htb]
   \centering
   \includegraphics[width=\linewidth]{assets/figures/training-detail/training-a-lanes.png}
-  \caption[Data collection and processing]{Data collection and processing, part (a) of Figure~\ref{fig:research-pipeline}. Cells of the public GPS assay are sorted into six bins, and read counts become PSI and then $\Delta$PSI; protein groups define the folds of W, and the held-out source T shares no group with W. Shown are the reads of one cell (L5D), the $\Delta$PSI heat map of one peptide and two histograms over W. The cell, sorter and sequencer drawings were generated with Figma AI and are illustrative only; the rest is the author's schematic.}
+  \caption[Data collection and processing]{Data collection and processing, part (a) of Figure~\ref{fig:research-overview}. Cells of the public GPS assay are sorted into six bins, and read counts become PSI and then $\Delta$PSI; protein groups define the folds of W, and the held-out source T shares no group with W. Shown are the reads of one cell (L5D), the $\Delta$PSI heat map of one peptide and two histograms over W. The cell, sorter and sequencer drawings were generated with Figma AI and are illustrative only; the rest is the author's schematic.}
   \label{fig:training-data}
-\end{figure}
-
-\begin{figure}[htbp]
-  \centering
-  \input{assets/figures/experiment-design}
-  \caption[Research questions, controlled comparisons and where they are reported]{Research questions, controlled comparisons and where they are reported. Each row names
-  what is varied and what is held fixed, so that a difference can be attributed to that factor within
-  the tested design. Original schematic.}
-  \label{fig:experiment-design}
 \end{figure}
 
 \input{chapters/sections/campaign-methods}
@@ -147,16 +111,18 @@ their lineage hashes are recorded in a model card, so the configuration that pro
 prediction is fully identified. Figure~\ref{fig:training-final} follows this sequence from the locked protocol to the single scoring of T.
 
 % Upright float at text width (turned pages removed 8 Dec 2026 at the author's request).
-\begin{figure}[htbp]
+\begin{figure}[!htb]
   \centering
   \includegraphics[width=\linewidth]{assets/figures/training-detail/training-c-lanes.png}
-  \caption[Final training and the locked test]{Final training and the locked test, part (c) of Figure~\ref{fig:research-pipeline}. The protocol is locked, LoRA-D and frozen-D are refitted once on all of W for each seed, the seeds are averaged, a three-class calibrator is fitted on out-of-fold predictions and T is scored once afterwards. Checkpoint hashes, the number of LoRA epochs and the class proportions are read from the campaign record; the axis of the seed mean and the probability curves of the calibrator are schematic, not measured values. Original schematic.}
+  \caption[Final training and the locked test]{Final training and the locked test, part (c) of Figure~\ref{fig:research-overview}. The protocol is locked, LoRA-D and frozen-D are refitted once on all of W for each seed, the seeds are averaged, a three-class calibrator is fitted on out-of-fold predictions and T is scored once afterwards. Checkpoint hashes, the number of LoRA epochs and the class proportions are read from the campaign record; the axis of the seed mean and the probability curves of the calibrator are schematic, not measured values. Original schematic.}
   \label{fig:training-final}
 \end{figure}
 
 \textbf{Limits.} The refit predictions on W are in sample and therefore a diagnostic only, and T
 carries the post-hoc boundary stated above; the results are in Section~\ref{sec:transfer-refit}.
 
+% Keep Figure part (c) inside Section 3.2.5 (13 Dec 2026).
+\FloatBarrier
 \input{chapters/sections/prioritization-methods}
 
 \subsection{From Research Model to Served Model}
@@ -167,7 +133,6 @@ with its calibrator fitted on out-of-fold predictions (Section~\ref{sec:transfer
 served by the same interface and can be chosen for any analysis; it is the default on the author's
 local installation, a documented choice of the author (Section~\ref{sec:local-execution}). Raw
 effect and calibrated $P(\Delta\mathrm{PSI}\geq1)$ remain separate fields for both models.
-
 
 \addsec{Part B: Software Design and Implementation}
 % Overall diagrams of Part B (architecture, CDM/LDM/PDM, deployment view) were updated once for the
@@ -193,7 +158,6 @@ functional requirements (FR) of the software requirements specification. Impleme
 \nAppTables{} database tables created by \nAppMigrations{} migrations and \nAppPaths{} API paths
 carrying \nAppOperations{} operations, against \nAppFirstPaths{} paths and \nAppFirstOperations{}
 operations in the first release.
-
 
 The capabilities fall into four groups, which are the sections of Table~\ref{tab:app-functions}. \emph{Mutation analysis} is the scientific core: it turns one 28-residue window into an effect matrix, decides through the domain gate whether the system may answer at all, and orders the substitutions for follow-up. The other groups surround it: reference data and context for reading the evidence around a score, the workspace of projects, durable jobs, imports and exports, and operation and accounts, the last deciding who may do what in the public configuration only. Section~\ref{sec:app-features} describes the capabilities that carry the thesis in detail, Section~\ref{sec:app-access} designs accounts and access control, and Section~\ref{sec:local-execution} summarises deployment; Section~\ref{sec:app-evaluation} measures them, and Appendix~\ref{app:installation} walks through a typical session.
 
@@ -335,7 +299,6 @@ never write into the reference tables.
   \label{fig:app-architecture}
 \end{figure}
 
-
 Two implementation details matter for the rest of the chapter. First, the queue is a table rather
 than a message broker: a worker claims one item with a compare-and-set update that only succeeds
 while the item is pending or its lease has expired, so two workers cannot own the same item and an
@@ -383,7 +346,6 @@ measurement never becomes a reference source.
   \label{fig:app-job-states}
 \end{figure}
 
-
 Reading history uses saved snapshots rather than a new inference call or the current ClinVar release,
 so reopening an old analysis shows what was computed then, not what the present configuration would
 produce.
@@ -400,7 +362,6 @@ React supports the interactive matrix, filtered tables and long-running-task sta
   endpoint and units are comparable, and the number of such rows is reported with every metric.}
   \label{fig:app-import-sequence}
 \end{figure}
-
 
 % FROZEN until plan-system G-SYS (plan-report 5.6): overall diagram/section, update once.
 \needspace{6\baselineskip}\section{Data Design}
@@ -420,13 +381,16 @@ is reproducible later. Audit events, outgoing messages and instance settings ref
 Four operational tables of the physical model are not concepts and are left out.
 
 % Diagram source and generator: assets/diagrams/data-model/.
-% Upright float at text width (turned pages removed 8 Dec 2026 at the author's request).
-\begin{figure}[htbp]
+% Full landscape page (13 Dec 2026 at the author's request); floats to a page of its own.
+\begin{figure}[p]
+  \LandscapePage
   \centering
-  \includegraphics[width=\linewidth]{data-model/cdm.png}
-  \caption[Conceptual data model]{Conceptual data model. Grey: reference data; blue: project work;
-  orange: supplied measurements; purple: accounts; S: records its data source.}
-  \label{fig:app-cdm}
+  \rotatebox{90}{\begin{minipage}{0.97\textheight}\centering
+    \includegraphics[width=\linewidth,height=13.2cm,keepaspectratio]{data-model/cdm.png}
+    \caption[Conceptual data model]{Conceptual data model. Grey: reference data; blue: project work;
+    orange: supplied measurements; purple: accounts; S: records its data source.}
+    \label{fig:app-cdm}
+  \end{minipage}}
 \end{figure}
 
 A fourth area of the figure holds accounts and is used only by the public configuration. A user account
@@ -542,10 +506,6 @@ The implemented schema departs from the logical model of the design stage in two
 Appendix~\ref{app:data-models} are read back from the implemented schema, so they show keys and optional
 attributes as built, without the operational columns.
 
-
-
-
-
 % Sized to share a page with the end of Section 3.5.4 instead of leaving it three-quarters empty.
 \begin{figure}[htbp]
   \centering
@@ -559,8 +519,6 @@ attributes as built, without the operational columns.
 
 \section{Implemented Features}\label{sec:app-features}
 This section describes the five capabilities that carry the thesis. Each is given with its purpose and user, the path an input takes through validation and processing, the tables and operations involved, the scientific constraint it has to respect, and the executed evidence that it works. Numbers quoted here come from the recorded acceptance run of the first release (Section~\ref{sec:app-evaluation}); later capabilities are listed in Table~\ref{tab:app-functions}.
-
-
 
 \subsection{The Effect Matrix and the Footprint Track}
 \textbf{Purpose and user.} A researcher holding one 28-residue window wants to see the effect of
@@ -578,7 +536,6 @@ each position. Raw effect and calibrated probability stay separate fields throug
 the event they refer to.
 Figure~\ref{fig:app-predict-flow} shows the path of one request, including the two places where
 the system refuses to answer.
-
 
 \textbf{Tables and operations.} \texttt{POST /v1/predict} for a preview;
 \texttt{GET /v1/\allowbreak{}proteins/\allowbreak{}\{id\}/\allowbreak{}tiles} for the stored alternative. A saved result becomes an
@@ -599,7 +556,6 @@ merely left blank.
   drawn from the service code.}
   \label{fig:app-predict-flow}
 \end{figure}
-
 
 \textbf{Evidence.} Figure~\ref{fig:app-matrix} is the screen in operation.
 Agreement with the research implementation is checked to $10^{-9}$ (Table~\ref{tab:verify}), and the
@@ -629,7 +585,6 @@ top five, ten and twenty substitutions of the tile.
   training peptides, which is why the warning says its scores are not an out-of-sample estimate.}
   \label{fig:app-matrix}
 \end{figure}
-
 
 \textbf{Tables and operations.} The ranking reads \texttt{analysis\_cell}; the shortlist and the
 panel add no rows of their own and appear in the exported tables.
@@ -697,8 +652,8 @@ cells it largely follows the size of the prediction (its Spearman correlation wi
 \nStrSpreadLoraD{} for the adapted model, Section~\ref{sec:error-structure}). The interface therefore calls it
 a disagreement between seeds, and the shortlist uses it only to flag a candidate, never to rank it.
 
-\textbf{Evidence.} Figures~\ref{fig:guide-spread} and~\ref{fig:guide-protein} of
-Appendix~\ref{app:installation} show both views on the adapted model.
+\textbf{Evidence.} Figure~\ref{fig:guide-spread} of
+Appendix~\ref{app:installation} shows both views on the adapted model.
 
 \subsection{The Two-Tier Domain Gate}
 \textbf{Purpose and user.} Any user can paste a sequence the model was never trained for. This
@@ -748,7 +703,6 @@ comparison against a saved analysis.
   on a copy of the author's data with the adapted model serving.}
   \label{fig:app-job}
 \end{figure}
-
 
 \textbf{Tables and operations.} \texttt{GET} and \texttt{POST} on
 \texttt{/v1/projects}, \texttt{/v1/analyses}, \texttt{/v1/datasets} and \texttt{/v1/comparisons},

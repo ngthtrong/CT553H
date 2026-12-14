@@ -1,5 +1,7 @@
 % Numerical provenance: research/output-review-2026-11-06/results.json and
 % kaggle-roadmap-2026-10-31/{local-plan.json,EXECUTION-PROTOCOL.md,degron_v3/}.
+% Keep the data figure of the opening of Section 3.2 above this subsection (13 Dec 2026).
+\FloatBarrier
 \subsection{Nested Selection and Prediction Aggregation}
 \textbf{Purpose.} Obtain an out-of-fold prediction for every development cell, with all model choices made away from the cells being scored.
 \textbf{Flow.}
@@ -14,24 +16,16 @@ All preprocessing is fitted on permitted training examples. Hyperparameters, fam
 neural epochs are selected by inner validation MSE\@. A fresh model is then fitted on permitted outer
 training data before predicting the untouched outer test. The nested family selector chooses among
 36 frozen-feature recipes separately for each seed/fold; it does not choose the best outer OOF score.
-Figure~\ref{fig:campaign-nested} distinguishes this selection from the locked transfer evaluation, and Figure~\ref{fig:training-nested} gives the forward pass of LoRA-D and the sizes of one run.
-
-\begin{figure}[htbp]
-  \centering
-  \input{assets/figures/nested-evaluation}
-  \caption[Group-aware selection and evaluation]{Group-aware selection and evaluation. Every model choice is made inside the outer
-  training groups; the three seed predictions are averaged per cell before ensemble metrics. The
-  held-out source T is scored only by recipes fixed beforehand: the W5-D ridge, and the LoRA-D and
-  frozen-D refits after the transfer protocol was locked. Original schematic drawn from the
-  execution and refit protocols.}
-  \label{fig:campaign-nested}
-\end{figure}
+The three seed predictions are averaged per cell before ensemble metrics. The held-out source T is
+scored only by recipes fixed beforehand: the W5-D ridge, and the LoRA-D and frozen-D refits after the
+transfer protocol was locked. Figure~\ref{fig:training-nested} gives the forward pass of LoRA-D, the
+nested split and the sizes of one run.
 
 % Upright float at text width (turned pages removed 8 Dec 2026 at the author's request).
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{assets/figures/training-detail/training-b-lanes.png}
-  \caption[Nested development on W]{Nested development on W, part (b) of Figure~\ref{fig:research-pipeline}: the forward pass of LoRA-D, the nested split by protein group and the two recipe families. The split sizes and the validation curves are those of one run (seed 17, outer fold 1), one of 15 per recipe and arm, not averages. Arms B and D differ only in the cells used for training, and the three seeds share the outer folds. Sizes and parameter counts are read from the recorded run. Original schematic.}
+  \caption[Nested development on W]{Nested development on W, part (b) of Figure~\ref{fig:research-overview}: the forward pass of LoRA-D, the nested split by protein group and the two recipe families. The split sizes and the validation curves are those of one run (seed 17, outer fold 1), one of 15 per recipe and arm, not averages. Arms B and D differ only in the cells used for training, and the three seeds share the outer folds. Sizes and parameter counts are read from the recorded run. Original schematic.}
   \label{fig:training-nested}
 \end{figure}
 

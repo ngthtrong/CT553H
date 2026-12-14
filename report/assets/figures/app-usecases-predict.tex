@@ -18,7 +18,6 @@
   \node[ucforeign] (u5)  at (2.75,-6.0)  {UC-05 Compare\\with measured\\data};
   \node[ucforeign] (u6)  at (6.35,-6.0)  {UC-06 View ClinVar\\and approved\\reference annotations};
   \node[ucforeign] (u10) at (9.75,-6.0)  {UC-10 Manage\\projects and\\history};
-  \node[ucforeign] (u3)  at (12.85,-6.0) {UC-03 Export\\results with\\provenance};
   \ucstick{(0.75,-3.0)}{res}{Researcher}
   \draw[ucassoc] (res) ++(0.3,0.1) -- (1.95,-1.6);
   \draw[ucassoc] (res) ++(0.3,-0.1) -- (1.95,-3.3);
@@ -31,10 +30,4 @@
   \draw[ucrel] (u6) -- node[ucrellbl, sloped, above=0.5pt, pos=0.45] {\guillemotleft extend\guillemotright} (u1);
   \draw[ucrel] (u6) -- node[ucrellbl, sloped, above=0.5pt, pos=0.3] {\guillemotleft extend\guillemotright} (u8);
   \draw[ucrel] (u10) -- node[ucrellbl, sloped, above=0.5pt, pos=0.2] {\guillemotleft extend\guillemotright} (u1);
-  % informal dependencies stated in the tables
-  \draw[ucuse] (u4) -- node[ucuselbl, sloped, above=0.5pt] {\guillemotleft continues\guillemotright} (u1);
-  \draw[ucuse] (u4) -- node[ucuselbl, sloped, above=0.5pt, pos=0.7] {\guillemotleft continues\guillemotright} (u8);
-  \draw[ucuse] (u8) -- node[ucuselbl, sloped, above=0.5pt, pos=0.3] {\guillemotleft uses\guillemotright} (u10);
-  \draw[ucuse] (u11) -- node[ucuselbl, sloped, above=0.5pt, pos=0.5] {\guillemotleft uses\guillemotright} (u10);
-  \draw[ucuse] (u8) -- node[ucuselbl, right=1pt] {\guillemotleft uses\guillemotright} (u3);
 \end{tikzpicture}
