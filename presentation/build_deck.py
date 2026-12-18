@@ -580,7 +580,27 @@ Nguồn: luận văn, Mở đầu §1.1 (From Proteins to Regulated Degradation;
     for macro, drawn in (("nVthreeNPeptides", "235"), ("nTPeptides", "1,410")):
         if N(macro) != drawn:
             WARN.append(f"slide 4: necessity-combinatorial.png is drawn with {drawn}, but macro {macro} is now {N(macro)}; redraw it")
-    d.picture(s, NECESSITY_IMG, L, 1.1, W, 5.8,
+    d.text(s, L, 1.14, W, 0.28, "Broader applications of degron-stability (\u0394PSI) data",
+           size=13, bold=True, color=MUTED, space=0, name="Motivation heading")
+    cards4 = [
+        (L, 4.10, BLUE, OUTLINE, 0.8,
+         "1 \u00b7 Synthetic biology",
+         "Engineered degron switches with tuned degradation rates to control protein levels.",
+         "App synthetic"),
+        (L + 4.30, 4.35, BLUE, OUTLINE, 0.8,
+         "2 \u00b7 Targeted protein degradation (TPD)",
+         "PROTACs & molecular glues: guide E3-ligase interfaces and flag resistance sites.",
+         "App TPD"),
+        (L + 8.85, 2.65, ORANGE, ORANGE, 1.4,
+         "Thesis scope",
+         "Predicts foundational \u0394PSI only \u2014 not drug design.",
+         "App scope"),
+    ]
+    for cx, cw, hcol, lcol, lw, head, body, cname in cards4:
+        d.box(s, cx, 1.44, cw, 0.98, fill=PALE, line=lcol, lw=lw, name=cname + " box")
+        d.text(s, cx + 0.12, 1.49, cw - 0.24, 0.30, head, size=14, color=hcol, bold=True, space=0, name=cname + " heading")
+        d.text(s, cx + 0.12, 1.80, cw - 0.24, 0.56, body, size=13, color=INK, space=0, name=cname + " body")
+    d.picture(s, NECESSITY_IMG, L, 2.44, W, 4.52,
               "Left, a general argument: one 28-residue peptide has 28 positions, each with 19 possible substitutions, "
               "so 532 single-residue cases exist for that one peptide alone, before multiplying by every other protein in the cell. "
               "Right, a smaller inset of what this specific dataset actually measured: "
@@ -588,11 +608,16 @@ Nguồn: luận văn, Mở đầu §1.1 (From Proteins to Regulated Degradation;
               "with only one of nineteen substitutions measured per position, and everything else with none measured at all. "
               "Bottom: for an unmeasured peptide, which substitution is worth trying first?")
     d.notes(s, """
-[0:40] Vì sao bài toán này cần được làm. Lần này mở bằng lập luận TỔNG QUÁT trước, số liệu của bộ dữ liệu đang dùng chỉ là bằng chứng minh hoạ đi sau, không phải toàn bộ luận điểm.
-Lập luận tổng quát (bên trái hình): với MỘT peptide 28 residue, mỗi vị trí có 19 cách đổi khác amino acid gốc, nên chỉ riêng một peptide đã có 28 × 19 = 532 trường hợp thay thế đơn có thể xảy ra. Nhân thêm với hàng nghìn protein khác trong tế bào, không gian các thay thế có thể là cực lớn. Đây là tính chất chung của MỌI sàng lọc đột biến, không riêng bộ dữ liệu của đề tài — nhấn mạnh điều này để hội đồng hiểu đây không phải vấn đề "dữ liệu của em bị thiếu" mà là giới hạn cố hữu của cách đo bằng thí nghiệm.
-Bằng chứng cụ thể (ô bên phải, nền xám nhạt — xem như một khung nhỏ hơn, phụ): ngay cả trong bộ dữ liệu tốt nhất hiện có cho bài toán này, mức đã đo cũng rất thưa. 235 peptide bão hoà (tập phát triển W) được đo gần hết 532 trường hợp; 1.410 peptide quét (nguồn giữ lại T) chỉ đo đúng 1 trong 19 cách đổi ở mỗi vị trí; phần còn lại — tuyệt đại đa số — chưa đo trường hợp nào.
-Điểm cần nhấn khi chuyển từ bên trái sang bên phải: khoảng trống không nằm ở việc đo chưa kỹ một peptide cụ thể, mà ở việc có quá ít peptide được đo đầy đủ — đo thêm vài trường hợp trên các peptide đã quét cũng không giải quyết được, vì bão hoà vốn sâu mà hẹp, và đo thí nghiệm không thể theo kịp quy mô tổ hợp.
-Câu hỏi nghiên cứu (dưới cùng hình): với một peptide chưa từng đo, thay thế nào đáng thử trước? Đó là chỗ đề tài bước vào — dự đoán bằng tính toán thay vì phải đo hết mọi trường hợp.
+[0:45] Vì sao việc hiểu và dự đoán ΔPSI lại quan trọng? Mở đầu bằng bức tranh ứng dụng rộng hơn giải thích vì sao dữ liệu về mức độ thay đổi độ bền của degron có giá trị trong sinh học hiện đại:
+- Thứ nhất, trong sinh học tổng hợp: giúp thiết kế các "công tắc sinh học" (degron nhân tạo) với tốc độ phân huỷ tinh chỉnh chính xác để chủ động kiểm soát nồng độ protein mục tiêu trong tế bào.
+- Thứ hai, trong thiết kế thuốc phân huỷ protein mục tiêu (TPD) như PROTAC hay molecular glues: giúp gợi ý vùng bề mặt tương tác hiệu quả với E3 ligase và cảnh báo sớm các vị trí dễ phát sinh đột biến kháng thuốc.
+(Nhấn mạnh ranh giới như ở slide trước: luận văn này không trực tiếp thiết kế thuốc mà giải bài toán nền tảng phía trước là dự đoán ΔPSI của thử nghiệm GPS.)
+
+Lý do cốt lõi khiến chúng ta bắt buộc phải dùng mô hình tính toán nằm ở bài toán số lượng tổ hợp trên hình:
+- Lập luận tổng quát (bên trái hình): chỉ riêng MỘT đoạn peptide dài 28 amino acid, mỗi vị trí có 19 cách thay thế sang amino acid khác, nghĩa là chỉ một đoạn ngắn đã có 28 × 19 = 532 trường hợp đột biến đơn có thể xảy ra. Nhân con số này với hàng nghìn protein khác trong tế bào thì không gian đột biến là cực kỳ khổng lồ. Đây là tính chất chung của MỌI sàng lọc đột biến, không riêng bộ dữ liệu của đề tài.
+- Bằng chứng cụ thể (khung nhỏ bên phải, nền xám nhạt): ngay cả bộ dữ liệu thực nghiệm lớn và tốt nhất hiện có cho bài toán này (của Zhang và cộng sự, 2023) cũng chỉ đo gần kín được 235 peptide bão hoà (tập phát triển W), thêm 1.410 peptide quét (nguồn giữ lại T — mỗi vị trí chỉ thử đúng 1 trên 19 cách đổi), còn tuyệt đại đa số các peptide khác đều chưa được đo trường hợp nào.
+Điểm cần nhấn khi chuyển từ bên trái sang bên phải: khoảng trống không nằm ở việc đo chưa kỹ một peptide cụ thể, mà ở việc có quá ít peptide được đo đầy đủ — thí nghiệm không thể chạy kịp quy mô tổ hợp.
+Câu hỏi nghiên cứu (dưới cùng hình): với một peptide chưa từng được đo, đột biến nào đáng để phòng thí nghiệm ưu tiên thử trước? Đó là chỗ đề tài bước vào — dự đoán bằng tính toán thay vì phải đo hết mọi trường hợp.
 Giới hạn phải nói kèm: việc xếp hạng chỉ được đo bằng mức thu hồi hit trong một replay hồi cứu cùng ngân sách (slide 13), không đo tiết kiệm phòng thí nghiệm thực; đề tài không suy luận lâm sàng.
 Nếu hội đồng hỏi quy mô proteome thật: repo CÓ đo (sàng peptidome 360.724 tile đo được trên 18.536 protein; 116.702 tile là degron ở PSI ≤ 3,0 — research/variant-coverage-2026-10-15), nhưng các số đó KHÔNG có trong quyển. Trả lời miệng và nói rõ đó là đo ngoài phạm vi quyển.
 Chuyện rò rỉ dữ liệu và chia fold theo nhóm protein không đặt ở slide này: xem slide 5 (thực hành đánh giá) và slide 6 (nguyên tắc khoá bài kiểm tra).
